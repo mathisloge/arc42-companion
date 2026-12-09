@@ -116,7 +116,8 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           if [[ "$VERSION" == *-dev.* ]]; then tag=dev; else tag=latest; fi
-          npm publish dist/*.tgz --provenance --access public --tag "$tag"
+          # ./ makes npm read a file: a bare dist/<name>.tgz is taken as a GitHub owner/repo spec
+          npm publish ./dist/*.tgz --provenance --access public --tag "$tag"
 
   release-check:
     needs: [release, publish]
