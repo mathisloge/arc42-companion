@@ -1,6 +1,6 @@
 {
   "name": "arc42-companion",
-  "version": "0.1.0-dev.13",
+  "version": "0.1.0",
   "description": "Write and maintain arc42 architecture documentation chapter by chapter, and keep it consistent. An independent project, not affiliated with or endorsed by the arc42 authors.",
   "author": {
     "name": "mathisloge",
