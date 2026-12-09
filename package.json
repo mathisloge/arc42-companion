@@ -1,6 +1,6 @@
 {
   "name": "arc42-companion",
-  "version": "0.1.0-dev.1",
+  "version": "0.1.0-dev.2",
   "description": "Deterministic tooling for the arc42-companion Claude Code plugin.",
   "license": "MIT AND CC-BY-SA-4.0 AND OFL-1.1",
   "repository": {
