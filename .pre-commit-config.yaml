@@ -25,7 +25,7 @@ repos:
     hooks:
       - id: actionlint
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.10.1  # keep equal to the prettier version in package.json
+    rev: v3.10.2  # keep equal to the prettier version in package.json
     hooks:
       - id: prettier
         types_or: [ts, javascript, json]  # .prettierignore decides which of these Prettier formats
