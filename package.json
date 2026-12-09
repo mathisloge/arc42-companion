@@ -1,6 +1,6 @@
 {
   "name": "arc42-companion",
-  "version": "0.1.0-dev.40",
+  "version": "0.1.0-dev.13",
   "description": "Deterministic tooling for the arc42-companion Claude Code plugin.",
   "license": "MIT AND CC-BY-SA-4.0 AND OFL-1.1",
   "repository": {
@@ -32,7 +32,7 @@
     "publint": "publint --strict"
   },
   "dependencies": {
-    "@asciidoctor/core": "4.3.0",
+    "@asciidoctor/core": "4.4.0",
     "@commander-js/extra-typings": "15.1.0",
     "@resvg/resvg-wasm": "2.6.2",
     "@terrastruct/d2": "0.3.0",
@@ -43,21 +43,21 @@
     "micromark-extension-frontmatter": "2.0.0",
     "micromark-extension-gfm": "3.0.0",
     "picocolors": "1.1.1",
-    "tinyexec": "1.4.0",
+    "tinyexec": "1.5.0",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@swc/core": "1.16.22",
+    "@swc/core": "1.16.30",
     "@types/jsdom": "30.0.0",
     "@types/mdast": "4.0.4",
     "@types/node": "24.19.4",
     "dependency-cruiser": "18.9.0",
     "jsdom": "31.0.1",
-    "knip": "6.50.0",
+    "knip": "6.53.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "publint": "0.3.25",
     "source-sans": "3.52.0",
     "typescript": "7.0.2",

@@ -25,12 +25,15 @@ ${lines}
 
 let root = "";
 
-/** A fake `npx` that logs its arguments to `calls.log` and prints `$FAKE_OUTPUT`, exit `$FAKE_EXIT`. */
+/**
+ * A fake `npx` that logs its arguments to `calls.log` and its working directory to `cwd.log`,
+ * and prints `$FAKE_OUTPUT`, exit `$FAKE_EXIT`.
+ */
 async function installFakeNpx(): Promise<void> {
   await write(
     root,
     "bin/npx",
-    `#!/bin/sh\nprintf '%s\\n' "$*" > "${root}/calls.log"\necho "$FAKE_OUTPUT"\nexit "\${FAKE_EXIT:-0}"\n`,
+    `#!/bin/sh\nprintf '%s\\n' "$*" > "${root}/calls.log"\npwd > "${root}/cwd.log"\necho "$FAKE_OUTPUT"\nexit "\${FAKE_EXIT:-0}"\n`,
   );
   await chmod(path.join(root, "bin", "npx"), 0o755);
 }
@@ -63,6 +66,23 @@ it("runs the command as written with --version and passes on the version of pack
   expect(await readFile(path.join(root, "calls.log"), "utf8")).toBe(
     "--yes arc42-companion@1.2.3 --version\n",
   );
+});
+
+it("runs npx outside the repository, where no package.json names the package", async () => {
+  // In the release checkout, package.json has the package's own name and version, so npx
+  // takes the checkout for the package and runs a bin that was never installed.
+  const result = runScript(SCRIPT, [], {
+    cwd: root,
+    env: {
+      ...process.env,
+      PATH: `${path.join(root, "bin")}${path.delimiter}${process.env["PATH"] ?? ""}`,
+      FAKE_OUTPUT: "1.2.3",
+    },
+  });
+  expect(result.code).toBe(0);
+
+  const cwd = (await readFile(path.join(root, "cwd.log"), "utf8")).trim();
+  expect(path.relative(root, cwd).startsWith("..")).toBe(true);
 });
 
 it("defaults to the working directory", () => {
