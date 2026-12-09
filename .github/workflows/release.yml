@@ -130,5 +130,18 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
+      # npm validates a new version before it serves it ("Validating"), which can take minutes.
+      - name: Wait until npm serves the version
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          name=$(jq -r .name package.json)
+          for i in $(seq 1 60); do
+            if [ "$(npm view "$name@$VERSION" version --prefer-online 2>/dev/null)" = "$VERSION" ]; then exit 0; fi
+            echo "$name@$VERSION is not served yet ($i/60), next try in 30 s"
+            sleep 30
+          done
+          echo "$name@$VERSION is still not served after 30 minutes"
+          exit 1
       - name: The run command, exactly as written, resolves with npx
         run: node scripts/check-run-command.mjs
