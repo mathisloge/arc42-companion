@@ -27,4 +27,4 @@ jobs:
         with:
           node-version: "24"
       - name: Bridge hashes are current and every SVG belongs to a diagram
-        run: npx --yes arc42-companion@0.1.0-dev.13 bridge verify
+        run: npx --yes arc42-companion@0.1.0 bridge verify
