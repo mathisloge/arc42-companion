@@ -13,7 +13,7 @@ In a real brownfield session with `arc42-views` and `arc42-decisions`, the chat 
 
 The architect approved text they had not really read.
 
-Claude Code in VS Code and in the terminal are the required hosts; the plugin goes to other agent hosts later. What every host renders in common is GitHub-flavoured Markdown, a shell and tool calls ([what agent hosts can render](https://github.com/mathisloge/arc42-companion/issues/242)). No host shows a diff of a *proposed* change, and an MCP image reaches the user only as a thumbnail in the VS Code tool row and as `[Image]` in the terminal ([what a Claude Code plugin can show](https://github.com/mathisloge/arc42-companion/issues/250)).
+Claude Code in VS Code and in the terminal are the required hosts; the plugin goes to other agent hosts later. What every host renders in common is GitHub-flavoured Markdown, a shell and tool calls (what agent hosts can render, archived issue #242). No host shows a diff of a *proposed* change, and an MCP image reaches the user only as a thumbnail in the VS Code tool row and as `[Image]` in the terminal (what a Claude Code plugin can show, archived issue #250).
 
 **The core is text rules in the skills plus the tool package's CLI.** No MCP server ships.
 
@@ -46,7 +46,7 @@ Claude Code in VS Code and in the terminal are the required hosts; the plugin go
 - **Show the full source diff in chat, then write (the old rule)**: rejected because a table row or an AsciiDoc block reads as markup, and long diffs got cut short by hand.
 - **A source diff in a scratch file that the user opens**: rejected because nobody opened it, and the editor already has a better diff view of the real file.
 - **`AskUserQuestion` with previews for stages**: rejected because it is Claude-only, and the core must not depend on a Claude-only feature.
-- **A place written as a Markdown link with the section as its label**: rejected because a terminal with OSC 8 hyperlinks hides the path and line, and a relative target does nothing on click ([terminal file links](https://github.com/mathisloge/arc42-companion/issues/254)).
+- **A place written as a Markdown link with the section as its label**: rejected because a terminal with OSC 8 hyperlinks hides the path and line, and a relative target does nothing on click (terminal file links, archived issue #254).
 
 ## Consequences
 
