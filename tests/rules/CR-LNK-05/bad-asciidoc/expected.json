@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "modules/ROOT/pages/architecture-decisions.adoc",
+    "line": 11,
+    "message": "ADR-02 deviates from system::concepts.adoc#concept-loging, which does not resolve in the System documentation: page concepts.adoc has no anchor concept-loging in component system"
+  }
+]

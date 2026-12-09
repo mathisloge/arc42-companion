@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "modules/ROOT/pages/index.adoc",
+    "line": 4,
+    "message": "system::014-quality-model-q42.adoc: page 014-quality-model-q42.adoc does not exist in component system"
+  }
+]

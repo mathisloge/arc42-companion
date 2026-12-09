@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "../../antora-playbook.yml",
+    "line": 1,
+    "message": "system pointer does not lead to a System documentation: no content source of ../../antora-playbook.yml leads to a unit with mode system"
+  }
+]

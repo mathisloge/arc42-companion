@@ -1,0 +1,6 @@
+[[section-solution-strategy]]
+== Solution Strategy
+
+// arc42:not-yet-written
+// The solution strategy summarises the fundamental decisions
+// and solution strategies that shape the architecture.

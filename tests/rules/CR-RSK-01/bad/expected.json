@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 20,
+    "message": "RISK-4 reuses the id of the closed RISK-04"
+  }
+]

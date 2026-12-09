@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Einführung und Ziele
+
+Die Station mischt Cocktails aus bis zu vier Pods.

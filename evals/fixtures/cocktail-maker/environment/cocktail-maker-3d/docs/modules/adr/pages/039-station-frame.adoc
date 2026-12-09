@@ -1,0 +1,98 @@
+= CM3D-039: The Station stands on an inner 2020 frame with printed ledges, corner strips and feet on flat bars
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-22
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:038-station-outer-form.adoc[CM3D-038] gives the Station its outer form: a dark monolith of flat sheets with two smoked panes, a leaning band and a top cover that lifts off.
+A structure inside must carry the sheets, the eight show columns, the display and the drip tray, which stands 100 mm out of the front.
+The outer faces are 3 mm sheets, and no screw may show on them.
+The top cover comes off without a tool, and no face is glued.
+Every other part may be clamped, plugged or screwed, whichever is simplest, and a screw needs a mechanical reason.
+Profiles are cut to length by hand, so straight cuts and right angles keep the frame easy to build.
+A sheet held only from behind cannot be kept from falling outward, because nothing lies in front of it.
+The show columns are serviced from above: each one slides back and lifts out through the top opening.
+
+=== Decision Drivers
+
+* **A calm form:** no screw, holder or gap breaks the dark faces from outside.
+* **Faces that come off:** every face is held without glue and comes out from above once the top cover is off.
+* **Easy to build:** straight cuts, right angles and one family of bought connectors for every joint.
+* **Print where sensible:** printed parts hold sheets, but they never carry the standing load in bending (xref:033-profiles-sheet-and-print.adoc[CM3D-033]).
+* **Stands safely:** the Station does not tip when a hand presses 100 N on the tip of the drip tray.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-01[QG-01]: the Station stands safely with filled show columns and the drip tray in front.
+* xref:system::quality-goals.adoc#QG-05[QG-05]: no screw and no holder breaks the calm dark form.
+
+== Decision
+
+An inner frame of 20×20 profiles with slot 6, type B, from Motedis carries the Station.
+It has a base ring, vertical posts at the corners and beside the niche, a pane rail over the show columns, a ridge rail under the display and top rails at the back.
+Motedis 3D corner connectors join three profiles and Motedis inner angles join two, so every joint is bought metal hidden in the slots.
+
+The sheets end a few millimetres short of each vertical corner.
+Each sheet stands on printed ledges at its bottom edge, which carry its weight, and the ledges end behind the outer faces, so the shadow gap under the body stays.
+Printed corner strips at the four vertical corners overlap the edges of both sheets outside and stand 2 mm out of the form, so no sheet can fall outward.
+At the front a band strip continues each corner strip up the band at 10°, so the band and the side sheet beside it are held as well.
+A strip is printed in segments and hangs by a key on its web in printed guides on the frame.
+Printed dowels join the front segments and the band strip into one beam, and all strip joints lie at one height.
+The top cover keeps every strip down, so no strip needs a screw.
+The center face holds the inner edge of each pane with a lip as proud as the strips, so the light lines pass the seam behind it.
+The band leans on printed holders, and the top cover rests on four printed seats with a magnet each.
+
+The four feet stand on short aluminium flat bars, 40 × 5 mm, under the base rails.
+The bars reach to just inside the outer form, so the front foot line lies 11 mm behind the panes.
+Each foot is a printed disc that holds the head of a short M5 hex screw in the thread of its bar, so turning the foot by hand levels the corner.
+
+== Alternatives Considered
+
+=== Load-carrying side cheeks
+
+Thick side faces carry the Station, without a frame.
+
+Rejected: the faces would need visible screws or glue to join, and thick sheet costs more material than a frame.
+
+=== Edge holders and bonded tabs behind the sheets
+
+Printed holders on the frame hold the edges of the sheets from behind, with tabs bonded to the sheets.
+
+Rejected: a holder behind a sheet cannot keep it from falling outward, and a bonded tab does not come off again.
+
+=== A seam strip between pane and center face
+
+A slim strip in the gap holds the inner edge of the pane, with its web running back to guides on the rails.
+
+Rejected: its web and guides would cross the light lines where they run from the niche to the show columns, and no member stands at the seam to carry a guide halfway up.
+
+=== Printed corner cubes
+
+Printed cubes join the profiles.
+
+Rejected: a printed connector would carry the standing load in bending.
+
+=== ALUX T6 connectors or profiles with slot 5, type I
+
+Rejected: ALUX costs more and has no single family for all joints, and slot 5 does not fit the Motedis connectors.
+
+=== Feet under the base ring
+
+Four printed pucks directly under the base rails, with the front foot line 41 mm behind the panes.
+
+Rejected: with the estimated masses the Station tips at about 49 N on the tip of the drip tray.
+
+== Consequences
+
+* **Good:** no screw shows outside, and no face needs a screw: each one comes out from above once the top cover is off.
+* **Good:** the joints are bought metal, so the printed parts only hold sheets and carry no standing load in bending.
+* **Good:** the Station holds about 109 N on the tip of the drip tray.
+* **Bad:** 16 joints, 36 M5 screws with T-nuts and 4 tapped threads make the frame slow to build.
+* **Bad:** the band leans over the tops of the front corner strips, so the band strip and the band must come off before a pane can be changed.
+* **Bad:** the levelling screw must stay under the line carrier above the front feet, so a foot levels only about 1 mm up and 1.5 mm down.
+* **Bad:** the center face of M2 must hold the inner edge of each pane, so the panes depend on a part that is not built yet.
+* **Bad:** the masses for the stability check are estimates until M2 and M5, and the connector sizes come from drawings and must be measured on the real parts.

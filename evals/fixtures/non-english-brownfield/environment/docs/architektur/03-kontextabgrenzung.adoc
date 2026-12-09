@@ -1,0 +1,17 @@
+== 3. Kontextabgrenzung
+
+=== 3.1 Fachlicher Kontext
+
+Die App verbindet die Bürgerinnen und Bürger mit den Terminen des Abfallwirtschaftsbetriebs.
+
+[plantuml]
+----
+@startuml
+actor Bürger
+rectangle "Abfallkalender" as App
+rectangle "Abfallwirtschaftsbetrieb" as AWB
+Bürger --> App : Termine abfragen
+AWB --> App : CSV-Datei (nachts)
+App --> Bürger : Erinnerung
+@enduml
+----

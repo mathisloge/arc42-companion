@@ -1,0 +1,14 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[section-stakeholders]]
+=== Stakeholders
+
+[cols="1,2,3,3,1", options="header"]
+|===
+| ID | Role | Concerns | Expectations | Approval relevance
+| [[sh-operator]]`operator` | Operator: runs the machine at an event, without a technical background | Refilling, swapping a bottle, changing a tube and calibrating can be done alone in a few minutes, and are never dangerous | Step-by-step service procedures per Pod type, with the safe-state precondition at the top | High
+| [[sh-security-officer]]`security-officer` | Security officer: signs off the payment and data handling | Card data never reaches the Station | A data-flow overview of everything that touches payment data | Medium
+|===

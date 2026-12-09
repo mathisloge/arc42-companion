@@ -1,0 +1,18 @@
+[[section-building-block-view]]
+== Building Block View
+
+The rover splits into the parts below.
+
+=== Level 1 `core`
+
+The level-1 blocks.
+
+[[bb-rover-control]]
+==== *RoverControl*
+
+Drives the motors and reads the encoders.
+
+[[bb-telemetry]]
+==== Telemetry
+
+Sends the rover's state to the ground station.

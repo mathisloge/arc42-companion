@@ -1,0 +1,337 @@
+/**
+ * `arc42-companion d2 preview <page>`: the before and after of a changed diagram rendered
+ * with D2.js into `.arc42/sketch/`, the after rasterised to PNG with the bundled font, and a
+ * text line per changed edge or shape. Through `run`; needs the build output for the font
+ * (`pnpm test` builds first).
+ */
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { inflateSync } from "node:zlib";
+
+import { JSDOM } from "jsdom";
+import { expect, it } from "vitest";
+
+import { run } from "../../ts/cli/index.js";
+import { testIo } from "../cli/io.js";
+import { plainRecord, tempRoots } from "./unit.js";
+
+const STYLE = `classes: {
+  subject: { shape: rectangle; style: { stroke-width: 3 } }
+  external: { shape: rectangle; style: { stroke-dash: 4 } }
+  actor: { shape: person }
+  flow: { style: { stroke-width: 1 } }
+  key: { style: { stroke-width: 3 } }
+}
+`;
+const MD_INTRO = `<a id="section-introduction-and-goals"></a>
+# Introduction and Goals
+
+The Shop sells goods.
+`;
+const MD_HEAD = `<a id="section-context-and-scope"></a>
+# Context and Scope
+
+The Shop talks to the payment provider.
+`;
+const ADOC_INTRO = `[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Shop sells goods.
+`;
+const ADOC_HEAD = `[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+`;
+const BEFORE = `customer: "Customer" {class: actor}
+shop: "Shop" {class: subject}
+legacy: "Legacy ERP" {class: external}
+customer -> shop: "orders" {class: flow}
+shop -> legacy: "syncs" {class: flow}
+`;
+const AFTER = `customer: "Customer" {class: actor}
+shop: "Shop" {class: subject}
+bank: "Bank" {class: external}
+customer -> shop: "buys" {class: flow}
+shop -> bank: "pays" {class: key}
+`;
+/** The change from BEFORE to AFTER, as `d2 preview` prints it. */
+const CHANGES = [
+  "  ~ Customer → Shop: orders → buys",
+  "  + Shop → Bank: pays",
+  "  - Shop → Legacy ERP: syncs",
+  "  + Bank",
+  "  - Legacy ERP",
+];
+
+const newRoot = tempRoots("arc42-preview-");
+
+function fence(body: string): string {
+  return `\`\`\`d2\n# arc42:style begin\n${STYLE}# arc42:style end\n${body}\`\`\`\n`;
+}
+
+function block(id: string, body: string): string {
+  return `[d2,${id}]\n----\ninclude::diagram-style.d2[]\n${body}----\n`;
+}
+
+function git(cwd: string, ...args: string[]): void {
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], {
+    cwd,
+    stdio: "ignore",
+  });
+}
+
+/**
+ * A unit, at the top of a git repository, whose chapter 3 page holds `context`; `committed`
+ * is the page as git's index holds it, which holds nothing without it.
+ */
+async function unit(
+  context: string,
+  { committed, format = "markdown" }: { committed?: string; format?: "markdown" | "asciidoc" } = {},
+): Promise<{ root: string; page: string }> {
+  const root = await newRoot();
+  const extension = format === "markdown" ? "md" : "adoc";
+  const folder = path.join(root, "docs", "system");
+  await mkdir(folder, { recursive: true });
+  await writeFile(path.join(folder, "arc42.yml"), plainRecord(format, false));
+  await writeFile(
+    path.join(folder, `01-introduction-and-goals.${extension}`),
+    format === "markdown" ? MD_INTRO : ADOC_INTRO,
+  );
+  await writeFile(path.join(folder, "diagram-style.d2"), STYLE);
+  const page = `docs/system/03-context-and-scope.${extension}`;
+  git(root, "init", "--quiet", "--initial-branch=main");
+  if (committed !== undefined) {
+    await writeFile(path.join(root, page), committed);
+    git(root, "add", ".");
+  }
+  await writeFile(path.join(root, page), context);
+  return { root, page };
+}
+
+async function preview(
+  root: string,
+  args: string[],
+  extra: Partial<Parameters<typeof run>[1]> = {},
+) {
+  const io = { ...testIo(root), ...extra };
+  const code = await run(["d2", "preview", ...args], io);
+  return { code, out: io.out(), err: io.err() };
+}
+
+/** The pixels of a PNG (8-bit RGBA, as resvg writes it), unfiltered row by row. */
+function decodePng(png: Buffer): { width: number; height: number; pixels: Uint8Array } {
+  expect(png.subarray(1, 4).toString("latin1")).toBe("PNG");
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  const data: Buffer[] = [];
+  while (offset < png.length) {
+    const length = png.readUInt32BE(offset);
+    const type = png.subarray(offset + 4, offset + 8).toString("latin1");
+    const chunk = png.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = chunk.readUInt32BE(0);
+      height = chunk.readUInt32BE(4);
+      expect([chunk[8], chunk[9]]).toEqual([8, 6]);
+    }
+    if (type === "IDAT") data.push(chunk);
+    offset += 12 + length;
+  }
+  const raw = inflateSync(Buffer.concat(data));
+  const stride = width * 4;
+  const pixels = new Uint8Array(stride * height);
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)] ?? 0;
+    for (let x = 0; x < stride; x += 1) {
+      const value = raw[y * (stride + 1) + 1 + x] ?? 0;
+      const left = x >= 4 ? (pixels[y * stride + x - 4] ?? 0) : 0;
+      const up = y > 0 ? (pixels[(y - 1) * stride + x] ?? 0) : 0;
+      const corner = x >= 4 && y > 0 ? (pixels[(y - 1) * stride + x - 4] ?? 0) : 0;
+      let predicted = 0;
+      if (filter === 1) predicted = left;
+      if (filter === 2) predicted = up;
+      if (filter === 3) predicted = Math.floor((left + up) / 2);
+      if (filter === 4) {
+        const p = left + up - corner;
+        const [a, b, c] = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - corner)];
+        predicted = a <= b && a <= c ? left : b <= c ? up : corner;
+      }
+      pixels[y * stride + x] = (value + predicted) & 0xff;
+    }
+  }
+  return { width, height, pixels };
+}
+
+/** How many pixels differ from the first one: zero for a blank picture. */
+function inked(png: Buffer): number {
+  const { pixels } = decodePng(png);
+  let count = 0;
+  for (let index = 0; index < pixels.length; index += 4) {
+    const same = [0, 1, 2, 3].every((part) => pixels[index + part] === pixels[part]);
+    if (!same) count += 1;
+  }
+  return count;
+}
+
+const sketch = (root: string, file: string) => path.join(root, ".arc42", "sketch", file);
+
+it("prints the change of a diagram against git's index and writes both SVGs and the PNG", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
+    committed: `${MD_HEAD}\n${fence(BEFORE)}`,
+  });
+
+  const result = await preview(root, [page]);
+
+  expect(result.err).toBe("");
+  expect(result.code).toBe(0);
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  03-context-and-scope-1",
+      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      ...CHANGES,
+      "",
+    ].join("\n"),
+  );
+  expect(await readFile(path.join(root, ".arc42", ".gitignore"), "utf8")).toBe("*\n");
+  expect(await readFile(sketch(root, "03-context-and-scope-1.before.svg"), "utf8")).toContain(
+    "Legacy ERP",
+  );
+  expect(inked(await readFile(sketch(root, "03-context-and-scope-1.after.png")))).toBeGreaterThan(
+    0,
+  );
+});
+
+/** The connection paths of an SVG group whose class list holds `className`. */
+function connectionsOf(svg: string, className: string): Element[] {
+  const document = new JSDOM(svg, { contentType: "image/svg+xml" }).window.document;
+  return [...document.querySelectorAll("g")]
+    .filter((group) => group.classList.contains(className))
+    .flatMap((group) => [...group.querySelectorAll("path.connection")]);
+}
+
+it("marks an added edge on top of its own class and draws a removed one as a dashed grey ghost", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
+    committed: `${MD_HEAD}\n${fence(BEFORE)}`,
+  });
+
+  await preview(root, [page]);
+
+  const svg = await readFile(sketch(root, "03-context-and-scope-1.after.svg"), "utf8");
+  // The added `key` edge keeps its class, and its width, and is drawn in the mark colour.
+  const [key] = connectionsOf(svg, "key");
+  expect(key?.getAttribute("stroke")).toBe("#d6336c");
+  expect(key?.getAttribute("style")).toContain("stroke-width:3");
+  // The unchanged `flow` edge keeps its look; the label change marks it too.
+  const flows = connectionsOf(svg, "flow");
+  expect(flows).toHaveLength(2);
+  const ghost = flows.find((edge) => edge.getAttribute("style")?.includes("stroke-dasharray"));
+  expect(ghost?.getAttribute("stroke")).toBe("#9e9e9e");
+  expect(svg).toContain("syncs");
+});
+
+it("renders the font: a diagram of text only rasterises to a picture that isn't blank", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence('note: "Hello" {shape: text}\n')}`);
+
+  const result = await preview(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  03-context-and-scope-1",
+      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      "  + Hello",
+      "",
+    ].join("\n"),
+  );
+  expect(inked(await readFile(sketch(root, "03-context-and-scope-1.after.png")))).toBeGreaterThan(
+    0,
+  );
+  // A page that git's index does not hold has no before.
+  await expect(stat(sketch(root, "03-context-and-scope-1.before.svg"))).rejects.toThrow(/ENOENT/u);
+});
+
+it("when rasterising fails it prints the change lines only and says so: exit 0", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
+    committed: `${MD_HEAD}\n${fence(BEFORE)}`,
+  });
+
+  const result = await preview(root, [page], {
+    raster: () => Promise.reject(new Error("no font")),
+  });
+
+  expect(result.code).toBe(0);
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  03-context-and-scope-1",
+      ...CHANGES,
+      "  preview: not rendered (no font)",
+      "",
+    ].join("\n"),
+  );
+  await expect(stat(sketch(root, "03-context-and-scope-1.after.png"))).rejects.toThrow(/ENOENT/u);
+});
+
+it("--before reads the before from a file: the workspace fallback's proposed copy", async () => {
+  const { root, page } = await unit(`${ADOC_HEAD}\n${block("context-shop", BEFORE)}`, {
+    format: "asciidoc",
+  });
+  const copy = ".arc42/proposed/docs/system/03-context-and-scope.adoc";
+  await mkdir(path.dirname(path.join(root, copy)), { recursive: true });
+  await writeFile(path.join(root, copy), `${ADOC_HEAD}\n${block("context-shop", AFTER)}`);
+
+  const result = await preview(root, [copy, "--before", page]);
+
+  expect(result.err).toBe("");
+  expect(result.code).toBe(0);
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.adoc:6  context-shop",
+      "  .arc42/sketch/context-shop.after.png",
+      ...CHANGES,
+      "",
+    ].join("\n"),
+  );
+  expect(await readFile(sketch(root, "context-shop.before.svg"), "utf8")).toContain("Legacy ERP");
+});
+
+it("a diagram D2 rejects is reported with D2's message: exit 1", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence('shop: "Shop" {\n')}`);
+
+  const result = await preview(root, [page]);
+
+  expect(result.code).toBe(1);
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  03-context-and-scope-1",
+      "  03-context-and-scope.md:16  d2: maps must be terminated with }",
+      "",
+    ].join("\n"),
+  );
+});
+
+it("--json gives the same as objects", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
+    committed: `${MD_HEAD}\n${fence(BEFORE)}`,
+  });
+
+  const result = await preview(root, [page, "--json"]);
+
+  expect(result.code).toBe(0);
+  expect(JSON.parse(result.out)).toEqual({
+    page: "03-context-and-scope.md",
+    exit_code: 0,
+    diagrams: [
+      {
+        id: "03-context-and-scope-1",
+        line: 6,
+        png: ".arc42/sketch/03-context-and-scope-1.after.png",
+        svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
+        svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
+        changes: CHANGES.map((line) => line.trim()),
+        rendered: true,
+      },
+    ],
+  });
+});

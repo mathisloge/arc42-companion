@@ -1,0 +1,56 @@
+= Abfallkalender: Architekturdokumentation
+:toc:
+
+== 1. Einführung und Ziele
+
+Der Abfallkalender zeigt den Bürgerinnen und Bürgern der Stadt Beispielhausen, wann welche Tonne geleert wird.
+Die App erinnert am Vorabend der Abholung und läuft im Browser und auf dem Smartphone.
+
+=== 1.1 Aufgabenstellung
+
+* Abholtermine für die eigene Straße anzeigen
+* Am Vorabend der Abholung erinnern
+* Termine in den eigenen Kalender übernehmen (iCal)
+* Termindaten jede Nacht aus der Datei des Abfallwirtschaftsbetriebs übernehmen
+
+=== 1.2 Qualitätsziele
+
+[cols="1,2,5",options="header"]
+|===
+| Nr. | Qualitätsziel | Motivation und Erläuterung
+
+| [[QG-1]]QG-1
+| Zuverlässigkeit
+| Die App soll immer die richtigen Termine zeigen.
+
+| [[QG-2]]QG-2
+| Einfache Bedienung
+| Auch ältere Menschen sollen die App ohne Hilfe benutzen können.
+
+| [[QG-3]]QG-3
+| Datenschutz
+| Es werden so wenige personenbezogene Daten wie möglich gespeichert.
+|===
+
+=== 1.3 Stakeholder
+
+[cols="2,2,5",options="header"]
+|===
+| Rolle | Kontakt | Erwartungshaltung
+
+| Bürgerinnen und Bürger
+| -
+| Wollen schnell sehen, wann die Tonne geleert wird, und rechtzeitig erinnert werden.
+
+| Abfallwirtschaftsbetrieb
+| Team Disposition
+| Liefert die Termindaten und erwartet, dass eine Änderung am nächsten Tag in der App steht.
+
+| IT der Stadt
+| Team Betrieb
+| Betreibt die App und möchte wenig Aufwand im Betrieb haben.
+
+| Datenschutzbeauftragte
+| Datenschutzstelle
+| Will wissen, welche personenbezogenen Daten gespeichert werden und warum.
+|===

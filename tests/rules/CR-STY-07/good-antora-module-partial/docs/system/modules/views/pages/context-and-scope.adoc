@@ -1,0 +1,6 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The payment flow, kept in a D2 file of this module:
+
+d2::partial$payment.d2[svg]

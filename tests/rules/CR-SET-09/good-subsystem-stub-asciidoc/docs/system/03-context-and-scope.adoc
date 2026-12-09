@@ -1,0 +1,4 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The payment subsystem talks to the card provider.

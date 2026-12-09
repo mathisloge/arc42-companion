@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 12,
+    "message": "RISK-01 Work items entry POD-12 is neither a link nor a short reference with a prefix in trackers"
+  }
+]

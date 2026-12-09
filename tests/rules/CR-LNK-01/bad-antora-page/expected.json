@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "modules/ROOT/pages/index.adoc",
+    "line": 4,
+    "message": "system:adr:099-missing.adoc: page adr:099-missing.adoc does not exist in component system"
+  }
+]

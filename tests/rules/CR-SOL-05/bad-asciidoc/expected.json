@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 5,
+    "message": "SA-01: no Serves link; no Details link"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 12,
+    "message": "SA-02: Details link 02-architecture-constraints.adoc#con-01 leads outside chapters 5, 8 and 9"
+  }
+]

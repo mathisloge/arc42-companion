@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "07-deployment-view.adoc",
+    "line": 7,
+    "message": "a json block of 11 lines pasted into the page: link the file instead"
+  }
+]

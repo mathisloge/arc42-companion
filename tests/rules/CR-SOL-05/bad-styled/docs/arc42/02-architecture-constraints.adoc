@@ -1,0 +1,16 @@
+[[section-architecture-constraints]]
+== Architecture Constraints
+
+=== Technical
+
+[cols="1,4,3,3",options="header"]
+|===
+| ID | Constraint | Imposed by | Shapes
+| <<con-01,CON-01>> | Card payments only through the contracted provider | *fixed* · Finance | xref:09-architecture-decisions.adoc#adr-01[ADR-01]
+|===
+
+[[con-01]]
+.CON-01 Card payments only through the contracted provider
+[horizontal]
+Background:: The shop's payment contract names one provider until 2028.
+Consequence:: No second provider can take over when it is down.

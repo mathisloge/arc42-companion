@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": null,
+    "line": null,
+    "message": "1 suppressed: CR-SET-01 at 01-introduction-and-goals.md#section-introduction-and-goals — the platform team adds the record"
+  }
+]

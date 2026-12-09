@@ -1,0 +1,8 @@
+[[section-glossary]]
+== Glossary
+
+[cols="1,3", options="header"]
+|===
+| Term | Definition
+| [[term-pump-tube]]Pump tube | The silicone tube between a bottle and its pump.
+|===

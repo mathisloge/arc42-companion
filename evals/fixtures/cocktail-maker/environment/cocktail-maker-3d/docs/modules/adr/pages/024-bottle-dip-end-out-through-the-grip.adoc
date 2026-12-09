@@ -1,0 +1,79 @@
+= CM3D-024: The dip end leaves the neck when the Operator pulls the tube through the grip to a mark
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: Partly superseded by xref:025-bottle-fixed-base.adoc[CM3D-025]: the dip end resting on the floor.
+The rest of this decision stands.
+
+== Context
+
+xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019] holds the bottle with a seat, a spine and an arm, and it rates QS-23 as better, because the bottle lifts out of the cup once the tube is out of it.
+It does not say how the dip end comes out of the neck.
+The final review of the bottle module measured this on the model, with the arm open at 105°:
+
+* The guide's exit is 28 mm above the rim and 69.5 mm from the back of the bore at rim height.
+* The grip holds 255.8 mm of tube below it (`dip_hang_l`), so 90.8 mm of free silicone lie between the exit and the top of the 165 mm end piece.
+* The top of the end piece can get at most 69.5 + 90.8 = 160.3 mm from its tip at the rim, which is short of the 165 mm the end piece needs to leave the bore.
+* With the end piece upright in the neck, its top needs about 151 mm of free tube.
+
+So the end piece cannot leave the neck while the grip holds the dip length.
+The Operator must shorten the tube below the grip by about 60 mm first.
+Without help, that loses the dip length, which the Operator sets only when the bottle height changes.
+A dip end that is set too short leaves more drink in the bottle than the 8 ml that the fill level counts as not available.
+This ADR amends CM3D-019 in this point, and the rest of CM3D-019 stands.
+
+=== Decision Drivers
+
+* **Change and clean without tools:** the bottle comes out by hand on every bottle change and after every evening (QG-04, QS-23).
+* **The dip length comes back:** after a bottle change the end piece rests on the floor again, so the residual stays at about 8 ml (QG-02).
+* **No change to the parts:** the arm is ready to print, and the end piece stays in the range of CM3D-020, where it hangs straight.
+* **Solid base, no over-engineering:** the simplest step that works, checked on the first build.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-04[QG-04]: the bottle change and the cleaning still need no tool, but they get one more step.
+* xref:system::quality-requirements.adoc#QS-23[QS-23]: the bottle lifts out of the cup after the Operator pulls the tube up through the grip.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: a mark on the tube brings the dip length back, so the fill level stays right.
+
+== Decision
+
+To take the dip end out of the neck, the Operator pulls the tube up through the grip by about 60 mm, and afterwards pushes it back until the mark is at the entry of the guide again.
+The mark is set on the tube when the dip length is set, where the tube enters the guide at the back of the cap, as a marker line or a food-grade silicone ring.
+
+== Alternatives Considered
+
+=== A shorter end piece
+
+An end piece of about 100 mm leaves about 156 mm of free silicone, which is enough by the same arithmetic.
+
+Rejected: it is below the 150 mm of CM3D-020 and the 15 cm of the spec, so the silicone tube hangs over a longer length and the dip end does not find the floor as reliably.
+
+=== A grip that opens
+
+The grip opens like a clip, so the tube slides freely during a bottle change and is clamped again afterwards.
+
+Rejected: it changes the bottle arm before its first print and adds a flexure that must be tuned, while pulling the tube through the grip needs no change at all.
+
+=== Pull the tube through the grip without a mark
+
+The Operator pulls the tube through the grip and sets the dip length again on every bottle change.
+
+Rejected: setting the dip length needs the arm closed and a check that the end piece rests on the floor, which is too much work for every evening.
+
+== Consequences
+
+* **Good:** no printed part and no purchased part changes, and the arm can be printed as it is.
+* **Good:** the mark brings the dip length back without a measurement.
+* **Bad:** every bottle change and every cleaning slides about 60 mm of tube through the grip and back, which may wear the grip or the tube over time.
+* **Bad:** the Operator must hold the free tube over the head of the spine while pulling, or the tube slides in the stiffener instead of through the grip.
+* **Bad:** a mark that wears off or a ring that slides loses the dip length, and a dip end that is set too short leaves more than 8 ml in the bottle.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-04[QG-04]: Neutral, because the bottle change and the cleaning still need no tool, with one more step by hand.
+* xref:system::quality-requirements.adoc#QS-23[QS-23]: Worse than CM3D-019 rated it, because the bottle lifts out only after the tube is pulled through the grip.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Neutral, because the mark keeps the dip length and with it the residual of about 8 ml.

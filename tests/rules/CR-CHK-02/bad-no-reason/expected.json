@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "arc42:ignore CR-SET-01 has no effect: it gives no reason"
+  }
+]

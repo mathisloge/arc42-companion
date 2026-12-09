@@ -1,0 +1,10 @@
+= Abfallkalender
+
+Architekturdokumentation nach arc42.
+
+* link:01-einfuehrung-und-ziele.adoc[1. Einführung und Ziele]
+* link:02-randbedingungen.adoc[2. Randbedingungen]
+* link:03-kontextabgrenzung.adoc[3. Kontextabgrenzung]
+* link:05-bausteinsicht.adoc[5. Bausteinsicht]
+* link:09-architekturentscheidungen.adoc[9. Architekturentscheidungen]
+* link:12-glossar.adoc[12. Glossar]

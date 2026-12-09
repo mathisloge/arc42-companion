@@ -1,0 +1,33 @@
+[[section-technical-risks]]
+== Risks and Technical Debts
+
+[#qg-01.arc42-entry.arc42-goal]
+=== QG-01 Human safety
+
+[horizontal.arc42-fields]
+Q42:: [.arc42-tag]#`#safe`#, [.arc42-tag]#`#reliable`#
+
+[horizontal#con-01.arc42-entry.arc42-constraint.arc42-fields]
+.CON-01 Runs on a Raspberry Pi 4
+Background:: The Pods' mechanics are built around its GPIO layout.
+
+[.arc42-table.arc42-goal,cols="1,2",options="header"]
+|===
+| A | B
+| 1 | 2
+|===
+
+[.arc42-table.arc42-tradeoff]
+[.arc42-table.arc42-subsystem-goal]
+[.arc42-table.arc42-stakeholder]
+[.arc42-table.arc42-system-stakeholder]
+[.arc42-table.arc42-constraint]
+[.arc42-table.arc42-partner]
+[.arc42-table.arc42-interface]
+[.arc42-table.arc42-node]
+[.arc42-table.arc42-fitness-function]
+[.arc42-table.arc42-term]
+[.arc42-table.arc42-q42-tag]
+|===
+| A
+|===

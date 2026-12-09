@@ -1,0 +1,42 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "template echo, only the words of the heading \"Introduction and Goals\": \"Introduction and goals.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-setup",
+    "file": "01-introduction-and-goals.md",
+    "line": 10,
+    "message": "template echo, copied from the help text of 1.4: \"The Diagram guide names the style file and gives a legend entry for every class.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 4,
+    "message": "template echo, only the words of the heading \"Context and Scope\": \"Context and scope.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 6,
+    "message": "template echo, copied from the help text of 3: \"Context and scope delimits your system from all its communication partners.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 11,
+    "message": "template echo, only the words of the heading \"Context and Scope\": \"The context of the scope.\""
+  }
+]

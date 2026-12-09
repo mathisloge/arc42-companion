@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "01-introduction-and-goals.md",
+    "line": 21,
+    "message": "legend entry \"database\" names no class of diagram-style.d2"
+  }
+]

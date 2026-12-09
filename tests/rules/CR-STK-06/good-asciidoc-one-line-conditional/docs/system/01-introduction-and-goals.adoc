@@ -1,0 +1,17 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+ifndef::arc42help[Read as written, whatever the build sets.]
+
+[[section-stakeholders]]
+=== Stakeholders
+Major stakeholders: xref:#sh-operator[`operator`], xref:#sh-guest[`guest`]
+
+[cols="1,2,3,3", options="header"]
+|===
+| ID | Role | Concerns | Expectations
+| [[sh-operator]]`operator` | Operator: runs the machine at an event, without a technical background | Refilling, swapping a bottle, changing a tube and calibrating can be done alone in a few minutes, and are never dangerous | Step-by-step service procedures per Pod type, with the safe-state precondition at the top
+| [[sh-guest]]`guest` | Guest: orders and drinks at an event | A drink arrives within a minute and tastes as ordered | A one-page overview of what the Station may serve
+|===

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.adoc",
+    "line": 6,
+    "message": "meta-sentence describes the document, not the system: \"This chapter describes the building blocks of the shop.\""
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 68,
+    "message": "QG id `QG-03` is already used by the ranked goal `QG-03` at 01-introduction-and-goals.adoc:16"
+  }
+]

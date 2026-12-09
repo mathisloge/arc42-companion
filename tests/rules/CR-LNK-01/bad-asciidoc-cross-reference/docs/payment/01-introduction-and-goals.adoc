@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment serves <<../system/01-introduction-and-goals.adoc#qg-09,QG-01>> and <<../system/01-introduction-and-goals#qg-08,QG-02>>.

@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 12,
+    "message": "the sentence only restates the edge Ordering -> Payment \"requests payment\", which the diagram already says: \"Ordering requests payment from Payment.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 13,
+    "message": "the sentence only restates the edge Ordering -> Product catalogue \"reads prices\", which the diagram already says: \"It reads the prices from the product catalogue.\""
+  }
+]

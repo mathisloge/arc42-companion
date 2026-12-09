@@ -1,0 +1,24 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-04]]
+=== ADR-04 Store recipes in SQLite
+
+[horizontal]
+Status:: superseded
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.
+
+[[adr-09]]
+=== ADR-09 Store recipes in a document database
+
+[horizontal]
+Status:: accepted
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.

@@ -1,0 +1,75 @@
+= CM3D-020: The tube wraps over the hinge in the mid plane and slides in the spine
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: Partly superseded by xref:026-bottle-spine-without-stiffener.adoc[CM3D-026]: the tube slides in a printed channel of the spine, not in a stiffener.
+The rest of this decision stands.
+
+NOTE: Partly superseded by xref:025-bottle-fixed-base.adoc[CM3D-025]: the tube crossing the weighed boundary and the slack loop under the seat.
+The rest of this decision stands.
+
+== Context
+
+The silicone tube of the pump runs from the bottle floor through the cap of the bottle arm, past the hinge and down the bottle spine to the Pod (xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019]).
+The arm swings by 105° between closed and its rest, and the tube must follow it without a kink, with a bend radius of at least 25 mm.
+The bottle spec led the tube through a hollow hinge axis, a stainless tube 10 × 1, so that the swing twists the tube instead of bending it.
+Built that way, the tube leaves the axle along the hinge axis and must turn about 135° and climb about 36 mm to reach the cap.
+From the front it then shows as loops to the left and the right of the cap at neck height, and the join reaches about 115 mm from the hinge axis, past the seat.
+A route that stays in one plane and bends round the hinge with a radius of at least 25 mm changes its length by at least 46 mm over the swing.
+The tube crosses from the weighed parts to the Pod frame at the seat exit, where it can pull on the reading (xref:system::contracts.adoc#IF-05-R06[IF-05-R06]).
+
+=== Decision Drivers
+
+* **A quiet front:** the Guest sees the lit bottle, and no tube may stick out beside the cap (QG-05).
+* **A repeatable reading:** the tube must lie the same way each time the scale reads (QG-02, QS-34).
+* **No kink:** every bend keeps a radius of at least 25 mm at every arm angle (QG-03).
+* **Few parts:** no extra joint in the tube between the bottle floor and the pump.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the tube hides behind the spine, so the bottle set looks calm from the front.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: the closed arm draws the tube taut, so it lies the same way at every reading.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: the scale reads with the arm closed, where the tube state repeats.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: the tube must slide in the spine on every opening and closing, which the first build checks.
+
+== Decision
+
+The tube stays in the mid plane of the spine: it leaves the guide of the cap toward the back, wraps over the hinge axis in a bend of at least 25 mm behind the head of the spine, enters the spine through a slot in its back wall and runs down inside the aluminium stiffener.
+It is clamped only in the grip of the cap, and it slides in the stiffener: opening the arm pushes about 75 mm of tube down through the spine into a slack loop under the seat, and closing draws it back taut.
+
+== Alternatives Considered
+
+=== Through the hollow hinge axis
+
+The spec's route: the swing twists the tube in the bore of the axle.
+
+Rejected: from the front the tube showed as loops beside the cap, and the join from the axle to the cap reached past the seat into the room of the neighbours.
+
+=== A fixed tube with a stored loop
+
+The tube is clamped in the cap and in the spine, and a loop of at least 157 mm behind or above the spine takes the change in length.
+
+Rejected: the loop is seen at one of its ends, and it needs room above the spine.
+
+== Consequences
+
+* **Good:** from the front the tube is hidden behind the spine, and nothing sticks out to the side.
+* **Good:** the hinge pin carries no tube, and the tube needs about 684 mm from the bottle floor to the seat exit instead of about 825 mm.
+* **Good:** the closed state is taut and repeatable, and the scale reads only in it.
+* **Bad:** the tube must slide, and two points are checks on the first build: whether the pushed tube slides down the spine or bulges behind it, and whether the arm still closes by its own weight while it draws the tube back, with a budget of about 0.27 N of tube friction.
+If the cap stalls, the Operator presses it down.
+* **Bad:** the Pod must leave room for the slack loop and its travel under the seat, and for the free tube behind the head of the spine.
+* **Bad:** the tube runs down behind the spine, so the back of the spine has no landing face for a frame stop (xref:021-bottle-pushes-are-pod-constraints.adoc[CM3D-021]).
+* **Bad:** while the arm opens, the dip end rides over the back of the rim by about 1 mm between about 5° and 35°, silicone on glass.
+* **Bad:** with the arm open the dip end hangs straight only over about 177 mm, so the end piece is 150 to 175 mm long, not 15 to 20 cm as in the spec.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: Better, because no tube shows beside the cap.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Better, because the reading is taken in the taut, repeatable state.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: Neutral until the first build shows that the tube slides back the same way each time.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: Worse, because a tube that does not slide can stop the arm from closing.

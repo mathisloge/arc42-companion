@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-setup",
+    "file": "01-introduction-and-goals.md",
+    "line": 2,
+    "message": "chapters absent: 11"
+  }
+]

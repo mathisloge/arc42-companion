@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 7,
+    "message": "chapter 1.3 is not in plugin form; its Sharpen mode converts it"
+  }
+]

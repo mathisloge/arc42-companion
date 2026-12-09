@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 2,
+    "message": "ranked goal QG-03 is served by no Approach"
+  }
+]

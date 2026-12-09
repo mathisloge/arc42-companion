@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "payment/01-introduction-and-goals.md#section-nothing: page 01-introduction-and-goals.md has no anchor section-nothing in docs/shop/payment"
+  }
+]

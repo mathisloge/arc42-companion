@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.adoc",
+    "line": 34,
+    "message": "CON id `CON-2` of a lifted constraint is already used by `CON-02` at 02-architecture-constraints.adoc:23"
+  }
+]

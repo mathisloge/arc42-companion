@@ -1,0 +1,11 @@
+= Station
+:sectids:
+
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+See <<_more>>.
+
+=== More
+
+The goals follow.

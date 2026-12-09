@@ -1,0 +1,19 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+// arc42:d2 begin id=context-shop src=d7aaf305295f
+ifdef::env-github[]
+image::diagrams/context-shop.svg[Context of the shop]
+endif::[]
+ifndef::env-github[]
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: external }
+shop -> payment-provider: "card or invoice payment" { class: key }
+----
+endif::[]
+// arc42:d2 end

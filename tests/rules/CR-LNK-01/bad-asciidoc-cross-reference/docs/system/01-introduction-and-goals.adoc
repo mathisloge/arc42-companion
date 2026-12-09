@@ -1,0 +1,5 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+[[qg-01]]
+QG-01 Operational safety.

@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment serves xref:../system/01-introduction-and-goals.adoc#qg-01[QG-01].

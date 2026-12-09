@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42-entries.css",
+    "line": 2,
+    "message": "the copy differs from the system's arc42-entries.css at its line 2"
+  }
+]

@@ -1,0 +1,31 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-01]]
+==== QG-01 Human safety
+
+[[qs-01]]
+===== QS-01 Every Pod acknowledges an `EmergencyStop` within 100 ms
+
+[horizontal]
+Goal:: xref:quality-goals.adoc#qg-01[QG-01]
+State:: proposed
+
+[[qs-03]]
+===== QS-03 A Pod ends its pour within 1 s after its link to the Station breaks
+
+[horizontal]
+Goal:: xref:quality-goals.adoc#qg-01[QG-01]
+State:: proposed
+
+[[fitness-functions-qg-01]]
+===== Fitness functions
+
+[cols="2,1,2,3", options="header"]
+|===
+| Fitness function | Scenarios | Runs | Failure path
+| HIL stop test on the test rig, link capture | QS-01 | Every release candidate |
+|===

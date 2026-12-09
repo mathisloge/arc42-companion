@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "05-building-block-view.md",
+    "line": 5,
+    "message": "up-link https://github.com/example/shop-system/blob/main/docs/system/05-building-block-view.md#bb-payments does not resolve to a level-1 entry in the System documentation's chapter 5: page 05-building-block-view.md has no anchor bb-payments in https://github.com/example/shop-system"
+  }
+]

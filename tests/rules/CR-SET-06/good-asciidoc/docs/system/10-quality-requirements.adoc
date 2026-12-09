@@ -1,0 +1,9 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[qs-03]]
+=== QS-03 A Pod ends its pour within 1 s after its link breaks
+
+[horizontal]
+Goal:: xref:quality-goals.adoc#qg-01[QG-01]
+State:: proposed

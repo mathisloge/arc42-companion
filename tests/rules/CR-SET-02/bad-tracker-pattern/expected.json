@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 29,
+    "message": "trackers.SHOP-: Invalid string: must match pattern /\\{id\\}/u"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "adr/0001-use-postgresql.md",
+    "line": 5,
+    "message": "ADR page adr/0001-use-postgresql.md is not in plugin form: its title carries no ADR id; its Sharpen mode converts it"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "adr/0002-cache-prices-for-one-minute.md",
+    "line": 5,
+    "message": "ADR page adr/0002-cache-prices-for-one-minute.md is not in plugin form: its fields are not field rows under its title; its Sharpen mode converts it"
+  }
+]

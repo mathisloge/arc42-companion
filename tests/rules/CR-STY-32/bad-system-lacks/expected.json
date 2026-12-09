@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42-entries.js",
+    "line": 1,
+    "message": "the System documentation holds no arc42-entries.js to copy"
+  }
+]

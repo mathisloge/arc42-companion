@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 4,
+    "message": "Anchor `_quality_goals` does not exist."
+  }
+]

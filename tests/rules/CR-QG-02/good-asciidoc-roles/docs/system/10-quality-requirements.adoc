@@ -1,0 +1,34 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-01]]
+==== QG-01 Human safety
+
+[[scenarios-qg-02]]
+==== QG-02 Reliability
+
+[[scenarios-qg-04]]
+==== QG-04 Usability
+
+[[scenarios-qg-07]]
+==== QG-07 Serviceability
+
+[[scenarios-qg-06]]
+==== [[qg-06]]QG-06 Maintainability (further goal)
+
+[horizontal.arc42-fields]
+Statement:: A developer verifies a change to the Station without the assembled machine.
+Serves:: <<sh-operator,Operator>>
+Q42:: [.arc42-tag]#`#maintainable`#
+
+[[qs-01]]
+===== QS-01 Every pump is at rest within 200 ms
+
+[horizontal.arc42-fields]
+Goal:: xref:introduction-and-goals.adoc#qg-01[QG-01]
+Q42:: [.arc42-tag]#`#safe`#
+Kind:: failure
+State:: proposed

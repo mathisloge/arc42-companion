@@ -1,0 +1,7 @@
+dist/
+.claude/worktrees/
+node_modules/
+build/
+.tmp-*/
+# What Claude Code lays beside the review-pane mod when it loads it from this folder.
+.claude-plugin/types/

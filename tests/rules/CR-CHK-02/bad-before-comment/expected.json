@@ -1,0 +1,8 @@
+[
+  {
+    "unit": "docs/system",
+    "file": "03-context-and-scope.md",
+    "line": 6,
+    "message": "arc42:ignore CR-STY-04 has no effect: it matches no finding of its rule in its section"
+  }
+]

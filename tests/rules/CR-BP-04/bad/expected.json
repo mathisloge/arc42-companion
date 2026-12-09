@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 9,
+    "message": "arc42:not-applicable is not followed by its visible line \"Not applicable: <reason>\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 5,
+    "message": "the reason \"not relevant for this system.\" holds no anchor: link a page, name an id (CON-02, ADR-03) or a chapter 12 term"
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 4,
+    "message": "arc42:not-applicable is not followed by its visible line \"Not applicable: <reason>\""
+  }
+]

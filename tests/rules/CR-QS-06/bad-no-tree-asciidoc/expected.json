@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 7,
+    "message": "10.1 Quality Requirements Overview holds no quality tree; write it with `arc42-companion tree docs/system --write`"
+  }
+]

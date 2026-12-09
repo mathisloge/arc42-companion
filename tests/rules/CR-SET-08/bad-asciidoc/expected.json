@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 9,
+    "message": "English text \"Environment\" of Label scenario.environment; labels: has no entry for it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.adoc",
+    "line": 6,
+    "message": "English text \"Term\" of Label glossary.term; labels: has no entry for it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.adoc",
+    "line": 6,
+    "message": "English text \"Definition\" of Label glossary.definition; labels: has no entry for it"
+  }
+]

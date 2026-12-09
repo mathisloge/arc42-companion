@@ -1,0 +1,59 @@
+= Servicing the pump
+
+Both jobs need a 2.5 mm hex driver with a straight shaft of at least 100 mm.
+In the pictures grey parts stay in place and orange parts are handled in the step.
+
+== Replace the tube
+
+. Stop the pump and drain the line.
+Loosen both bed screws through the top wall by about 24 turns.
+They stay in their nuts.
++
+image::pump/svc-01-loosen-bed.png[]
+
+. Remove the three lid screws and pull the lid straight off.
++
+image::pump/svc-02-lid-off.png[]
+
+. Lift the bed with a finger, pull the pump piece off the barbs and out toward the front.
+Push the new piece onto both barbs, 9 mm deep, so about 3 mm of the spigot stay free before the collar, and lay it under the front lip of the bed.
++
+image::pump/svc-03-tube.png[]
+
+. Turn the rotor until a notch of the cap points to the mark in the top wall.
++
+image::pump/svc-04-mark.png[]
+
+. Put the lid on straight and tighten its three screws.
++
+image::pump/asm-11-lid.png[]
+
+. Tighten both bed screws, in turns, until the bed sits on the shoulders.
++
+image::pump/asm-12-tighten-bed.png[]
++
+WARNING: Tighten the bed last, with the lid already on, and never run the pump without the lid.
+
+== Change the occlusion gap
+
+The gap between roller and bed is set by the tube bed.
+Its label shows the gap (`OCC x.x`) and the tube type.
+The occlusion is (2t − g) / 2t with the tube wall t = 1.0 mm, so 1.5 mm squeezes 25 % of the double wall and 1.8 mm only 10 % (xref:adr:011-pump-occlusion.adoc[]).
+A smaller gap squeezes the tube harder and raises pressure and wear.
+A larger gap lowers both.
+
+. Open the pump and take the pump piece out, as in steps 1 to 3 above.
+
+. Unscrew both bed screws completely, pull them out through the top wall and take the bed out toward the front.
++
+image::pump/gap-01-bed-out.png[]
+
+. Check that both nuts are still in the shoulders.
+Put the other bed in, start its screws with a few turns and continue with step 3 above.
+
+The beds for 1.5, 1.6, 1.7 and 1.8 mm are exported by `uv run cm3d export pump_bed`.
+The gap range is `PumpParams.gap_min` to `gap_max`.
+
+== Check on the first prototype
+
+The points to check on the first prototype are in xref:risks-and-technical-debt.adoc#pump-first-prototype[11 Risks and Technical Debt].

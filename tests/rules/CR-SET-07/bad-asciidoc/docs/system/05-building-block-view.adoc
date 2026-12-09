@@ -1,0 +1,10 @@
+[[section-building-block-view]]
+== Building Block View
+
+// arc42:not-yet-written
+ifdef::arc42help[]
+[role="arc42help"]
+****
+The building block view shows the static decomposition of the system.
+****
+endif::arc42help[]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "\"tooltip\" makes a diagram interactive; a diagram is one static board"
+  }
+]

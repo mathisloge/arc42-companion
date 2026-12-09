@@ -1,0 +1,74 @@
+= Printing: common fit coupon
+
+Print this first: the common fit coupon, once per printer and filament, before any other part.
+It carries the printed fits that all modules share.
+Their values live in `cm3d.common.fits` (`src/cm3d/common/fits.py`) and nowhere else.
+A module with fits of its own has its own coupon too: the pump (xref:pump-printing.adoc[]) and the bottle set (xref:bottle-printing.adoc[]).
+
+image::common/fit-coupon.png[Common fit coupon]
+
+== Print
+
+`uv run cm3d export common_fit_coupon` writes `build/stl/common_fit_coupon.stl` and `build/3mf/common_fit_coupon.3mf` and checks the mesh.
+Print it flat as exported, in PETG, with a layer height of 0.20 mm, no supports and no brim.
+Use the filament of the parts with fits, the `inside` colour role of the colour scheme (see xref:purchasing.adoc[]).
+Use the perimeters and infill of the parts that use the fits (4 perimeters, 30 % infill), so the fits transfer.
+
+Every feature lies the way it prints in a real part:
+
+* the 608 pocket opens to the bed, with a mouth chamfer and a 45 degree cone roof that ends in a hole in the top face
+* the side slit for an M3 nut opens to the front face, with a vertical M3 clearance hole through it
+* the upright slot for an M3 nut opens to the top face, with a horizontal M3 clearance hole (teardrop) from the front face
+* the M3 grip hole is a horizontal teardrop in the front face.
+
+Both nut slots have two nibs in the channel, just in front of the seated nut.
+The nut snaps past them, and they start `FIT_M3_NUT_NIB_GAP` in front of the nut's sloped flank, so the nut stays on its screw axis.
+The clearance holes are not fits: `M3_CLEARANCE_D` (3.4 mm) is a standard value in `cm3d.common.vitamins`.
+
+== Check the fits
+
+Try every feature with the real part.
+If a fit is wrong, change the value in `cm3d.common.fits`, export again and print the coupon again.
+
+[cols="2,3,3,3"]
+|===
+|Fit in `cm3d.common.fits` |Try with |Good fit |If not
+
+|`FIT_608_POCKET_D`
+|608-2Z, pressed into the pocket from the underside
+|goes in with firm thumb pressure up to the roof, sits straight and does not fall out
+|too loose: lower it; does not go in: raise it
+
+|`FIT_M3_NUT_AF`
+|M3 nut in the side slit and in the upright slot
+|slides in across the flats without force and cannot turn
+|turns: lower it; jams: raise it
+
+|`FIT_M3_NUT_T`
+|M3 nut in the upright slot
+|slides in without tilting and has no play you can feel along the screw axis
+|play: lower it; jams: raise it
+
+|`FIT_M3_NUT_NIB`
+|M3 nut, pushed past the nibs of both slots
+|snaps past them with a firm push and does not fall out when the coupon is shaken upside down
+|falls out: raise it; does not pass: lower it
+
+|`FIT_M3_NUT_NIB_GAP`
+|M3 × 8 screw, from the top face into the side slit and from the front face into the upright slot
+|the nut snaps fully in behind the nibs, and the screw finds its thread without pushing the nut aside
+|nut does not snap in fully: raise it; screw misses the nut: lower it
+
+|`FIT_M3_GRIP_D`
+|M3 × 8 screw in the grip hole
+|cuts its own thread and turns stiffly all the way in
+|turns freely: lower it; cracks the coupon or will not turn: raise it
+|===
+
+The side slit lies flat, so its height is rounded up to the 0.20 mm layer grid (2.8 mm for `FIT_M3_NUT_T` = 2.7 mm).
+Judge `FIT_M3_NUT_T` on the upright slot, where the thickness lies in the layer plane.
+
+== Grams after slicing
+
+The purchasing page counts the filament for the coupon from its grams.
+Enter them in `src/cm3d/common/prints.py` the same way as for the pump parts (see xref:pump-printing.adoc[]).

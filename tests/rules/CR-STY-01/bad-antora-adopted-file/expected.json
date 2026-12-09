@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "modules/ROOT/partials/quality-tree.d2",
+    "line": 3,
+    "message": "class \"highlight\" is not defined in the style file modules/ROOT/partials/diagram-style.d2"
+  }
+]

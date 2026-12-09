@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 9,
+    "message": "class \"highlight\" is not defined in the style file diagram-style.d2"
+  }
+]

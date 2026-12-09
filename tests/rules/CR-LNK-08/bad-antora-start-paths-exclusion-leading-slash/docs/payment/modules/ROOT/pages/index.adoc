@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment sits next to xref:station::index.adoc[Station].

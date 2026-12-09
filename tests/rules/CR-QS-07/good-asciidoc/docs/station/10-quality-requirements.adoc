@@ -1,0 +1,15 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-01]]
+==== link:https://github.com/example/cocktail-maker/blob/main/docs/system/10-quality-requirements.adoc#scenarios-qg-01[QG-01 Human safety]
+
+[[qs-01]]
+===== QS-01 Every pump is at rest within 200 ms of an `EmergencyStop`
+
+[horizontal]
+Goal:: link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#qg-01[QG-01]
+State:: proposed

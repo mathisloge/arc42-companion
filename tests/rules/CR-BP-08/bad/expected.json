@@ -1,0 +1,23 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 8,
+    "message": "a list of 9 code identifiers or paths with no other word: a listing the code can regenerate"
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 22,
+    "message": "a table of 8 code identifiers or paths with no other word: a listing the code can regenerate"
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 33,
+    "message": "a list of 8 code identifiers or paths with no other word: a listing the code can regenerate"
+  }
+]

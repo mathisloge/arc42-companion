@@ -1,0 +1,19 @@
+[[section-deployment-view]]
+== Deployment View
+
+The shop reads its limits from one file on the host.
+
+[source,json]
+----
+{
+  "orders": {
+    "maxItems": 50,
+    "maxTotal": 5000
+  },
+  "payment": {
+    "provider": "hosted-page",
+    "timeoutSeconds": 30,
+    "retries": 2
+  }
+}
+----

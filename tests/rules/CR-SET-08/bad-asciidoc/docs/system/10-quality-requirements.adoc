@@ -1,0 +1,9 @@
+[[section-quality-scenarios]]
+== Qualitätsanforderungen
+
+[[qs-01]]
+=== QS-01 Jeder Pod steht innerhalb von 200 ms still
+
+[horizontal]
+Ziel:: xref:quality-goals.adoc#qg-01[QG-01]
+Environment:: Normalbetrieb, echte Hardware

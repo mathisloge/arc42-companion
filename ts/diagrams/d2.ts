@@ -1,0 +1,151 @@
+/**
+ * D2.js: the embedded D2 that validates and formats every diagram (ADR 0015). It runs in
+ * a worker thread, so a `D2` must be disposed of when its user is done.
+ */
+import { D2 as D2js } from "@terrastruct/d2";
+
+/**
+ * The D2 version the plugin targets (ADR 0008): the one the pinned D2.js embeds. It moves
+ * together with the `@terrastruct/d2` pin, and `loadD2` fails when the two disagree.
+ */
+export const TARGET_D2_VERSION = "0.10.1";
+
+/** One error D2 reports, at a line of the source it was given. */
+export interface D2Problem {
+  readonly line: number | null;
+  readonly message: string;
+}
+
+/** The outcome of formatting: the formatted source, or why D2 cannot read it. */
+export type D2Formatted =
+  | { readonly formatted: string; readonly problems?: undefined }
+  | { readonly formatted?: undefined; readonly problems: readonly D2Problem[] };
+
+/**
+ * A shape of a compiled diagram: its full key (`shop.payment`), its whole label (the key's
+ * last part when it has none of its own), its classes and its part in a sequence diagram.
+ */
+export interface D2Shape {
+  readonly key: string;
+  readonly label: string;
+  readonly classes: readonly string[];
+  /** `actor`, `span`, `note`, `group`, … inside a sequence diagram; null outside one. */
+  readonly role: string | null;
+}
+
+/**
+ * An edge of a compiled diagram. A `back` edge (`a <- b`) is turned around, so `from` is
+ * where its arrow starts.
+ */
+export interface D2Edge {
+  /** D2's id of the edge (`shop.(web -> payment)[0]`), by which the source can refer to it. */
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+  readonly kind: "directed" | "undirected" | "two-way";
+  readonly label: string;
+  readonly classes: readonly string[];
+}
+
+/**
+ * The root board of a compiled diagram, in source order. A sequence diagram's lifelines are
+ * drawn by D2, not written, and are no edges here.
+ */
+export interface D2Graph {
+  readonly shapes: readonly D2Shape[];
+  readonly edges: readonly D2Edge[];
+  /** The layout engine its `d2-config` sets; null: D2's default. */
+  readonly layoutEngine: string | null;
+}
+
+/** A loaded D2.js. */
+export interface D2 {
+  /** D2's version, without a leading `v`. */
+  readonly version: string;
+  /** The errors D2 reports for the source; none when it is valid. Warnings are not errors. */
+  validate(source: string): Promise<D2Problem[]>;
+  /** `d2 fmt` on one source. */
+  format(source: string): Promise<D2Formatted>;
+  /**
+   * The SVG of valid source. Its `d2-config` (layout engine, `theme`, `dark-theme`) decides the
+   * rendering: with a dark theme the SVG follows the reader's colour scheme.
+   */
+  render(source: string): Promise<string>;
+  /** The compiled graph of valid source; rejects when D2 cannot compile it. */
+  graph(source: string): Promise<D2Graph>;
+  /** Stop D2's worker. */
+  dispose(): Promise<void>;
+}
+
+/** How a D2 is loaded: the real D2.js, or a stand-in in tests. */
+export type D2Loader = () => Promise<D2>;
+
+/** `<file>:<line>:<column>: <message>`, how D2.js words a format error. */
+const FORMAT_ERROR = /^(?:.*?:)?(\d+):\d+: (.*)$/u;
+
+function problemsOf(error: unknown): D2Problem[] {
+  const text = error instanceof Error ? error.message : String(error);
+  const found = text.split("\n").flatMap((line) => {
+    const match = FORMAT_ERROR.exec(line.replace(/^err: /u, ""));
+    return match === null ? [] : [{ line: Number(match[1]), message: match[2] ?? "" }];
+  });
+  return found.length > 0 ? found : [{ line: null, message: text.trim() || "D2 failed" }];
+}
+
+/** Load D2.js; rejects when it cannot load. */
+export const loadD2: D2Loader = async () => {
+  const engine = new D2js();
+  let version: string;
+  try {
+    version = (await engine.version()).replace(/^v/u, "");
+  } catch (error) {
+    await engine.dispose();
+    throw error;
+  }
+  if (version !== TARGET_D2_VERSION) {
+    await engine.dispose();
+    throw new Error(
+      `D2.js embeds D2 ${version}, the target is ${TARGET_D2_VERSION}: move TARGET_D2_VERSION with the pin`,
+    );
+  }
+  return {
+    version,
+    async validate(source) {
+      const report = await engine.validate(source);
+      const errors = report.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
+      if (errors.length === 0 && !report.valid) return [{ line: null, message: "D2 failed" }];
+      return errors.map(({ line, message }) => ({ line: line ?? null, message }));
+    },
+    async format(source) {
+      try {
+        return { formatted: await engine.format(source) };
+      } catch (error) {
+        return { problems: problemsOf(error) };
+      }
+    },
+    render: (source) => engine.renderSVG(source),
+    async graph(source) {
+      const { diagram } = await engine.compile(source);
+      return {
+        shapes: diagram.shapes.map((shape) => ({
+          key: shape.id,
+          label: "label" in shape ? shape.label : shape.id,
+          classes: shape.classes ?? [],
+          role: shape.sequenceRole ?? null,
+        })),
+        edges: diagram.connections
+          .filter(({ sequenceRole }) => sequenceRole !== "lifeline")
+          .map(({ id, src, dst, srcArrow, dstArrow, label, classes = [] }): D2Edge => {
+            const back = srcArrow !== "none";
+            const forward = dstArrow !== "none";
+            if (back && forward) return { id, from: src, to: dst, kind: "two-way", label, classes };
+            if (back) return { id, from: dst, to: src, kind: "directed", label, classes };
+            const kind = forward ? "directed" : "undirected";
+            return { id, from: src, to: dst, kind, label, classes };
+          }),
+        layoutEngine: diagram.config?.layoutEngine ?? null,
+      };
+    },
+    dispose: () => engine.dispose(),
+  };
+};

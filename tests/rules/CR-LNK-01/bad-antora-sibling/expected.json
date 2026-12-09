@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "modules/ROOT/pages/index.adoc",
+    "line": 4,
+    "message": "system::quality-goals.adoc#qg-09: page quality-goals.adoc has no anchor qg-09 in component system"
+  }
+]

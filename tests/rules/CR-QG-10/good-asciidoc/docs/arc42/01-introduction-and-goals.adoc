@@ -1,0 +1,21 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[section-quality-goals]]
+=== Quality Goals
+
+[cols="1,2,4,3", options="header"]
+|===
+| Rank | Goal | Statement | Headline measure
+| 1 | <<qg-01,QG-01 Human safety>> | No Guest or Operator is harmed by a mechanism, an electrical fault or a software bug. | Time until every pump is at rest after a fault, worst of 50: ≤ 300 ms
+|===
+
+[[qg-01]]
+==== QG-01 Human safety
+
+[horizontal]
+Rank:: 1
+Statement:: No Guest or Operator is harmed by a mechanism, an electrical fault or a software bug.
+Floor:: ≤ 500 ms

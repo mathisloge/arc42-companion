@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "03-context-and-scope.adoc",
+    "line": 6,
+    "message": "PlantUML diagram, not D2"
+  }
+]

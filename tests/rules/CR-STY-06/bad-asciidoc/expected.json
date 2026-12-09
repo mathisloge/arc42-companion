@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 6,
+    "message": "Diagram bridge context-shop is stale: it records src=d7aaf305295f, its source and style hash to 646593bd128b"
+  }
+]

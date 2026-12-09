@@ -1,0 +1,53 @@
+= CM3D-004: Closed pump housing with bearing lid and radially seated tube bed
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-10
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: The front support bearing is confirmed by xref:012-pump-rotor-support-bearings.adoc[CM3D-012] with new load figures.
+
+== Context
+
+A review of the first pump design found four weaknesses with one cause: everything was stacked from the front and removed toward the front.
+
+* The front support of the rotor hung on a tower, a bar and a cantilevered bolt, and was roughly 8 times softer than the motor shaft.
+* Four free-standing columns of Ø10 × 65 mm carried the guard.
+* A tube change needed 8 screws and about 205 turns, and the jack screw tips stood 18 mm out of the back.
+* The tube bed was pushed on axially over the tube and could push it backward.
+
+Nothing had been printed, and the pod was not designed yet.
+The decision of xref:002-pump-fixed-occlusion-bed.adoc[] for a fixed bed without adjustment stays.
+
+== Decision
+
+* The housing is a *closed pot*: back wall and a perimeter wall on all four sides up to one flat rim.
+* A flat *lid* on the rim is the guard and carries the front rotor support: a printed stub with crush ribs in the bore of the 608Z of the rotor cap.
+The lid goes on straight and centres itself on the bearing when its screws are tightened.
+* The *tube bed seats radially*: it rests on two shoulders of the housing and is pulled down by two screws from the top.
+The gap results from the geometry alone.
+* The bed is tightened last, with the lid on, so the support carries its share of the full roller force.
+* The pump defines the interface for the pod: service access from the front and from the top, -Y down.
+
+== Alternatives considered
+
+* *B) Bed stays axial:* Everything is served from the front.
+Rejected because the long jack screws and the risk of pushing the tube backward remain.
+* *C) No front support (cantilevered rotor):* Fewest parts.
+Rejected because the roller force is estimated at 20 to 45 N, the motor data sheet allows 28 N at 20 mm, and with the lid the support costs only one bearing.
+* *Separate guard and support bracket (first design):* Rejected for the weaknesses listed above.
+
+== Consequences
+
+* **Good:** Stiff, short load path for the front support.
+No slender features.
+Every part prints without supports.
+* **Good:** The tube stays centred, because the bed presses it straight onto the roller and holds it between two lips.
+* **Good:** A tube change needs 5 screws and about 80 turns.
+Five printed parts instead of six.
+* **Good:** The pump can be mounted and connected while closed.
+No screw tips behind the back wall.
+* **Bad:** The pod must leave room above each pump for a straight hex driver.
+* **Bad:** The bed is tightened without seeing the tube.
+* **Bad:** The printed stub and the handling of the bed lift have to be confirmed on a prototype.

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 20,
+    "message": "no pairwise row with a Winner and a Guarantee for QG-01 / QG-03"
+  }
+]

@@ -1,0 +1,16 @@
+[[section-technical-risks]]
+== Risks and Technical Debts
+
+[#risk-01.arc42-entry.arc42-risk]
+=== RISK-01 A slow provider holds checkout threads
+
+[horizontal.arc42-fields]
+Kind:: [.arc42-kind.kind-risk]#risk#
+Priority:: [.arc42-priority.priority-high]#high#
+Status:: [.arc42-status.status-accepted]#accepted#: the provider's SLA covers it
+
+Ordering calls the payment provider synchronously from the checkout request.
+
+*Consequence.* Checkout stops answering while the provider is slow.
+
+*Measure.* None beyond the SLA. Owner: product owner.

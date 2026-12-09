@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 4,
+    "message": "\"ISOBus\" is on the avoid list; replacement: ISOBUS"
+  }
+]

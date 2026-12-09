@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 11,
+    "message": "QS-01 is not well-formed: Kind \"incident\" is not usage, change or failure"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 28,
+    "message": "QS-02 is not well-formed: State \"done\" is not open: <what it waits on>, proposed, agreed or withdrawn"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 45,
+    "message": "QS-03 is not well-formed: Goal names 2 quality goals (QG-01, QG-02), not exactly one; no Q42 tag"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 62,
+    "message": "QS-04 is not well-formed: no Source; no Stimulus; no Environment; no Artifact; no Response; no Measure; no Goal; no Q42 tag"
+  }
+]

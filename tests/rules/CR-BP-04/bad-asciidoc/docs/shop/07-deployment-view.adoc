@@ -1,0 +1,5 @@
+[[section-deployment-view]]
+== Deployment View
+
+// arc42:not-applicable
+Not applicable: the shop is deployed by others.

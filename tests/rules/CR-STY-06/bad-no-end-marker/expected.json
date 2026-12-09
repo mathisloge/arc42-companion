@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 6,
+    "message": "Diagram bridge context-shop has no end marker: arc42:d2 end is missing"
+  }
+]

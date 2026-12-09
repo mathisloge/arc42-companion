@@ -1,0 +1,25 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-01]]
+==== QG-01 Human safety
+
+[[qs-03]]
+===== QS-03 A Pod ends its pour within 1 s after its link to the Station breaks
+
+[horizontal]
+Goal:: xref:quality-goals.adoc#qg-01[QG-01]
+Q42:: `#safe`, `#reliable`
+Kind:: failure
+Source:: The USB link to a Pod breaks (pulled cable)
+Stimulus:: The link breaks at the start, middle or end of a pour
+Environment:: Normal operation, real hardware, the pour planned longer than the pour limit
+Artifact:: Pod firmware (link watchdog)
+Response:: The Pod ends the pour on its own
+Measure:: Time from the last frame on the link to the last pump step; worst case over 20 breaks per phase
+Target:: ≤ 1 s
+State:: open: Floor waits on the pour limit (xref:contracts.adoc#if-01-r11[IF-01-R11])
+See:: xref:runtime-view.adoc#link-loss[Runtime: link loss]

@@ -1,0 +1,8 @@
+= 8 Cross-cutting Concepts
+
+[NOTE]
+====
+Not written yet.
+====
+
+This chapter holds the concepts that apply to all parts, such as the calibrated fits, the printing rules for PETG and the conventions of the model code.

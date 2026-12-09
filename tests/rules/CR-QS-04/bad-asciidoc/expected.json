@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 18,
+    "message": "ranked goal QG-02 has no scenario"
+  }
+]

@@ -1,0 +1,109 @@
+= CM3D-017: House style for visible printed parts
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Superseded
+:adr-date: 2026-11-19
+:adr-authors: {gh}mathisloge[@mathisloge]
+:adr-superseded-by: xref:023-house-style-reveal-and-warping.adoc[CM3D-023]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+The Pod shows its bottles, its bottle seats, the spine and the cap arms, and later its enclosure panels.
+These parts stand next to lit bottles, so light shows every edge, gap and seam on them.
+The Station UI (`gui/ui/theme/colors.slint` in `cocktail-maker`) already has a clear design language: dark warm surfaces, one amber accent, thin lines instead of heavy shapes, nearly square cards with a small corner radius of about 3 % of their width, full rounds only where the thing is round, narrow even gaps, and the drink as the light source.
+xref:014-materials-and-filaments.adoc[CM3D-014] maps the UI colours to filaments: Jet Black outside, Yellow Gold for the accent, Signal White for labels, PETG Clear for parts that the light passes.
+It says nothing about the shapes.
+Until now each part chose its own radii and edges: the bottle arm has a 0.8 mm edge, the shared bed chamfer is 0.5 mm, and the plan radii differ from part to part.
+
+The rules below come from a research round on radius systems, edge language, proportions, gaps and light.
+Some rest on sources, and some are a house decision.
+The sources are named by key in the table of the decision: E1 (an edge needs area to catch light, Will Gibbons, Blender manual), E4 (chamfer at the bed, PrintPal), R1 (concentric radii, Xcentric Mold, Cloud Four, Apple WWDC25), R4 to R6 (radius scales with size, a small radius family, Renard series), R7 (fixed, capsule and concentric shapes, Apple WWDC25), G1 to G3 (uniform planned gaps, Car Design News, Fine Homebuilding), L1 (colour only with a function, Dieter Rams Foundation), P1 (no golden ratio, Markowsky, Stieger and Swami), P2 and P3 (optical overshoot and horizontal thickness, type design), T2 (G2 continuity shows only on glossy surfaces).
+
+=== Decision Drivers
+
+* **One language with the UI:** the machine and its screen must look like one product.
+* **The bottle is the hero:** the parts recede, so the lit glass stands out.
+* **Printable without tricks:** every rule must print clean in PETG on the Core One with a 0.4 mm nozzle and 0.2 mm layers, without supports.
+* **One source per value:** a style value lives in one place, so a change reaches every part.
+* **Testable:** every rule can be checked on the model.
+
+== Decision
+
+Every visible printed part follows eight rules, with the values in `cm3d.common.style`:
+
+[cols="1,3,2"]
+|===
+| Rule | What | Basis
+
+| 1 Square in elevation
+| Every visible horizontal edge, top and bed, gets the edge break `EDGE`: one 45° chamfer of 0.6 mm (3 layers).
+No fillets on horizontal edges.
+| E1, E4, value: judgement
+
+| 2 Small radius in plan
+| Vertical outer edges get the card radius `card_radius(w)`: the value of `R_FAMILY` (1.0, 1.6, 2.5, 4.0, 6.3, 10 mm) nearest 3 % of the visible width, at least 1.0 mm.
+| R4 to R6, the 3 % from the UI
+
+| 3 Nest by offset
+| An inner outline is an offset of the outer one, with the radius `shell_inner_radius(r, t)` = r − t, at least 0.5 mm.
+Concave plan corners get `R_INSIDE` = 1.0 mm on visible parts.
+| R1, R2
+
+| 4 Round only where round
+| Full rounds (capsules) only for round function: the bottle seat, a hinge boss, slot ends, the tube path.
+| R7
+
+| 5 Uniform reveal
+| Every visible joint is a `REVEAL` of 1.0 mm, at least 2 mm deep or backed by a shadow-line lip, on one shared reference plane.
+| G1 to G3, depth: judgement
+
+| 6 One accent
+| At most one Yellow Gold element per Pod front, on the element the user acts on, as a flush accent inlay 0.9 mm wide (`ACCENT_W`) and 0.6 mm deep (`ACCENT_DEPTH`) on a top face.
+| L1, values: judgement
+
+| 7 The bottle pitch is the module
+| Visible joints, reveals and panel splits lie on the bottle pitch of the Pod or midway between two bottles.
+Other free sizes come from R10 preferred numbers, not from the golden ratio.
+| P1, P7, grid: judgement
+
+| 8 G1 and real corrections only
+| Tangent (G1) fillets and arcs are enough.
+Optical corrections are made only where they change the part by more than 0.2 mm (`OPTICAL_MIN`).
+| T2, P2, P3
+|===
+
+The build123d skill (`references/style.md`) holds the recipes and the tests for each rule.
+
+== Alternatives Considered
+
+=== A soft rounded style
+
+Large fillets on all edges, as on many consumer devices.
+
+Rejected: a fillet on a bed edge is an overhang, and a fillet on a top edge prints as visible steps of 0.2 mm.
+Large radii also do not match the square cards of the UI.
+
+=== No house style
+
+Each part keeps choosing its own radii, edges and gaps.
+
+Rejected: the parts of one Pod would not look like one product, and every new part would repeat the same choices without a rule.
+
+=== Proportions from the golden ratio
+
+Sizes and splits follow the ratio 1.618.
+
+Rejected: controlled studies find no reliable preference for the golden ratio.
+The bottle pitch is a module that the machine already has, and it puts joints where the bottles hide them.
+
+== Consequences
+
+* **Good:** every visible part speaks the language of the UI, and a style change is one change in `cm3d.common.style`.
+* **Good:** the rules are plain numbers and functions, so each visible part gets a style test.
+* **Good:** the `EDGE` chamfer lies on the layer grid and also covers the elephant's foot at the bed.
+* **Bad:** `EDGE` (0.6 mm) differs from the bed chamfer `bed_chamfer_size()` (0.5 mm) that existing parts use, and from the 0.8 mm edge of the bottle arm.
+Existing parts keep their values until they are migrated in their own refactor commits.
+* **Bad:** the 1.0 mm reveal and the radius family limit the shapes, so a part that needs another value needs a change to this ADR.
+* **Bad:** several values (the exact `EDGE`, the reveal depth, the accent size, the bottle pitch as module) are judgement, not sourced, and may change after the first prints.
+* **Open:** the style ties the mechanics to the Station UI, so a System ADR in `cocktail-maker` may follow.

@@ -1,0 +1,2 @@
+// The ADR header of the whole site lives in System, so every component shows its ADRs the same way.
+include::system:adr:partial$adr-header.adoc[]

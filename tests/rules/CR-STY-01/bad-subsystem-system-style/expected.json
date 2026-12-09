@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "class \"highlight\" is not defined in the style file diagram-style.d2"
+  }
+]

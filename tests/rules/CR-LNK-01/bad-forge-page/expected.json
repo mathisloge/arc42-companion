@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "https://github.com/example/shop-system/blob/main/docs/system/02-nothing.md: page 02-nothing.md does not exist in https://github.com/example/shop-system"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 2,
+    "message": "mode: Invalid option: expected one of \"single-repo\"|\"system\"|\"subsystem\""
+  }
+]

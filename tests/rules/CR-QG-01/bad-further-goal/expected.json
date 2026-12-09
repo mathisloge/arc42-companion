@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "10-quality-requirements.md",
+    "line": 9,
+    "message": "Subsystem documentation holds a further quality goal block (`QG-07 Pump accuracy`); it only lists the goals it helps meet"
+  }
+]

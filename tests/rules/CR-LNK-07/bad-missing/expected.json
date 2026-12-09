@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 11,
+    "message": "ADR-04 is superseded by ADR-12, which is not an ADR of the unit"
+  }
+]

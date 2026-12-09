@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 5,
+    "message": "RISK-01 is out of order: RISK-02 comes first; items go by Priority (high, medium, low), then id, closed items last"
+  }
+]

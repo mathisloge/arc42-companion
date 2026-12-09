@@ -1,0 +1,18 @@
+# Database maintenance runs in the Sunday window, 03:00 to 05:00 UTC.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-maintenance
+spec:
+  schedule: "0 3 * * 0"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 7200
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: vacuum
+              image: registry.shop.example/db-tools:latest
+              command: ["vacuumdb", "--all", "--analyze"]

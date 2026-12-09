@@ -1,0 +1,14 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+[[concept-retries]]
+[.arc42-entry]
+=== [[concept-old]]Retries
+
+Every call to the Shop is retried three times.
+
+----
+[[concept-example]]
+[[concept-in-code]]
+=== Not a heading
+----

@@ -1,0 +1,6 @@
+= Payment
+
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment charges the customer's card for each order.

@@ -1,0 +1,10 @@
+[[section-solution-strategy]]
+== Solution Strategy
+
+[#sa-01.arc42-entry.arc42-approach]
+=== SA-01 Charge cards only through the payment provider's hosted page
+
+Card data goes from the customer's browser straight to the provider, so Payment never stores or sees a card number.
+
+[.arc42-fieldline]
+_Serves_: xref:../system/01-introduction-and-goals.adoc#qg-02[Secure payment data] · _Details_: xref:05-building-block-view.adoc#bb-payment[Payment]

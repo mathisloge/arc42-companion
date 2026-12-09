@@ -1,0 +1,39 @@
+= CM3D-034: The lit show columns and the light lines are the hero of the house style
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:023-house-style-reveal-and-warping.adoc[CM3D-023] sets eight rules for every visible printed part, with the driver "the bottle is the hero, and the parts recede".
+Since xref:027-station-show-front-pod-behind.adoc[CM3D-027] the bottles are hidden, and the lit show columns of xref:028-bubble-columns.adoc[CM3D-028] and the light lines of xref:030-light-lines-frame-the-niche.adoc[CM3D-030] are what the Guest sees.
+The eight rules, their keys E1 to T2 and their values in `cm3d.common.style` still fit, and only the driver no longer does.
+
+=== Decision Drivers
+
+* **One language with the UI:** the machine and its screen look like one product (QG-05).
+* **Keep what works:** the rules are tested and cited in the code, so they stay as they are.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the visible parts recede behind the lit show columns and lines.
+
+== Decision
+
+The driver of the house style is "the lit show columns and the light lines are the hero, and the parts recede".
+The eight rules of CM3D-023 stay in effect unchanged, with their keys and their values in `cm3d.common.style`.
+CM3D-023 carries a note that points here.
+
+== Alternatives Considered
+
+=== Supersede CM3D-023 with a copy of its rules
+
+Rejected: the decision does not change, and the code cites CM3D-023 and its keys.
+
+== Consequences
+
+* **Good:** the rules and the code stay as they are, and the driver matches the machine again.
+* **Bad:** the house style is now read from two ADRs: the rules in CM3D-023, the driver here.

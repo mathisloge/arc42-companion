@@ -1,0 +1,4 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "modules/adr/pages/adr-02-cache-prices-for-one-minute.adoc",
+    "line": 2,
+    "message": "ADR page modules/adr/pages/adr-02-cache-prices-for-one-minute.adoc is not linked from the chapter 9 page"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "enabledPlugins": {
+    "mattpocock-skills@mattpocock": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(actionlint *)",
+      "Bash(claude plugin validate *)",
+      "Bash(git *)",
+      "Bash(gh search *)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm format)",
+      "Bash(pnpm knip)",
+      "Bash(pnpm publint)",
+      "Bash(pnpm test)"
+    ]
+  }
+}

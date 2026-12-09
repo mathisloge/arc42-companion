@@ -1,0 +1,21 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[#adr-01.arc42-entry.arc42-adr]
+=== ADR-01 Confirm orders from the provider's webhook, never from the browser redirect
+
+[horizontal.arc42-fields]
+Status:: [.arc42-status.status-proposed]#proposed#
+
+We confirm an order only when the payment provider's webhook reports it paid, and accept that a confirmation can arrive seconds after the shopper returns.
+
+*Context.* Shoppers close the browser before the redirect back to the shop completes. The provider sends a webhook for every payment.
+
+*Considered options.*
+
+* _Confirm from the webhook_ (chosen).
+* _Confirm from the browser redirect_: rejected, because a closed browser loses the order.
+// arc42:todo
+* _Nightly batch export_ — Open point: why it was rejected.
+
+*Decision.* Chosen: confirm from the webhook, because it is the only source the shopper's browser cannot lose.

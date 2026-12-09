@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 2,
+    "message": "chapter 10 has no 10.1 Quality Requirements Overview, which holds the quality tree"
+  }
+]

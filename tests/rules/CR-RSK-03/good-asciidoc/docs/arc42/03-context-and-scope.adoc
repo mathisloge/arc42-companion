@@ -1,0 +1,7 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[[if-card-payment]]
+=== Card payment
+
+Ordering receives the provider's payment result as a webhook and acknowledges it before it stores it.

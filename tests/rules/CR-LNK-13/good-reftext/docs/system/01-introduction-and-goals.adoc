@@ -1,0 +1,13 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails; <<Goals>> say why, and <<qg-trail,the goals>> link by the trailing anchor.
+
+[reftext=Goals]
+=== Quality Goals for the first release
+
+The goals follow.
+
+=== Stakeholders [[qg-trail]]
+
+The guests and the staff.

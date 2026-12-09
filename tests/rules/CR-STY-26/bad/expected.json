@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 28,
+    "message": "shape \"audit\" has no edge; was one forgotten?"
+  }
+]

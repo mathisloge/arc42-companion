@@ -1,0 +1,25 @@
+site:
+  title: Mechanics Docs (preview)
+  start_page: mechanics::index.adoc
+content:
+  sources:
+  - url: .
+    branches: HEAD
+    start_path: docs
+  # The System component holds the shared D2 style partial and the pages that this component links to.
+  # The System pages link to the Station component, so it is part of the preview too.
+  - url: https://github.com/mathisloge/cocktail-maker.git
+    branches: main
+    start_path: docs/system
+  - url: https://github.com/mathisloge/cocktail-maker.git
+    branches: main
+    start_path: docs/station
+asciidoc:
+  extensions:
+    - 'asciidoctor-kroki'
+ui:
+  bundle:
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
+    snapshot: true
+output:
+  dir: build/site

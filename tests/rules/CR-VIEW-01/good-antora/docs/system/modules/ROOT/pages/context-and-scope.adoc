@@ -1,0 +1,8 @@
+[[section-context-and-scope]]
+= Context and Scope
+
+[cols="2,3,3,2", options="header"]
+|===
+| Partner | Input | Output | Interface
+| [[cp-payment-provider,Payment provider]]Payment provider | payment results | card payment requests | [[if-card-payment,Card payment]]Card payment
+|===

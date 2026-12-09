@@ -1,0 +1,10 @@
+[[section-glossary]]
+== Glossary
+
+[cols="1,3,1", options="header"]
+|===
+| Term | Definition | Avoid
+| [[term-pod]][[term-module]]Pod | A dispensing unit holding up to four bottles. | module, dispenser
+| [[term-station]]Station | The frame that carries the <<term-pod,Pods>>. | rack
+| [[term-pod-2]]_POD_ | A pod of the Station. |
+|===

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.md",
+    "line": 36,
+    "message": "runtime scenario \"RS-01\" has actor \"psp\": no cp- or bb- anchor of the unit and no shape of the context diagram has its key"
+  }
+]

@@ -1,0 +1,11 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+[[section-quality-goals]]
+=== [[quality-goals]]Quality Goals
+
+[[qg-01]]
+==== [[qg-safety]]QG-01 Operational safety
+
+[[qg-02]]
+==== QG-02 Reliability, formerly [[qg-uptime]]uptime

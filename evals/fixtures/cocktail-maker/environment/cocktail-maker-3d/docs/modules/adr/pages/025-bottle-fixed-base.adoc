@@ -1,0 +1,143 @@
+= CM3D-025: The bottle seat alone stands on the load cell, and a fixed bottle base carries everything else
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: The spine on the base needs no stiffener, so xref:026-bottle-spine-without-stiffener.adoc[CM3D-026] removes it.
+
+NOTE: Corrected on 2026-11-20: the model as built differs from some values below, and xref:ROOT:bottle.adoc[] gives the values of the model.
+The worst case of the neck ring also counts the turn of the spine in its foot pocket.
+The tube in the neck hangs about 10.4 mm behind the axis, not 10.8 mm.
+The dip end hovers about 4.8 mm over the floor of the thinnest bottle, not of the thickest, and about 1.8 mm over the thickest floor.
+The arm moves about 80 mm of tube when it opens, not 75 mm.
+The base is about 157 × 177 mm, not 157 × 180 mm.
+The decision also supersedes the skirt of CM3D-019, because the side stops now stand in the base.
+The driver of QG-01 is the bump: a bump on the bottle goes through the neck ring or the stops into the base, not through the load cell.
+The span factor in the consequence on buoyancy is a note for the Pod firmware (see the xref:ROOT:bottle.adoc#firmware-and-station-notes[notes for the Pod firmware]), not a commitment of this decision.
+
+== Context
+
+In the bottle module as built, the whole bottle set stands on the load cell: the seat, the skirt, the spine and the arm (xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019]).
+The spine foot is screwed onto the cell, so every push on the spine goes into the top half of the cell.
+That led to a chain of decisions:
+
+* The cell takes a head force of at most 7 N, so the Pod must provide head stops (xref:021-bottle-pushes-are-pod-constraints.adoc[CM3D-021]).
+* The tube crosses the weighed boundary at the seat exit, so it needs a slack loop under the seat (xref:020-bottle-tube-over-the-hinge.adoc[CM3D-020]).
+* The cap rests on three pads on the rim, and its fit on the finish holds the neck.
+* The dip end rests on the floor of the bottle (xref:024-bottle-dip-end-out-through-the-grip.adoc[CM3D-024]).
+* A list of loads goes to a Pod frame that does not exist yet.
+
+A way out of this chain is to weigh only the seat and the bottle, and to fix everything else.
+Two ways to do that stood against each other, and a third one was a middle way:
+
+. The module brings its own printed bottle base.
+. The Pod frame is the base, and the module delivers loose parts.
+. The cell sits on one fixed part and the spine on another.
+
+The glass sets the limits.
+The height varies by ±1.42 mm, the lean by up to 3.3 mm at the neck, and the finish diameter runs from 43.5 to 45.95 mm.
+The bottles are swappable, so the floor thickness varies between bottles by up to 3.0 mm.
+This ADR supersedes the parts of CM3D-019, CM3D-020, CM3D-021 and CM3D-024 that the Decision names.
+The rest of each of them stands.
+
+=== Decision Drivers
+
+* **A true reading:** nothing fixed may touch the seat or the bottle while the scale reads, also under the tolerances of the glass, the print and the deflection of the cell (QG-02, QS-34).
+* **A module that stands alone:** it can be built, set and tested on the bench before a Pod exists (QG-03).
+* **Swappable bottles:** any washed bottle goes back to any place, so the gaps must cover the spread of the glass (QG-04).
+* **Solid base, no over-engineering:** the Scope rule of the bottle module holds (the driver of the same name in xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019]), with no push, pull or tilt numbers and no new purchased part (QG-03).
+* **A quiet front:** the base is hidden, and everything of it lies at or below the top of the seat's flange (QG-05).
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: only the seat and the bottle with its drink are weighed, and no tube crosses the weighed boundary.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: the reading no longer depends on the arm position or on the tube.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: the module brings its own fixed part, and the Pod only fastens it.
+* xref:system::quality-goals.adoc#QG-04[QG-04]: bottles stay swappable, and the bottle change keeps working by hand.
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the base is hidden below the flange, so the front stays calm.
+* xref:system::quality-goals.adoc#QG-01[QG-01]: a bump goes through the neck ring or the stops into the base, but a stuck bottle has no up stop.
+
+== Decision
+
+A printed bottle base (print job `bottle_base`) holds the bottom half of the load cell on a base plate, and a ring around the seat with the LED ring and the stops.
+The spine stands on the plate behind the seat, and the arm stays as built on it.
+Only the seat and the bottle stand on the top half of the cell, with the seat floor on the cell's top face and the load point on the bottle axis.
+The Pod only screws the base down, and the module publishes the base's outline for the Pod to choose the pitch.
+
+Every fixed part keeps a gap to the weighed parts, and each gap is derived from the tolerances:
+
+* **Cap:** the cap rests on a closed stop of the spine instead of on the rim, with at least about 2 mm over the tallest rim.
+  The three pads on the rim go away.
+* **Neck ring:** the cap's half-ring and the spine's saddle keep a radial gap of about 4.7 mm to the finish.
+  It holds the worst case of the lean, the centring offset, the misalignment of the seat and the print, so it replaces the fit on the finish and acts as the bump stop at the top.
+* **Tube in the neck:** the guide drops the tube to about 10.8 mm behind the axis, so it keeps the same gap to the bore all round.
+  The stem of the refill funnel shrinks to about 20 mm to fit beside it.
+* **Dip end:** the dip end hovers about 4.8 mm over the floor of the thickest bottle, with a mark set by hand.
+  The residual volume rises to about 34 to 35 ml.
+* **Other fixed parts:** each keeps at least `MINI_SCALES_MIN_LIVE_GAP` from the seat and from the top half of the cell, except the set stops.
+
+The stops are printed parts or screws of the catalog that the module already buys, and none goes through the seat:
+
+* three down stops engage at 3 to 3.5 kg, set from below on the bench with a known weight
+* three side stops with a gap of 0.2 to 0.3 mm
+* a printed twist key with the same gap at the key tab of the seat
+* no up stops, but a service rule: the Operator loosens a stuck bottle with warm water and never pulls it up by force
+
+The tube runs from the guide over the hinge and down the spine on the fixed side.
+It no longer crosses the weighed boundary, and the loop of slack lies behind the base instead of under the seat.
+The drink in the tube is outside the scale, so a dispense is what leaves the bottle.
+The arm still moves about 75 mm of tube when it opens.
+
+The decision supersedes these points:
+
+* xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019]: the spine foot on the load cell, the cap resting on the pads on the rim, and the fit of the cap on the finish.
+* xref:020-bottle-tube-over-the-hinge.adoc[CM3D-020]: the tube crossing the weighed boundary and the slack loop under the seat.
+* xref:021-bottle-pushes-are-pod-constraints.adoc[CM3D-021]: the pushes as constraints on the Pod, with the head stops and the stop faces of the frame.
+* xref:024-bottle-dip-end-out-through-the-grip.adoc[CM3D-024]: the dip end resting on the floor, which becomes a gap with the mark.
+
+== Alternatives Considered
+
+=== The Pod frame is the base
+
+The module delivers the spine, the arm, the seat and the ring as loose parts, and the Pod frame holds them.
+
+Rejected: nothing can be built or tested before the Pod exists, and the gaps would depend on a frame nobody has designed.
+It saves some material on a shared plate, but that does not outweigh these two points.
+
+=== The cell on one fixed part and the spine on another
+
+The load cell sits on one fixed part, and the spine and the stops on a second one.
+
+Rejected: it stacks the tolerances of two parts into the small gaps at the neck and the cap, so the gaps would have to grow.
+
+=== Up stops against the pull on a stuck bottle
+
+Up stops would keep the seat from lifting off the cell when someone pulls a stuck bottle.
+
+Rejected: a service rule replaces them, because a stop would add parts and a setting for a case that the Operator avoids by loosening the bottle with warm water.
+
+== Consequences
+
+* **Good:** the weighed part is the seat and the bottle alone, so the arm position and the tube no longer change the reading.
+* **Good:** the head force limit and the head stops of the Pod go away, and the module has no list of loads for a Pod that does not exist yet.
+* **Good:** the module is complete on the bench, and the Pod only screws the base down.
+* **Bad:** the module has one more large print, about 157 × 180 mm, and material under each bottle.
+* **Bad:** the neck ring gap of about 4.7 mm is wider than the 3.5 to 4 mm of the design spec for the fixed base, so a bump moves the bottle visibly before the ring stops it.
+* **Bad:** the residual volume rises to about 34 to 35 ml, which is the price of swappable bottles whose floors vary by up to 3.0 mm.
+* **Bad:** the dipped tube and the end piece now hang from the fixed side, so their buoyancy enters the reading.
+  The reading drops about 0.7 % more than the drink that left, and the Pod firmware corrects it with a span factor from the first build (see the xref:ROOT:bottle.adoc#firmware-and-station-notes[notes for the Pod firmware]).
+* **Bad:** without up stops, a bottle that dried syrup has glued down and that someone lifts by hand loads the top half of the cell and its screws.
+* **Bad:** the down stops are set from below, so the base comes out of the Pod to reset them.
+* **Open:** the centring of a full bottle depends on the friction of the glass on the floor, and the first build measures it.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Better, because the weighed boundary holds only the seat and the bottle, with the buoyancy as a known and systematic error.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: Better, because the reading no longer depends on the arm or on the tube.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: Better, because the module stands alone and carries no loads for the Pod, but the base is one more print.
+* xref:system::quality-goals.adoc#QG-04[QG-04]: Neutral, because bottles stay swappable and tool-free, with a wider dip gap and a service rule.
+* xref:system::quality-goals.adoc#QG-05[QG-05]: Neutral, because the base lies below the flange and the front looks as before.
+* xref:system::quality-goals.adoc#QG-01[QG-01]: Neutral, because the neck ring and the stops catch a bump, and the Pod layout stays open as before.

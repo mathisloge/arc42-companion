@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 10,
+    "message": "SA-01's Serves cites QG-09, which 1.2 does not define"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 10,
+    "message": "SA-01's Serves cites CON-04, which chapter 2 does not define"
+  }
+]

@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The shop sells outdoor gear to customers in the EU.

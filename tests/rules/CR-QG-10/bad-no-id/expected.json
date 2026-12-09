@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 10,
+    "message": "ADR-07's Winning goal names no QG id"
+  }
+]

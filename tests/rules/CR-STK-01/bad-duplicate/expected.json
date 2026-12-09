@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 13,
+    "message": "stakeholder id `operator` is already defined at line 11"
+  }
+]

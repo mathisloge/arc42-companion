@@ -1,0 +1,20 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-rover-control]]
+=== RoverControl
+
+[horizontal]
+Responsibility:: Drives the motors and reads the encoders.
+
+[[bb-telemetry]]
+=== Telemetry
+
+[horizontal]
+Responsibility:: Sends the rover's state to the ground station.
+
+[[bb-motor-driver]]
+==== Motor driver
+
+[horizontal]
+Responsibility:: Turns speed commands into motor currents.

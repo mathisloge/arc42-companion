@@ -1,0 +1,6 @@
+classes: {
+  service: { shape: rectangle }
+}
+shop: "Shop" { class: service }
+payment: "Payment" { class: service }
+shop -> payment: "pays"

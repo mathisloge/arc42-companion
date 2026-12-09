@@ -1,0 +1,19 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails. Its retries follow <<concept-old,the retry rule>>.
+
+[[section-quality-goals]]
+=== [[quality-goals]]Quality Goals
+
+Ranked in <<quality-goals>>.
+
+[[bb-pump,Pump driver]]
+=== Pump driver
+
+[#bb-display.arc42-entry]
+=== Display
+
+[#bb-shop]
+[.arc42-entry]
+=== [[bb-store]][[bb-old-shop]]Shop

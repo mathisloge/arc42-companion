@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 18,
+    "message": "QS-03 is in no Fitness functions row of its goal's section"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 30,
+    "message": "the Fitness functions row \"HIL stop test on the test rig, link capture\" has no Failure path"
+  }
+]

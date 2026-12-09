@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "shape \"stored_data\" is deprecated in D2 0.10.1; use \"stored-data\""
+  }
+]

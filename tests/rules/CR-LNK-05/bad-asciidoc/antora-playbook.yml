@@ -1,0 +1,8 @@
+site:
+  title: Cocktail maker
+content:
+  sources:
+    - url: '.'
+      start_paths:
+        - docs/system
+        - docs/station

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 29,
+    "message": "QG-02 Headline scenario QS-05 has the Target \"≥ 6 h\", 1.2 has \"≥ 5 h\""
+  }
+]

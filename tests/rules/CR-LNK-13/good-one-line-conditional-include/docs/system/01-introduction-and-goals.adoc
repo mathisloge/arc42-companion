@@ -1,0 +1,6 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+ifdef::backend-html5[include::12-glossary.adoc[]]
+
+See <<in-cond>>.

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "10-quality-requirements.md",
+    "line": 38,
+    "message": "QG id `QG-04` is already used by the further goal `QG-04` at 10-quality-requirements.md:29"
+  }
+]

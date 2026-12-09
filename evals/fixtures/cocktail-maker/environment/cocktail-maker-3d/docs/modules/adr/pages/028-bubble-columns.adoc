@@ -1,0 +1,58 @@
+= CM3D-028: Eight lit show columns in the Station stand for the ingredients
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:027-station-show-front-pod-behind.adoc[CM3D-027] hides the bottles in the Pod, so the show front needs its own image of the ingredients.
+An answer is decorative show columns with a liquid that looks good in light, and air bubbles in them.
+A show column that bubbles while its ingredient pours shows what the machine does.
+The show columns belong to the Station, together with their air pumps.
+
+=== Decision Drivers
+
+* **Wow with a meaning:** the show column of the ingredient that pours bubbles, so the light says something (QG-05).
+* **No seal for the expensive electronics:** a show column must not need a seal near the Pi, the power supply or the display (xref:031-wet-and-dry-zones.adoc[CM3D-031]).
+* **Cheap and buyable:** acrylic tube, silicone and air parts from the aquarium trade.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: eight equal lit show columns give the front its rhythm, and the bubbling show column links the front to the drink.
+
+== Decision
+
+Each ingredient has a show column: a clear acrylic tube, outer diameter 60 mm, wall 3 mm, about 280 mm high, in a printed foot.
+A layer of clear, neutral-curing silicone cast into the foot is the floor and the seal at once, so no printed part touches the liquid.
+The show columns hold distilled water with 30 to 40 % propylene glycol, or with about 50 % glycerin for slower bubbles, and no alcohol or chlorine, because both damage acrylic.
+An LED under the clear floor lights each show column from below.
+A thin air line comes from the band down into each show column to an air stone, and each show column has its own small 24 V air pump in the band, above the show column liquid, with a check valve in its line.
+
+== Alternatives Considered
+
+=== Real bottles in the front
+
+Rejected: the bottles need cap arms, tubes and refilling at the front, and their sizes vary.
+
+=== Ready-made bubble tube lamps
+
+Rejected: they are 84 to 125 mm wide, each has its own mains pump and colour controller, and the Station cannot switch them per ingredient.
+
+=== Air through a drilled bottom
+
+Rejected: a hole below the liquid needs a seal, and the line from the top gives the same bubbles without one.
+
+=== One air pump and eight valves
+
+Rejected: eight small pumps cost about as much, and PWM sets how strongly each show column bubbles.
+
+== Consequences
+
+* **Good:** the front shows the ingredients as eight equal show columns, and the pouring one bubbles.
+* **Good:** the show column liquid holds no food and needs a change only about once a year.
+* **Bad:** the Station holds about 5 l of a second liquid, and a leaking floor wets the tray under the show columns.
+* **Bad:** the cast silicone floor is not tested yet, and one show column must stand filled for some weeks first.
+* **Bad:** a small diaphragm pump runs about 83 hours, which is about 30,000 pours of 10 s each.

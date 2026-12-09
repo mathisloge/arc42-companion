@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "07-deployment-view.md",
+    "line": 6,
+    "message": "the block repeats ../../deploy/start.sh, a file git tracks: link it instead"
+  }
+]

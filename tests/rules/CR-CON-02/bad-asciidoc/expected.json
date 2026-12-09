@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.adoc",
+    "line": 9,
+    "message": "CON-01's Imposed by does not start with `fixed` or `negotiable`"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.adoc",
+    "line": 26,
+    "message": "CON-02's detail block has no Background"
+  }
+]

@@ -1,0 +1,15 @@
+== 2. Randbedingungen
+
+[cols="1,4",options="header"]
+|===
+| Randbedingung | Erläuterung
+
+| Datenschutz
+| Die DSGVO gilt. Es werden keine Namen und keine Standortdaten gespeichert, nur die Straße und der Abholbezirk.
+
+| Betrieb
+| Die App läuft im Rechenzentrum der Stadt. Ein Cloud-Dienst ist nicht erlaubt.
+
+| Datenquelle
+| Der Abfallwirtschaftsbetrieb liefert einmal pro Nacht eine CSV-Datei mit allen Terminen.
+|===

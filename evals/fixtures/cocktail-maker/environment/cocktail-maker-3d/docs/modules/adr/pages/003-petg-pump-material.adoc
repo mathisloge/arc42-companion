@@ -1,0 +1,25 @@
+= CM3D-003: PETG as material for pump parts
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-09
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+The pump parts sit on the warm motor side and are under continuous load.
+Printing is done on a Prusa Core One Gen 2 with INDX (multi-colour/multi-material).
+
+== Decision
+
+All pump parts are printed in *PETG*.
+PLA is ruled out because it softens on the warm motor side.
+ASA is not necessary.
+Labels (e.g. the occlusion value `OCC 1.7`) are printed in a contrast colour via INDX.
+
+== Consequences
+
+* **Good:** Sufficient heat resistance on the motor side, easy to print on the Core One.
+* **Good:** No enclosure or fume effort as with ASA.
+* **Bad:** Tolerances must be calibrated for PETG (start values, adjustable later).

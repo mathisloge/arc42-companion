@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 10,
+    "message": "SA-01's Details links ADR-02, which is deprecated"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 18,
+    "message": "SA-02's Details links ADR-01, which is superseded by ADR-03"
+  }
+]

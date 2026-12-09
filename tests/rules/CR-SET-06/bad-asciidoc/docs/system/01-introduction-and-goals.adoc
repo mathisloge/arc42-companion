@@ -1,0 +1,11 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[section-stakeholders]]
+=== Stakeholders
+
+* Guest
+* Operator
+* Developer

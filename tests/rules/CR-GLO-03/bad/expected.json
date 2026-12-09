@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.md",
+    "line": 8,
+    "message": "term `Booking` sorts before `Slot` in the row above; the rows are not in alphabetical order"
+  }
+]

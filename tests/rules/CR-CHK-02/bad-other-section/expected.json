@@ -1,0 +1,8 @@
+[
+  {
+    "unit": "docs/system",
+    "file": "01-introduction-and-goals.md",
+    "line": 9,
+    "message": "arc42:ignore CR-SET-01 has no effect: it matches no finding of its rule in its section"
+  }
+]

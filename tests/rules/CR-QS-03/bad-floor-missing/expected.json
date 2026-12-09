@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 20,
+    "message": "QG-01 Headline scenario QS-04 has no Floor, 1.2 has \"≤ 1 s\""
+  }
+]

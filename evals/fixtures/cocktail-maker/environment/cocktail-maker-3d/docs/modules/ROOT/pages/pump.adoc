@@ -1,0 +1,209 @@
+= Peristaltic pump
+
+The pump is a direct-drive peristaltic pump with three rollers, a fixed tube bed and a replaceable pump piece of silicone tube.
+Housing and lid form a closed box: the lid is the guard and also carries the front support of the rotor (see xref:adr:004-pump-closed-housing-bearing-lid.adoc[]).
+The tube bed seats on two shoulders of the housing.
+The occlusion gap results from the geometry alone and is changed by fitting another bed (see xref:adr:002-pump-fixed-occlusion-bed.adoc[] and xref:adr:011-pump-occlusion.adoc[]).
+The rotor is carried by the motor shaft and by the support bearing in the lid.
+The reasons and the bearing choice are in xref:adr:012-pump-rotor-support-bearings.adoc[].
+All threads are captive M3 nuts, and one 2.5 mm hex key fits every M3 screw (see xref:adr:005-pump-fasteners-captive-nuts.adoc[]).
+
+* xref:pump-printing.adoc[]: fit coupon and slicer settings
+* xref:pump-assembly.adoc[]: assembly in pictures
+* xref:pump-service.adoc[]: tube change and gap change in pictures
+
+The model is the Python package `cm3d.pod.pump` (build123d, see xref:adr:007-build123d-replaces-openscad.adoc[]).
+`uv run cm3d test` checks it, `uv run cm3d export pump` writes the STL and 3MF files, `uv run cm3d render pump` writes the pictures on these pages, and `uv run cm3d bom` writes the bill of materials.
+Coordinates: the motor face is at z = 0, the shaft lies on +Z, the front (service side) is +Z, the bed centre is on +Y and the tube legs run toward -Y.
+
+WARNING: Never run the pump without the lid.
+The nip between roller and tube, driven by the stepper, can trap a finger.
+
+The 3D model opens without the lid, so the rotor and the pump tube show.
+Drag the model to turn it, and use the switches below it to show or hide its groups.
+
+++++
+<iframe class="cm3d-viewer" title="3D model of the pump" loading="lazy"
+  src="_attachments/viewer/index.html?model=pump/pump"
+  style="width:100%;aspect-ratio:4/3;border:0"></iframe>
+++++
+
+== Key figures
+
+[cols="2,1,3"]
+|===
+|Quantity |Value |Source
+
+|Delivery per revolution
+|3.64 ml
+|`pump_math.ml_per_rev(p)`, 80 % efficiency assumed
+
+|Flow at 150 rpm
+|9.1 ml/s
+|`pump_math.flow_ml_s(p, 150)`
+
+|Flow at 200 rpm (maximum)
+|12.1 ml/s
+|`pump_math.flow_ml_s(p, p.rpm_max)`
+
+|Pump piece length
+|215 mm
+|`pump_math.tube_segment_len(p, leg_len)`, including both barb spigots
+
+|Occlusion gap
+|1.5 to 1.8 mm in 0.1 mm steps, start with 1.7
+|`PumpParams.gap`, one tube bed per value; occlusion 25 % to 10 %, 15 % at 1.7 mm (xref:adr:011-pump-occlusion.adoc[])
+
+|Bed arc
+|dwell 140° plus two ramps of 20° makes the 180° of the U-shaped bed
+|`PumpParams.dwell_deg`, `PumpParams.ramp_deg`; 20° margin over the roller pitch of 120°
+
+|Ramp pressure angle
+|33.8° at the smallest gap (limit 35°)
+|`pump_math.ramp_pressure_angle_max(p)`
+
+|Hub wall gap and tube axis
+|1.1 mm and z = 24.4 mm
+|`PumpParams.hub_wall_gap`, see <<Moved z values>>
+|===
+
+== Bill of materials
+
+Quantities are per pump.
+The totals for the machine, with shops and prices, are on xref:purchasing.adoc[].
+The pump's place in the machine is on xref:structure.adoc[].
+
+include::partial$bom/pump.adoc[]
+
+== Printed parts
+
+All in PETG, see xref:pump-printing.adoc[].
+
+[cols="2,1,4"]
+|===
+|Part |Per pump |Note
+
+|`pump_housing`
+|1
+|closed pot with the motor interface
+
+|`pump_lid`
+|1
+|guard and front rotor support
+
+|`pump_bed_<gap>`
+|1
+|tube bed with its label as the second material; exported for 1.5 to 1.8 mm in 0.1 mm steps
+
+|`pump_hub`
+|1
+|
+
+|`pump_cap`
+|1
+|
+
+|`pump_fit_coupon`
+|once
+|per printer and filament, not per pump
+|===
+
+== Interface to the pod
+
+The pod is designed around these values.
+The pod imports only `cm3d.pod.pump.interface`, never the pump's parts or params.
+Frame: motor face at z = 0, shaft toward +Z, lid on the service side (+Z), bed centre toward +Y, -Y is down in the pod.
+All values are for the default pump.
+The functions take the pump params.
+
+[cols="2,3,2"]
+|===
+|Topic |Value |Function
+
+|Footprint
+|115.2 × 139.95 mm including the mounting ears; the housing alone is 115.2 × 119.95 mm
+|`footprint(p)`
+
+|Front depth
+|62.6 mm in front of the motor face (lid face at 61.2 mm, screw heads on top)
+|`front_depth(p)`
+
+|Rear keep-out
+|the motor box only, 42.3 × 42.3 × 48 mm.
+The connector and the room for its plug are in `envelope()`, which the pod must use.
+|`rear_keepout(p)`
+
+|Mounting
+|four M3 through the ears at (±22, 70) and (±22, -58.95), reachable with the pump closed
+|`mount_holes(p)`
+
+|Mounting screws
+|M3, clamping the 5 mm ears; the pod adds the thickness of its own panel to the length
+|`mount_screw(p)`
+
+|Orientation
+|shaft horizontal, -Y down; a leak leaves through the drain in the bottom wall
+|`openings(p)`
+
+|Service access, front
+|the lid comes off straight toward the front; keep 35 mm free in front of the lid face over the lid outline
+|`service_keepout(p, lid_front_l=35)`
+
+|Service access, top
+|the two bed screws are reached through the top wall at x = ±49.5 mm with a straight hex driver; keep its length (130 mm) free above the top face
+|`service_keepout(p, driver_l=130)`
+
+|Rotor lock screw
+|reached from below through a 4 mm hole in the bottom wall at x = 0; only needed to fit or remove the rotor, so do it before the pump goes into the pod; keep 60 mm free below the bottom wall until then
+|`assembly_keepout(p)`
+
+|Tube connections
+|two barb spigot ends below the housing at x = ±39.5 mm, 8.8 mm long outside the wall; the tube leaves toward -Y
+|`ports(p)`
+
+|Space taken
+|housing outline up to the front depth, the ears, the spigots and the motor with its plug
+|`envelope(p)`
+
+|Detailed model
+|every part of the pump, labelled, with the rotor at the given angle
+|`model(p, angle)`
+|===
+
+=== Moved z values
+
+The hub wall gap is 1.1 mm (it was 1.0 mm in the OpenSCAD model), so the D-bore blind end lies on the layer grid.
+The tube axis therefore moved from z = 24.3 mm to z = 24.4 mm, and everything derived from it moved by +0.1 mm.
+The footprint, the mounting holes and the front depth did not move.
+The pod does not exist yet, so nothing depends on the old values.
+
+[cols="3,1,1"]
+|===
+|Value |Before |Now
+
+|Tube axis, barb opening and port z
+|24.3
+|24.4
+
+|Housing rim and lid inner face
+|57.1
+|57.2
+
+|Lid front face
+|61.1
+|61.2
+
+|Bed screw access holes (top wall)
+|24.3
+|24.368
+
+|Key hole to the rotor lock screw (bottom wall)
+|20.5
+|20.568
+
+|Drain slot centre (its roof moved onto the layer grid)
+|10.5
+|10.55
+|===
+
+The access holes and the key hole follow the bed screw axis and the lock screw axis, which the layer grid moves by its own steps.

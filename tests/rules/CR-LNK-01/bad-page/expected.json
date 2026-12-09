@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "../system/02-nothing.md#qg-01: page 02-nothing.md does not exist in docs/system"
+  }
+]

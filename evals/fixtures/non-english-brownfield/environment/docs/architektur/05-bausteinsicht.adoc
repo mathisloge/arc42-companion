@@ -1,0 +1,20 @@
+== 5. Bausteinsicht
+
+=== 5.1 Ebene 1
+
+[cols="1,4",options="header"]
+|===
+| Baustein | Verantwortlichkeit
+
+| Web-App
+| Zeigt Termine an und nimmt die Straße entgegen.
+
+| Import
+| Liest nachts die CSV-Datei und aktualisiert die Termine.
+
+| Erinnerungsdienst
+| Sendet am Vorabend die Erinnerungen.
+
+| Datenbank
+| Speichert Straßen, Abholbezirke und Termine.
+|===

@@ -1,0 +1,74 @@
+<a id="section-introduction-and-goals"></a>
+## Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+<a id="section-quality-goals"></a>
+### Quality Goals
+
+These quality goals are strictly ranked. When two goals conflict, the higher-ranked goal wins and the lower-ranked goal stays within its Guarantee. Every architecture decision names the goal that won. The ranking changes only in a dedicated re-rank session.
+
+| Rank | Goal | Statement | Headline measure |
+|---|---|---|---|
+| 1 | [QG-01 Human safety](#qg-01) | No Guest or Operator is harmed by a mechanism, an electrical fault or a software bug. | Time until every pump is at rest after a fault, worst of 50: ≤ 300 ms |
+| 2 | [QG-02 Reliability](#qg-02) | The machine serves through an event without an Operator restart. | Event length without restart: ≥ 5 h |
+| 3 | [QG-03 Serviceability](#qg-03) | The Operator refills and services the machine alone. | Time to swap a Pod bottle: ≤ 5 min |
+
+| Pair | Trade-off | Winner | Guarantee |
+|---|---|---|---|
+| QG-01 / QG-02 | A conflict between QG-01 and QG-02 is settled in favour of QG-01 | QG-01 | QG-02 stays within its Floor |
+| QG-01 / QG-03 | A conflict between QG-01 and QG-03 is settled in favour of QG-01 | QG-01 | QG-03 stays within its Floor |
+| QG-02 / QG-03 | A conflict between QG-02 and QG-03 is settled in favour of QG-02 | QG-02 | QG-03 stays within its Floor |
+
+<a id="qg-01"></a>
+#### QG-01 Human safety
+
+| | |
+|---|---|
+| Rank | 1 (beats QG-02, QG-03) |
+| Statement | No Guest or Operator is harmed by a mechanism, an electrical fault or a software bug. |
+| Why | Guests stand next to moving pumps; the Operator services the machine alone. |
+| Serves | [Guest](#sh-guest), [Operator](#sh-operator) |
+| Q42 | `#safe` |
+| Floor | ≤ 500 ms |
+| Not this goal | Food safety of the ingredients |
+| Scenarios | [Chapter 10](10-quality-requirements.md#scenarios-qg-01) |
+
+<a id="qg-02"></a>
+#### QG-02 Reliability
+
+| | |
+|---|---|
+| Rank | 2 (beats QG-03; loses to QG-01) |
+| Statement | The machine serves through an event without an Operator restart. |
+| Why | An event runs for hours and the Operator cannot leave the bar. |
+| Serves | [Operator](#sh-operator) |
+| Q42 | `#reliable` |
+| Floor | ≥ 4 h |
+| Not this goal | Availability outside events |
+| Scenarios | [Chapter 10](10-quality-requirements.md#scenarios-qg-02) |
+
+<a id="qg-03"></a>
+#### QG-03 Serviceability
+
+| | |
+|---|---|
+| Rank | 3 (loses to QG-01, QG-02) |
+| Statement | The Operator refills and services the machine alone. |
+| Why | The Operator has no technical background and works alone. |
+| Serves | [Operator](#sh-operator) |
+| Q42 | `#operable` |
+| Floor | ≤ 10 min |
+| Not this goal | Repairs by the maintainer |
+| Scenarios | [Chapter 10](10-quality-requirements.md#scenarios-qg-03) |
+
+<a id="section-stakeholders"></a>
+### Stakeholders
+
+| ID | Role | Concerns | Expectations |
+|---|---|---|---|
+| <a id="sh-operator"></a>`operator` | Operator: runs the machine at an event, without a technical background | Refilling, swapping a bottle and calibrating can be done alone in a few minutes | Step-by-step service procedures per Pod type |
+| <a id="sh-guest"></a>`guest` | Guest: orders and drinks at an event | A drink arrives within a minute and tastes as ordered | A one-page overview of what the Station may serve |
+| <a id="sh-security-officer"></a>`security-officer` | Security officer: signs off the payment and data handling | Card data never reaches the Station | A data-flow overview of everything that touches payment data |
+
+Major stakeholders: [Guest](#sh-guest), [Operator](#sh-operator), [Security officer](#sh-security-officer)

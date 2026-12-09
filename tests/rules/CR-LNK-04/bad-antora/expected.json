@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-setup",
+    "file": "modules/ROOT/pages/building-block-view.adoc",
+    "line": 4,
+    "message": "the System documentation's chapter 5 has no level-1 entry linking to this subsystem"
+  }
+]

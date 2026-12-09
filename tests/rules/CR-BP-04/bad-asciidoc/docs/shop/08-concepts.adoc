@@ -1,0 +1,7 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+// arc42:not-applicable
+// The visible line is missing.
+
+The shop has one block, so no rule spans several.

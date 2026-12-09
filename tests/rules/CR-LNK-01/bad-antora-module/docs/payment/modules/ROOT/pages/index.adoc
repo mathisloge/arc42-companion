@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment follows xref:system::014-quality-model-q42.adoc[ADR-14].

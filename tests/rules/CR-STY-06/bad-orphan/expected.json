@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "diagrams/old.svg",
+    "line": null,
+    "message": "diagrams/old.svg belongs to no Diagram bridge: no arc42:d2 marker has the id old"
+  }
+]

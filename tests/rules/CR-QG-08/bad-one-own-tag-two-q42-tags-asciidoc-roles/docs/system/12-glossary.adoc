@@ -1,0 +1,17 @@
+[[section-glossary]]
+== Glossary
+
+[.arc42-table.arc42-term,cols="1,3", options="header"]
+|===
+| Term | Definition
+| [[term-pod]]Pod | A dispensing module holding up to four bottles.
+|===
+
+=== Q42 tags
+
+[.arc42-table.arc42-q42-tag,cols="1,1,2", options="header"]
+|===
+| Own tag | Q42 tag | Q42 page
+| `#sicher` | `#safe` | https://quality.arc42.org/qualities/safe
+| `#sicher` | `#secure` | https://quality.arc42.org/qualities/secure
+|===

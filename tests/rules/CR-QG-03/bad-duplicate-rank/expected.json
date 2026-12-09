@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 15,
+    "message": "QG-03 has rank 2, which QG-02 already has"
+  }
+]

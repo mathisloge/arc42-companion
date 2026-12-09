@@ -1,0 +1,18 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop\nsells goods" { class: subject }
+warehouse: "Warehouse\nships goods" { class: external }
+shop -> warehouse: "sends shipping orders (REST)" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="2,3,3,2", options="header"]
+|===
+| Partner | Input | Output | Interface
+| [[cp-warehouse,Warehouse]]Warehouse | | shipping orders |
+|===

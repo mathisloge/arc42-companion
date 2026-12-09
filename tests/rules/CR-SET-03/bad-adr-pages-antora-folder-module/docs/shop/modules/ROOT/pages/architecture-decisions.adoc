@@ -1,0 +1,4 @@
+[[section-design-decisions]]
+= Architecture Decisions
+
+* xref:adr/adr-01-charge-cards-through-the-hosted-page.adoc#adr-01[ADR-01 Charge cards through the hosted page]

@@ -1,0 +1,65 @@
+# Run `uvx pre-commit@4.7.0 install --hook-type pre-commit --hook-type commit-msg` once per clone.
+# CI runs the same hooks on every file (see .github/workflows/pr.yml), except the two local
+# TypeScript hooks (oxlint, tsc): the `typescript` job runs those tools itself.
+# The local hooks call the pnpm-pinned tools, so run `pnpm install --frozen-lockfile` first.
+default_stages: [pre-commit]
+# Frozen evaluation Fixtures stay byte-for-byte; scripts/check-eval-data.mjs pins them
+# and scripts/check-directory-readiness.mjs still limits their size.
+exclude: ^evals/fixtures/
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        exclude: ^pnpm-lock\.yaml$  # pnpm writes two YAML documents; pnpm validates its own lockfile
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=256"]  # directory-readiness limit
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+  - repo: https://github.com/Mateusz-Grzelinski/actionlint-py
+    rev: v1.7.12.25  # actionlint 1.7.12 as a Python wheel: no Go or Docker needed
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.1  # keep equal to the prettier version in package.json
+    hooks:
+      - id: prettier
+        types_or: [ts, javascript, json]  # .prettierignore decides which of these Prettier formats
+  - repo: local
+    hooks:
+      - id: oxlint
+        name: oxlint (type-aware)
+        # Local: type-aware linting needs the project's installed dependencies and tsconfig.json.
+        entry: pnpm exec oxlint --type-aware --deny-warnings
+        language: system
+        types_or: [ts, javascript]  # the CI scripts in scripts/*.mjs are linted too
+        require_serial: true
+      - id: tsc
+        name: tsc --noEmit
+        # Local: the typecheck needs the project's installed dependencies (@types/node, vitest).
+        entry: pnpm exec tsc -p tsconfig.json --noEmit
+        language: system
+        files: (\.ts|^tsconfig[^/]*\.json)$
+        pass_filenames: false
+      - id: format-locality
+        name: format knowledge stays in the Format adapters
+        # Local: the script parses ts/ with the pnpm-installed @swc/core (docs/architecture.md, Guardrails item 6).
+        entry: node scripts/check-format-locality.mjs
+        language: system
+        files: ^(ts/.*\.ts|scripts/check-format-locality\.mjs)$
+        pass_filenames: false
+      - id: skill-text
+        name: skill text holds the readable chat rules (AC-CHAT-11)
+        entry: node scripts/check-skill-text.mjs
+        language: system
+        files: ^(skills/.*\.md|shared/.*\.md|scripts/check-skill-text\.mjs)$
+        pass_filenames: false
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]

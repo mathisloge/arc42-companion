@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 8,
+    "message": "CON-01's Shapes cites ADR-11, which chapter 9 does not define"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 8,
+    "message": "CON-01's Shapes cites QG-07, which neither 1.2 nor chapter 10 defines"
+  }
+]

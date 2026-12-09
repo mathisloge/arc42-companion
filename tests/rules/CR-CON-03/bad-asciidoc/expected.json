@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.adoc",
+    "line": 9,
+    "message": "CON-01's Shapes cites ADR-11, which chapter 9 does not define"
+  }
+]

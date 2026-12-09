@@ -1,0 +1,13 @@
+= Introduction and Goals
+:idprefix: _
+
+The <<quality-goals,goals>> say why the Station exists.
+
+[[section-quality-goals]]
+== [[quality-goals]]Quality Goals
+
+The goals follow.
+
+== Requirements Overview
+
+The Station takes orders, as <<requirements-overview>> says.

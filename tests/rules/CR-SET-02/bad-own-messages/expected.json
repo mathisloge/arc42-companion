@@ -1,0 +1,50 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 1,
+    "message": "mode: required"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 17,
+    "message": "chapters.7: should be `absent` or a map with page and anchor"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 18,
+    "message": "chapters.8.anchor: required"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 25,
+    "message": "labels.Bad_Key: not a Label key (dotted lowercase kebab-case: scenario.environment)"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 27,
+    "message": "colour: unknown field"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 29,
+    "message": "trackers.: Too small: expected string to have >=1 characters"
+  }
+]

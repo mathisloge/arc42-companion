@@ -1,0 +1,68 @@
+= CM3D-011: Pump occlusion: gap variants 1.5 to 1.8 mm and a U-shaped bed with 140° dwell
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-13
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:002-pump-fixed-occlusion-bed.adoc[CM3D-002] chose a fixed, screwed tube bed whose occlusion results from the geometry alone.
+Its start value was a gap of about 1.7 mm and its variants were 1.4 to 2.0 mm.
+The move of the pump to build123d (xref:007-build123d-replaces-openscad.adoc[CM3D-007]) was the occasion to check these numbers against the literature on peristaltic pumps.
+
+* *Occlusion:* the share of the double tube wall that is squeezed at the bed is (2t − g) / 2t, with the wall t = 1.0 mm of the silicone tube 7/5 and the gap g.
+A gap of 2.0 mm is 0 %, so the tube barely seals.
+A gap of 1.4 mm is 30 %.
+The target is 10 to 25 %.
+* *Dwell:* the bed holds the tube fully squeezed over the dwell arc.
+With 3 rollers the roller pitch is 120°.
+A dwell of 130° leaves only 10° over the pitch, so a tolerance can leave a moment without a sealing roller.
+140° to 150° leaves more margin over the pitch.
+* *Commercial heads* lead the tube in a U around the rotor, about 180°, with inlet and outlet parallel.
+The usual lever for sealing margin and pulsation is the roller count, not a wrap beyond 180°: the Watson-Marlow 313 has 3 rollers for flow, the 314 has 4 for low pulsation.
+* *Pulsation* does not matter for this machine.
+Only the volume per pour counts, and the load cell weighs each bottle.
+* *A spring-loaded printed bed* would follow tube ageing.
+A roller rests on the tube while the pump stands still, which is most of the time, so the spring carries a near-constant load, and printed PETG under such a load relaxes over months.
+
+== Decision
+
+* *The fixed bed of CM3D-002 stays, with selectable gap variants.*
+The gap variants are 1.5, 1.6, 1.7 and 1.8 mm (occlusion 25 %, 20 %, 15 %, 10 %), start value 1.7 mm (`PumpParams.gap_min`, `gap_max`, `gap`).
+One bed per value is printed, with the value on its label.
+* *The bed stays U-shaped, 180°.*
+The dwell is 140° with two ramps of 20° each, so dwell plus both ramps is exactly the 180° of the bed.
+The seat, the shoulders, the tube legs and the pod interface do not move.
+The margin over the roller pitch doubles from 10° to 20°.
+* *The housing is sized for gaps up to 2.0 mm* (`PUMP_HOUSING_GAP_MAX`), so the outer radius of the bed and with it the footprint and the mounting holes do not depend on the gap range.
+* *Ramp slope:* 20° ramps are steeper than the 25° ramps before.
+The pressure angle between the ramp surface and the circle around the axis is 33.8° at the steepest point for the smallest gap (1.5 mm), and a test bounds it at 35°.
+The first print checks the start-up torque of the motor with the 1.5 mm bed.
+* *The tube stays silicone 7/5.*
+
+== Alternatives considered
+
+* *Dwell 145° with ramps of 17.5°:* Rejected, because 17.5° ramps are steeper than 20° ramps and a steeper ramp raises the start-up torque.
+The ramps get steeper than before either way.
+* *Dwell 145° with ramps of 25°:* Does not fit the 180° bed.
+* *4 rollers:* Rejected.
+More sealing margin, but a new rotor, more bearings and a different roller pitch.
+Pulsation, the reason to take 4, does not matter here.
+* *An arch beyond 180°:* Rejected.
+Needs a new bed, housing and tube path.
+Commercial heads do not do it either.
+* *Spring-loaded printed bed:* Rejected for now because of the relaxation of PETG under a near-constant load.
+Making it work needs a soft spring, low stress, a hard stop and a long-term test.
+* *Keep 130° dwell and 25° ramps:* Only 10° over the roller pitch.
+
+== Consequences
+
+* **Good:** The occlusion lies in the target range of 10 to 25 % for every variant.
+* **Good:** The margin over the roller pitch is 20° instead of 10°.
+* **Good:** The pod interface does not change: seat, shoulders, tube legs and the housing envelope stay.
+* **Bad:** The steeper ramps raise the start-up torque, so the first print has to confirm that the motor starts with the 1.5 mm bed.
+* **Bad:** Tube ageing is still not compensated mechanically (as in CM3D-002), but calibration with the load cell evens it out.
+* **Note:** CM3D-002 also names brass inserts for the bed screws.
+That was replaced by captive nuts in xref:005-pump-fasteners-captive-nuts.adoc[CM3D-005].

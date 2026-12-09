@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 5,
+    "message": "concept Idempotent payment calls has no Applies to field"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 22,
+    "message": "concept Audit logging: Applies to names backend services, Warehouse, which are neither links to a block of chapter 5 nor `whole system`"
+  }
+]

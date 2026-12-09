@@ -1,0 +1,13 @@
+site:
+  title: Shop
+content:
+  sources:
+    - url: "."
+      start_paths:
+        - docs/system
+ui:
+  bundle:
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
+  supplemental_files:
+    - path: partials/footer-content.hbs
+      contents: <footer class="footer">Shop</footer>

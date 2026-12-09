@@ -1,0 +1,50 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "\"animated\" makes a diagram interactive; a diagram is one static board"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "\"layers\" makes a diagram interactive; a diagram is one static board"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 34,
+    "message": "\"scenarios\" makes a diagram interactive; a diagram is one static board"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 35,
+    "message": "\"steps\" makes a diagram interactive; a diagram is one static board"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 36,
+    "message": "\"annotation\" makes a diagram interactive; a diagram is one static board"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 37,
+    "message": "\"animate-interval\" makes a diagram interactive; a diagram is one static board"
+  }
+]

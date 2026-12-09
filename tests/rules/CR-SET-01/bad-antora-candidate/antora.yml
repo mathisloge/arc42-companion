@@ -1,0 +1,5 @@
+name: cocktail-maker
+version: ~
+title: Cocktail maker
+nav:
+  - modules/ROOT/nav.adoc

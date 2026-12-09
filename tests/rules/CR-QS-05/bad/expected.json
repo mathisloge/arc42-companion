@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 19,
+    "message": "QS-03 is in no Fitness functions row of its goal's section"
+  }
+]

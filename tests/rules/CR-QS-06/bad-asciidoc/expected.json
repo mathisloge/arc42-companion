@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 33,
+    "message": "the quality tree in 10.1 differs from the output of `arc42-companion tree docs/system` at line 21 of its D2 source; regenerate it with `arc42-companion tree docs/system --write`"
+  }
+]

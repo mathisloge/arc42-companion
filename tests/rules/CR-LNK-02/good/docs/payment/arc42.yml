@@ -1,0 +1,31 @@
+version: 1
+mode: subsystem
+format: markdown
+site:
+  kind: plain
+  playbook: null
+language: en
+system:
+  repo: https://github.com/example/shop-system
+  branch: main
+  path: docs/system
+chapters:
+  "1": { page: 01-introduction-and-goals.md, anchor: section-introduction-and-goals }
+  "1.2": absent
+  "1.3": absent
+  "1.4": absent
+  "2": absent
+  "3": absent
+  "4": absent
+  "5": absent
+  "6": absent
+  "7": absent
+  "8": absent
+  "9": absent
+  "10": absent
+  "10.1": absent
+  "10.2": absent
+  "11": absent
+  "12": absent
+labels: {}
+diagram_bridge: false

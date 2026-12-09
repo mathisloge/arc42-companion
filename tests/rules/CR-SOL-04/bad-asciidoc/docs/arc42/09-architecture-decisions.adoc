@@ -1,0 +1,22 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-01]]
+=== ADR-01 Charge cards only through the payment provider's hosted page
+
+[horizontal]
+Status:: rejected: the provider charges per page view
+Date:: 2026-03-02
+Winning goal:: xref:01-introduction-and-goals.adoc#qg-02[QG-02]
+
+Chosen: the provider's hosted page, because the shop then never handles a card number and the audit covers only the provider.
+
+[[adr-02]]
+=== ADR-02 Confirm orders from the provider's webhook, never from the browser redirect
+
+[horizontal]
+Status:: accepted
+Date:: 2026-12-03
+Winning goal:: xref:01-introduction-and-goals.adoc#qg-01[QG-01]
+
+Chosen: the webhook, because customers often close the tab before the redirect returns to the shop.

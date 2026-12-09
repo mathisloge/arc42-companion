@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.md",
+    "line": 8,
+    "message": "term `pod` is defined in more than one row; first at line 6"
+  }
+]

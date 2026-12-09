@@ -1,0 +1,34 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+[[section-requirements-overview]]
+=== Requirements Overview
+
+The cocktail maker mixes drinks at private events, so that a host can serve guests without a bartender.
+
+Success:: Fifty machines in use at events by the end of 2027, each serving an evening without a call to the maker.
+
+.Functions
+* Mix a drink from a recipe chosen on the touch screen.
+* Hold up to four bottles per Pod and track their fill level.
+
+.Horizons
+Next:: Recipes shared between machines, by mid-2027.
+Later:: Perhaps machines rented out per event. Not designed for.
+Revisit when a rental partner asks.
+
+.Non-goals
+* Selling drinks: the machine takes no payment.
+
+//
+Requirement sources:: https://github.com/example/cocktail-maker/issues[Issue tracker]
+
+[[section-quality-goals]]
+=== Quality Goals
+
+[options="header"]
+|===
+| Rank | Goal | Statement | Headline measure
+| 1 | <<qg-01,QG-01 Human safety>> | No Guest or Operator is harmed by a mechanism. | Time until every pump is at rest after a fault: ≤ 300 ms
+| 2 | <<qg-02,QG-02 Cost per machine>> | A machine stays affordable for a private host. | Bill of materials: ≤ 400 €
+|===

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "01-introduction-and-goals.md",
+    "line": 2,
+    "message": "2 Open points: 2 (1), no chapter (1); see `arc42-companion todos`"
+  }
+]

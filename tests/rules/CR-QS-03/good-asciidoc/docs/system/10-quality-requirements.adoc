@@ -1,0 +1,31 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-01]]
+==== QG-01 Human safety
+
+[[qs-04]]
+===== QS-04 Every pump is at rest within 500 ms of a fault
+
+[horizontal]
+Goal:: xref:01-introduction-and-goals.adoc#qg-01[QG-01]
+Headline:: yes
+Target:: ≤ 500 ms
+Floor:: ≤ 1 s
+State:: agreed
+
+[[scenarios-qg-02]]
+==== QG-02 Reliability
+
+[[qs-05]]
+===== QS-05 The machine serves a 5 h event without an Operator restart
+
+[horizontal]
+Goal:: xref:01-introduction-and-goals.adoc#qg-02[QG-02]
+Headline:: yes
+Target:: ≥ 5 h
+Floor:: ≥ 4 h
+State:: agreed

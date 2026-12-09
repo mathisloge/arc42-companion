@@ -1,0 +1,11 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-03]]
+=== ADR-03 Run the recipe engine on the Pi itself
+
+[horizontal]
+Status:: accepted
+Winning goal:: <<qg-02,QG-02>>
+
+Context, decision and consequences follow in free text.

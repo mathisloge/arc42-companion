@@ -1,0 +1,23 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 37,
+    "message": "partner \"customer\" has an Output, but the context diagram has no edge from \"shop\" to \"customer\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 38,
+    "message": "partner \"payment-provider\" has an Input, but the context diagram has no edge from \"payment-provider\" to \"shop\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 39,
+    "message": "partner \"warehouse\" has no Output, but the context diagram has an edge from \"shop\" to \"warehouse\""
+  }
+]

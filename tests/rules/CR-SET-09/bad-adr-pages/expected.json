@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 4,
+    "message": "chapter 9 has content and still carries the arc42:not-yet-written marker; it counts as written"
+  }
+]

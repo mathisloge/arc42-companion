@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-stakeholders",
+    "file": "10-quality-requirements.md",
+    "line": 14,
+    "message": "QG-06 names `developer` under Serves, but 1.3 defines no such stakeholder"
+  }
+]

@@ -1,0 +1,8 @@
+[[section-glossary]]
+== Glossar
+
+[cols="1,3", options="header"]
+|===
+| Term | Definition
+| [[term-pod]]Pod | Ein Ausgabemodul mit bis zu vier Flaschen.
+|===

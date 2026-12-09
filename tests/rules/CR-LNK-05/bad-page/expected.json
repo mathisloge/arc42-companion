@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 12,
+    "message": "ADR-02 deviates from ../system/08-concept.md#concept-logging, which does not resolve in the System documentation: page 08-concept.md does not exist in docs/system"
+  }
+]

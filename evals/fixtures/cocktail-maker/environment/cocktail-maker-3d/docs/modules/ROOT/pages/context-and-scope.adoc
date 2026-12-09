@@ -1,0 +1,33 @@
+= 3 Context and Scope
+
+The Mechanics docs cover the mechanical parts of one Station and one Pod: the show front of the Station, the body of the Pod, the pump and the bottle set.
+The xref:system::context-and-scope.adoc[System context and scope] covers the whole machine, its software and its power.
+
+.Context of the Mechanics
+[d2, target="mechanics-3-context", format="svg", link=self]
+----
+include::system:ROOT:partial$d2-style.d2[]
+direction: right
+guest: Guest {class: actor}
+operator: Operator {class: actor}
+mechanics: "Mechanics · build123d models · PETG, aluminium, sheet" {class: boundary}
+station_software: "Station software · Raspberry Pi · Slint UI" {class: external}
+pod_firmware: "Pod firmware · Octopus · Zephyr" {class: external}
+guest -> mechanics: takes the glass from the niche {class: [interaction; key]}
+operator -> mechanics: refills the Pod and empties the drip tray {class: interaction}
+station_software -> mechanics: lights the lines and runs the air pumps {class: data}
+pod_firmware -> mechanics: drives the pumps and the indicator LEDs {class: data}
+----
+Who and what acts on the mechanical parts, and what do they do with them?
+
+== In scope
+
+* The layout of the Station show front and the Pod body, with their zones and service paths (xref:show-front.adoc[], xref:pod-body.adoc[]).
+* The pump and the bottle set as modules (xref:pump.adoc[], xref:bottle.adoc[]).
+* The models of the purchased electronics that the Pod holds (xref:pod-electronics.adoc[]).
+
+== Out of scope
+
+* The Station software, the Pod firmware and the protocol between them.
+* How the Station drives the light lines and the air pumps.
+* The power architecture and the wetted parts of the whole machine, which System decides.

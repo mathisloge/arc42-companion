@@ -1,0 +1,20 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-06]]
+==== [[qg-06]]QG-06 Maintainability (further goal)
+
+[horizontal]
+Statement:: A developer verifies a change to the Station without the assembled machine.
+Serves:: <<sh-guest,`guest`>>
+Q42:: `#maintainable`
+
+[[qs-32]]
+===== QS-32 A change to the Station is verified in at most 15 minutes
+
+[horizontal]
+Goal:: xref:#qg-06[QG-06]
+State:: open: waits on the CI runner upgrade

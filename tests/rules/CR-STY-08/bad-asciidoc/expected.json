@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 10,
+    "message": "d2 validate: maps must be terminated with }"
+  }
+]

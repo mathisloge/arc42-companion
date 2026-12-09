@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "12-glossary.md",
+    "line": 13,
+    "message": "own tags `#sicher` and `#betriebssicher` both stand for `#safe`"
+  }
+]

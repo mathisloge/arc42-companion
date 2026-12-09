@@ -1,0 +1,10 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+include::12-glossary.adoc[tag=terms]
+
+ifdef::backend-html5[]
+include::12-glossary.adoc[]
+endif::[]
+
+See <<term-elsewhere>>.

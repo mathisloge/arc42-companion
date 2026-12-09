@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-setup",
+    "file": "01-introduction-and-goals.md",
+    "line": 2
+  }
+]

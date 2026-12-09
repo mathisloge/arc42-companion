@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "10-quality-requirements.md",
+    "line": 15,
+    "message": "QG-06: Q42 tag `#fast` is neither a Quality dimension or quality characteristic of Q42 nor an own tag in the Q42 tags table of chapter 12"
+  }
+]

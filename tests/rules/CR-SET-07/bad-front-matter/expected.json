@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "01-introduction-and-goals.md",
+    "line": 7,
+    "message": "not yet written: 4, 8"
+  }
+]

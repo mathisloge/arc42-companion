@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 28,
+    "message": "adr_template: Invalid input: expected string, received number"
+  }
+]

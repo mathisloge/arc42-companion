@@ -1,0 +1,9 @@
+= ADR template
+
+[horizontal]
+Status:: proposed
+Winning goal:: the QG id the decision serves
+
+*Context.* Two or three sentences of facts.
+
+*Decision.* Chosen: X, because ...

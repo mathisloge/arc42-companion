@@ -1,0 +1,16 @@
+[[section-building-block-view]]
+== Building Block View
+
+[.arc42-table.arc42-interface,cols="2,1,1,3", options="header"]
+|===
+| Interface | From | To | Data
+| [[if-payment-result,Payment result]]Payment result | <<bb-payment,payment>> | <<bb-catalog,catalog>> | order id, paid amount, result
+|===
+
+[[bb-catalog]]
+=== Catalog
+
+[[bb-payment]]
+=== Payment
+
+Subsystem documentation:: xref:payment::index.adoc#section-introduction-and-goals[Payment]

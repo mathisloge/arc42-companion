@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 7,
+    "message": "section 7 is empty and has no marker: arc42:not-applicable with a reason when it stays empty on purpose, arc42:todo for an Open point"
+  }
+]

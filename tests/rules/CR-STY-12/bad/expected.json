@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.adoc",
+    "line": 6,
+    "message": "diagram id \"context-shop\" is also used in 03-context-and-scope.adoc:6"
+  }
+]

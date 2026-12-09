@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 19,
+    "message": "QS id `QS-02` is already used by the scenario `QS-2` at 10-quality-requirements.md:11"
+  }
+]

@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment follows xref:system:adr:099-missing.adoc[ADR-99].

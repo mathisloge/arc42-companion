@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 10,
+    "message": "system pointer does not lead to a System documentation: branch nope does not exist in https://github.com/example/shop-system"
+  }
+]

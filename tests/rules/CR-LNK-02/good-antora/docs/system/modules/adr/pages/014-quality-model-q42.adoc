@@ -1,0 +1,2 @@
+[[adr-14]]
+== ADR-14 Quality model Q42

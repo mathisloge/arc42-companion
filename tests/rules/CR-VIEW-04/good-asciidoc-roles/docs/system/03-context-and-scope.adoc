@@ -1,0 +1,21 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop\nsells goods to customers" { class: subject }
+customer: "Customer\nbuys goods" { class: actor }
+payment-provider: "Payment provider\nsettles card payments" { class: external }
+customer -> shop: "places orders (HTTPS)" { class: flow }
+shop -> payment-provider: "requests card payment (REST)" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[.arc42-table.arc42-partner,cols="2,3,3,2", options="header"]
+|===
+| Partner | Input | Output | Interface
+| [[cp-customer,Customer]]Customer | orders | |
+| https://github.com/example/payments/blob/main/docs/system/03-context-and-scope.adoc#cp-payment-provider[Payment provider] | | card payment requests |
+|===

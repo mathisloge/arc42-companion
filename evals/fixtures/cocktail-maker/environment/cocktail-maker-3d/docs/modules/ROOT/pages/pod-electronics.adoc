@@ -1,0 +1,108 @@
+= Pod electronics
+include::partial$electronics/values.adoc[]
+
+The pod will hold a BIGTREETECH Octopus V1.1 board and Unit Mini Scales from M5Stack.
+Both are purchased parts, nothing here is printed.
+The models are lean: boxes for the bodies that matter, positions for the connectors and mounting points, and keep-outs for the plugs and their cables.
+The pod walls and cable paths are placed around them, and the pod collision tests use them.
+The code is the package `cm3d.pod.electronics`, and everything the pod relies on is in `cm3d.pod.electronics.interface`.
+
+`uv run cm3d render connectors` writes the pictures on this page, and `uv run python -m cm3d.pod.electronics.doc` writes the generated tables.
+`uv run python -m cm3d.pod.electronics.show` shows the models in the OCP CAD Viewer, with the vendor files overlaid when they are present.
+
+In the Octopus picture grey is the lean model and orange are the connector bodies and their mating plugs.
+In the connector tables the plug direction is the direction the mating plug moves when it is inserted, so −Z means plugged in from above with the cable leaving toward +Z.
+Every keep-out runs from the mating face out for the plug depth plus a cable allowance of {cable-allowance} mm ({cable-straight} mm straight, then a {cable-bend-r} mm bend radius).
+
+== Frames
+
+Octopus V1.1: the origin is at the board corner, the board's bottom face is at z = 0 and its top face at z = {octopus-board-t}.
+X runs along the {octopus-board-w} mm edge and y along the {octopus-board-h} mm edge.
+The motor connectors are on the +Y edge, the power terminal block on the -X edge and USB-C on the +X edge.
+
+Unit Mini Scales: the frame of the vendor STL is kept.
+The {unit-w} × {unit-l} outline is centred on the origin, x runs along the {unit-w} mm side and y along the {unit-l} mm side.
+The bottom face is at z = 0 and the top face at z = {unit-h}.
+The Grove end is -Y, and the +Y end carries the RGB LED and the button.
+
+== Not in the vendor files
+
+The driver modules (TMC5160T Pro) and their heat sinks are not in the Octopus STEP.
+The model adds them as boxes whose top is at z = {driver-top} mm above the board's bottom face.
+That value is derived from the sockets and the module height of {driver-h} mm in the manufacturer's manual, so it needs re-measuring on the real part.
+The STEP shows the I2C&EEPROM header as 2×4, while the pinout calls it 1×4.
+The model only has its body, which the table block of the STEP already covers.
+The Octopus board is only {octopus-step-board-t} mm thick in the STEP, but the model uses {octopus-board-t} mm.
+
+== Vendor files
+
+The STEP, STL and drawings are never committed (see xref:adr:013-vendor-files-fetched.adoc[]).
+`uv run cm3d vendor fetch` downloads them to `build/vendor` and checks their hashes.
+Without them the vendor tests are skipped and the lean models still work, because their tables are generated from the files and stored in the repository.
+
+== Octopus V1.1
+
+image::electronics/octopus-connectors.png[Octopus V1.1 with its connectors in orange]
+
+The eight motor connectors are the XH-4P at the +Y edge.
+MOTOR2_1 and MOTOR2_2 are both driven by driver socket 2.
+The power terminal block is on the -X edge with its wire entries toward -X.
+MOTOR_POWER and POWER are screw terminals, so their screws need screwdriver access from +Z.
+The pod design has to leave that access.
+The model has no keep-out for it.
+
+include::partial$electronics/octopus-connectors.adoc[]
+
+The board is fixed with screws through four M3 holes in the corners, {octopus-hole-dx} × {octopus-hole-dy} mm apart, with the screws along Z from the bottom face.
+Each mounting hole is a `MountPoint` of `octopus_mount_points()`, with its axis out of the bottom face.
+
+include::partial$electronics/octopus-mounting.adoc[]
+
+== Unit Mini Scales
+
+image::electronics/mini-scales-top-connectors.png[Unit Mini Scales top: the Grove plug in the slot at the -Y end, a marker on every usable top hole, the access of the four side nuts]
+
+image::electronics/mini-scales-bottom-connectors.png[Unit Mini Scales bottom: a marker on each of the four corner holes]
+
+The two Mini Scales pictures show the vendor STL (MIT licence) in grey and what the pod design uses in orange: the Grove connector, a marker standing out of every usable hole along its axis, and the space in front of the side nuts.
+They are rendered only after `uv run cm3d vendor fetch`, because the STL is not committed.
+
+The Grove plug enters a slot between the two halves at the -Y end.
+The RGB LED and the button are at the +Y end and are not a connector.
+The assumed plug width equals the slot width, so measure the user's own cable and compare.
+
+include::partial$electronics/mini-scales-connectors.adoc[]
+
+Every hole of the top and bottom face is a `MountPoint` of `mini_scales_mount_points()`, named by face, y and side (left is -X).
+The unit can be mounted with screws through its four bottom corner holes.
+The two holes at +Y are free on the ledge that the top half leaves uncovered.
+The two holes at -Y are under the top half and are reached through its corner holes.
+The four inner bottom holes are under the bottom label and are not mounting holes.
+The bottom corner holes are Ø{unit-hole-d} mm up to the head seat at z = {unit-head-seat-z}.
+Above the seat is an upper counterbore of Ø{unit-upper-counterbore-d} mm, and a wider head seats on the boss top at z = {unit-boss-top}.
+A head that passes the top half's corner holes is at most Ø{unit-head-max-d} mm, so it cannot seat on the Ø{unit-hole-d} mm hole of a -Y corner.
+How these two screws are set is open (see the open points).
+The top face has an {unit-nut-thread} thread at {unit-nut}, {unit-nut-depth} mm deep, and plain through holes.
+The plain top holes have no thread, so they can only locate a part with pins or dowels and do not fasten it.
+
+The top half also holds {unit-side-nuts} {unit-side-nut-thread} nuts that are pushed in from its side faces, under the holes at {unit-side-nut-holes}.
+A screw from the top face reaches the far face of such a nut {unit-side-nut-depth} mm below the face, and it may reach at most {unit-top-screw-max} mm deep (`max_screw_depth`).
+Because the nuts go in from the side, the space in front of their slots must stay free until the platform is screwed on.
+`mini_scales_nut_access_keepouts()` gives that space: the slot and {nut-access-allowance} mm in front of the side face.
+A screw from the top face must end above the top half's underside at z = {unit-top-underside}, because below it are the bottom half, the inner part or the Grove slot.
+
+include::partial$electronics/mini-scales-mounting.adoc[]
+
+The halves are joined only by the beam, so the load on the top face pushes toward the bottom face.
+The load direction is {unit-load-dir}, and the bottom face must stand on the base.
+
+The top half carries the load and is the live part (`mini_scales_live_part()`), while the bottom half is fixed to the pod.
+Nothing fixed may come closer to the top half than {unit-live-gap} mm, except the load on the top face.
+A part on the top face is fixed with screws into the top thread or the side nuts (`thread` and `thread_depth` of each mounting point).
+The screws in the two -Y corner holes go in through the top half's corner holes, which narrow to Ø{unit-head-max-d} mm, so their heads must be at most that wide (`BOTTOM_SCREW_HEAD_MAX_D`).
+An M3 socket head (Ø{m3-socket-head-d} mm) does not pass.
+These screws must not touch the top half.
+
+== To re-measure on the real part
+
+The values to re-measure on the real part are in xref:risks-and-technical-debt.adoc#pod-electronics-re-measure[11 Risks and Technical Debt].

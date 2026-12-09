@@ -1,0 +1,25 @@
+## Development
+
+- Branch new work from a freshly fetched `origin/develop`, never from a local branch: PRs are squash-merged, so local branches keep commits that `develop` already holds in another form.
+- Before committing: `pnpm install --frozen-lockfile`, then `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test`, `pnpm knip`, `pnpm publint`, `node scripts/check-rule-coverage.mjs`, `node scripts/check-format-locality.mjs`, `node scripts/check-skill-text.mjs` and `node scripts/test-mod.mjs` (the review-pane mod's tests through `claude plugin test`, offline; `.oxlintrc.json` turns off the type-aware rules for `hooks/**` because its `claude-code` types exist only in the mod runtime), then `uvx pre-commit@4.7.0 run --all-files` (hooks are installed per clone and also run in CI). pnpm is pinned in `package.json`. `pnpm test` builds first; its release-bump test runs commitizen through `uvx`, so it needs `uv` and, the first time, the network.
+- How the code is shaped: `docs/architecture.md` (modules, interfaces, import rules, testing through `run`).
+- What to build: `docs/spec/README.md` (read-only for implementers; a spec change is its own PR).
+- Adding a Check rule: one module `ts/rules/catalogue/<rule-id>.ts` (`defineRule`) plus `good*` and `bad*` cases under `tests/rules/<rule-id>/`; the vitest harness picks both up.
+- Setup record schema: after a change to the zod schema, `pnpm build && node scripts/setup-record-schema.mjs --write`.
+- Shared reference: after a change under `shared/`, `node scripts/build-shared-reference.mjs` copies it into every skill; commit the copies. The CI and release scripts are `scripts/*.mjs`, each tested through its command line in `tests/scripts/`.
+- Eval Fixtures and Personas: `evals/README.md`.
+- Building a ticket as an agent: `docs/agents/implementer-brief.md`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues on mathisloge/arc42-companion, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the five default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

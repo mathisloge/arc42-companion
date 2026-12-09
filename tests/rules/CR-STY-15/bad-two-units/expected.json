@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "owner": null,
+    "file": null,
+    "line": null,
+    "message": "D2 validation unavailable: D2.js could not load"
+  }
+]

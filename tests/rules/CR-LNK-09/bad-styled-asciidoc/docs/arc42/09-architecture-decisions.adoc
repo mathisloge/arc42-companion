@@ -1,0 +1,24 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[#adr-04.arc42-entry.arc42-adr]
+=== ADR-04 Store recipes in SQLite
+
+[horizontal.arc42-fields]
+Status:: 🔁 [.arc42-status.status-superseded]#superseded#
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.
+
+[[adr-09]]
+=== ADR-09 Store recipes in a document database
+
+[horizontal.arc42-fields]
+Status:: accepted
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.

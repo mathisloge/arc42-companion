@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 13,
+    "message": "stakeholder id `Security-Officer` is not a lowercase kebab-case slug"
+  }
+]

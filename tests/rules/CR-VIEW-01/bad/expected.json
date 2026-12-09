@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 7,
+    "message": "shape \"payment-provider\" is labelled \"PSP\"; its home cp-payment-provider is named \"Payment provider\""
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 15,
+    "message": "link text \"customer\" differs from the home name \"Customer\" of cp-customer"
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 6,
+    "message": "anchor node-shop-cluster defines a Shared element again; its home is in the System documentation (07-deployment-view.md:6): link it instead"
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "README.md",
+    "line": 1,
+    "message": "the subsystem's title \"Orders\" differs from its level-1 entry \"Ordering\" in the System documentation (05-building-block-view.md:15)"
+  }
+]

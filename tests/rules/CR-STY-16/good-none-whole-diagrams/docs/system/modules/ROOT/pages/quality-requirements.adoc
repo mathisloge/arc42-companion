@@ -1,0 +1,6 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+The quality tree, kept in its own D2 file:
+
+d2::partial$quality-tree.d2[svg]

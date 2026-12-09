@@ -1,0 +1,11 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+Payment talks to the card network.
+
+[d2,context-payment]
+----
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: highlight }
+shop -> payment-provider: "card payment" { class: key }
+----

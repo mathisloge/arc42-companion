@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 10,
+    "message": "ADR-01 Work items entry ZED-3 is neither a link nor a short reference with a prefix in trackers"
+  }
+]

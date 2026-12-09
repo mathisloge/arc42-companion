@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 10,
+    "message": "SA-01 serves QG-01, which the subsystem's 1.2 does not list"
+  }
+]

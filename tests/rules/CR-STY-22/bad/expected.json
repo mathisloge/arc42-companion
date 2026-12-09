@@ -1,0 +1,30 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "\"top\" places \"payment\" by hand; let the layout engine place it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "\"left\" places \"payment\" by hand; let the layout engine place it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 27,
+    "message": "\"width\" sizes \"payment-provider\" by hand; let the layout engine size it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 28,
+    "message": "\"near: payment\" places \"audit\" by hand next to another shape; let the layout engine place it"
+  }
+]

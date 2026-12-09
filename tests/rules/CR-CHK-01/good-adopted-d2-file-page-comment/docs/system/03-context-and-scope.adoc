@@ -1,0 +1,7 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+// arc42:ignore CR-STY-27 the context board is printed on a poster
+d2::d2/context.d2[svg]

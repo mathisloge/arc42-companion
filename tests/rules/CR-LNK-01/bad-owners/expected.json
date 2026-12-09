@@ -1,0 +1,58 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 9,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 14,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "01-introduction-and-goals.md",
+    "line": 19,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 4,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 7,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user",
+    "file": "notes.md",
+    "line": 3,
+    "message": "../system/01-introduction-and-goals.md#qg-09: page 01-introduction-and-goals.md has no anchor qg-09 in docs/system"
+  }
+]

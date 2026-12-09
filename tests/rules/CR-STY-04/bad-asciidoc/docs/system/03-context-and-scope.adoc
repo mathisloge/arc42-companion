@@ -1,0 +1,4 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Station simply stops every Pod.

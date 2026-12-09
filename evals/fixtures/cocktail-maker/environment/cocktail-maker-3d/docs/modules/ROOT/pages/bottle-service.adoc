@@ -1,0 +1,82 @@
+= Servicing the bottle set
+
+None of these jobs needs a tool.
+The bottle stays on its load cell for a refill, so the Pod keeps weighing it.
+The arm has no latch: it rests on its closed stop by its own weight, and on its rest stop when it is open.
+The bottles are swappable: any washed bottle goes back to any place, because the gaps round the bottle cover the spread of the glass.
+
+== Refill a bottle
+
+. Wait until no dispense is running on this Pod.
+
+. Swing the arm up and back until it rests on its stop.
+The dip end stays in the neck and hangs at the back of the bore.
++
+image::bottle/bottle-open.png[The arm on its rest stop and the dip end hanging in the neck]
+
+. Pour the drink through the neck, past the tube.
+A stainless funnel helps, with a stem of at most 20 mm, so that the tube fits beside it.
+Never use a printed funnel, because it would be in the drink path.
+Fill up to about 1 l, so that the drink stays below the cap.
+
+. Swing the arm down until it rests on its closed stop.
+The tube slides back up through the spine while the arm closes.
+If the arm stops before it rests on its stop, press it down gently.
+
+. Prime the line before the first dispense from this bottle, so that the tube is full of the new drink.
+The prime belongs to the Pod firmware and the Station software, see xref:bottle.adoc#firmware-and-station-notes[the notes on the bottle set page].
+
+== Change a bottle
+
+. Swing the arm up until it rests on its stop.
+
+. Pull the tube up through the grip by about 60 mm, until the end piece is out of the neck.
+Hold the free tube over the head of the spine with one hand, so that it cannot slide in the spine.
+With the other hand, pull the tube back out of the guide at the back of the cap.
+The tube below the grip is too long for the end piece to leave the neck while the grip holds it (xref:adr:024-bottle-dip-end-out-through-the-grip.adoc[]).
+
+. Lay the dip end over the open cap.
+
+. Lift the bottle straight up out of the cup and take it out.
+If it sticks, loosen it with warm water first (<<stuck-bottle>>).
+
+. Put the other bottle into the seat and lower the dip end into its neck.
+Any washed bottle of the same kind fits.
+
+. Push the tube back into the guide until the mark on the tube is at the entry of the guide again.
+The mark brings back the dip length that was set in the assembly.
+
+. Swing the arm down onto its closed stop.
+The dip length is the same for every bottle, so the mark stays.
+
+== Clean the bottle set
+
+The machine runs for one evening at a time.
+Clean it afterwards.
+
+. Pump warm water through each tube: fill its bottle with warm water and let the Pod pump it through.
+
+. Swing the arm up, pull the tube up through the grip until the dip end is out of the neck, and lift the bottle out, as in a bottle change.
+
+. Wash the bottle by hand.
+Wipe the cap and the half-ring with a damp cloth, because the outside of the tube can drip on them.
+The printed parts are not for the dishwasher.
+
+. Put the bottle back, lower the dip end into its neck, push the tube back to its mark and swing the arm down.
+
+[#stuck-bottle]
+== Loosen a stuck bottle
+
+Dried syrup can glue the bottle to the seat.
+The base has no up stops, so a pull on a stuck bottle goes into the top half of the load cell and its screws.
+
+. Never pull a stuck bottle up by force.
+
+. Pour a little warm water into the cup round the foot of the bottle.
+It drains through the spill slot and the spout into the drip tray of the Pod.
+
+. Wait until the syrup has dissolved, then lift the bottle straight up.
+
+== Check on the first build
+
+The points to check on the first build are in xref:risks-and-technical-debt.adoc#bottle-first-build[11 Risks and Technical Debt].

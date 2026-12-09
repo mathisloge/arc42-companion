@@ -1,0 +1,56 @@
+= CM3D-032: The Operator serves the Pod from above through roof lids, and an LED marks each dispenser
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+In xref:027-station-show-front-pod-behind.adoc[CM3D-027] the Pod stands behind the show front, and the Operator refills from the front.
+The pump needs 35 mm in front of its lid and a straight hex driver of 130 mm above it (`service_keepout()` of the pump interface).
+A first layout had its pump lids against the column wall and failed 35 keep-outs of the review.
+Each bottle also needs a small LED over it, driven by the Octopus, so the UI can show which bottle it means or which one is empty.
+
+=== Decision Drivers
+
+* **Service with the Pod in place:** every service point is reachable while the Pod is installed (xref:system::contracts.adoc#IF-08-R03[IF-08-R03]).
+* **Refill from the front:** the Operator stands at the front of the table.
+* **The right bottle:** the Operator must find the bottle that the UI names (xref:system::contracts.adoc#IF-05-R02[IF-05-R02]).
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-04[QG-04]: refill, bottle change and pump tube change need no tools and no removal of the Pod.
+
+== Decision
+
+The roof of each wing is a lid that opens upward.
+The bottles stand in two rows behind the column wall, and the pumps stand in two rows behind the bottles with their lids to the front.
+With the roof lid open, the Operator lifts a bottle lid with its tube out, refills, lifts a bottle out, takes a pump lid off toward the front and reaches the bed screws from above.
+Each dispenser has one addressable LED at the edge over its bottle, outside every service path, visible when the roof lid is open.
+Each service path is a keep-out in `cm3d.pod.body`, and the tests keep it free of every other part.
+
+== Alternatives Considered
+
+=== Drawers for the bottles
+
+The bottles stand on a drawer that pulls out to the front.
+
+Rejected: the drawer has to carry the load cells and their cables, and it would cut through the show front.
+
+=== Pumps above the bottles
+
+Rejected: the bottles under them could not be refilled from above.
+
+=== Pumps under the bottles
+
+Rejected: the bottle above blocks the hex driver.
+
+== Consequences
+
+* **Good:** refill, bottle change and pump service happen from above with the Pod in place, and the tests prove the paths.
+* **Good:** the LED over each dispenser shows the Operator the bottle the UI means.
+* **Bad:** the Operator reaches about 500 mm deep over the column wall, at about 1.27 m above the floor.
+* **Bad:** the roof lids must not invite a Guest to put a glass down, so their shape needs a slope or an edge.
+* **Bad:** the LED needs Pod firmware, protocol and power, which is a System question.

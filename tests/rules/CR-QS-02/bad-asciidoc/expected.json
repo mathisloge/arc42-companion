@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 18,
+    "message": "QS id `QS-12` is already used by the withdrawn scenario `QS-12` at 10-quality-requirements.adoc:11"
+  }
+]

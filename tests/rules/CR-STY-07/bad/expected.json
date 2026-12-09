@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "06-runtime-view.md",
+    "line": 6,
+    "message": "Mermaid diagram, not D2"
+  }
+]

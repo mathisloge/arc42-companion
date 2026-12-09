@@ -1,0 +1,15 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-02]]
+==== link:https://github.com/example/cocktail-maker/blob/main/docs/system/10-quality-requirements.adoc#scenarios-qg-02[QG-02 Reliability]
+
+[[qs-02]]
+===== QS-02 The Station runs a 5 h event without a restart
+
+[horizontal]
+Goal:: link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#qg-02[QG-02]
+State:: proposed

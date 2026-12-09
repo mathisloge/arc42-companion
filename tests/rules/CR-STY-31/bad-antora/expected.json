@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 7,
+    "message": "site.presentation is styled, but antora-playbook.yml lists no arc42-entries.css in ui.supplemental_files: the site shows Entries plain"
+  }
+]

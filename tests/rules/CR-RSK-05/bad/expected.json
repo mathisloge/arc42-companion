@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-risks",
+    "file": "10-quality-requirements.md",
+    "line": 8,
+    "message": "QS-03, the Headline scenario of QG-01, is open, and no risk item links it or QG-01"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-risks",
+    "file": "10-quality-requirements.md",
+    "line": 22,
+    "message": "QS-04, the Headline scenario of QG-02, is open, and no risk item links it or QG-02"
+  }
+]

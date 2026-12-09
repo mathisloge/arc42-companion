@@ -1,0 +1,14 @@
+# Prettier formats the TypeScript and JavaScript sides; Markdown and YAML keep their own form.
+*
+!*/
+!*.ts
+!*.tsx
+!*.js
+!*.cjs
+!*.mjs
+!/*.json
+.claude/
+build/
+node_modules/
+evals/
+package.json

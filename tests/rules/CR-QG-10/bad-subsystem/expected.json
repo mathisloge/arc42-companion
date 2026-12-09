@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 22,
+    "message": "ADR-02 names QG-12 as its Winning goal, which is not defined in the unit or in its System documentation"
+  }
+]

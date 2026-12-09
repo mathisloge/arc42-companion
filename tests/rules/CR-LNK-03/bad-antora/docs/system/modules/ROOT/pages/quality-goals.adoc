@@ -1,0 +1,5 @@
+[[section-quality-goals]]
+== Quality Goals
+
+[[qg-01]]
+QG-01 Operational safety.

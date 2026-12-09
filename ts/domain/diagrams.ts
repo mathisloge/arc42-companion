@@ -1,0 +1,198 @@
+/**
+ * The diagrams of a unit as the style rules read them: every diagram with its place, and
+ * for D2 the facts the style rules ask about (config keys, shapes and constraints, links,
+ * interactive keys, class uses, labels) and what D2.js said about it. The D2 statement
+ * tree stays inside this module: a rule never walks D2 syntax.
+ */
+import {
+  classUses,
+  labelsOf,
+  settingsOf,
+  statementsOf,
+  values,
+  walk,
+  type Board,
+  type BoardEdge,
+  type D2Check,
+  type Diagram,
+  type Setting,
+  type Statement,
+} from "../diagrams/index.js";
+import {
+  chapterAt,
+  contains,
+  sectionAt,
+  type ChapterKey,
+  type DiagramStyle,
+  type DocumentationUnit,
+} from "../workspace/index.js";
+import { perUnit } from "./memo.js";
+
+/** A D2 diagram, read. */
+export interface D2Diagram {
+  readonly diagram: Diagram;
+  /** Every key set in `vars.d2-config`, by its name. */
+  readonly configKeys: readonly { line: number; key: string }[];
+  /** Every value of a `shape` or `constraint` key, an array split into its items. */
+  readonly keywordValues: readonly {
+    line: number;
+    keyword: "shape" | "constraint";
+    value: string;
+  }[];
+  /** Every `link` with a target. */
+  readonly links: readonly { line: number; target: string }[];
+  /** Every interactive key, outermost only: what is inside one is not listed again. */
+  readonly interactiveKeys: readonly { line: number; word: string }[];
+  /** Every use of a class (definitions are no use). */
+  readonly classUses: readonly { line: number; name: string }[];
+  /** Every element with a label, by its own key. */
+  readonly labels: readonly { line: number; key: string; label: string }[];
+  /** Every attribute set on an element of the board, outside `classes` and `vars`. */
+  readonly settings: readonly Setting[];
+  /** What D2.js said, with the style expanded. */
+  readonly check: D2Check;
+  /**
+   * Every edge of the compiled diagram, in source order, each end and the edge by the first
+   * line of its label (a shape without one by its key); null when D2.js did not compile it.
+   */
+  readonly edges: readonly { from: string; to: string; label: string }[] | null;
+  /** Whether a line of a page lies in the section that holds the diagram, not in a sub-section of it. */
+  inSection(page: string, line: number): boolean;
+  /**
+   * The targets of the text links next to the diagram: the page's prose links in the
+   * diagram's section, outside every diagram of the page.
+   */
+  readonly textLinksAround: readonly string[];
+  /** The chapter of the unit the diagram sits in. */
+  readonly chapter: ChapterKey | null;
+}
+
+/** A D2 diagram the drawing rules read (CR-STY-17 to CR-STY-27): D2.js compiled its board. */
+export interface DrawnDiagram extends D2Diagram {
+  readonly board: Board;
+}
+
+/** The diagram the quality tree is drawn in; CR-QS-06 compares it, the drawing rules skip it. */
+const QUALITY_TREE = "quality-tree";
+
+/** The diagrams of one unit, in page order. */
+export interface DiagramsView {
+  /** Every diagram, of every kind. */
+  readonly all: readonly Diagram[];
+  /** The D2 diagrams, read. */
+  readonly d2: readonly D2Diagram[];
+  /** A D2 diagram of `all`, read. */
+  readonly read: (diagram: Diagram) => D2Diagram | undefined;
+  /** The style the diagrams follow and the files around it. */
+  readonly style: DiagramStyle;
+  /**
+   * The D2 diagrams whose board D2.js compiled, the quality tree left out: what the drawing
+   * rules read. A diagram D2 rejects, or that is not validated, decides nothing there.
+   */
+  readonly drawn: readonly DrawnDiagram[];
+}
+
+/** The D2 keys that make a diagram interactive. */
+const INTERACTIVE = new Set(
+  (
+    "tooltip layers scenarios steps annotation animated animate-interval animate-duration " +
+    "animate-progress animate-progress-color"
+  ).split(" "),
+);
+
+function interactiveKeys(statements: readonly Statement[]): { line: number; word: string }[] {
+  return statements.flatMap((statement) => {
+    const word = statement.segments.find((segment) => INTERACTIVE.has(segment));
+    if (word !== undefined) return [{ line: statement.line, word }];
+    return statement.children === null ? [] : interactiveKeys(statement.children);
+  });
+}
+
+/** The keyed facts of the statement tree, in one walk. */
+function keyed(
+  statements: readonly Statement[],
+): Pick<D2Diagram, "configKeys" | "keywordValues" | "links"> {
+  const configKeys: D2Diagram["configKeys"][number][] = [];
+  const keywordValues: D2Diagram["keywordValues"][number][] = [];
+  const links: D2Diagram["links"][number][] = [];
+  for (const [path, { line, value }] of walk(statements)) {
+    const last = path.at(-1) ?? "";
+    if (path[0] === "vars" && path[1] === "d2-config" && path.length === 3) {
+      configKeys.push({ line, key: last });
+    } else if ((last === "shape" || last === "constraint") && value) {
+      const keyword: "shape" | "constraint" = last;
+      keywordValues.push(...values(value).map((item) => ({ line, keyword, value: item })));
+    }
+    if (last === "link" && value) links.push({ line, target: value });
+  }
+  return { configKeys, keywordValues, links };
+}
+
+const firstLine = (text: string): string => text.split("\n")[0] ?? "";
+
+/** The edges of a diagram D2.js compiled, read; null when it was not compiled. */
+function edgesOf(board: Board | null): D2Diagram["edges"] {
+  if (board === null) return null;
+  const labels = new Map(board.shapes.map(({ key, label }) => [key, firstLine(label)]));
+  return board.edges.map(({ from, to, label }) => ({
+    from: labels.get(from) ?? from,
+    to: labels.get(to) ?? to,
+    label: firstLine(label),
+  }));
+}
+
+function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
+  const statements = statementsOf(diagram);
+  const holder = unit.page(diagram.page);
+  const start = holder === null ? null : sectionAt(holder, diagram.line).start;
+  const check: D2Check = unit.diagramChecks.get(diagram) ?? { kind: "skipped" };
+  return {
+    diagram,
+    ...keyed(statements),
+    interactiveKeys: interactiveKeys(statements),
+    classUses: classUses(statements),
+    labels: labelsOf(statements),
+    settings: settingsOf(statements),
+    check,
+    edges: edgesOf(check.kind === "validated" ? check.board : null),
+    inSection: (other, line) =>
+      holder !== null && other === diagram.page && sectionAt(holder, line).start === start,
+    get textLinksAround() {
+      const page = unit.page(diagram.page);
+      if (page === null) return [];
+      const section = sectionAt(page, diagram.line);
+      const inDiagram = (line: number): boolean =>
+        unit.diagrams.some((d) => d.page === diagram.page && d.line <= line && line <= d.end);
+      return page.links
+        .filter((link) => contains(section, link.line) && !inDiagram(link.line))
+        .map((link) => link.target);
+    },
+    chapter: chapterAt(unit, diagram.page, diagram.line),
+  };
+}
+
+const ARROW = { directed: "->", undirected: "--", "two-way": "<->" } as const;
+
+/** An edge as a message names it: `shop -> payment`. */
+export function edgeName({ from, to, kind }: BoardEdge): string {
+  return `${from} ${ARROW[kind]} ${to}`;
+}
+
+/** The diagrams of a unit. */
+export const diagrams = perUnit((unit: DocumentationUnit): DiagramsView => {
+  const d2 = unit.diagrams.filter((d) => d.kind === "d2").map((d) => d2Diagram(unit, d));
+  const byDiagram = new Map(d2.map((facts) => [facts.diagram, facts]));
+  return {
+    all: unit.diagrams,
+    d2,
+    read: (diagram) => byDiagram.get(diagram),
+    style: unit.diagramStyle,
+    drawn: d2.flatMap((facts) =>
+      facts.check.kind === "validated" &&
+      facts.check.board !== null &&
+      facts.diagram.id !== QUALITY_TREE
+        ? [{ ...facts, board: facts.check.board }]
+        : [],
+    ),
+  };
+});

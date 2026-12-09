@@ -1,0 +1,77 @@
+/**
+ * `arc42-entries.js` (documentation-structure.md section 13, Markdown): on a `styled`
+ * Markdown site the script derives the classes AsciiDoc pages carry as roles. It runs here in
+ * jsdom over the HTML a Markdown generator renders, exactly as shipped in the shared reference.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { JSDOM } from "jsdom";
+import { expect, it } from "vitest";
+
+const SCRIPT = readFileSync(
+  path.resolve(import.meta.dirname, "..", "..", "shared", "companion", "arc42-entries.js"),
+  "utf8",
+);
+
+/** The page after the script has run on it. */
+function styled(body: string): Document {
+  const dom = new JSDOM(`<!DOCTYPE html><html><body>${body}</body></html>`, {
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+  });
+  dom.window.eval(SCRIPT);
+  return dom.window.document;
+}
+
+function classesOf(document: Document, selector: string): string[] {
+  return [...(document.querySelector(selector)?.classList ?? [])];
+}
+
+it("marks a goal block as an Entry of kind goal, and each Q42 code span as a tag", () => {
+  const document = styled(`
+    <p><a id="qg-01"></a></p>
+    <h4>QG-01 Human safety</h4>
+    <table>
+      <thead><tr><th></th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Statement</td><td>No Guest or Operator is harmed.</td></tr>
+        <tr><td>Q42</td><td><code>#safe</code>, <code>#reliable</code>, <code>open</code></td></tr>
+      </tbody>
+    </table>`);
+
+  expect(classesOf(document, "h4")).toEqual(["arc42-entry", "arc42-goal"]);
+  expect(classesOf(document, "table")).toEqual(["arc42-fields", "arc42-goal"]);
+  const codes = [...document.querySelectorAll("code")].map((code) => code.className);
+  expect(codes).toEqual(["arc42-tag", "arc42-tag", ""]);
+});
+
+it("marks a strict table by its header Labels, and leaves another table alone", () => {
+  const document = styled(`
+    <table id="roles">
+      <thead><tr><th>ID</th><th>Role</th><th>Concerns</th><th>Expectations</th></tr></thead>
+      <tbody><tr><td>operator</td><td>Operator</td><td>Refilling</td><td>Procedures</td></tr></tbody>
+    </table>
+    <table id="other">
+      <thead><tr><th>Name</th><th>Role</th></tr></thead>
+      <tbody><tr><td>a</td><td>b</td></tr></tbody>
+    </table>`);
+
+  expect(classesOf(document, "#roles")).toEqual(["arc42-table", "arc42-stakeholder"]);
+  expect(classesOf(document, "#other")).toEqual([]);
+});
+
+it("keeps marking ADR chips: the value in its chip, the reason outside", () => {
+  const document = styled(`
+    <p><a id="adr-07"></a></p>
+    <h4>ADR-07 Stop every pump on any Pod fault</h4>
+    <table>
+      <thead><tr><th></th><th></th></tr></thead>
+      <tbody><tr><td>Status</td><td>rejected: the Pods cannot share a bus</td></tr></tbody>
+    </table>`);
+
+  const chip = document.querySelector("td span");
+  expect(chip?.className).toBe("arc42-status status-rejected");
+  expect(chip?.textContent).toBe("rejected");
+  expect(chip?.parentElement?.textContent).toBe("rejected: the Pods cannot share a bus");
+});

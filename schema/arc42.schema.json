@@ -1,0 +1,795 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "single-repo",
+        "system",
+        "subsystem"
+      ]
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "asciidoc",
+        "markdown"
+      ]
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "antora"
+          ]
+        },
+        "playbook": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "presentation": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "styled"
+          ],
+          "description": "Where the documentation is read (ADR 0025): `styled` when a site generator the team controls publishes it, so the entry stylesheet is installed; `plain` for a forge's file view or a site another team owns. Absent reads as `plain`."
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "title": "Site",
+      "description": "How the unit is published."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "system": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "branch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "repo",
+            "branch",
+            "path"
+          ],
+          "additionalProperties": false,
+          "title": "SystemPointer",
+          "description": "Where a subsystem's System documentation lives (plain setups)."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "chapters": {
+      "type": "object",
+      "properties": {
+        "1": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "2": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "3": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "4": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "5": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "6": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "7": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "8": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "9": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "10": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "11": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "12": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "1.1": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "1.2": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "1.3": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "1.4": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "10.1": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        },
+        "10.2": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "page",
+                "anchor"
+              ],
+              "additionalProperties": false,
+              "title": "ChapterTarget",
+              "description": "The page and anchor a chapter-map entry points at."
+            },
+            {
+              "type": "string",
+              "const": "absent"
+            }
+          ]
+        }
+      },
+      "required": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "1.2",
+        "1.3",
+        "1.4",
+        "10.1",
+        "10.2"
+      ],
+      "additionalProperties": false,
+      "title": "ChapterMap",
+      "description": "One entry per chapter key: `{page, anchor}` or `absent`."
+    },
+    "labels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)+$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "diagram_bridge": {
+      "type": "boolean"
+    },
+    "adr_template": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The body form of chapter 9 ADRs: `default`, `nygard`, `madr`, or the path of a custom ADR template file relative to the unit folder. Absent: `default`, or in a Subsystem documentation the System documentation's value.",
+      "examples": [
+        "default",
+        "nygard",
+        "madr",
+        "adr-template.md",
+        "adr-template.adoc"
+      ]
+    },
+    "adr_pages": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The ADR folder when chapter 9 keeps one ADR per page: on a plain Site a folder path relative to the unit folder, anywhere in the unit's repository; under Antora a module of the unit's component (`adr`, read from `modules/adr/pages/`) or a folder inside one, written `<module>/<folder>` (`ROOT/adr`, read from `modules/ROOT/pages/adr/`). Absent: every ADR is a sub-heading of the chapter 9 page. Not inherited by a Subsystem documentation.",
+      "examples": [
+        "adr",
+        "../../doc/adr",
+        "ROOT/adr"
+      ]
+    },
+    "trackers": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\{id\\}"
+      },
+      "description": "Short-reference prefix → URL pattern holding `{id}`, for *Work items* in ADRs and risk items: `SHOP-123` resolves to the `SHOP-` pattern with `{id}` replaced by `123`. A Subsystem documentation inherits its System documentation's map; its own entries override per prefix.",
+      "examples": [
+        {
+          "SHOP-": "https://example.atlassian.net/browse/SHOP-{id}",
+          "#": "https://github.com/example/shop/issues/{id}"
+        }
+      ]
+    },
+    "diagram_style": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Antora only: the file name of the partial that is the unit's style file, or `none` when the unit has no style file yet; recorded by `arc42-setup` when the diagrams include more than one different `.d2` partial or none.",
+      "examples": [
+        "diagram-style.d2",
+        "none"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "mode",
+    "format",
+    "site",
+    "language",
+    "chapters",
+    "diagram_bridge"
+  ],
+  "additionalProperties": false,
+  "title": "arc42-companion Setup record (arc42.yml)",
+  "description": "The committed setup of one documentation unit (ADR 0009).",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "site"
+        ],
+        "properties": {
+          "site": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "antora"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "format": {
+            "const": "asciidoc"
+          },
+          "diagram_bridge": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "mode",
+          "site"
+        ],
+        "properties": {
+          "mode": {
+            "const": "subsystem"
+          },
+          "site": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "plain"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "system"
+        ],
+        "properties": {
+          "system": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "system": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "site"
+        ],
+        "properties": {
+          "site": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "plain"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "diagram_style"
+          ]
+        }
+      }
+    }
+  ]
+}

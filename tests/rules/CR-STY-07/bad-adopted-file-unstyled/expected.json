@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "d2/context.d2",
+    "line": 1,
+    "message": "D2 diagram uses no class of diagram-style.d2"
+  }
+]

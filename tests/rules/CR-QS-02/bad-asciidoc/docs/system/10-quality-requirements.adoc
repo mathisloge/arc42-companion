@@ -1,0 +1,22 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-04]]
+==== QG-04 Serviceability
+
+[[qs-12]]
+===== QS-12 A refill is confirmed on the display within 1 s
+
+[horizontal]
+State:: withdrawn: duplicates QS-11
+Replaced by:: xref:#qs-11[QS-11]
+
+[[qs-12-again]]
+===== QS-12 An Operator swaps a Pod bottle in at most 5 minutes
+
+[horizontal]
+Goal:: xref:quality-goals.adoc#qg-04[QG-04]
+State:: proposed

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["ts/cli/bin.ts", "ts/rules/catalogue/CR-*.ts", "tests/**/*.test.ts", "scripts/*.mjs"],
+  "project": ["ts/**/*.ts", "tests/**/*.ts", "scripts/*.mjs"],
+  "ignoreBinaries": ["uvx"],
+  "ignoreDependencies": ["source-sans"],
+  "ignoreExportsUsedInFile": true
+}

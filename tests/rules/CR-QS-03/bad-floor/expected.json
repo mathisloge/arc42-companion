@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 41,
+    "message": "QG-02 Headline scenario QS-05 has the Floor \"≥ 3 h\", 1.2 has \"≥ 4 h\""
+  }
+]

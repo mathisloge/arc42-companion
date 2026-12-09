@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 14,
+    "message": "QS-02 cites QG-02, which the subsystem's 1.2 does not list"
+  }
+]

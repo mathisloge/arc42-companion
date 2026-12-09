@@ -1,0 +1,35 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-04]]
+[.arc42-entry.arc42-adr]
+=== ADR-04 Stop only the faulty Pod
+
+// arc42:ignore CR-QG-12 the decision predates the quality goals
+
+[horizontal.arc42-fields]
+Status:: [.arc42-status.status-superseded]#superseded#
+Superseded by:: <<adr-07,ADR-07>>
+Date:: 2026-03-02
+
+Context, decision and consequences follow in free text.
+
+[#adr-07.arc42-entry.arc42-adr]
+=== ADR-07 Stop every pump on any Pod fault
+
+[horizontal.arc42-fields]
+Status:: :white_check_mark: [.arc42-status.status-accepted]#accepted#
+Winning goal:: xref:01-introduction-and-goals.adoc#qg-01[QG-01]
+Date:: 2026-05-14
+
+Context, decision and consequences follow in free text.
+
+[#adr-08.arc42-entry.arc42-adr]
+=== ADR-08 Connect the Pods through a second USB hub
+
+[horizontal.arc42-fields]
+Status:: [.arc42-status.status-rejected]#rejected#: a second hub adds a fault path
+Winning goal:: xref:01-introduction-and-goals.adoc#qg-01[QG-01]
+Date:: 2026-05-20
+
+Context, decision and consequences follow in free text.

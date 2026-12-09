@@ -1,0 +1,10 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-catalog]]
+=== Catalog
+
+[[bb-payment]]
+=== Payment
+
+Subsystem documentation:: xref:payment::index.adoc#section-introduction-and-goals[Payment]

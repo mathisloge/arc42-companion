@@ -1,0 +1,38 @@
+:cable-allowance: 40
+:cable-straight: 30
+:cable-bend-r: 10
+:octopus-board-w: 160
+:octopus-board-h: 100
+:octopus-board-t: 1.6
+:octopus-step-board-t: 0.73
+:octopus-hole-d: 3.2
+:octopus-hole-dx: 150
+:octopus-hole-dy: 90
+:driver-h: 23.2
+:driver-top: 30.3
+:unit-w: 24
+:unit-l: 40
+:unit-h: 18
+:unit-nut: (0, -4)
+:unit-hole-d: 4.85
+:unit-counterbore-d: 6.2
+:unit-counterbore-depth: 1.0
+:unit-load-dir: (0, 0, -1)
+:unit-nut-thread: M3
+:unit-nut-depth: 6
+:unit-side-nuts: 4
+:unit-side-nut-depth: 4.29
+:unit-side-nut-thread: M3
+:unit-side-nut-holes: (±8, -8) and (±8, 0)
+:unit-top-screw-max: 6
+:unit-top-hole-d: 3.2
+:unit-underside-counterbore-d: 5.8
+:unit-underside-counterbore-depth: 3.2
+:unit-head-seat-z: 7
+:unit-upper-counterbore-d: 6
+:unit-boss-top: 8
+:unit-top-underside: 12
+:nut-access-allowance: 10
+:unit-live-gap: 1
+:unit-head-max-d: 4.73
+:m3-socket-head-d: 5.5

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.md",
+    "line": 6,
+    "message": "avoided word `Module` of `Pod` is also a term, at line 7"
+  }
+]

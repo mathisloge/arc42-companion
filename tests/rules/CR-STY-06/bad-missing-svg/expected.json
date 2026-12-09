@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 6,
+    "message": "Diagram bridge context-shop has no SVG: diagrams/context-shop.svg is missing"
+  }
+]

@@ -1,0 +1,24 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[section-stakeholders]]
+=== Stakeholders
+
+==== System stakeholders
+
+[cols="1,1,1", options="header"]
+|===
+| Stakeholder | Concerns here | Expectations here
+| link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#sh-operator[`operator`] | Swapping a Station pump tube takes one tool | Calibration steps for the Station's pumps
+|===
+
+==== Subsystem stakeholders
+
+[cols="1,2,3,3", options="header"]
+|===
+| ID | Role | Concerns | Expectations
+| [[sh-station-maintainer]]`station-maintainer` | Station maintainer: repairs the Station between events | Every pump can be replaced in under 30 minutes | Wiring and pump layout per Station revision
+| [[sh-operator]]`operator` | Operator: runs the machine at an event, without a technical background | Refilling, swapping a bottle, changing a tube and calibrating can be done alone in a few minutes, and are never dangerous | Step-by-step service procedures per Pod type, with the safe-state precondition at the top
+|===

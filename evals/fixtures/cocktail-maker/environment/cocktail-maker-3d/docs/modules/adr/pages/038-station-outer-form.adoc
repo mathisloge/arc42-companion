@@ -1,0 +1,111 @@
+= CM3D-038: The Station is a dark monolith with two smoked panes, rising blinds and a contour line
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-22
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:037-station-stands-alone.adoc[CM3D-037] lets the Station stand alone, so it needs an outer form of its own.
+The form was found in nine rounds of form studies and four research reports on appliances, lit tubes, technical products and forms from flat sheet.
+These rounds rejected a plain box, a box with a sloped band, a hood over the niche, a rounded cowl, a floating display visor, a raised centre tower, a full-width arch, wings angled toward the Guest, a front that leans back and every gable, because a gable makes the Station look like a house.
+What worked were show columns that rise toward the middle, light on the edges in the sense of the film Tron Legacy, and a front that stays vertical so the show columns show well.
+Large faces are bought sheet and printed parts stay small (xref:033-profiles-sheet-and-print.adoc[CM3D-033]).
+The challenge of the milestone moved the plinth, the inlet, the tube tops and the gap beside the center face, and it replaced a slotted mask behind the panes with a rising blind.
+
+=== Decision Drivers
+
+* **A cool result:** the Station must not look like a box or a house.
+* **Easy to make:** flat sheets, no holes in the smoked sheet, and tubes of one length.
+* **Nothing on top:** no face where a Guest can put a glass down (machine concept).
+* **Stands safely:** the Station does not tip over the drip tray in front of it.
+* **The light shows:** the show columns and the light lines are the hero, and the light source is never seen.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the Station shows each pour to the Guests in light, in one calm dark form.
+* xref:system::quality-goals.adoc#QG-01[QG-01]: the Station stands safely with filled show columns and the drip tray in front.
+
+== Decision
+
+The Station is a dark gloss monolith, 920 mm wide and 300 mm deep.
+It stands on a plinth that is set back 15 mm at the front and 40 mm at the back and the sides, so it floats about 12 mm over the table and still does not tip over the drip tray.
+
+[NOTE]
+====
+The plinth is replaced by four feet on flat bars in xref:039-station-frame.adoc[CM3D-039].
+The Station still floats 12 mm over the table.
+====
+
+Its front is vertical up to 400 mm.
+Above it the band leans back 10° up to 540 mm, with the display in it.
+The top falls to the back at 36°, and every face that points up falls at least 35°, except the drip tray, the niche floor and what lies under the tray.
+The top is a cover of its own that the Operator lifts off, so everything inside is reached from above.
+It carries no light and no cable, because the contour line runs on the band and the side faces.
+
+The front has two closed smoked panes, one per side, from a 2 mm gap beside the center face to the outer edge.
+Behind each pane, at its top, lies a black blind.
+Its lower edge rises toward the middle, from 250 mm on the axis of the outer show column to 330 mm on the axis of the inner one.
+Behind the smoked sheet, only what is lit can be seen, so the lit show columns appear to rise toward the middle.
+Every tube has the same length and ends at 362 mm behind the blind, and 25 mm stay free above each lid for the air line.
+The liquid stands at 346 mm in every show column, above the blind and 16 mm under the top of the tube, so the bubbles have room.
+
+The show columns stand behind the blind, with their axes 40 mm behind the front.
+xref:028-bubble-columns.adoc[CM3D-028] keeps the show column itself.
+The light lines keep their plane 16 mm behind the front, as xref:030-light-lines-frame-the-niche.adoc[CM3D-030] decides.
+Low behind each pane a carrier holds their bottom runs under the feet of the show columns.
+Between the panes a dark center face, ±155 mm wide, frames the niche, with the light lines laid into it.
+
+The niche keeps its size.
+The Station carries an existing stainless drip tray, 150 mm wide, 300 mm deep and 23 mm high.
+The tray lies loose on the niche floor and on a dark lip, stands 100 mm out of the front and lifts out without a tool.
+The cables and drink lines come in at the inlet in the back face, 45 to 105 mm above the table, over the base and the rim of the catch tray.
+
+The contour line lights the top front edge of the band and turns at the corners into the top edges of both side faces.
+It is three straight runs with a joint at each corner, so it is a normal top-emitting strip of the same chip family as the light lines.
+The product is chosen in the Station milestone of the light lines.
+
+== Alternatives Considered
+
+=== The rejected families
+
+A box with a sloped band, a hood, a cowl, a floating visor, a raised tower, a full-width arch, angled wings, a leaning front and every gable.
+
+Rejected: they looked standard, aggressive or like a house.
+
+=== Three bodies with smoked wings
+
+Two wings whose top edge rises to a taller middle stele, with lit seams between them and fully smoked wings (study Q).
+
+Rejected in favour of the calmer monolith.
+
+=== A slotted mask behind the panes
+
+A black layer about 18 mm deep behind each pane, with one slot per show column, the slots rising toward the middle, and tubes of four lengths.
+
+Rejected: the mask was 3 to 4 prints per side, a deep slot hides much of a show column seen at an angle, and every tube had its own length.
+The closed pane with a rising blind replaces it.
+
+=== Slots cut through the panes
+
+The smoked panes get one hole per column.
+
+Rejected: holes make the panes harder to make.
+
+=== A light line on the edge of the panes instead of the contour line
+
+One light line on the edge between the panes and the band.
+
+Rejected: with the side lines it looked disconnected.
+
+== Consequences
+
+* **Good:** one calm dark form that the light draws, with no level face on top.
+* **Good:** the panes are two plain rectangles and the blinds two cut sheets, and every tube has the same length.
+* **Good:** a Guest sees the whole lit width of each show column below the blind.
+* **Good:** with the top cover off, the Operator reaches the inside from above.
+* **Bad:** the rising figure is a blind, so the four show columns of a side are as high as each other behind it, and the liquid of every show column must stand above the highest part of the blind.
+* **Bad:** the contour line adds a second LED strip type.
+* **Bad:** the band height rests on an assumed size of the display, about 194 × 120 mm, to check against the real display.

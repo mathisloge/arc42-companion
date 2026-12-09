@@ -1,0 +1,112 @@
+= CM3D-018: A whole glass milk bottle stands upright, and the pump sucks the drink out through a tube from the top
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Superseded
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+:adr-superseded-by: xref:029-hidden-hdpe-bottles.adoc[CM3D-029]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+Each Pod holds its ingredients in bottles, and each bottle stands on its own load cell (M5Stack Unit Mini Scales, 5 kg), so the Pod weighs what it dispenses.
+The container must be cheap, food-safe, the same for every ingredient and lit from below, so that the lit Pod looks good.
+It is refilled in place, from the top (xref:system::contracts.adoc#IF-05-R03[IF-05-R03]).
+Only food-safe tubes and stainless steel parts may touch a liquid, and no printed part may (SYS-009 at the time, now xref:system:adr:015-food-contact-plastic-bottles.adoc[SYS-015]).
+The pump primes itself, seals when it stops and runs in both directions (xref:002-pump-fixed-occlusion-bed.adoc[CM3D-002]).
+Lifting the drink about 30 cm out of the bottle is about −3 kPa, far from the vapour pressure of spirits.
+A milk bottle is not made for pressure and can burst.
+The design and its reviews are in the bottle spec, `docs/superpowers/specs/2026-11-15-bottle-design.md`.
+
+=== Decision Drivers
+
+* **Food-safe drink path:** only glass, food-grade silicone and stainless steel may touch the drink (QG-02, QS-09).
+* **No leak:** an opening below the liquid level needs a seal that can leak onto the load cell and the LEDs (QG-03).
+* **Refill in place:** the bottle stays on its load cell, and the Operator pours from the top (QG-04, QS-22).
+* **No pressure in the glass:** a burst bottle can hurt a person (QG-01).
+* **Light from below:** the flat glass bottom passes the LED light best.
+* **Cost:** a container for about €1, the same for every ingredient.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: glass, food-grade silicone and stainless steel are the only materials that touch the drink.
+* xref:system::quality-requirements.adoc#QS-09[QS-09]: the bottle set adds no printed part and no glue to the flow path.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: no opening below the liquid level, so no seal can leak.
+* xref:system::quality-goals.adoc#QG-04[QG-04]: the Operator refills the bottle where it stands.
+* xref:system::quality-requirements.adoc#QS-22[QS-22]: arm up, pour through the neck, arm down, and the Pod keeps weighing.
+* xref:system::quality-goals.adoc#QG-01[QG-01]: the bottle is never under pressure.
+
+== Decision
+
+Each ingredient is held in a whole 1 l glass milk bottle with a TO 48 neck, which stands upright and vertical on a flat floor.
+The silicone tube of the pump hangs from the top through the neck down to the bottle floor with a stainless end piece, and the pump sucks the drink up through it.
+The drink path of the bottle set is the glass, the silicone tube 7/5 and the stainless end piece, with no printed part, glue or sealant in it, which applies SYS-009 to the bottle.
+The bottle is never under pressure.
+
+== Alternatives Considered
+
+=== PET Boston Round 1000 ml
+
+A light and slim plastic bottle for about €1.70 to 2.20.
+
+Rejected: it is not dishwasher safe, scratches go milky under the light, and strong smells stay in the plastic.
+
+=== Glass containers open at both ends
+
+Lab funnels, glass chimneys, drinks dispensers and siphon glass, searched on 2026-11-15.
+
+Rejected: none of them costs less than €3 in the EU.
+
+=== Bottle upside down with its bottom cut off
+
+A silicone stopper with a stainless tube in the neck, and a lid with a vent on the cut edge.
+This was the first design and went through three mechanical reviews.
+
+Rejected: it needs cutting and grinding, a seal under the liquid whose depth sets the seal, a seat that guides the body high up, drain holes against spills onto the load cell, and stops in every direction.
+
+=== Whole bottle upside down
+
+The bottle is filled upright through the neck and then turned over onto a stopper with an air inlet valve.
+
+Rejected: no hobby-priced valve with a verified food-grade certificate was found, and every refill means lifting about 1.5 kg, turning it and putting it back.
+
+=== Upright bottle with a hole in its bottom
+
+A hole drilled in the glass bottom drains the bottle completely.
+
+Rejected: drilling can crack the glass, and the seal is under the liquid again.
+
+=== Floor tilted by 2 to 3° toward the dip end
+
+The bottle leans back, so the drink runs to the dip end.
+
+Rejected: under 2 ml stay instead of about 8 ml, but every bottle leans visibly, about 11 mm at the neck, and the wet stainless end does not slide down the slope by itself, because friction on glass is 5 to 10 times the downhill force.
+
+=== A rigid stainless dip tube in a fixed cap
+
+A stainless tube of about 245 mm hangs from a fixed cap, as in drinks dispensers, with a pour port and a flap for the refill.
+
+Rejected for now: it needs a fixed cap and a pour port, because a hinged arm cannot swing a rigid tube out of the bottle.
+It stays the fallback if the flexible tube does not find the bottle floor reliably (see xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019]).
+
+== Consequences
+
+* **Good:** no seal and no opening below the liquid level, so nothing leaks onto the load cell or the LEDs.
+* **Good:** glass is food-safe, takes on no smells and looks good when it is lit through its flat bottom.
+* **Good:** the bottle is refilled where it stands, and it never leaves its load cell for a refill.
+* **Good:** one bottle for every ingredient, about €0.90 each.
+* **Bad:** a few ml stay below the tube end (about 8 ml by the model, under 1 % of a fill), and the weighing must know it.
+* **Bad:** the tube is seen in the glass, and it hangs in the neck during a refill.
+* **Bad:** the line must be primed after a refill, and the pump must not purge the whole tube after a dispense.
+* **Bad:** carbonated drinks are not covered.
+A later test shows how much CO₂ a chilled drink loses in an almost closed bottle while the pump draws it, and if it is too much, they stay in their own bottles with pinch valves.
+* **Open:** SYS-009 named tubes and stainless steel parts, but not the glass of the bottle, and xref:system:adr:015-food-contact-plastic-bottles.adoc[SYS-015] now names glass, HDPE and PP.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Better, because the drink touches only glass, food-grade silicone and stainless steel.
+* xref:system::quality-requirements.adoc#QS-09[QS-09]: Better, because the bottle set puts no printed part into the flow path.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: Better, because there is no seal under the liquid.
+* xref:system::quality-goals.adoc#QG-04[QG-04]: Better, because the bottle is refilled in place, but worse for the prime after each refill.
+* xref:system::quality-requirements.adoc#QS-22[QS-22]: Better, because the refill needs no lifting of the bottle.
+* xref:system::quality-goals.adoc#QG-01[QG-01]: Neutral, because the bottle is never under pressure, and glass can still break when it is dropped.

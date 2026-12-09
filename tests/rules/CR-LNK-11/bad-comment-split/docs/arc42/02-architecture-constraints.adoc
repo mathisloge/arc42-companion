@@ -1,0 +1,34 @@
+[[section-architecture-constraints]]
+== Architecture Constraints
+
+=== Technical
+
+[.arc42-table.arc42-constraint,cols="1,4,3,3",options="header"]
+|===
+| ID | Constraint | Imposed by | Shapes
+| <<con-01,CON-01>> | Runs on a Raspberry Pi 4 | *fixed* · Product owner | xref:09-architecture-decisions.adoc#adr-03[ADR-03], xref:01-introduction-and-goals.adoc#qg-02[QG-02]
+|===
+
+[[con-legacy]]
+// kept from the old page
+[horizontal#con-01.arc42-entry.arc42-constraint.arc42-fields]
+.CON-01 Runs on a Raspberry Pi 4
+Background:: The Pods' mechanics are built around its GPIO layout (link:https://github.com/example/cocktail-maker/blob/main/docs/hardware.md[hardware spec]).
+Consequence:: At most 4 GB RAM and no GPU, so on-device inference is out.
+
+=== Organisational
+
+[.arc42-table.arc42-constraint,cols="1,4,3,3",options="header"]
+|===
+| ID | Constraint | Imposed by | Shapes
+| <<con-02,CON-02>> | First sale by the end of 2027 | *negotiable* · Investors, with the managing director | —
+|===
+
+[horizontal#con-02.arc42-entry.arc42-constraint.arc42-fields]
+.CON-02 First sale by the end of 2027
+Background:: The second funding round depends on it.
+Consequence:: Only one Pod type in the first release; the recipe editor waits.
+
+=== Lifted constraints
+
+* [[con-03]]CON-03 Python 3.9 only: lifted 2026-11-04, the operations platform moved to Python 3.12.

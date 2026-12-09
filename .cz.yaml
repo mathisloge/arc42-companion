@@ -1,0 +1,22 @@
+# commitizen's configuration (CI runs it as `uvx commitizen@<version>`, see .github/workflows/).
+# package.json is the version source, read and written by the `npm` provider; version_files
+# follow it. scripts/check-version-agreement.mjs reads this list, so the bump and the CI
+# check agree on where the version lives.
+commitizen:
+  name: cz_conventional_commits
+  version_provider: npm
+  version_scheme: semver2
+  major_version_zero: true
+  tag_format: v$version
+  update_changelog_on_bump: false # develop leaves the changelog alone; main passes --changelog
+  changelog_merge_prerelease: true # a final release collects its dev releases' entries
+  bump_message: "bump: version $current_version → $new_version [skip ci]"
+  # Runs after the version files are rewritten and before the bump commit, so the copies in
+  # skills/*/references/ carry the new version of shared/companion/run-command.md.
+  pre_bump_hooks:
+    - node scripts/build-shared-reference.mjs
+  # Every other place the version lives, as `<file>:<regular expression of its lines>`.
+  version_files:
+    - '.claude-plugin/plugin.json:"version"'
+    - "shared/companion/run-command.md:arc42-companion@"
+    - "shared/companion/diagram-bridge-workflow.yml:arc42-companion@"

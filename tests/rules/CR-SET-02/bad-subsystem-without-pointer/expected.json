@@ -1,0 +1,8 @@
+[
+  {
+    "unit": "docs/system",
+    "file": "arc42.yml",
+    "line": 1,
+    "message": "system is required for a subsystem with site.kind plain"
+  }
+]

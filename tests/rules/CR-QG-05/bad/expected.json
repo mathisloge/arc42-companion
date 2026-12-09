@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 45,
+    "message": "QG-02 names `payment-auditor` under Serves, but 1.3 defines no such stakeholder"
+  }
+]

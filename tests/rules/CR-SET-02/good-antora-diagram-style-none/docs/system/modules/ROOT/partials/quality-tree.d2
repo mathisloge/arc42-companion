@@ -1,0 +1,8 @@
+classes: {
+  boundary: { style: { stroke-dash: 2 } }
+  block: { shape: rectangle }
+  highlight: { style: { bold: true } }
+}
+tree: "Quality" { class: boundary }
+tree.performance: "Performance" { class: block }
+tree.performance.fast: "Checkout answers within 2 s" { class: highlight }

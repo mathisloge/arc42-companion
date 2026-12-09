@@ -1,0 +1,28 @@
+[[section-runtime-view]]
+== Runtime View
+
+[#rs-01.arc42-entry.arc42-runtime]
+=== RS-01 Checkout when the provider's webhook arrives late
+
+[horizontal.arc42-fields]
+Why kept:: Shows how ordering stays consistent while the provider is slow.
+
+[d2,runtime-late-webhook]
+----
+include::diagram-style.d2[]
+checkout: "Checkout when the webhook arrives late" {
+  shape: sequence-diagram
+  customer: "Customer\nbuys goods" { class: actor }
+  ordering: "Ordering\ntakes orders" { class: block }
+  payment: "Payment\ntakes card payments" { class: block }
+  payment-provider: "Payment provider\nsettles card payments" { class: external }
+  customer -> ordering: "submits order"
+  ordering -> payment: "requests payment"
+  payment -> payment-provider: "creates hosted payment"
+  payment-provider -> payment: "reports result (webhook, up to 10 min late)"
+  payment -> ordering: "confirms payment"
+  ordering -> customer: "sends receipt"
+}
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]

@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 10,
+    "message": "SA-01 shows ADR-02 as proposed, but its Status is accepted"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 18,
+    "message": "SA-02 shows no status after ADR-01, but its Status is rejected"
+  }
+]

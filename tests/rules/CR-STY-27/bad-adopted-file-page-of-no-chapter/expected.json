@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "user",
+    "file": "d2/context.d2",
+    "line": 1,
+    "message": "26 shapes and 0 edges on one board; draw a deeper diagram reached by link, never smaller labels"
+  }
+]

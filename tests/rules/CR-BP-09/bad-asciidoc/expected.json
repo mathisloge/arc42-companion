@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "01-introduction-and-goals.adoc",
+    "line": 2,
+    "message": "3 Open points: 1.2 (2), 10 (1); see `arc42-companion todos`"
+  }
+]

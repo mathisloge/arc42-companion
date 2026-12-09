@@ -1,0 +1,33 @@
+/**
+ * CR-STY-17 No inline style: a look set outside the style file has no legend entry. Allowed
+ * are `shape: sequence-diagram` on a board and `shape: page` on a note in a sequence diagram.
+ */
+import { diagrams, type DrawnDiagram } from "../../domain/index.js";
+import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
+
+type Setting = DrawnDiagram["settings"][number];
+
+function inline({ key, value, inSequence }: Setting): boolean {
+  const last = key.split(".").at(-1);
+  if (last === "shape") return value !== "sequence-diagram" && !(value === "page" && inSequence);
+  return last === "icon" || key.split(".").includes("style");
+}
+
+export default defineRule({
+  id: "CR-STY-17",
+  severity: "error",
+  title: "No inline style",
+  owner: OWNER_OF_THE_PAGE,
+  check({ unit, finding }) {
+    return diagrams(unit).drawn.flatMap(({ diagram, settings }) =>
+      settings
+        .filter(inline)
+        .map(({ line, key, element }) =>
+          finding(
+            `inline "${key}" on "${element}": its look has no legend entry; use a class of the style file`,
+            diagram.source.at(line),
+          ),
+        ),
+    );
+  },
+});

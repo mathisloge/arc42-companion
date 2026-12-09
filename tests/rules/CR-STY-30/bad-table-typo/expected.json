@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "file": "11-technical-risks.adoc",
+    "line": 4,
+    "message": "unknown role arc42-tabel; the stylesheet has no style for it"
+  }
+]

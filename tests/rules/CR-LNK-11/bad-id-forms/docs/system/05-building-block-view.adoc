@@ -1,0 +1,10 @@
+[[section-building-block-view]]
+== Building Block View
+
+[#bb-pump]
+[[bb-pump-driver,Pump driver]]
+[.arc42-entry]
+[#bb-old-pump.arc42-entry]
+=== [[bb-motor]]Pump driver
+
+The driver runs the pumps.

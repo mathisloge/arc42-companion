@@ -1,0 +1,18 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[cols="3,1"]
+|===
+| Decision | Status
+
+| xref:adr/0005-confirm-orders-from-the-webhook.adoc#adr-05[ADR-05 Confirm orders from the provider's webhook] | accepted
+| xref:adr/0006-confirm-orders-from-a-polling-job.adoc#adr-06[ADR-06 Confirm orders from a polling job] | accepted
+|===
+
+[cols="3,1"]
+|===
+| Decision | Status
+
+| xref:adr/0007-charge-cards-through-the-hosted-page.adoc#adr-07[ADR-07 Charge cards through the hosted page]
+| proposed
+|===

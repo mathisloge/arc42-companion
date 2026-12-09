@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "01-introduction-and-goals.md",
+    "line": 21,
+    "message": "class \"block\" has 2 legend entries"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 14,
+    "message": "chapter 1.3 has content and still carries the arc42:not-yet-written marker; it counts as written"
+  }
+]

@@ -1,0 +1,6 @@
+[[section-solution-strategy]]
+== Solution Strategy
+
+// arc42:not-yet-written
+System-wide solution strategy: https://github.com/example/shop-system/blob/main/docs/system/04-solution-strategy.adoc#section-solution-strategy[System documentation, chapter 4].
+Subsystem-specific additions below.

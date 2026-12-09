@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "edge \"shop <-> payment-provider\" is two-way; draw one edge per direction"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "edge \"shop -- payment-provider\" is undirected; give it the direction the legend's flow entry names"
+  }
+]

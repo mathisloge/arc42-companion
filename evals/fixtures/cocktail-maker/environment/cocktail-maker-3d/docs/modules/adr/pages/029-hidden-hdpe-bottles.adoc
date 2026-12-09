@@ -1,0 +1,69 @@
+= CM3D-029: The ingredients stand hidden in square HDPE bottles with a tube through the lid
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:027-station-show-front-pod-behind.adoc[CM3D-027] and xref:028-bubble-columns.adoc[CM3D-028] move the real ingredients out of sight into the Pod.
+Their bottles need not look good, only work, hold enough and cost little.
+xref:018-bottle-container-and-drink-path.adoc[CM3D-018] chose a 1 l glass milk bottle with a cap arm for a visible bottle.
+Eight hidden glass bottle sets make the Pod about twice as deep and hold half the volume, and glass breaks when it is lifted out past other parts.
+xref:system:adr:015-food-contact-plastic-bottles.adoc[SYS-015] lets HDPE and PP bottles, caps and fittings touch an ingredient, with a declaration of compliance under EU 1935/2004 and EU 10/2011 that covers the food simulants A, B, C and D1 for at least 3 days at 40 °C and repeated use.
+It also limits an ingredient to 48 h in a bottle, after which the Operator empties and rinses the bottle.
+This ADR supersedes CM3D-018 for the container of the Pod.
+The bottle set of xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019] to xref:026-bottle-spine-without-stiffener.adoc[CM3D-026] is no longer the container of the Pod, and its module stays in the repository until the Pod round decides which of its parts it reuses.
+
+=== Decision Drivers
+
+* **Food-safe for spirits:** the bottle holds spirits for up to 48 h, so its material and its lid must be safe for food and for ethanol (QG-02, SYS-015).
+* **Refill in place:** the Operator refills from the top while the Pod keeps weighing (xref:system::contracts.adoc#IF-05-R03[IF-05-R03]).
+* **Each bottle on its own load cell:** the Pod weighs what it pours (xref:system::contracts.adoc#IF-05-R06[IF-05-R06]).
+* **No seal below the liquid:** a leak must not depend on a seal (QG-03).
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: only a food-grade bottle, silicone and stainless steel touch the ingredient.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: there is no opening below the liquid level.
+
+== Decision
+
+Each still ingredient stands in a square 2.5 l HDPE wide-neck bottle with a PP screw lid, the Octopus Concept PLFWH2500 from octopus-office.de, 122 × 122 × 260 mm, on its own load cell.
+A stainless tube, outer diameter 6 mm, is pressed through the lid down to the floor of the bottle, with a small vent hole beside it, and its top end is the hose connection.
+The liquid lines are platinum-cured food-grade silicone, inner diameter 5 mm, outer diameter 8 mm (RAULAB FG SLIDETEC, released for food simulant D1).
+To refill, the Operator opens the roof lid, unscrews the lid, lifts it with the tube out, fills the bottle and screws the lid back on.
+The bottle and its lid are used only with the declaration of compliance that SYS-015 asks for.
+
+== Alternatives Considered
+
+=== Glass bottle sets of CM3D-018
+
+Rejected: the Pod gets about twice as deep for half the volume, and glass breaks when it is lifted out past other parts.
+
+=== Rixius square bottles
+
+The same shape for about 1.91 EUR.
+
+Rejected: Rixius sells them for chemicals and publishes no food declaration.
+
+=== Self-closing couplings at the bottom
+
+The bottle has an outlet at the bottom with a dry-break coupling.
+
+Rejected: it needs a seal below the liquid, and food-grade couplings cost more than the bottles.
+
+=== Polycarbonate, PET or bag-in-box
+
+Rejected: polycarbonate crazes with alcohol and cleaners, PET is not dishwasher safe, and standard bag film is only rated to about 17 % alcohol.
+
+== Consequences
+
+* **Good:** eight bottles hold 20 l and cost about 6 EUR each with the lid.
+* **Good:** HDPE does not break, and the tube through the lid needs no seal below the liquid.
+* **Bad:** the shop calls the bottle "Lebensmittelgeeignet", but no declaration of compliance is published yet, so the Operator must get one that meets SYS-015 before the first fill.
+* **Bad:** HDPE takes up strong aromas, so each bottle stays with one ingredient.
+* **Bad:** an ingredient stays at most 48 h in a bottle (SYS-015), so 2.5 l is only filled as far as an evening needs, and the Operator empties and rinses every bottle afterwards.
+* **Bad:** the suction line needs a loop to lift the lid out, and the loop must not load the bottle.

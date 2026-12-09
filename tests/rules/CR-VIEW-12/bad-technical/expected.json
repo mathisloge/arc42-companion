@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 61,
+    "message": "shape \"warehouse\" of the technical context diagram has no 3.2 row: no row of the Partner | Channel table has its key"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 69,
+    "message": "3.2 row \"customer\" has no shape: the technical context diagram does not show the key \"customer\""
+  }
+]

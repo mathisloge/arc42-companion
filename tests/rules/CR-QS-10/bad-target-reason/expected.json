@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 11,
+    "message": "QS-01 title says 500 ms, but its Target is ≤ 500 ms (the Station's reply timeout)"
+  }
+]

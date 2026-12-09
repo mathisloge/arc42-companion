@@ -1,0 +1,291 @@
+/**
+ * Shared elements across units (ADR 0023, documentation-structure.md section 7): the homes a
+ * System documentation holds, and what a Subsystem documentation's View chapters show of
+ * them: its home links, the shapes those links name and the element anchors it defines.
+ *
+ * A **home** is where a Shared element is defined in the System documentation: a `bb-` entry
+ * of its chapter 5 (the heading names it), a `cp-` anchor in a chapter 3 Partner cell, an
+ * `if-` anchor in a chapter 3 Interface cell or a level-1 *Interfaces* table, a `node-`
+ * anchor in a chapter 7 Node cell (the cell names it). Every anchor of the place leads to the
+ * home, the fixed one and its aliases. Names are compared exactly, case included, after
+ * markup is removed and runs of spaces are collapsed; a label by its first line.
+ */
+import { linksIn, plainText, type Page } from "../document/index.js";
+import {
+  contains,
+  type ChapterKey,
+  type ChapterSection,
+  type CrossLink,
+  type DocumentationUnit,
+} from "../workspace/index.js";
+import { buildingBlocks } from "./building-blocks.js";
+import { chapter, readableChapter } from "./chapters.js";
+import { VIEW_ELEMENT_ANCHOR } from "./entry-anchors.js";
+import { formTables, INTERFACE_TABLE, NODE_TABLE, PARTNER_TABLE, type TableForm } from "./forms.js";
+import { diagrams } from "./diagrams.js";
+import { perUnit } from "./memo.js";
+import { headingsBelow, textOf } from "./readers.js";
+import { reachedSystemOf, systemOf } from "./system.js";
+import { ownKey } from "./views.js";
+
+/** The kind of a Shared element, by its anchor's prefix. */
+const SHARED_KINDS = ["bb", "cp", "if", "node"] as const;
+export type SharedKind = (typeof SHARED_KINDS)[number];
+
+/** The View chapters, where home links and shapes are read. */
+const VIEW_CHAPTERS: readonly ChapterKey[] = ["3", "5", "6", "7"];
+
+/** The chapters of the System documentation that hold the homes of each kind. */
+const HOME_CHAPTERS: Readonly<Record<SharedKind, readonly ChapterKey[]>> = {
+  bb: ["5"],
+  cp: ["3"],
+  if: ["3", "5"],
+  node: ["7"],
+};
+
+/** A Shared element at its home in the System documentation. */
+export interface Home {
+  /** Its fixed anchor, `cp-payment-provider`. */
+  readonly anchor: string;
+  readonly kind: SharedKind;
+  /** Its fixed anchor's key. */
+  readonly key: string;
+  /** The home name, as names are compared. */
+  readonly name: string;
+  /** Where it is defined, relative to the System documentation's folder. */
+  readonly file: string;
+  readonly line: number;
+}
+
+/** The homes of a System documentation. */
+export interface Homes {
+  /** Every home by each of its anchors, the fixed one and its aliases. */
+  readonly byAnchor: ReadonlyMap<string, Home>;
+  /** The kinds whose homes are not known: a chapter holding them is written but not in plugin form. */
+  readonly undecided: ReadonlySet<SharedKind>;
+}
+
+/** A link of a Subsystem documentation's View chapter to a home in its System documentation. */
+export interface HomeLink {
+  readonly chapter: ChapterKey;
+  readonly file: string;
+  readonly line: number;
+  /** The anchor the link names, the fixed one or an alias. */
+  readonly anchor: string;
+  /** The key of that anchor. */
+  readonly key: string;
+  /** The link text as names are compared; null when the link has none. */
+  readonly text: string | null;
+  readonly home: Home;
+}
+
+/** A shape of a View chapter's diagram that shows a Shared element. */
+export interface SharedShape {
+  readonly key: string;
+  /** Its label as names are compared. */
+  readonly label: string;
+  readonly file: string;
+  readonly line: number;
+  /** The home that a home link in the same chapter names by the shape's key. */
+  readonly home: Home;
+}
+
+/** An element anchor a unit defines in one of its View chapters. */
+export interface OwnElement {
+  readonly chapter: ChapterKey;
+  readonly anchor: string;
+  readonly kind: SharedKind;
+  readonly key: string;
+  readonly file: string;
+  readonly line: number;
+}
+
+/** A name as Shared element names are compared: its first line, markup removed, spaces collapsed. */
+export function sharedName(written: string): string {
+  return textOf(plainText(written.split("\n")[0] ?? "")).trim();
+}
+
+function parse(id: string): { kind: SharedKind; key: string } | null {
+  const match = VIEW_ELEMENT_ANCHOR.exec(id);
+  const kind = SHARED_KINDS.find((each) => each === match?.[1]);
+  return kind === undefined ? null : { kind, key: match?.[2] ?? "" };
+}
+
+/** Add the place written with `ids` as one home of `kind`: the first id is its fixed anchor. */
+function addHome(
+  homes: Map<string, Home>,
+  kind: SharedKind,
+  ids: readonly string[],
+  where: { name: string; file: string; line: number },
+): void {
+  const own = ids.filter((id) => parse(id)?.kind === kind);
+  const [fixed] = own;
+  if (fixed === undefined) return;
+  const home: Home = { anchor: fixed, kind, key: parse(fixed)?.key ?? "", ...where };
+  for (const id of own) if (!homes.has(id)) homes.set(id, home);
+}
+
+/** The homes in a column of the tables of a chapter's section in the form, the column there. */
+function tableHomes<Name extends string>(
+  homes: Map<string, Home>,
+  unit: DocumentationUnit,
+  located: ChapterSection,
+  form: TableForm<Name>,
+  column: Name,
+  kind: SharedKind,
+): void {
+  const { page, section, pageName } = located;
+  for (const { rows } of formTables(page, section, { ...form, required: [column] }, unit.labels)) {
+    for (const row of rows) {
+      const written = row.at(column);
+      if (written === null) continue;
+      const ids = page.anchors.filter(({ line }) => line === written.line).map(({ id }) => id);
+      addHome(homes, kind, ids, {
+        name: sharedName(written.text),
+        file: pageName,
+        line: written.line,
+      });
+    }
+  }
+}
+
+/** The `bb-` entries of chapter 5, at every level. */
+function blockHomes(homes: Map<string, Home>, located: ChapterSection): void {
+  for (const heading of headingsBelow(located)) {
+    addHome(homes, "bb", heading.anchors, {
+      name: sharedName(heading.text),
+      file: located.pageName,
+      line: heading.line,
+    });
+  }
+}
+
+/** The homes of a unit read as a System documentation. */
+export const homes = perUnit((system: DocumentationUnit): Homes => {
+  const byAnchor = new Map<string, Home>();
+  const context = readableChapter(system, "3");
+  if (context !== null) {
+    tableHomes(byAnchor, system, context, PARTNER_TABLE, "partner", "cp");
+    tableHomes(byAnchor, system, context, PARTNER_TABLE, "interface", "if");
+  }
+  const blocks = readableChapter(system, "5");
+  if (blocks !== null) {
+    blockHomes(byAnchor, blocks);
+    tableHomes(byAnchor, system, blocks, INTERFACE_TABLE, "interface", "if");
+  }
+  const deployment = readableChapter(system, "7");
+  if (deployment !== null) tableHomes(byAnchor, system, deployment, NODE_TABLE, "node", "node");
+  const undecided = new Set(
+    SHARED_KINDS.filter((kind) =>
+      HOME_CHAPTERS[kind].some((key) => chapter(system, key).availability === "not-in-form"),
+    ),
+  );
+  return { byAnchor, undecided };
+});
+
+/** The text of the link to `target` on a line of a page; null when it has none. */
+function linkText(page: Page, line: number, link: CrossLink): string | null {
+  const links = linksIn(page.lines[line - 1] ?? "", page.format);
+  const found =
+    links.find(({ target }) => target === link.text) ??
+    links.find(({ target }) => target.endsWith(`#${link.anchor ?? ""}`));
+  const label = found?.label ?? "";
+  return label.trim() === "" ? null : sharedName(label);
+}
+
+/** The View chapters of a unit that content rules read, with their sections. */
+function readViewChapters(unit: DocumentationUnit): { key: ChapterKey; located: ChapterSection }[] {
+  return VIEW_CHAPTERS.flatMap((key) => {
+    const located = readableChapter(unit, key);
+    return located === null ? [] : [{ key, located }];
+  });
+}
+
+/** The home links of a Subsystem documentation's View chapters; none while its System documentation is not reached. */
+export const homeLinks = perUnit((unit: DocumentationUnit): readonly HomeLink[] => {
+  const system = systemOf(unit);
+  if (system === null) return [];
+  const { byAnchor } = homes(system);
+  return readViewChapters(unit).flatMap(({ key, located }) =>
+    unit.crossLinks.flatMap((link): HomeLink[] => {
+      const { reach, anchor } = link;
+      if (
+        link.file !== located.pageName ||
+        !contains(located.section, link.line) ||
+        reach.state !== "reached" ||
+        reach.folder !== system.folder ||
+        anchor === null
+      ) {
+        return [];
+      }
+      const home = byAnchor.get(anchor);
+      if (home === undefined) return []; // CR-LNK-01 reports a link that leads nowhere
+      return [
+        {
+          chapter: key,
+          file: link.file,
+          line: link.line,
+          anchor,
+          key: parse(anchor)?.key ?? anchor,
+          text: linkText(located.page, link.line, link),
+          home,
+        },
+      ];
+    }),
+  );
+});
+
+/** The shapes of a Subsystem documentation's View chapters whose key a home link of the same chapter names. */
+export const sharedShapes = perUnit((unit: DocumentationUnit): readonly SharedShape[] => {
+  const links = homeLinks(unit);
+  return VIEW_CHAPTERS.flatMap((key) => {
+    const named = new Map<string, Home>();
+    for (const link of links)
+      if (link.chapter === key && !named.has(link.key)) named.set(link.key, link.home);
+    return diagrams(unit)
+      .drawn.filter((drawn) => drawn.chapter === key)
+      .flatMap(({ diagram, board }) =>
+        board.shapes.flatMap((shape): SharedShape[] => {
+          const own = ownKey(shape.key);
+          const home = named.get(own);
+          return home === undefined
+            ? []
+            : [
+                {
+                  key: own,
+                  label: sharedName(shape.label),
+                  ...diagram.source.at(shape.line),
+                  home,
+                },
+              ];
+        }),
+      );
+  });
+});
+
+/** The `bb-`, `cp-`, `if-` and `node-` anchors a unit defines in its View chapters. */
+export const ownElements = perUnit((unit: DocumentationUnit): readonly OwnElement[] =>
+  readViewChapters(unit).flatMap(({ key, located }) =>
+    located.page.anchors.flatMap(({ id, line }): OwnElement[] => {
+      const parsed = parse(id);
+      return parsed === null || !contains(located.section, line)
+        ? []
+        : [{ chapter: key, anchor: id, ...parsed, file: located.pageName, line }];
+    }),
+  ),
+);
+
+/** A Subsystem documentation's level-1 entry in its System documentation: the `bb-` entry that links down to it. */
+export function levelOneEntry(subsystem: DocumentationUnit): Home | null {
+  const reached = reachedSystemOf(subsystem);
+  const view = reached === null ? null : buildingBlocks(reached.unit);
+  if (reached === null || view === null) return null;
+  const levelOne = view.blocks.filter((block) => block.levelOne);
+  for (const { file, line } of reached.linkedBy) {
+    if (file !== view.file || line === null) continue;
+    const block = levelOne.findLast((candidate) => candidate.line <= line);
+    const home = block === undefined ? undefined : homes(reached.unit).byAnchor.get(block.anchor);
+    if (home !== undefined) return home;
+  }
+  return null;
+}

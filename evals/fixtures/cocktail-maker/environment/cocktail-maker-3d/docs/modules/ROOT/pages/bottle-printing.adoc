@@ -1,0 +1,141 @@
+= Printing the bottle set
+
+All parts are PETG (see xref:adr:003-petg-pump-material.adoc[]).
+The bottle seat is printed in the colour role `light` (Prusament PETG Clear), the bottle spine and the bottle arm in the colour role `reflector` (Prusament PETG Signal White), see xref:adr:022-colour-roles-light-and-reflector.adoc[].
+The bottle base and the twist key are hidden, so they are printed in the colour role `inside` (Prusament PETG Prusa Galaxy Black), see xref:adr:014-materials-and-filaments.adoc[].
+The print list in xref:purchasing.adoc[] names the filament of each print job.
+`uv run cm3d export bottle` writes the STL files to `build/stl` and the 3MF files to `build/3mf`, and it checks every mesh.
+Every part prints without supports in the orientation of its STL file.
+The fits of the bottle set are in `cm3d.common.fits` and start with `FIT_BOTTLE_`.
+
+== Fit coupon first
+
+Print `bottle_fit_coupon` once per printer and set of filaments, before the real parts.
+It has three bodies, each in the filament of its parts:
+
+* a ring of the seat round the fingers, with two strips of the floor to the pilot holes and a strip of the flange out to the key tab, in Clear,
+* a plate with three pieces of the spine and the arm, in Signal White,
+* a plate with the walls of the load cell's pocket and the fork of the twist key, in Galaxy Black.
+
+Load all three bodies of the 3MF file as one object and give each body its filament.
+Use the settings of the real parts below, so that the fits transfer.
+
+The bottle parts are large, so the coupon does not rebuild their fits.
+It cuts each fit out of the real part, in the orientation in which that part prints, so each piece prints with the layers of the real part.
+Try every feature with the real purchased part, and the fingers with all three bottles.
+A wrong value is corrected in `cm3d.common.fits`, never in the part.
+
+[cols="2,2,3,2,3"]
+|===
+|Feature |Try with |Good fit |Constant |If not
+
+|Seat ring with the four fingers (Clear body)
+|each bottle
+|the bottle drops in, stands on the two strips of the floor and is centred by the fingers without force
+|`FIT_BOTTLE_FINGER_D`
+|The bottle rattles: lower it.
+The bottle must be forced in: raise it.
+
+|Pilot holes in the strips of the seat ring (Clear body)
+|an M3 × 8 and a 2.5 mm hex key
+|the screw forms its thread, turns firm but does not strip, and stands straight out of the floor
+|`FIT_BOTTLE_SEAT_PIN_PILOT_D`
+|The screw turns loose: lower it.
+It cannot be turned in, or the floor cracks: raise it.
+
+|Walls of the load cell's pocket (Galaxy Black body)
+|the load cell
+|the load cell drops in between the walls without force and without play you can feel
+|`FIT_BOTTLE_CELL_POCKET_CLEAR`
+|It binds: raise it.
+It rattles: lower it.
+
+|Fork of the twist key (Galaxy Black body)
+|the key tab of the Clear body and a 0.2 mm feeler gauge
+|the key tab slides into the fork with the 0.2 mm blade beside it on either side
+|`FIT_BOTTLE_TWIST_KEY_CLEAR`
+|The blade does not go in: raise it.
+Two 0.3 mm blades go in together, one on either side: lower it.
+
+|Cheek with the press bore (teardrop hole, Signal White body)
+|the 10 × 1 stainless tube of the hinge
+|presses in with firm thumb pressure or a light tap and does not turn by hand
+|`FIT_BOTTLE_AXLE_PRESS_D`
+|The tube turns or falls out: lower it.
+It does not go in: raise it.
+
+|Knuckle with the running bore (Signal White body)
+|the 10 × 1 stainless tube of the hinge
+|turns freely without play you can feel
+|`FIT_BOTTLE_AXLE_D`
+|It binds: raise it.
+It rattles: lower it.
+
+|Grip with the start of the guide (Signal White body)
+|a piece of the silicone tube 7/5
+|the tube pushes through the guide into the grip, and the grip holds it against a light pull
+|`FIT_BOTTLE_TUBE_GRIP_W`, `FIT_BOTTLE_GUIDE_CLEAR`
+|The tube slips: lower the grip width.
+The tube cannot be pushed: raise the guide clearance or the grip width.
+|===
+
+The fingers are 2.0 mm thick and press 1.0 mm into the glass, so they bring a nudged full bottle back to within about 1 mm of the axis.
+The neck ring (the cap's half-ring and the spine's saddle) is no fit, because it keeps a gap of about 4.7 mm round the finish, so it is not on the coupon.
+The pocket of the spine's foot in the base is no coupon feature either (`COUPON_EXEMPT`), so check on the first build that the foot drops into it without force and without play you can feel.
+
+== Slicer settings
+
+These are starting values for PrusaSlicer.
+They are not yet confirmed by a print.
+Start from the stock 0.20 mm structural profile of the printer and the PETG profile of the filament, and change only what the table lists.
+
+[cols="2,3,4"]
+|===
+|Part |Orientation |Notes
+
+|`bottle_seat`
+|floor on the bed, as it stands
+|Print the floor solid, so the Clear floor diffuses the light evenly and has no infill pattern to show.
+The floor is 6.2 mm thick, because the screw heads sink into it and the hardware of the side stops stays below the flange, so it passes less light than a thin floor.
+The bed edges have a 0.5 mm chamfer, also at the finger slots and the pilot holes, so the first layer cannot fuse a finger to the floor.
+The drip groove under the flange is a short bridge of 1.6 mm.
+
+|`bottle_base`
+|plate on the bed, as it stands
+|The base is about 157 × 177 mm and 29.4 mm high, and it takes about 150 cm³ of PETG.
+Its plate has corners of 6.3 mm radius against warping, because its longest side is over 150 mm (xref:adr:023-house-style-reveal-and-warping.adoc[CM3D-023]).
+The bed edges have a chamfer, also at the openings, the holes and the tunnels of the down stops.
+The known overhangs: the roofs over the nut slots are bridges with a stepped relief under the screw hole, the roofs of the side stops' nut slots are plain bridges, the radial holes of the side stops are teardrops, and the tunnels of the down stops end in 45° cones.
+
+|`bottle_twist_key`
+|foot on the bed, as it stands
+|A small part with no overhang.
+
+|`bottle_spine`
+|on its back, diagonally on the bed
+|The spine is about 281 mm long and lies at about 40° on the bed.
+The print takes 238.6 × 208.3 mm of the 240 × 210 mm of the bed, so less than 1 mm stays free on each side and no brim fits.
+Clean the bed well and watch the ends of the spine in the first layers, because a long narrow bed face lifts at its ends in PETG.
+The tube channel is a teardrop with its tip up, and the slots open it down to the bed, so it needs no support.
+
+|`bottle_arm`
+|tilted 45° back, on its own brim
+|The arm stands on the front of the half-ring's lower edge and on a thin brim pad of three layers that is part of the model.
+Do not add another brim in the slicer.
+Break the brim off after the print and sand the scar on the front edge of the half-ring.
+Two overhangs are known and allowed: the flat faces under the beam, the stop pad and the half-ring face down at 45°, and the lower chamfer round the front of the half-ring reaches up to 90° within a few millimetres of the bed, partly in the brim.
+
+|`bottle_fit_coupon`
+|flat, as exported
+|Same settings as the real parts, so the fits transfer.
+|===
+
+For all parts: layer height 0.20 mm and no supports.
+The arm's half-ring touches the bed only along a narrow line, and the brim pad carries the centre of mass, so watch the first layers.
+
+== Grams after slicing
+
+The purchasing page counts the spools from the grams of each print job.
+`uv run cm3d volume bottle` prints the model volume of each body.
+Enter the grams in `src/cm3d/pod/bottle/prints.py` the same way as for the pump parts (see xref:pump-printing.adoc[]).
+`uv run cm3d bom --check` warns about each body without grams.

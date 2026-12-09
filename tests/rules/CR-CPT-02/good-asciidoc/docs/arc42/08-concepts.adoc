@@ -1,0 +1,26 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+[#concept-idempotent-payment-calls.arc42-entry.arc42-concept]
+=== Idempotent payment calls
+
+Every call to the payment provider carries the order id as its idempotency key, and a retry reuses the key.
+
+*Why.* The provider retries webhooks and our client retries timeouts, so the same payment can be requested twice.
+
+*Limits.* Refunds are not idempotent at the provider; they go through the manual refund flow.
+
+[.arc42-fieldline]
+_Applies to_: xref:05-building-block-view.adoc#bb-payment[Payment], xref:05-building-block-view.adoc#bb-ordering[Ordering] · _Code_: https://github.com/example/shop/blob/main/services/payment/src/provider-client.ts[provider client]
+
+[#concept-audit-logging.arc42-entry.arc42-concept]
+=== Audit logging
+
+Every change of an order's state writes one audit line with the order id, the old and the new state, and who made the change.
+
+*Why.* Customer service settles disputes about refunds from the audit lines alone.
+
+*Limits.* Card data never goes into an audit line; the provider's dashboard holds it.
+
+[.arc42-fieldline]
+_Applies to_: whole system

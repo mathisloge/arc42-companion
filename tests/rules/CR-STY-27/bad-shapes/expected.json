@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 6,
+    "message": "26 shapes and 0 edges on one board; draw a deeper diagram reached by link, never smaller labels"
+  }
+]

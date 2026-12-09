@@ -1,0 +1,2 @@
+[[term-cockpit]]
+The Cockpit is the screen that shows every running order.

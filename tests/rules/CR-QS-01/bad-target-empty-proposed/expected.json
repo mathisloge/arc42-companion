@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 11,
+    "message": "QS-02 is not well-formed: no Target, and the State is not open with what it waits on"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 28,
+    "message": "QS-03 is not well-formed: no Target, and the State is not open with what it waits on"
+  }
+]

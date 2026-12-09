@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 16,
+    "message": "D2 file partial$missing.d2 cannot be resolved: modules/ROOT/partials/missing.d2 does not exist"
+  }
+]

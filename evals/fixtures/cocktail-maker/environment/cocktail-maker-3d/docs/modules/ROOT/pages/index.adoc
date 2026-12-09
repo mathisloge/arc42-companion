@@ -1,0 +1,17 @@
+= 1 Introduction and Goals
+
+This repo (`cocktail-maker-3d`) contains the mechanical design of the cocktail machine in Python (build123d).
+
+The machine consists of a Station (Raspberry Pi 5, Touch Display 2, glass dispensing) and one or more Pods, each with one bottle set for each of its 8 pumps.
+Details on the Station, the Pod and the protocol are in the system documentation of the software repo `cocktail-maker` (`docs/system`).
+
+Purpose of this repo:
+
+* Parametric, reproducibly renderable design of all printed parts
+* First part: the pod's peristaltic pump (8 per pod)
+* Later: pinch valves, pod housing and station
+
+The pump is described in xref:pump.adoc[].
+Its design is in `docs/superpowers/specs/2026-11-09-peristaltic-pump-design.md` (constraints and goals) and `docs/superpowers/specs/2026-11-10-pump-rework-design.md` (the current construction).
+The bottle set is described in xref:bottle.adoc[], and its design is in `docs/superpowers/specs/2026-11-15-bottle-design.md`, changed by `docs/superpowers/specs/2026-11-20-bottle-fixed-base-design.md`.
+Decisions are documented as ADRs.

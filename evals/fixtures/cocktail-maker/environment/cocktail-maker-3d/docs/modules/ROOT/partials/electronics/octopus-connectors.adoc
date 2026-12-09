@@ -1,0 +1,102 @@
+[cols="1,2,1,2,2,5"]
+|===
+|Connector |Position x, y, z (mm) |Plug direction |Plug x × y × z (mm) |Keep-out x × y × z (mm) |Source
+
+|MOTOR0
+|22.86, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #0; plug height Claude's call, re-measure on the real part
+
+|MOTOR1
+|36.83, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #1; plug height Claude's call, re-measure on the real part
+
+|MOTOR2_1
+|50.8, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #2; plug height Claude's call, re-measure on the real part
+
+|MOTOR2_2
+|64.77, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #3; plug height Claude's call, re-measure on the real part
+
+|MOTOR3
+|78.74, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #4; plug height Claude's call, re-measure on the real part
+
+|MOTOR4
+|92.71, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #5; plug height Claude's call, re-measure on the real part
+
+|MOTOR5
+|106.68, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #6; plug height Claude's call, re-measure on the real part
+
+|MOTOR6
+|120.65, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #7; plug height Claude's call, re-measure on the real part
+
+|MOTOR7
+|134.62, 96.18, 8.6
+|−Z
+|12.5 × 5.8 × 6
+|12.5 × 5.8 × 46
+|STEP body XH-4P #8; plug height Claude's call, re-measure on the real part
+
+|MOTOR_POWER
+|0.95, 75.345, 8.85
+|+X
+|10 × 19 × 14.5
+|50 × 19 × 14.5
+|STEP body HB9500-8P #0, 9.5 pitch, wire entries -X; drawing octopus_pin.jpg positions 1-2 from +Y (GND, VM); plug depth Claude's call, re-measure on the real part
+
+|POWER
+|0.95, 56.345, 8.85
+|+X
+|10 × 19 × 14.5
+|50 × 19 × 14.5
+|STEP body HB9500-8P #0, 9.5 pitch, wire entries -X; drawing octopus_pin.jpg positions 3-4 from +Y (GND, 24 V); plug depth Claude's call, re-measure on the real part
+
+|USB_C
+|160.96, 77.235, 2.73
+|−X
+|25 × 12.5 × 6.5
+|65 × 12.5 × 6.5
+|STEP body KH-TYPE-C-16P #0; plug overmould Claude's call, re-measure on the real part
+
+|RPI
+|143.94, 77.69, 9.98
+|−Z
+|5.2 × 12.8 × 8
+|5.2 × 12.8 × 48
+|STEP body 5X2P-254 #1; 2x5 Dupont housing Claude's call, re-measure on the real part
+
+|RGB
+|143.75, 3.1, 8.4
+|−Z
+|9.9 × 6.1 × 6
+|9.9 × 6.1 × 46
+|STEP body XH-3P #9; plug height Claude's call, re-measure on the real part
+|===

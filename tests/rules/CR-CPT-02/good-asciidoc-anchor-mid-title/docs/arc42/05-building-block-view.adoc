@@ -1,0 +1,14 @@
+[[section-building-block-view]]
+== Building Block View
+
+[#bb-ordering.arc42-entry.arc42-block]
+=== Ordering
+
+[horizontal.arc42-fields]
+Responsibility:: Takes orders and keeps each order's state.
+
+[#bb-payment.arc42-entry.arc42-block]
+=== Payment
+
+[horizontal.arc42-fields]
+Responsibility:: Takes card payments through the payment provider.

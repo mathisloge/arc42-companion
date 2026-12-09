@@ -1,0 +1,15 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: external }
+shop -> payment-provider: "card payment" { class: key }
+payment: "Payment" { class: block; link: "https://github.com/example/payment/blob/main/docs/payment/01-introduction-and-goals.adoc" }
+----
+
+Drill down: link:https://github.com/example/payment/blob/main/docs/payment/01-introduction-and-goals.adoc[Payment]

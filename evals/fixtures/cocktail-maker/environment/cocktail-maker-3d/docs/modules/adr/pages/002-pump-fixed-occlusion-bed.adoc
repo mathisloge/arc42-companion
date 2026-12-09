@@ -1,0 +1,54 @@
+= CM3D-002: Peristaltic pump with a fixed, screwed tube bed
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-09
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: Amended by xref:011-pump-occlusion.adoc[CM3D-011]: gap variants 1.5 to 1.8 mm, dwell 140° and ramps 20° on the 180° bed.
+The decision for a fixed bed stands.
+
+== Context
+
+A pod has 8 peristaltic pumps (silicone 7/5 mm, Shore A 60, forward and reverse, continuous operation at parties).
+Priorities: quiet running, long tube life, convenient maintenance.
+Anti-goals: parts that break easily, fiddly tube changes, reprinting the whole pump for a different occlusion, adjustments that drift under vibration.
+Dosing accuracy is handled by calibration via the load cell (xref:system:adr:007-calibration-and-fill-level.adoc[SYS-007]).
+
+The question was how the tube bed is held against the rollers.
+
+== Decision
+
+*Variant A: fixed, screwed insert.*
+A rigid tube bed is held by screws in brass threaded inserts.
+The occlusion results from the geometry and is adjusted by reprinting the small insert.
+The occlusion value is printed onto the insert in a contrast colour via INDX.
+
+Further decisions:
+
+* *Rotor:* 3 rollers, each made of *2 stacked 608Z bearings*.
+A 7/5 tube is about 10.4 mm wide when flattened, while a single 608 is only 7 mm wide and would not seal the edge.
+Direct drive on the motor shaft.
+* *Replaceable pump section:* A short tube piece with food-safe barbs (5 mm) at both ends, held form-fit in pockets of the housing.
+It resists creeping in both directions.
+Supply and outlet lines are not touched when changing the tube.
+* No thin clips, printed springs or hinges.
+Threads only via brass inserts.
+
+== Alternatives considered
+
+* *B) Spring-loaded tube bed with hinge and lever:* Compensates tube ageing.
+Rejected because hinge, spring and lever are typical failure and wear points in printed pumps.
+* *C) Fixed insert with adjusting screw or eccentric:* Rejected because the setting drifts under vibration and 8 settings per pod would diverge.
+
+== Consequences
+
+* **Good:** No moving parts: nothing drifts, nothing breaks.
+* **Good:** Only one small part is reprinted for a different occlusion, and 8 identical inserts behave identically.
+* **Good:** Tube change on the installed pump without touching supply and outlet lines.
+* **Bad:** Tube ageing is not compensated mechanically, but small flow differences are evened out by calibration.
+* **Bad:** The right occlusion has to be determined on a prototype (start value gap ≈ 1.7 mm).
+* **Note:** The seat direction of the bed and the guard were changed by xref:004-pump-closed-housing-bearing-lid.adoc[]: the bed now seats radially and the lid of the closed housing is the guard.
+There is still no interlock (user decision), so every tube or gap change starts with opening the lid.
+* **Note:** The rule "threads only via brass inserts" was replaced by captive nuts in xref:005-pump-fasteners-captive-nuts.adoc[].

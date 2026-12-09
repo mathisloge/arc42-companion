@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 11,
+    "message": "stakeholder id `Operator` is not a lowercase kebab-case slug"
+  }
+]

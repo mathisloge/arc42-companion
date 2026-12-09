@@ -1,0 +1,16 @@
+[[section-solution-strategy]]
+== Solution Strategy
+
+[[sa-01]]
+=== SA-01 Confirm orders from the provider's webhook
+
+A lost redirect then delays nothing: the order is confirmed when the provider reports the payment.
+
+_Serves_: xref:01-introduction-and-goals.adoc#qg-01[Availability] · _Details_: xref:09-architecture-decisions.adoc#adr-02[ADR-02] proposed
+
+[[sa-02]]
+=== SA-02 Charge cards only through the payment provider's hosted page
+
+The shop then never handles a card number and the audit covers only the provider.
+
+_Serves_: xref:01-introduction-and-goals.adoc#qg-02[Secure payment data], xref:02-architecture-constraints.adoc#con-01[Card payments only through the contracted provider] · _Details_: xref:09-architecture-decisions.adoc#adr-01[ADR-01], xref:05-building-block-view.adoc#bb-payment[Payment]

@@ -1,0 +1,23 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "file": "09-architecture-decisions.md",
+    "line": 5,
+    "message": "presentation markup in Markdown (class adr); write the plain value"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "file": "09-architecture-decisions.md",
+    "line": 15,
+    "message": "presentation markup in Markdown (class arc42-fieldline); write the plain value"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "file": "09-architecture-decisions.md",
+    "line": 22,
+    "message": "presentation markup in Markdown (class arc42-status status-accepted); write the plain value"
+  }
+]

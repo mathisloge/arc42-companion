@@ -1,0 +1,8 @@
+[
+  {
+    "unit": "docs/system",
+    "file": "01-introduction-and-goals.md",
+    "line": 4,
+    "message": "arc42:ignore CR-SET-03 has no effect: CR-SET-03 is an error rule, and errors cannot be suppressed"
+  }
+]

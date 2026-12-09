@@ -1,0 +1,78 @@
+= Show front
+
+The show front is the front of the Station, which stands alone.
+It has two smoked panes with a rising black blind behind each, the eight lit show columns behind them, the eight light lines round the glass niche, the drip tray in front of the niche, the band with the display and the contour line along the top edges.
+The decisions are xref:adr:037-station-stands-alone.adoc[], xref:adr:038-station-outer-form.adoc[], xref:adr:028-bubble-columns.adoc[] and xref:adr:030-light-lines-frame-the-niche.adoc[].
+The model is the Python package `cm3d.station.front`.
+It holds the layout as envelopes for the tests, and the xref:station-frame.adoc[Station frame] carries it.
+
+image::front/front-dark.png[The Station in a dark room: one show column and its light line bright, the other lines dim, the contour line along the top edges]
+
+The 3D model opens in the dark room, and a light pulse runs along each light line and along the contour line.
+Drag the model to turn it, and use the switches below it to show or hide its groups.
+The switch front hides the panes and the blinds, so the show columns behind them show in full.
+
+++++
+<iframe class="cm3d-viewer" title="3D model of the Station" loading="lazy"
+  src="_attachments/viewer/index.html?model=front/front"
+  style="width:100%;aspect-ratio:4/3;border:0"></iframe>
+++++
+
+== Frame
+
+The origin is on the table under the middle of the front face of the panes.
++X points to the right, +Y to the back and +Z up.
+
+== Form
+
+The Station is a dark gloss monolith that floats on four slim feet over the table (M1).
+Its front is vertical up to the top of the panes.
+Above it the band leans back with the display in it, and the top falls steeply to the back, so nothing stays on top.
+The top is a cover that lifts off, so the inside is reached from above.
+Behind each pane, at its top, lies a black blind whose lower edge rises toward the middle.
+Behind the smoked sheet, only what is lit can be seen, so the lit show columns appear to rise toward the middle, although every tube has the same length.
+Low behind each pane a carrier holds the bottom runs of the light lines, and the center face round the niche carries the rest.
+The Station carries the drip tray on the niche floor and on a lip in front of the niche.
+
+== Main values
+
+The values are the defaults of `FrontParams` in `params.py`.
+They show that the layout fits, and the later Station milestones may change them.
+
+[cols="2,1,3"]
+|===
+| What | Value | Field
+
+| Width, depth | 920, 300 mm | `half_width`, `depth`
+| Top of the panes, top front edge of the band | 400, 540 mm | `band_z0`, `band_z1`
+| Band leans back, top falls to the back | 10°, 36° | `band_tilt`, `top_fall`
+| Smallest fall of a face that points up | 35° | `min_top_fall`
+| Height at the back face | about 340 mm | `back_z`
+| Float over the table, side and back sheets | 12 mm, 3 mm | `plinth_h`, `side_t`
+| Back of the carriers and the center face, half width of the center face | 21 mm behind the front, ±155 mm | `layer_y1`, `seam_x`
+| Lower edge of the blind | 330 mm on the inner column axis, 250 mm on the outer one | `blind_z_inner`, `blind_z_outer`
+| Show column axes | x ±205, ±271, ±337, ±403 mm, 40 mm behind the front | `column_x`, `column_y`
+| Show column tube | 60 × 3 mm, from 68 to 362 mm, all the same, 25 mm free above the lid | `column_od`, `column_wall_t`, `column_z1`, `air_room`
+| Liquid in a show column | up to 346 mm, at least 15 mm under the top of the tube | `liquid_z`, `liquid_headroom`
+| Inlet in the back face | 120 mm wide, 45 to 105 mm above the table | `inlet_half_w`, `inlet_z0`, `inlet_z1`
+| Glass niche | 200 mm wide, 40 to 290 mm high, 200 mm deep | `niche_half_w`, `niche_z0`, `niche_z1`, `niche_depth`
+| Drip tray | 150 mm wide, 300 mm deep, 23 mm high, 100 mm out of the front | `tray`, `tray_out`
+| Light lines | 8 mm apart, radius at least 60 mm, 16 mm behind the front | `line_pitch`, `line_r_min`, `line_plane_y`
+| Length of all light lines | about 4570 mm, one roll holds 4950 mm | `light_lines_length`, `led_roll_length`
+| Contour line | 5 mm under the top edges | `contour_inset`
+| Display | about 194 × 120 mm, to check against the real display | `display_w`, `display_h`
+|===
+
+== Interface
+
+`interface.py` gives the other modules:
+
+* `bodies()`: the envelopes of the body, the top cover, the panes, the blinds, the line carriers, the center face, the show columns, the niche, the drip tray, the lip, the outlet, the display, and the side, back and band sheets.
+* `shell()`: the outer form of the Station.
+* `light_line()` and `light_lines()`: the eight light lines as exact wires.
+* `contour_line()`: the contour line as a wire.
+* `reach_keepout()`: the room from the front of the drip tray to the glass that no part may enter.
+* `inlet_keepout()`: the inlet low in the back face, where the cables and the drink lines of the Pods come in.
+* `zones()`: the wet and dry zones of the Station.
+* `outlet_bottom_z()`: the lowest point of the outlet.
+* `station_model()` and `station_extras()`: the 3D model of the docs and the paths of its light pulse.

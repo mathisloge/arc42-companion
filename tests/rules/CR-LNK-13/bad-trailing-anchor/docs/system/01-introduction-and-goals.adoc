@@ -1,0 +1,8 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails; <<_quality_goals>> says why.
+
+=== Quality Goals [[qg-trail]]
+
+The goals follow.

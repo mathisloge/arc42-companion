@@ -1,0 +1,45 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[section-quality-goals]]
+=== Quality Goals
+
+These quality goals are strictly ranked. When two goals conflict, the higher-ranked goal wins and the lower-ranked goal stays within its Guarantee. Every architecture decision names the goal that won. The ranking changes only in a dedicated re-rank session.
+
+// arc42:todo
+Open point: whether the Operator survey changes the ranking is not decided.
+
+[cols="1,2,4,3", options="header"]
+|===
+| Rank | Goal | Statement | Headline measure
+| 1 | <<qg-01,QG-01 Human safety>> | No Guest or Operator is harmed by a mechanism, an electrical fault or a software bug. | Time until every pump is at rest after a fault, worst of 50 stops: ≤ 500 ms
+| 2 | <<qg-02,QG-02 Reliability>> | The machine serves through an event without an Operator restart. | Event length without restart: ≥ 5 h
+|===
+
+[[qg-01]]
+==== QG-01 Human safety
+
+[horizontal]
+Rank:: 1 (beats QG-02)
+Statement:: No Guest or Operator is harmed by a mechanism, an electrical fault or a software bug.
+Why:: Guests stand next to moving pumps; the Operator services the machine alone.
+Serves:: <<sh-guest,`guest`>>
+Q42:: `#safe`
+Floor:: ≤ 1 s
+Not this goal:: Food safety of the ingredients
+Scenarios:: xref:10-quality-requirements.adoc#scenarios-qg-01[Chapter 10]
+
+[[qg-02]]
+==== QG-02 Reliability
+
+[horizontal]
+Rank:: 2 (loses to QG-01)
+Statement:: The machine serves through an event without an Operator restart.
+Why:: An event runs for hours and the Operator cannot leave the bar.
+Serves:: <<sh-guest,`guest`>>
+Q42:: `#reliable`
+Floor:: open
+Not this goal:: Availability outside events
+Scenarios:: xref:10-quality-requirements.adoc#scenarios-qg-02[Chapter 10]

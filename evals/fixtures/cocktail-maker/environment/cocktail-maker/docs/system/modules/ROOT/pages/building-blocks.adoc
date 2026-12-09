@@ -1,0 +1,54 @@
+= 5 Building Block View
+
+The xref:context-and-scope.adoc[system context] shows the cocktail-maker as one black box.
+Zooming into the machine, the system is partitioned into three functional domains, and the Station carries a show front.
+
+.Building blocks of the machine
+[d2, target="conceptual-blocks", format="svg", link=self]
+----
+include::system:ROOT:partial$d2-style.d2[]
+vars: { d2-config: { layout-engine: elk } }
+direction: down
+guest: "Guest" {class: actor}
+operator: "Operator" {class: actor}
+power_grid: "Power Grid · mains socket" {class: external}
+ingredients: "Raw Ingredients · bottles" {class: external}
+glass: "Glass · in the glass placement area" {class: external}
+machine: "Sir-Mix-A-Lot · cocktail-maker" {
+  class: boundary
+  station: "Station · Raspberry Pi, touchscreen · C++/Slint\norchestrates the entire system,\nruns the UI, manages recipes\nand handles Pod state" {class: block}
+  pod: "Pod · Pod controller, steppers, load cells, valves\nautonomous unit,\none or more per machine,\ndispenses exact ingredient amounts\nand reports back" {class: block}
+  power_management_unit: "Power Management Unit · power supply\ninternally transforms\nexternal 230 V AC to safe\n5 V and 24 V DC levels" {class: power-part}
+  show_front: "Show Front · bubbles and light\nshows the pours\nto the Guests" {class: block}
+}
+guest -> machine.station: "interacts with UI\nto order drinks" {class: interaction}
+operator -> machine.station: "uses Operator UI\n(calibration, cleaning cycles)" {class: interaction}
+operator -> machine.pod: "IF-08 · performs physical maintenance\n(tube swaps, refilling)" {class: interaction}
+operator -> ingredients: replaces empty bottles {class: interaction}
+power_grid -> machine.power_management_unit: "IF-04 · supplies 230 V AC" {class: power}
+machine.power_management_unit -> machine.station: "IF-02 · distributes\n5 V and 24 V DC" {class: power}
+machine.power_management_unit -> machine.pod: "IF-03 · distributes 24 V DC" {class: power}
+machine.station -> machine.pod: "IF-01 · sends dispense commands\nand reads status over USB CDC" {class: [data; key]}
+ingredients -> machine.pod: "IF-05 · are drawn into tubing\nvia pumps" {class: fluid}
+machine.pod -> glass: "IF-06 · pours through the\nStation fluid hub" {class: fluid}
+machine.pod -> machine.station: "IF-07 · is cabled to,\nstands hidden" {class: mechanical}
+machine.station -> machine.show_front: "IF-09 · sends\neffect commands" {class: data}
+machine.show_front -> guest: "shows the pours" {class: interaction}
+----
+Which blocks make up the machine, and how do they work with the people and inputs around it?
+
+* **Station:** Handles all high-level logic and the interactions with Guests and Operators.
+Both the Guest UI and the Operator UI are hosted here.
+The xref:station::building-blocks.adoc[Station building block view] shows its inner blocks.
+* **Pod(s):** Handle the low-level, real-time hardware execution.
+A Pod receives a command, executes it autonomously by driving its actuators, and reports back.
+Operators interact physically with Pods for maintenance.
+The xref:mechanics::building-blocks.adoc[Mechanics building block view] describes the mechanical parts of a Pod.
+* **Power Management Unit:** The internal bridge between the external power grid and the low-voltage electronics.
+* **Show front:** The part of the Station that shows each pour to the Guests with bubbles and light (xref:adr:016-station-show-front.adoc[SYS-016]).
+The Station software computes every effect, and the mechanical design builds the hardware.
+Their boundary is the contract xref:contracts.adoc#IF-09[IF-09].
+
+The split of the Station and Pod's is decided in xref:adr:001-system-split.adoc[]
+
+The xref:contracts.adoc[Contracts page] states what crosses each boundary between these blocks.

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 21,
+    "message": "pairwise row QG-02 / QG-03: winner QG-03 ranks below QG-02"
+  }
+]

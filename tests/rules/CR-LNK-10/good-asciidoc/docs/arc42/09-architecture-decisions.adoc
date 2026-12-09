@@ -1,0 +1,11 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-04]]
+=== ADR-04 Stop every pump on any Pod fault
+
+[horizontal]
+Status:: accepted
+Work items:: https://example.atlassian.net/browse/POD-41[POD-41], SHOP-88, link:https://github.com/example/shop/issues/42[#42]
+
+Context, decision and consequences follow in free text.

@@ -1,0 +1,42 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop\nsells goods to customers" { class: subject }
+customer: "Customer\nbuys goods" { class: actor }
+payment-provider: "Payment provider\nsettles card payments" { class: external }
+customer -> shop: "places orders" { class: flow }
+shop -> payment-provider: "requests card payment" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="2,3,3,2", options="header"]
+|===
+| Partner | Input | Output | Interface
+| [[cp-customer,Customer]]Customer | orders | |
+| [[cp-payment-provider,Payment provider]]Payment provider | | card payment requests |
+|===
+
+=== Technical Context
+
+[d2,context-technical-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop\nsells goods to customers" { class: subject }
+customer: "Customer\nbuys goods" { class: actor }
+payment-provider: "Payment provider\nsettles card payments" { class: external }
+customer -> shop: "places orders (HTTPS)" { class: flow }
+shop -> payment-provider: "requests card payment (REST)" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="1,3", options="header"]
+|===
+| Partner | Channel
+| <<cp-customer,Customer>> | HTTPS over the internet
+| <<cp-payment-provider,Payment provider>> | REST over a VPN
+|===

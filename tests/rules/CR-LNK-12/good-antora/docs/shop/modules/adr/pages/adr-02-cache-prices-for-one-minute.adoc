@@ -1,0 +1,5 @@
+[#adr-02]
+= ADR-02 Cache prices for one minute
+
+[horizontal.arc42-fields]
+Status:: accepted

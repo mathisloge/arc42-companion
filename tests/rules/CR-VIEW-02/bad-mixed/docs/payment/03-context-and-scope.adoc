@@ -1,0 +1,24 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-payment]
+----
+payment: "Payment\ncharges cards"
+payment-provider: "Payment provider\nsettles card payments"
+ordering: "Ordering\ntakes orders"
+payment -> payment-provider: "Card payment"
+payment-provider -> payment: "Card payment"
+payment -> ordering: "Payment result"
+card-vault: "Card vault\nstores card numbers"
+payment -> card-vault: "Tokenize"
+card-vault -> payment: "Tokenize"
+----
+
+Payment reports each result to link:../system/05-building-block-view.md#bb-ordering[Ordering] through link:../system/05-building-block-view.md#if-payment-result[Payment result].
+
+[cols="2,3,3,2", options="header"]
+|===
+| Partner | Input | Output | Interface
+| link:../system/03-context-and-scope.md#cp-payment-provider[Payment provider] | see home | see home | link:../system/03-context-and-scope.md#if-card-payment[Card payment]
+| [[cp-card-vault,Card vault]]Card vault | card tokens | card numbers | [[if-tokenize,Tokenize]]Tokenize
+|===

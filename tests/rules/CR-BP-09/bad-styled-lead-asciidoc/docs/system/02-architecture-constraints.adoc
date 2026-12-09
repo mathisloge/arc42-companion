@@ -1,0 +1,23 @@
+[[section-architecture-constraints]]
+== Architecture Constraints
+
+=== Legal and regulatory
+
+[cols="1,4,3,3",options="header"]
+|===
+| Id | Constraint | Imposed by | Shapes
+| <<con-01,CON-01>> | Personal data stays in EU data centres | *fixed* · GDPR | —
+|===
+
+[[con-01]]
+.CON-01 Personal data stays in EU data centres
+[horizontal]
+// arc42:todo
+Background:: [.open-point]#Open point:# which contract fixes the region is not known.
+// arc42:todo
+Consequence:: [.open-point]#Open point: whether the US CDN is out is not decided.#
+// arc42:todo
+Owner:: *Open point:* who signs is open, see xref:legal.adoc#dpa[the DPA].
+// arc42:todo
+Notes:: The hosting partner was chosen in 2024.
+Review:: Open point: belongs to the next field, not to the marker above.

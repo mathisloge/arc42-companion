@@ -1,0 +1,317 @@
+= 12 Glossary
+
+This page holds the terms of the Mechanics docs and of the model code.
+Station, Pod and their related terms are in the xref:system::naming-conventions.adoc[System naming conventions].
+Terms of the whole machine are in the xref:system::glossary.adoc[System glossary].
+This page does not repeat them.
+
+== Machine and modules
+
+Assembly::
+The parts or modules put together in their places, built by an `assembly.py`, for example `cm3d.pod.pump.assembly`.
+Views, doc pictures and collision tests use the same assembly.
+
+Interface::
+The file `interface.py` of a module.
+It holds everything that other modules may use: mounting holes, envelope, keep-outs and ports.
+Other modules import only the interface and never the parts or the params of a module.
+
+Keep-out::
+A space that the neighbours of a module or a purchased part must leave free, for example for a plug and its cable, or for the service path of the pump.
+
+Module::
+A package of parts that are designed, tested and documented together, such as `cm3d.pod.pump`.
+Each module has one interface and one coordinate frame.
+
+Service side::
+The side of a module that a person opens for service.
+For the pump it is the lid side (+Z).
+
+== Machine layout
+
+Blind::
+The black sheet behind the top of a pane whose lower edge rises toward the middle, so the lit show columns appear to rise.
+
+Bubbler::
+The air pump, the check valve, the air line and the air stone of one show column.
+
+Center face::
+The dark gloss face round the glass niche between the two panes, with the light lines laid into it.
+
+Contour line::
+The light line along the top front edge of the band that turns at the corners into the top edges of the side faces.
+
+Dock::
+Where a Pod sits: on the back face of the Station column wall, or on the back face of the Pod in front of it.
+In the Pod layout of round 1 (CM3D-027, superseded by CM3D-037).
+
+Gloss band::
+The black gloss band across the full width above the panes, leaning back, with the display in its middle.
+
+Indicator LED::
+The LED of one dispenser over its bottle, driven by the Pod, that shows the Operator which bottle the UI means.
+
+Inlet::
+The opening low in the back face of the Station where the cables and the drink lines of the Pods come in.
+
+Light line::
+One addressable LED line in the plane of the show front, from a show column to the glass.
+
+Line carrier::
+The part low behind a pane that holds the bottom runs of the light lines under the feet of the show columns.
+
+Lip::
+The dark ledge in front of the glass niche that carries the front of the drip tray.
+
+Pane::
+One of the two closed smoked sheets of the show front, one on each side of the glass niche.
+
+Reach volume::
+The room from the front of the drip tray to the glass that no part may enter.
+
+Show column::
+An acrylic tube with a lit liquid in the show front that stands for one ingredient and bubbles while it pours.
+It is not a bottle.
+The term belongs to the Mechanics docs, and "bubble column" and "show bottle" are not used.
+
+Show front::
+The front of the Station: the panes with the blinds and the lit show columns behind them, the light lines, the glass niche with the drip tray, the gloss band and the contour line.
+
+Top cover::
+The falling top of the Station, a sheet that the Operator lifts off to reach the inside from above.
+
+Tube channel::
+The free room through the bridge of a Pod for the drink tubes of a second Pod behind it.
+In the Pod layout of round 1 (CM3D-027, superseded by CM3D-037).
+
+== Station frame
+
+Corner strip::
+A printed strip at a vertical corner of the Station that overlaps the edges of the two sheets that meet there, so neither falls outward.
+Its web runs between the sheets to a key that hangs in guides on the frame.
+
+Foot bar::
+A short aluminium flat bar under a base rail that carries a foot of the Station near the outer form, with the thread for its levelling screw.
+
+Guide::
+A printed block on a member of the frame with a pocket that the key of a corner strip slides into from above.
+
+Ledge::
+A printed plate under a rail of the base ring that carries the bottom edge of a sheet.
+
+Niche post::
+One of the two vertical profiles beside the niche, behind the center face.
+
+Pane rail::
+The profile that runs over the show columns at the top of the panes.
+
+Ridge rail::
+The profile that runs across the Station under the display and the front edge of the top cover.
+
+Service lane::
+The free room behind a show column that it slides into before it lifts out through the top opening.
+
+== Pump
+
+Occlusion::
+How much the rollers squeeze the double tube wall, as (2t − g) / 2t with the tube wall t and the occlusion gap g.
+
+Occlusion gap::
+The distance between a roller and the tube bed.
+The geometry of the tube bed alone sets it, so a different gap needs a different tube bed.
+
+Pump piece::
+The replaceable piece of silicone tube in the pump, with a barb spigot at each end.
+
+Roller::
+A stack of 608 bearings on an axle of the rotor, three of them by default.
+The rollers squeeze the tube against the tube bed.
+
+Rotor::
+The rotating part of the pump: the rotor hub on the motor shaft, the rollers and the rotor cap with the support bearing.
+
+Tube bed::
+The printed U-shaped part that the rollers press the tube against.
+Its arc is the dwell plus a ramp at each end.
+There is one tube bed per occlusion gap, named `pump_bed_<gap>`.
+
+== Bottle set
+
+Bottle arm::
+The printed arm hinged at the top of the bottle spine, with the cap over the neck, print job `bottle_arm`.
+It closes by its own weight onto its closed stop on the spine (xref:adr:019-bottle-seat-spine-and-arm.adoc[CM3D-019], xref:adr:025-bottle-fixed-base.adoc[CM3D-025]).
+
+Bottle base::
+The hidden printed part under the bottle seat that the Pod screws down, print job `bottle_base`.
+It holds the bottom half of the load cell, the bottle spine, the LED ring and the set stops, and everything of it lies at or below the top of the seat's flange (xref:adr:025-bottle-fixed-base.adoc[CM3D-025]).
+
+Bottle seat::
+The printed part that the bottle stands in: the low cup with the flexure fingers, the clear floor, the flange with the stop pads and the key tab, screwed onto the load cell, print job `bottle_seat`.
+With the bottle, it is the only part on the load cell.
+
+Bottle set::
+One bottle with its bottle seat, bottle base, twist key, bottle spine and bottle arm, the tube from the bottle floor to the tube exit, and the screws and nuts that hold them.
+A Pod has one bottle set for each pump.
+
+Bottle spine::
+The printed L-shaped part behind the bottle that stands on the bottle base, carries the hinge and leads the tube down in a channel, print job `bottle_spine`.
+
+Cap::
+The round part of the bottle arm over the neck: the closed plate that hovers over the rim, the front half-ring of the neck ring, the stop pad that rests on the spine's saddle, and the guide of the tube.
+
+Dip end::
+The end of the tube inside the bottle, with its end piece.
+With the arm closed it hovers over the bottle floor, at a length that a mark on the tube sets.
+
+Drink path::
+Every part that the drink touches in the bottle set: the glass, the silicone tube and the end piece (xref:adr:018-bottle-container-and-drink-path.adoc[CM3D-018]).
+No printed part, glue or sealant is in it.
+
+End piece::
+The stainless tube 6 × 0.5 mm at the dip end, pushed into the silicone tube, with a notch across its tip, so it cannot suck itself onto the glass.
+
+Grip::
+The narrow end of the guide in the cap, just above the plate.
+It holds the tube by friction and so sets how deep the dip end hangs.
+
+Key tab::
+The tab on the rim of the bottle seat at +X that the fork of the twist key holds.
+
+Neck ring::
+The front half-ring of the cap and the saddle of the bottle spine round the finish of the bottle, with a gap all round.
+It touches the neck only after a bump and then stops it (xref:adr:025-bottle-fixed-base.adoc[CM3D-025]).
+
+Set stop::
+A stop of the bottle base against the bottle seat that is set at assembly: three down stops under the flange, three side stops on the rim face, and the twist key.
+The set stops are the only fixed parts that may come closer to the seat than the gap of the other fixed parts.
+
+Slack loop::
+The loop of the tube from the tube exit behind the bottle base to the pump, horizontal and in one plane.
+It takes the tube that the opening arm pushes out of the spine (xref:adr:020-bottle-tube-over-the-hinge.adoc[CM3D-020]).
+
+Stop pad::
+A face on the bottle seat that a set stop lands on: the pads under the flange for the down stops, the rim face for the side stops and the flanks of the key tab for the twist key.
+
+Twist key::
+The small printed block on the bottle base whose fork holds the key tab of the seat, so the seat cannot turn, print job `bottle_twist_key`.
+Its slotted ears let it slide into place at assembly before it is screwed down.
+
+== Purchased parts
+
+
+Lean model::
+A simple model of a purchased part: boxes for the bodies that matter, the positions of the connectors and the mounting points, and the keep-outs.
+
+MountPoint::
+A mounting hole of a purchased part in the part frame, with its position, axis, diameter and thread.
+
+Plug direction::
+The direction in which the mating plug moves when it goes into a connector.
+
+Vendor file::
+A CAD file from the maker of a purchased part, such as a STEP or STL file.
+It is not in the repository, and `uv run cm3d vendor fetch` downloads it to `build/vendor/`.
+
+Vitamin::
+A purchased part that is not printed, such as a screw, a nut, a bearing or a tube.
+Its standard values are in `cm3d.common.vitamins`.
+
+== Printing
+
+Captive nut::
+A nut that sits in a printed slot or pocket and cannot turn, so a screw can go into it from outside.
+
+Colour role::
+What a printed body is for the look of the machine: `outside`, `accent`, `inside`, `label`, `light` or `reflector` (`ColourRole`).
+A `light` body passes the LED light, and a `reflector` body behind the glass reflects it (xref:adr:022-colour-roles-light-and-reflector.adoc[CM3D-022]).
+Each print job names a colour role for each of its bodies.
+
+Colour scheme::
+The map from each colour role to one filament, `SCHEME` in `cm3d.common.filaments`.
+It follows the colours of the Station UI, and a new scheme recolours the machine without a change to the parts.
+
+Feature::
+A shared cutter for a purchased part, such as a nut slot, a clearance hole or a bearing pocket, in `cm3d.common.features`.
+Real parts and the fit coupon use the same feature, so the coupon calibrates the real part.
+
+Filament::
+A spool of Prusament PETG as bought, a catalog item by the kg with a display colour for the viewer.
+The display colours are measured swatches, so they are close to the real spool but not exact.
+
+Fit::
+A printed clearance for a purchased part.
+Every fit is a constant `FIT_<FEATURE>` in `cm3d.common.fits` and nowhere else.
+The fit coupon calibrates it, or `COUPON_EXEMPT` says why not.
+
+Fit coupon::
+A test piece with one feature for each fit, printed once for each printer and filament.
+The common fit coupon comes before any other part, and the pump and the bottle set have their own coupons (see xref:pump-printing.adoc[] and xref:bottle-printing.adoc[]).
+
+Nib::
+A small bump in a nut slot.
+The nut snaps past it and then cannot fall out.
+
+Print job::
+A `PrintJob` in a `prints.py`: a unique name and a function that returns the part in print orientation.
+It names the colour role of each body and, once the part is sliced, its grams.
+`uv run cm3d export` writes a 3MF file for each print job and an STL file for each of its materials.
+
+Print orientation::
+The position in which a part is printed, with the print bed at z = 0.
+The function `<part>_print` returns it.
+
+Teardrop hole::
+A horizontal hole with a pointed top, so it prints without support.
+
+== House style
+
+Accent inlay::
+The one Yellow Gold element on a Pod front, a flush inlay `ACCENT_W` wide and `ACCENT_DEPTH` deep on a top face (xref:adr:023-house-style-reveal-and-warping.adoc[CM3D-023]).
+It is a second body of the part in the colour role `accent`.
+
+Card radius::
+The plan radius of the vertical outer edges of a visible part, `card_radius(w)` in `cm3d.common.style`.
+It is the value of the radius family nearest 3 % of the visible width, like the cards of the Station UI.
+A bed outline longer than 150 mm gets at least 6.3 mm on a visible part, against warping.
+
+Cove::
+The concave face opposite a knuckle: the round of the knuckle offset by `REVEAL`, so the gap stays the same at every angle of the hinge.
+
+Edge break::
+The one 45° chamfer `EDGE` on every visible edge of a part that is not along Z in print, at the top and at the bed.
+
+House style::
+The rules and values for the look of every visible printed part, decided in xref:adr:023-house-style-reveal-and-warping.adoc[CM3D-023] and kept in `cm3d.common.style`.
+
+Knuckle::
+The round part of a hinge that turns on the pin, such as the end of the bottle arm between the cheeks of the bottle spine.
+
+Per side::
+A clearance on one side of a fit, half the difference of the two diameters.
+A clearance of 0.3 mm per side is 0.6 mm on the diameter.
+
+Reveal::
+The planned gap `REVEAL` of every visible joint between two parts, the same width everywhere on the machine.
+It is measured wall to wall below the edge breaks, so the line at the face is `REVEAL` plus two `EDGE`.
+
+== Docs and tools
+
+Bill of materials (BOM)::
+The list of the parts and their quantities for each assembly, from the `bom.py` modules.
+`uv run cm3d bom` writes it to xref:structure.adoc[] and xref:purchasing.adoc[].
+
+Contact sheet::
+One PNG with several views of a part and its cuts, written by `uv run cm3d look` to `build/look/`.
+A cut fills the section face of a printed part red and of hardware dark grey.
+
+Pose::
+The position of a movable joint, an angle or a distance within the joint's range.
+`--pose LABEL=VALUE` of `cm3d inspect` and `cm3d look` places the moving part there.
+
+Scene::
+A `Scene` in a `scenes.py`: the shapes and the camera for one picture in the docs.
+`uv run cm3d render` writes it to `docs/modules/ROOT/images/<module>/<name>.png`.
+
+Sweep::
+A movable joint moved through its whole range in small steps, both ends included.
+`cm3d inspect --sweep LABEL` reports the smallest gap and every overlap on the way.

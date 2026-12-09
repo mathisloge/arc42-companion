@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 11,
+    "message": "stakeholder `operator` contains an email address; write a team handle in Contact instead"
+  }
+]

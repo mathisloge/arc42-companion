@@ -1,0 +1,12 @@
+:root {
+  --arc42-chip-accepted: #1f6f43;
+  --arc42-chip-rejected: #8a1f2b;
+}
+
+.arc42-adr .status-accepted {
+  color: var(--arc42-chip-accepted);
+}
+
+.arc42-adr .status-rejected {
+  color: var(--arc42-chip-rejected);
+}

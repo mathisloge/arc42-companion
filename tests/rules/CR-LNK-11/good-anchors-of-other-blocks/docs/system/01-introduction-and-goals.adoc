@@ -1,0 +1,34 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails.
+
+[[example-order]]
+[source,json]
+----
+{ "drink": "mojito" }
+----
+
+[[section-quality-goals]]
+=== Quality Goals
+
+[[goal-table]]
+[cols="1,2", options="header"]
+|===
+| Rank | Goal
+| 1 | Human safety
+|===
+
+[[pump-note]]
+The pumps stop within 300 ms.
+
+[[bb-pump]]
+=== Pump driver
+
+[[old-note]]
+////
+An old note.
+////
+
+[[bb-display]]
+=== Display

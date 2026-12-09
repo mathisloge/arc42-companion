@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 10,
+    "message": "English text \"Environment\" of Label scenario.environment; labels: has no entry for it"
+  }
+]

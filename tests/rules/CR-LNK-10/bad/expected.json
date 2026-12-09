@@ -1,0 +1,42 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 10,
+    "message": "ADR-04 Work items entry POD-41 is neither a link nor a short reference with a prefix in trackers"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 10,
+    "message": "ADR-04 Work items entry example.atlassian.net/browse/POD-41 is neither a link nor a short reference with a prefix in trackers"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 20,
+    "message": "ADR-05 Work items entry browse/SHOP-90 is neither a link nor a short reference with a prefix in trackers"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 20,
+    "message": "ADR-05 Work items entry SHOP- is neither a link nor a short reference with a prefix in trackers"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 20,
+    "message": "ADR-05 Work items entry AB# is neither a link nor a short reference with a prefix in trackers"
+  }
+]

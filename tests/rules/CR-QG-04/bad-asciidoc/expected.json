@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 19,
+    "message": "6 ranked goals; the most is 5"
+  }
+]

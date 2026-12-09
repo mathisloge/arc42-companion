@@ -1,0 +1,80 @@
+= Hardware
+
+The hardware architecture of the cocktail-maker is designed with modularity and scalability in mind.
+It is divided into two primary subsystems: the central **Station** (acting as the brain and power distribution center) and expandable **Pods** (individual dispensing units).
+
+This split design allows you to add more dispenser pods without needing to rewire or upgrade the core processing unit.
+
+Below is the schematic overview of the hardware components and their relationships:
+
+.Hardware of the Station and a Pod
+[d2, target="cocktail-maker-hardware", format="svg", link=self]
+----
+include::system:ROOT:partial$d2-style.d2[]
+direction: down
+
+station: "Station · main control and power" {
+  class: boundary
+  ac_in: "AC Mains Input · mains inlet\n230 V AC" {class: power-part}
+  switch: "Main Switch · mains switch" {class: power-part}
+  psu: "MeanWell NDR-120-24 · power supply\n120 W | 24 V | 5 A" {class: power-part}
+  step_down: "5 V Step-Down · DC/DC converter" {class: power-part}
+  rpi: "Raspberry Pi 5 · Station computer" {class: data-part}
+  display: "RPi Touch Display 2 · touch display" {class: interaction-part}
+  fluid_hub: "Station Fluid Hub · manifold / collection" {class: fluid-part}
+  show_front: "Show Front · bubbles and light" {class: interaction-part}
+
+  ac_in -> switch: supplies AC {class: power}
+  switch -> psu: supplies AC {class: power}
+  psu -> step_down: supplies 24 V {class: power}
+  step_down -> rpi: supplies 5 V DC {class: power}
+  rpi -> display: drives the display over the DSI ribbon {class: data}
+  rpi -> show_front: "sends effect commands\n(IF-09)" {class: data}
+  psu -> show_front: supplies 24 V {class: power}
+}
+
+pod1: "Pod 1 · one of several" {
+  class: boundary
+  mcu: "BIGTREETECH Octopus V1.1 ·\nPod controller" {class: data-part}
+
+  # One group of parts for each kind of peripheral of a dispenser
+  stepper_group: "Stepper Drive Group" {
+    class: boundary
+    driver: "TMC5160T Driver · stepper driver" {class: data-part}
+    motor: "Nema17 Stepper Motor · actuator" {class: mechanical-part}
+  }
+
+  weight_group: "Weighing System" {
+    class: boundary
+    hx711: "M5Stack Weight · load cell amplifier ·\nHX711 I2C" {class: data-part}
+    load_cell: "Load Cell · sensor" {class: mechanical-part}
+  }
+
+  valve_group: "Valve Control Group" {
+    class: boundary
+    pca9685: "M5Stack Servo2 · servo driver ·\nPCA9685 16-Ch" {class: data-part}
+    valve: "Pinch Valve · actuator ·\nservo controlled" {class: mechanical-part}
+  }
+
+  dispenser: "Dispenser Unit · fluid output" {class: fluid-part}
+
+  mcu -> stepper_group.driver: "sends steps\nover SPI / Step-Dir" {class: data}
+  stepper_group.driver -> stepper_group.motor: "drives the motor\nover the motor leads" {class: power}
+
+  mcu -> weight_group.hx711: "reads over\nthe I2C bus" {class: data}
+  weight_group.hx711 -> weight_group.load_cell: "excites and reads\nover E+ | E- | A+ | A-" {class: data}
+
+  mcu -> valve_group.pca9685: "commands over\nthe I2C bus" {class: data}
+  valve_group.pca9685 -> valve_group.valve: "drives over 3-pin PWM\n(SIG, 5 V, GND)" {class: data}
+
+  # Mechanical links at the dispenser
+  stepper_group.motor -> dispenser: "pumps by\nmechanical drive" {class: mechanical}
+  valve_group.valve -> dispenser: "mechanically opens /\ncloses flow" {class: mechanical}
+  weight_group.load_cell -> dispenser: "mechanically weighs\nbottle / glass" {class: mechanical}
+}
+
+station.psu -> pod1.mcu: "supplies 24 V DC power" {class: power}
+station.rpi -> pod1.mcu: "sends serial data over USB" {class: [data; key]}
+pod1.dispenser -> station.fluid_hub: "delivers cocktail\nthrough fluid tubing" {class: fluid}
+----
+Which hardware parts make up the Station and a Pod, and how are they wired and mechanically linked?

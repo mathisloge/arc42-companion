@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "diagram-style.d2",
+    "line": 11,
+    "message": "the copy differs from the system's diagram-style.d2 at its line 9"
+  }
+]

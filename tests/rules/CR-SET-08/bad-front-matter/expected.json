@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 6,
+    "message": "English text \"Architecture Decisions\" of Label chapter.9; labels: has no entry for it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 12,
+    "message": "English text \"Status\" of Labels adr.status, risk.status; labels: has no entry for it"
+  }
+]

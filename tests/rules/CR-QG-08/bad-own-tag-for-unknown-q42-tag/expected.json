@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "12-glossary.md",
+    "line": 12,
+    "message": "own tag `#schnell` maps to `#fast`, which is not a Q42 tag"
+  }
+]

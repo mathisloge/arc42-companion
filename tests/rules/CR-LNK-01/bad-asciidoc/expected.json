@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 4,
+    "message": "../system/01-introduction-and-goals.adoc#qg-09: page 01-introduction-and-goals.adoc has no anchor qg-09 in docs/system"
+  }
+]

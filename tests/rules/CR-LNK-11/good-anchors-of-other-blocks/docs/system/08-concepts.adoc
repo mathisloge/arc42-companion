@@ -1,0 +1,4 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+Every call to the Shop is retried three times.

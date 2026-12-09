@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "file": "09-architecture-decisions.adoc",
+    "line": 8,
+    "message": "Status chip status-accepted wraps \"rejected\""
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "file": "11-technical-risks.adoc",
+    "line": 9,
+    "message": "Priority holds a chip of the field status (arc42-status)"
+  }
+]

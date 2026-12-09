@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 11,
+    "message": "class \"highlight\" is not defined in the style file modules/ROOT/partials/d2-style.d2"
+  }
+]

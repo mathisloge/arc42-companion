@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "warning",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.md",
+    "line": 7,
+    "message": "term `Pod` is also defined in the System documentation's chapter 12"
+  }
+]

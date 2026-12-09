@@ -1,0 +1,26 @@
+[[section-building-block-view]]
+== Building Block View
+
+[d2,level-1-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop" { class: boundary
+  ordering: "Ordering\ntakes orders" { class: block }
+  payment: "Payment\ntakes card payments" { class: block }
+}
+shop.ordering -> shop.payment: "requests payment (REST)" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[#bb-ordering.arc42-entry.arc42-block]
+=== [[bb-orders]]Ordering
+
+[horizontal.arc42-fields]
+Responsibility:: Takes orders, tracks their state and confirms them to the customer.
+
+[#bb-payment.arc42-entry.arc42-block]
+=== Payment
+
+[horizontal.arc42-fields]
+Responsibility:: Takes card payments for orders and reports each result to Ordering.

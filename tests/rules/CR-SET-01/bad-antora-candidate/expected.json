@@ -1,0 +1,10 @@
+[
+  {
+    "unit": ".",
+    "severity": "warning",
+    "owner": "arc42-setup",
+    "file": "antora.yml",
+    "line": 1,
+    "message": "no arc42.yml; Antora site found (`antora.yml`, `antora-playbook.yml`): not checked until arc42-setup records the unit"
+  }
+]

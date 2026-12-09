@@ -1,0 +1,7 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+[[concept-logging]]
+=== Logging concept
+
+Every unit writes structured JSON lines to its standard output.

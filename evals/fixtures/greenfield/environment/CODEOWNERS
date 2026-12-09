@@ -1,0 +1,6 @@
+*              @shop/dev
+/k8s/          @shop/ops
+/nginx.conf    @shop/ops
+/pci/          @shop/security
+/SECURITY.md   @shop/security
+/src/payment/  @shop/dev @shop/security

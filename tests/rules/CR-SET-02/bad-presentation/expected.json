@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 7,
+    "message": "site.presentation: Invalid option: expected one of \"plain\"|\"styled\""
+  }
+]

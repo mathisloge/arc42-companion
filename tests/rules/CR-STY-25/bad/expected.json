@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "edge \"shop -> payment-provider\" is labelled \"Uses (REST)\"; say what it does"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "edge \"payment-provider -> shop\" is labelled \"talks to\"; say what it does"
+  }
+]

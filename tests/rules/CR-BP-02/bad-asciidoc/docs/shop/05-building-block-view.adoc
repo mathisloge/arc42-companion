@@ -1,0 +1,15 @@
+[[section-building-block-view]]
+== Building Block View
+
+// This chapter describes nothing: a comment is not prose.
+Payment is separate because only it handles payment data.
+This chapter describes the building blocks of the
+xref:03-context-and-scope.adoc#section-context-and-scope[shop].
+
+[cols="1,2"]
+|===
+| Block | Why separate
+
+| Ordering
+| It changes with every promotion.
+|===

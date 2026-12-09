@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 27,
+    "message": "key \"payment-provider\" is \"block\" in chapter 5 and \"external\" in chapter 3 (03-context-and-scope.md:27)"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 2,
+    "message": "chapter 7 is not in plugin form; its Sharpen mode converts it"
+  }
+]

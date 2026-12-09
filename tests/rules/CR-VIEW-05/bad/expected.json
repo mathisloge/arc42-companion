@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 38,
+    "message": "node \"node-shop-cluster\" runs \"Ordering\", whose link bb-order names no block of the unit"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 38,
+    "message": "node \"node-shop-cluster\" runs \"Order state\", which is no link to a block"
+  }
+]

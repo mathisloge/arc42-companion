@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 7,
+    "message": "Major stakeholder `security-officer` is served by no ranked goal and has no reason line under the 1.2 overview"
+  }
+]

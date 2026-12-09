@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "config key \"theme-id\" is deprecated in D2 0.10.1; use \"theme\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 27,
+    "message": "shape \"sql_table\" is deprecated in D2 0.10.1; use \"sql-table\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 27,
+    "message": "constraint \"primary_key\" is deprecated in D2 0.10.1; use \"primary-key\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "shape \"sequence_diagram\" is deprecated in D2 0.10.1; use \"sequence-diagram\""
+  }
+]

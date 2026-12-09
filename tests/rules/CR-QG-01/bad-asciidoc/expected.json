@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 19,
+    "message": "Subsystem documentation holds a quality goal block (`QG-07 Pump accuracy`); it only lists the goals it helps meet"
+  }
+]

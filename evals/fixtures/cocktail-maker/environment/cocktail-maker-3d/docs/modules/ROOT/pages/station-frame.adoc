@@ -1,0 +1,82 @@
+= Station frame
+
+The Station frame carries the sheets, the show columns, the display and the drip tray of the xref:show-front.adoc[show front].
+The decision is xref:adr:039-station-frame.adoc[].
+The model is the Python package `cm3d.station.frame`, and `cm3d.station.assembly` puts the show front and the frame together.
+
+image::assembly/station-frame.png[The Station frame from the front at an angle: the aluminium profiles, the black corner strips at the corners, the printed ledges, seats and holders, and the feet on their flat bars, behind the smoked sheets]
+
+In the 3D model, the switch station hides the body, so the frame inside shows.
+The switch frame shows or hides the frame.
+
+++++
+<iframe class="cm3d-viewer" title="3D model of the Station with its frame" loading="lazy"
+  src="_attachments/viewer/index.html?model=assembly/station"
+  style="width:100%;aspect-ratio:4/3;border:0"></iframe>
+++++
+
+== Frame
+
+The frame of the show front: the origin is on the table under the middle of the front face of the panes.
++X points to the right, +Y to the back and +Z up.
+
+== Members
+
+All members are Motedis 20×20 profiles with slot 6, type B, cut straight to whole millimetres.
+The base ring lies 12 mm over the table, so the Station floats on its feet.
+Two posts stand at each front corner and each back corner, and two niche posts stand beside the niche behind the center face.
+The pane rail runs over the show columns, the ridge rail under the display, and the back top rail and the side top rails under the top cover at the back.
+
+.Cut list
+[cols="2,1,1"]
+|===
+| Member | Length | Pieces
+
+| base front, base back, pane rail, back top rail | 874 mm | 4
+| ridge rail | 914 mm | 1
+| post front | 472 mm | 2
+| niche post | 368 mm | 2
+| post back | 316 mm | 2
+| base side, top side | 215 mm | 4
+|===
+
+The members add up to 7.58 m.
+Six Motedis 3D corner connectors join the corners where three profiles meet, and ten Motedis inner angles join the posts to the rails.
+Every connector sits in the slots and stays hidden.
+
+== Faces
+
+Each outer sheet stands on printed ledges at its bottom edge, which carry its weight.
+In front of its rail a ledge is a thin lip that ends 1.5 mm behind the outer face, so the shadow gap under the body stays nearly whole.
+The sheets end 3 mm short of each vertical corner.
+A printed corner strip at each vertical corner overlaps the edges of both sheets outside and stands 2 mm out of the form.
+The web of the strip runs between the sheets to a key, and the key hangs in printed guides on the frame.
+At the front a band strip continues the corner strip up the band at 10°, so the band and the side sheet beside it are held too.
+Printed square dowels join the two segments of a front corner strip and the band strip above them into one beam.
+All joints of the strips lie at one height round the Station.
+The top cover keeps every strip down, so no strip needs a screw.
+The center face holds the inner edge of each pane with a lip as proud as the strips.
+The band leans on four printed holders on the ridge rail.
+The top cover rests on four printed seats, two on the ridge rail and two on the back top rail, with one magnet in each.
+
+== Service from above
+
+The Operator lifts off the top cover.
+No face needs a screw, so each one comes out from above.
+A show column slides 65 mm back on its floor and lifts out through the top opening.
+To take a front corner strip out, the band strip lifts out along the band first, then the band comes off, and the strip lifts out of its guide.
+A back corner strip lifts out once the top cover is off.
+
+== Feet
+
+The Station stands on four feet near its corners.
+Each foot is a short aluminium flat bar, 40 × 5 mm and 48 mm long, under a base rail.
+At the front it reaches to just inside the outer form, so the front foot line lies 11 mm behind the panes.
+The foot is a printed disc with notches round it and a felt pad under it.
+It holds the head of a DIN 933 M5x6 hex screw, which runs in a thread of the bar.
+To level the Station, the Operator turns the foot by hand, which lifts or lowers its corner by up to about 1 mm.
+With the estimated masses the Station holds about 109 N on the tip of the drip tray before it tips.
+
+== Interface
+
+Other modules use `cm3d.station.frame.interface`: the members and their cut list, the joints and connectors, the printed parts in place with their screws, the screws that free a face, the tool paths from above, the feet and the stability check.

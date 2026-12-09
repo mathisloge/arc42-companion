@@ -1,0 +1,157 @@
+# Packaging and releases
+
+How the plugin is laid out, built, licensed, versioned and released. One repository holds the plugin, its marketplace, the tool package, `shared/arc42-cc-by-sa/`, the glossary, the ADRs and this spec.
+
+## Contents
+
+1. [Repository layout](#1-repository-layout)
+2. [Manifests and installation](#2-manifests-and-installation)
+3. [Shared-reference build step](#3-shared-reference-build-step)
+4. [Licences and attribution](#4-licences-and-attribution)
+5. [Versions and releases](#5-versions-and-releases)
+6. [CI](#6-ci)
+7. [Directory readiness and going public](#7-directory-readiness-and-going-public)
+
+## 1. Repository layout
+
+Paths that are part of the product contract:
+
+```text
+.claude-plugin/plugin.json
+.claude-plugin/marketplace.json
+skills/
+  arc42-setup/SKILL.md
+  arc42-purpose/SKILL.md
+  arc42-stakeholders/SKILL.md
+  arc42-constraints/SKILL.md
+  arc42-glossary/SKILL.md
+  arc42-quality-goals/SKILL.md
+  arc42-quality-scenarios/SKILL.md
+  arc42-views/SKILL.md
+  arc42-views/references/               # context.md, building-blocks.md, runtime.md, deployment.md: one per View chapter
+  arc42-decisions/SKILL.md
+  arc42-concepts/SKILL.md
+  arc42-risks/SKILL.md
+  arc42-check/SKILL.md
+  <each skill>/references/arc42/        # copy of shared/arc42-cc-by-sa/, with LICENSE and ATTRIBUTION.md
+  <each skill>/references/companion/    # copy of shared/companion/ (MIT)
+hooks/hooks.json                        # declares the review-pane mod (`modules`), nothing else (ADR 0026)
+hooks/register.tsx                      # the review-pane mod: its `review_write` tool and its pane
+hooks/*.test.ts                         # the mod's tests, run by `claude plugin test`
+shared/companion/                       # plugin-authored shared reference (MIT): run command, D2 pin, detection, conventions steps, shared behaviour, hand-off text
+  diagram-bridge-workflow.yml           # template of the Diagram bridge CI workflow
+  no-boilerplate.md                     # ADR 0019: the eight review questions and the named anti-patterns
+  d2-practice.md                        # how to draw a good architecture diagram in D2
+  sketch-intake.md                      # how to take the architect's sketch or description
+  arc42-entries.css, arc42-entries.js   # default entry stylesheet and its Markdown script (ADR 0025)
+  writing-for-agents/                   # third-party excerpt with its own MIT notice
+  domain-modeling/                      # adapted third-party text for arc42-glossary, with its own MIT notice
+shared/arc42-cc-by-sa/
+  LICENSE                               # CC BY-SA 4.0
+  ATTRIBUTION.md
+  en/labels.yml                         # Labels, one folder per language; en/ defines which keys exist
+  en/…                                  # adapted help text
+  …                                     # adapted Q42 dimensions, stakeholder → dimension hints, scenario format, chapter templates
+  en/concept-topics.md                  # arc42's concept topics, the checklist arc42-concepts scans evidence against
+package.json                            # the arc42-companion npm package (TypeScript, pnpm)
+pnpm-lock.yaml
+LICENSE                                 # MIT
+README.md                               # includes "Credits & licences" and the no-endorsement statement
+CONTRIBUTING.md                         # how to report, propose and build a change; points to AGENTS.md
+SECURITY.md                             # how to report a vulnerability privately
+CHANGELOG.md
+```
+
+**Where material goes.** Instructions live as files in the skill: plugin-authored ones in `shared/companion/` → `references/companion/`, arc42/Q42-derived ones in `shared/arc42-cc-by-sa/` → `references/arc42/`. Data a deterministic step needs lives in the package, and skills read it through the CLI (for example `arc42-companion q42`). Instructions never come from the CLI: a skill must work without the tool, and the run command cannot come from the tool it starts.
+
+- Components are skills plus one optional mod (ADR 0026): no other hooks, no `commands/`, no output style, no MCP server, no plugin-root `CLAUDE.md`. A skill may start a subagent where it needs one (the background evidence sweep).
+- **The review-pane mod** is a Claude Code extra; no skill depends on it. It needs Claude Code 2.1.323 or later and runs unsandboxed JavaScript; an older Claude Code or another host ignores it. `hooks/hooks.json` declares only its `modules` entry. The mod registers one tool, `review_write`, that takes the paths of the files of one write. Skills call it only for a git Write review, never in the workspace fallback. On a call it runs one command through the run command, `changes <file>… --json --preview` ([tool-package.md](tool-package.md#subcommands)): the same Change summary as the chat, and the before and after sketches of every changed diagram with their change lines. It then opens a pane beside the chat:
+  - the title and the file, then **Yes, stage it** and **No, undo it** at the top;
+  - the Change summary, the JSON's `summary` as the chat shows it;
+  - each changed diagram After, then Before, as SVG at one shared scale (the wider at a fixed width, the other by the same factor), with the change lines as alt text where images cannot be drawn.
+
+  Yes runs `git add` on every file; No runs `git restore` on every tracked file and deletes every new one; both without a shell; then it starts the next turn as the user's: "Staged." or "Undone. What should change?". It never commits.
+- Every `SKILL.md` uses standard frontmatter only (plus `disable-model-invocation` on user-only skills) and stays under 500 lines; critical rules come first. Skill names carry the `arc42-` prefix so they read unambiguously without the plugin namespace (`arc42-companion:arc42-check`).
+- Plugin-authored content never sits in `shared/arc42-cc-by-sa/`, with one named exception: `<lang>/labels.yml`, an adaptation of the arc42 template's headings that also holds the plugin's other Labels, licensed CC BY-SA as a whole.
+
+## 2. Manifests and installation
+
+- `plugin.json`: `name: arc42-companion` (permanent), `version` (equal to `package.json`'s, which commitizen reads; section 5), and a description saying the plugin is "an independent project, not affiliated with or endorsed by the arc42 authors".
+- `marketplace.json`: the repository is its own marketplace, plugin `source: "./"`, no version.
+- Install: `/plugin marketplace add mathisloge/arc42-companion`, then `/plugin install arc42-companion@arc42-companion`. Dev builds come from `#develop`.
+
+## 3. Shared-reference build step
+
+- Shared material is written once and copied into each skill's `references/` by a build step, so each skill is self-contained and correctly licensed when copied out on its own.
+- **CC BY-SA material:** `shared/arc42-cc-by-sa/` → `skills/<name>/references/arc42/`, with `LICENSE` and `ATTRIBUTION.md` in every copy.
+- **Plugin-authored material** (MIT): `shared/companion/` → `skills/<name>/references/companion/`, holding the run command and its fallback, the D2 target pin, the detection procedure, the Documentation-conventions steps, and the `writing-for-agents` excerpt (copied with its MIT notice) that runtime output for agents follows (the Setup record header comment, the `AGENTS.md` line). There is no runtime dependency on the `writing-for-agents` plugin.
+- The build copies all of `shared/companion/` into every skill, the new shared references included (`no-boilerplate.md`, `d2-practice.md`, `sketch-intake.md`, `arc42-entries.css`, `arc42-entries.js`), even where only some skills read a file; there is no per-skill selection.
+- Copies are committed: plugins install from git with no build step.
+- The default entry stylesheet exists once, in `shared/companion/`; `arc42-setup` copies it into the unit, and the package does not need it.
+- The default style file exists twice: `shared/companion/diagram-style.d2`, which `arc42-setup` copies, and the package's built-in default style, which the tool uses for a unit without a style file. A test keeps the two equal.
+- The build step also writes the hand-off text into each skill, so a future skill joining the chain changes the text in one place.
+
+## 4. Licences and attribution
+
+ADR 0003. The plugin (skill text, CLI, build step, manifests) is **MIT**. All material derived from arc42 or Q42 is **CC BY-SA 4.0** and lives in `shared/arc42-cc-by-sa/` and its copies, except the Q42 characteristic list, which is data inside the package. The package's licence metadata is `MIT AND CC-BY-SA-4.0 AND OFL-1.1` (the bundled font).
+
+| Material | Treatment |
+|---|---|
+| Q42 dimensions (nine names + short description) | adapted (own condensed wording), CC BY-SA |
+| Q42 characteristics (191, plus 42 synonyms, at the pinned upstream commit) | every name with its dimension tags, URL and synonym → canonical mapping; no definitions; CC BY-SA data inside the `arc42-companion` package only (with its own `LICENSE` and `ATTRIBUTION.md`), read by skills through `arc42-companion q42` |
+| Q42 requirement examples (150) | linked only; skills write their own examples |
+| Q42 scenario format (Tier 1 and 2, acceptance-criteria rules) | adapted, CC BY-SA |
+| arc42 AsciiDoc and Markdown templates | adapted: chapter skeleton, condensed help text, the ISO 25010 diagram removed, CC BY-SA |
+| docs.arc42.org help texts | adapted into short per-chapter guidance where a skill needs it; the rest linked |
+| ISO 25010, Bass, IEEE quotes | never bundled |
+| Source Sans 3 font (Adobe, SIL Open Font License 1.1) | bundled unchanged inside the `arc42-companion` package for `d2 preview`, with its `OFL.txt`; listed in "Credits & licences" |
+
+- No arc42 or Q42 material is shipped unchanged. Any non-English text derived from arc42 or Q42 counts as an adaptation.
+- `SKILL.md` bodies never paraphrase arc42 or Q42 text; they point to `references/arc42/`. A paraphrase would turn MIT text into a CC BY-SA adaptation.
+- **Attribution:** a header comment in every adapted file (source URL, "adapted from … by …", licence, changes); `ATTRIBUTION.md` per folder listing sources with upstream commit or date pins; a "Credits & licences" section in the plugin README.
+- **Generated documents** belong to the user and carry no arc42 credit.
+- **Upstream refresh** is manual: re-adapt, bump the pin in `ATTRIBUTION.md`, release.
+
+## 5. Versions and releases
+
+ADR 0014. Plugin, marketplace, package and repository share one name and one version.
+
+- **commitizen**, `semver2` scheme, `major_version_zero` below 1.0 (a breaking change raises the minor version). 1.0 is a manual bump, made once the Harbor suite passes on all four Fixtures.
+- **Breaking** (`!` or `BREAKING CHANGE:`) is required when a commit changes the Setup record schema incompatibly, removes or renames a Check rule id, removes a CLI subcommand, or changes the meaning of a CLI exit code.
+- **Version files:** `package.json` is commitizen's version source; `plugin.json` and the run-command pins in `shared/companion/` (the run command and the Diagram bridge workflow template) follow it. CI fails when they differ.
+- **Push to `develop`:** `cz bump --devrelease <CI run number>` (for example `0.3.0-dev.57`) writes the version into every version file, runs the build step so the skills' copies match, commits with `[skip ci]`, tags, builds, and publishes once public. The changelog is untouched. The version files are committed because Claude Code updates an installed plugin only when the version in `plugin.json` changes.
+- **Manual release check** (ADR 0026), before each push to `main`: a person reads one recorded brownfield `arc42-views` transcript in the terminal and in VS Code, and runs it once with the review-pane mod loaded (pre-tests run with hooks off, so `review_write` is otherwise never called). Image drawing in kitty, Ghostty and iTerm2 is checked by hand where available. The result is one line in the release notes.
+- **Push to `main`:** `cz bump` to the final version, `CHANGELOG.md` (merging the entries of its dev releases into the final one), commit, `vX.Y.Z` tag and release; then CI merges `main` back into `develop`.
+- **Merging:** PRs into `develop` are squash-merged with a conventional-commit title, the squash message taken from the PR title and description. `develop` → `main` uses merge commits only.
+- **Version forms:** SemVer 2 everywhere (`0.3.0-dev.57`); dev releases are published to npm with `--tag dev`, so `latest` always names a final release.
+- **While private:** nothing goes to npm except an empty `0.0.0` placeholder that reserves the name; the tool runs from the working tree during development.
+- **Once public:** published from this repository's CI through npm Trusted Publishing (`id-token: write`, protected `npm` environment, provenance). The steps are in section 7.
+
+## 6. CI
+
+| When | Check |
+|---|---|
+| every PR | all version files agree; `cz check`; PR title is a conventional commit |
+| every PR | copies in `skills/*/references/` equal their sources (CC BY-SA folder and the plugin-authored shared reference, including the `writing-for-agents` excerpt) |
+| every PR | packaging smoke test: `claude plugin validate` passes and the twelve skills are listed |
+| every PR | each structural grader passes its known-good and fails its known-bad document ([evaluation.md](evaluation.md)) |
+| every PR | the review-pane mod's tests: `claude plugin test` (offline, no model); until GitHub Actions run, `node scripts/test-mod.mjs` runs it locally among the checks of `AGENTS.md` |
+| every PR | the CLI test suite: every Check rule against its good and bad snippet ([check-rules.md](check-rules.md)) |
+| push to `develop` / `main` | bump, commit, tag, build, release as in section 5 |
+| release, once public | the run command, written exactly as in the shared reference, resolves with `npx` |
+| on demand, and before 1.0 and each release after it | the full Harbor suite ([evaluation.md](evaluation.md)) |
+
+## 7. Directory readiness and going public
+
+The repository meets the official plugin directory's blocking checklist so it can be submitted later: a README of at least 40 words, a LICENSE, exact `npx` pins, no symlinks, no LFS, no submodules, no file over 256 KiB. Submitting is not part of v1.
+
+**Going public.** The maintainer chooses when. A release below 1.0 does not wait for the Harbor suite: pre-tests and the CI checks of section 6 are its verification, and the README says the plugin is pre-1.0. Before the switch:
+
+1. The repository holds `CONTRIBUTING.md` and `SECURITY.md` (section 1), and nothing in its tree or its history that the maintainer may not publish. Commit authors carry no private email address.
+2. `"private": true` is gone from `package.json`.
+3. The npm name is reserved: the maintainer publishes the empty `0.0.0` placeholder by hand, because npm Trusted Publishing can be set up only for a package that exists.
+4. The trusted publisher is set up for the `npm` environment, and the repository variable `PUBLISH_TO_NPM` is `true`, which enables the publish step and the release check (section 6).
+
+Then the repository is made public. The next push to `develop` publishes the first dev release to npm, and merging `develop` into `main` cuts the first final release. A plugin installed before its version is on npm finds no tool, so the README's install instructions are announced only after that.
+
+**Quickstart check.** After every final release, the maintainer follows the README's Quickstart by hand in a fresh container that holds only Claude Code and Node 24. It passes when it ends with a written 1.1 in a sample repository. When it fails, the README or the release is fixed before the release is announced.

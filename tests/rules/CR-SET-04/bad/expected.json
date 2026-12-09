@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 20,
+    "message": "a Subsystem documentation requires chapter 5, which is absent"
+  }
+]

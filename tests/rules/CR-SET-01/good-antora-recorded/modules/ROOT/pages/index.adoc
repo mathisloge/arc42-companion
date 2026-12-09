@@ -1,0 +1,6 @@
+[[section-introduction-and-goals]]
+= Introduction and Goals
+
+The cocktail maker mixes drinks at private events.
+
+TODO

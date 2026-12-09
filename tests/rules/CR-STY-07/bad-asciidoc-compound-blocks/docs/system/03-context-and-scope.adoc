@@ -1,0 +1,19 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+.Context of the shop
+====
+[plantuml,context-shop,svg]
+----
+shop -> payment
+----
+====
+
+****
+[mermaid,payment-flow,svg]
+----
+graph LR; shop --> payment
+----
+****

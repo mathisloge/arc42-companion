@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 8,
+    "message": "shape \"ordering\" is labelled \"ordering\"; its home bb-ordering is named \"Ordering\""
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 19,
+    "message": "link text \"Card Payment\" differs from the home name \"Card payment\" of if-card-payment"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.adoc",
+    "line": 7,
+    "message": "anchor node-shop-cluster defines a Shared element again; its home is in the System documentation (07-deployment-view.md:6): link it instead"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "README.adoc",
+    "line": 1,
+    "message": "the subsystem's title \"Payments\" differs from its level-1 entry \"Payment\" in the System documentation (05-building-block-view.md:22)"
+  }
+]

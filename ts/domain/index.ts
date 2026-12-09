@@ -1,0 +1,59 @@
+/**
+ * The domain model: one reader per concept, each `(unit) → View`, synchronous and
+ * memoised per unit. A View holds typed objects with locations, so a Check rule reads
+ * facts about stakeholders, Labels, forms, conventions or diagrams and never Markdown or
+ * AsciiDoc.
+ */
+export { adrTemplate } from "./adr-template.js";
+export { approaches } from "./approaches.js";
+export { bridge } from "./bridge.js";
+export { buildingBlocks, codePath, codeTree } from "./building-blocks.js";
+export { codeBlocks } from "./code-blocks.js";
+export { concepts, type Concept } from "./concepts.js";
+export { constraints, definesConstraint } from "./constraints.js";
+export { conventions } from "./conventions.js";
+export { unresolvedReferences } from "./cross-references.js";
+export { decisions, definesAdr } from "./decisions.js";
+export { deployment } from "./deployment.js";
+export { workItems } from "./work-items.js";
+export { diagrams, edgeName, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
+export { edgeRows } from "./edge-rows.js";
+export { chapter, chapters, notInForm } from "./chapters.js";
+export { gapMarkers } from "./gaps.js";
+export { glossary } from "./glossary.js";
+export { englishFallbacks, isEnglish } from "./labels.js";
+export { openPoints, type OpenPoint } from "./open-points.js";
+export { listings } from "./listings.js";
+export { FORMAT_NAMES, pageMarkup } from "./markup.js";
+export { placeLine, type PageAt } from "./place.js";
+export { changesOf, withEdgeCounts, type Change } from "./changes.js";
+export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
+export { ownTags, type OwnTags } from "./q42-tags.js";
+export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
+export { holderOf, systemOf } from "./system.js";
+export {
+  definesGoal,
+  goalKind,
+  qualityGoals,
+  TOP_RANKS,
+  type PairRow,
+  type RankedGoal,
+} from "./quality-goals.js";
+export { sameQuantity } from "./quantities.js";
+export { entryStylesheet, presentation, type ValueChip } from "./presentation.js";
+export { qualityTree } from "./quality-tree.js";
+export { risks, RISK_VALUES, type RiskItem } from "./risks.js";
+export { runtimeScenarios } from "./runtime.js";
+export { scenarios, type Scenario, type TreeBlock } from "./scenarios.js";
+export {
+  homeLinks,
+  homes,
+  levelOneEntry,
+  ownElements,
+  sharedName,
+  sharedShapes,
+} from "./shared-elements.js";
+export { stakeholders } from "./stakeholders.js";
+export { firstDifference, isSlug, likelyTypoOf } from "./text.js";
+export { arrowsOf, context, elementKeys, isScopeShape, ownKey, viewChapters } from "./views.js";
+export { STYLE_BEGIN, STYLE_END, stripCopyHeader, TARGET_D2_VERSION } from "../diagrams/index.js";

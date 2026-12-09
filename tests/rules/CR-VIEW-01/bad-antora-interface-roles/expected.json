@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "antora.yml",
+    "line": 3,
+    "message": "the subsystem's title \"Payments\" differs from its level-1 entry \"Payment\" in the System documentation (modules/ROOT/pages/building-block-view.adoc:14)"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "modules/ROOT/pages/building-block-view.adoc",
+    "line": 6,
+    "message": "link text \"the result\" differs from the home name \"Payment result\" of if-payment-result"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 7,
+    "message": "link text \"PSP\" differs from the home name \"Payment provider\" of cp-payment-provider"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.md",
+    "line": 7,
+    "message": "avoided word `Dispenser` of `Station` is also avoided for `Pod`, at line 6"
+  }
+]

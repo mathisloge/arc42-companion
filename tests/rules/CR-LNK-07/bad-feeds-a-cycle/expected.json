@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 23,
+    "message": "Superseded by forms a cycle: ADR-04 > ADR-09 > ADR-04"
+  }
+]

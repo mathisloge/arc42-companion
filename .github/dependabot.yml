@@ -1,0 +1,29 @@
+# Keeps pinned versions current: workflow actions, the pnpm lockfile and the pre-commit hook revisions.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # The types follow the supported Node floor (engines ">=24"); a newer major would type APIs
+      # that Node 24 lacks. Raise it by hand together with engines and the CI matrix.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]

@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 16,
+    "message": "Structurizr diagram, not D2"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 18,
+    "message": "Graphviz diagram, not D2"
+  }
+]

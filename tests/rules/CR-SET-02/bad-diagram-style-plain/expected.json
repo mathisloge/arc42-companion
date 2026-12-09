@@ -1,0 +1,8 @@
+[
+  {
+    "unit": "docs/system",
+    "file": "arc42.yml",
+    "line": 1,
+    "message": "diagram_style is allowed only with site.kind antora"
+  }
+]

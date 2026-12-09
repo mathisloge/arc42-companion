@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "user (chapter 1)",
+    "file": "modules/ROOT/pages/index.adoc",
+    "line": 4,
+    "message": "Anchor `term-cockpit` is on `terms:glossary.adoc`, not on this page: write `xref:terms:glossary.adoc#term-cockpit[Cockpit]`."
+  }
+]

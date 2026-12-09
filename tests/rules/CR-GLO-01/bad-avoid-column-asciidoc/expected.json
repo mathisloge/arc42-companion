@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-glossary",
+    "file": "12-glossary.adoc",
+    "line": 9,
+    "message": "term `POD` is defined in more than one row; first at line 7"
+  }
+]

@@ -1,0 +1,2 @@
+* xref:index.adoc[Introduction and Goals]
+* xref:architecture-decisions.adoc[Architecture Decisions]

@@ -1,0 +1,16 @@
+[[section-deployment-view]]
+== Deployment View
+
+[d2,deployment-shop]
+----
+include::diagram-style.d2[]
+shop-cluster: "Shop cluster\nruns the shop" { class: node }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[.arc42-table.arc42-node,cols="2,3,4", options="header"]
+|===
+| Node | Runs | Why
+| [[node-shop-cluster,Shop cluster]][[node-cluster]]Shop cluster | xref:05-building-block-view.adoc#bb-ordering[Ordering], xref:05-building-block-view.adoc#bb-payment[Payment] | One managed cluster, because the operations team runs no machines of its own.
+|===

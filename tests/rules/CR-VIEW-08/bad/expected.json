@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 41,
+    "message": "block \"bb-ordering\" names the Code path services/orders/, which git does not track"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 49,
+    "message": "block \"bb-payment\" names the Code path services/payment/index.go, which git does not track"
+  }
+]

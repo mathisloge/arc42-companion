@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 8,
+    "message": "chapter 4 has content and still carries the arc42:not-yet-written marker; it counts as written"
+  }
+]

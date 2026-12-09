@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 4,
+    "message": "meta-sentence describes the document, not the system: \"This chapter describes the building blocks of the shop.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 6,
+    "message": "meta-sentence describes the document, not the system: \"In the following, we list each block with its Responsibility.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 9,
+    "message": "meta-sentence describes the document, not the system: \"This section gives an overview of the blocks.\""
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 13,
+    "message": "meta-sentence describes the document, not the system: \"The purpose of this section is to show the split.\""
+  }
+]

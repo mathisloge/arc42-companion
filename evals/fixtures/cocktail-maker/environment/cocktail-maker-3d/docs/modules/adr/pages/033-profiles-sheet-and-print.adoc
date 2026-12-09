@@ -1,0 +1,49 @@
+= CM3D-033: Profiles carry the load, bought sheet makes the faces, printed parts give the shape
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+The Station and the Pod of xref:027-station-show-front-pod-behind.adoc[CM3D-027] are about 920 mm wide and carry about 20 kg of liquid.
+A printed panel of 2 mm PETG costs about 66 to 84 EUR per square metre, and large flat prints warp.
+Aluminium profiles can be cut to any length, and sheet is bought cut to size, for example at kunststoffplattenonline.de or Polyvantis.
+xref:014-materials-and-filaments.adoc[CM3D-014] gives the material and the colour role of every printed part, and it stays as it is.
+
+=== Decision Drivers
+
+* **Stiff and cheap:** the frame must carry the bottles without creep, at low cost (QG-03).
+* **Little filament:** printed parts stay small.
+* **Print or buy, every time:** for every part the design states which and why.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-03[QG-03]: the standing load goes through aluminium, never through printed PETG in bending.
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the large faces are flat, glossy or smoked sheet, without warp.
+
+== Decision
+
+2020 aluminium profiles carry every load, and the Station and the Pod each have their own frame.
+Large flat faces are bought sheet: the smoked front, the gloss band, and the side, back and roof panels.
+Printed parts give the shape or a special angle: connectors, show column feet, channels and diffusers of the light lines, holders.
+A printed connector never carries the standing load in bending.
+
+== Alternatives Considered
+
+=== Printed towers and panels
+
+Rejected: about 4 kg of filament, long prints, warp on large faces, and creep under the standing load.
+
+=== A carcass of sheet material only
+
+Rejected: the faces need a frame behind them, and wood next to liquid swells.
+
+== Consequences
+
+* **Good:** the frame is stiff and cheap, and the faces are flat.
+* **Good:** printed connectors free the frame from right angles.
+* **Bad:** the faces are bought by size, so a change of the layout means a new order.
+* **Bad:** two frames mean two sets of profiles where the Station and the Pod meet.

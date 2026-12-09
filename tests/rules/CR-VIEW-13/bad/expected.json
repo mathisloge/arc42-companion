@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 45,
+    "message": "block \"bb-payment\" has no Responsibility"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 53,
+    "message": "block \"bb-audit\" has no Responsibility"
+  }
+]

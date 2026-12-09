@@ -1,0 +1,10 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The shop takes orders from customers and card payments through one provider.
+
+[[section-quality-goals]]
+=== Quality Goals
+
+// arc42:not-applicable
+Not applicable: the shop keeps the goals of the xref:platform:ROOT:index.adoc#goals[platform].

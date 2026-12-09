@@ -1,0 +1,10 @@
+[[section-glossary]]
+== Glossary
+
+[cols="1,3,1", options="header"]
+|===
+| Term | Definition | Avoid
+// arc42:todo
+| [[term-order,Order]]Order | Open point: whether an Order is paid at once is not decided. | purchase
+| [[term-shopper,Shopper]]Shopper | A person who buys gear in the shop without an account. | customer
+|===

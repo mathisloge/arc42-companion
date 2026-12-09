@@ -1,0 +1,10 @@
+[[section-glossary]]
+== Glossary
+
+[cols="1,3", options="header"]
+|===
+| Term | Definition
+| [[term-encoder,Encoder]]Encoder | Counts the turns of one wheel and its direction.
+| [[term-lander,Lander]]*Lander* | Carries the rover to the surface.
+| [[term-ground-station,Ground station]]Ground station | Receives the telemetry on Earth.
+|===

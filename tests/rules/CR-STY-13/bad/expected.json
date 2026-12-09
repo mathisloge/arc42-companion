@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "the link to https://github.com/example/payment/blob/main/docs/payment/01-introduction-and-goals.md has no text link next to the diagram"
+  }
+]

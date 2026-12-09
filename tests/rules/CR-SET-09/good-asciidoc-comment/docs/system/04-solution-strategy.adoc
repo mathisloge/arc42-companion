@@ -1,0 +1,8 @@
+[[section-solution-strategy]]
+== Solution Strategy
+
+// arc42:not-yet-written
+////
+Help text of the arc42 template.
+It runs over several lines and is not content.
+////

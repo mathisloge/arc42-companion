@@ -1,0 +1,6 @@
+= Payments
+
+. xref:01-introduction-and-goals.adoc[Introduction and Goals]
+. xref:03-context-and-scope.adoc[Context and Scope]
+. xref:05-building-block-view.adoc[Building Block View]
+. xref:07-deployment-view.adoc[Deployment View]

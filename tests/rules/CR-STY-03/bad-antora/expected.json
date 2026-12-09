@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 8,
+    "message": "the style partial system:ROOT:partial$diagram-style.d2 does not exist"
+  }
+]

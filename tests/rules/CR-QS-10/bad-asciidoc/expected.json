@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 11,
+    "message": "QS-30 title says 5 minutes, but its Target is ≤ 4 min"
+  }
+]

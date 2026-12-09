@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.md",
+    "line": 2,
+    "message": "chapter 4 is not in plugin form; its Sharpen mode converts it"
+  }
+]

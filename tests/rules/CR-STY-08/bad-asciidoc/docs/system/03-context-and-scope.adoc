@@ -1,0 +1,11 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop" { class: subject }
+shop -> payment-provider: "card payment" { class: key
+----

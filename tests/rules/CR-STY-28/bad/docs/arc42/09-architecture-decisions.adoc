@@ -1,0 +1,13 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[#adr-08.arc42-entry.arc42-adr]
+=== ADR-08 Connect the Pods through a second USB hub
+
+[horizontal.arc42-fields]
+Status:: [.arc42-status.status-accepted]#rejected#
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.

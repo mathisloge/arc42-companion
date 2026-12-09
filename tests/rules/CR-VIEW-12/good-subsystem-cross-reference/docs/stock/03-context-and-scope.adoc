@@ -1,0 +1,16 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-stock]
+----
+include::diagram-style.d2[]
+stock: "Stock\ntracks goods on hand" { class: subject }
+warehouse: "Warehouse\nships goods" { class: external }
+stock -> warehouse: "reserves goods (REST)" { class: key }
+----
+
+[cols="2,3,3,2", options="header"]
+|===
+| Partner | Input | Output | Interface
+| <<../system/03-context-and-scope.adoc#cp-warehouse,Warehouse>> | | reservations |
+|===

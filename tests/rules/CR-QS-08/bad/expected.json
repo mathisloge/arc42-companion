@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 24,
+    "message": "QS-03 is open under QG-01 (rank 1): waits on IF-01-R11"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 35,
+    "message": "QS-05 is open under QG-02 (rank 2): it names nothing it waits on"
+  }
+]

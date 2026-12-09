@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 69,
+    "message": "level-1 block \"bb-audit\" runs on no node"
+  }
+]

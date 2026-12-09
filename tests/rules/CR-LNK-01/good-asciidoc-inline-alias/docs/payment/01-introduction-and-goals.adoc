@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Payment serves xref:../system/01-introduction-and-goals.adoc#qg-safety[QG-01], one of the xref:../system/01-introduction-and-goals.adoc#quality-goals[quality goals], and its xref:../system/01-introduction-and-goals.adoc#qg-uptime[uptime] goal.

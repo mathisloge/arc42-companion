@@ -1,0 +1,56 @@
+= CM3D-005: Pump fasteners: captive nuts, two kinds of M3 screw, lock screw on the shaft flat
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-10
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+The first pump design needed 51 purchased parts in 14 kinds per pump, among them 10 heat-set inserts, 5 O-rings and five kinds of M3 screw.
+A pod has 8 pumps.
+The fewer parts have to be bought, the cheaper the machine, but durability must not suffer.
+xref:002-pump-fixed-occlusion-bed.adoc[] demanded threads only via brass inserts.
+
+== Decision
+
+* *Captive M3 hex nuts in printed slots* replace all heat-set inserts.
+Each nut lies at least 3 mm (lid) or 4 mm (bed) below the loaded surface and is pulled against solid plastic.
+* *Two kinds of M3 screw*, both socket head (ISO 4762): M3 × 8 for motor and lid, M3 × 25 for the tube bed.
+One 2.5 mm hex key fits all of them.
+* *Roller axles:* M8 × 40 with self-locking nuts (DIN 985) and no washers.
+The nuts are turned on only until the bearings have no play.
+* *Lock screw on the shaft flat:* one M3 × 8 in a captive nut in the hub boss presses on the flat of the motor shaft.
+At the shaft the torque then goes steel on steel, and the screw takes the play out of the printed D bore.
+Its reaction ends in the 2.4 mm of plastic behind the nut, so it is tightened only snug.
+It is tightened through a 4 mm hole in the bottom wall when the wide mark of the rotor is at the top.
+Behind the nut the screw cuts its own thread through the wall to the bore, which holds it against vibration like the nylon ring of a self-locking nut.
+Two crush ribs keep the nut on its load face, so this thread is cut in phase with the nut and is not ploughed when the screw is tightened.
+Thread locker is not used, because it can crack PETG.
+The hub still rests on the shaft tip, and the lid stops the rotor toward the front.
+* *Fit values in one place* (`cm3d.common.fits`), checked with a fit coupon before the parts are printed.
+
+This gives 31 purchased parts in 7 kinds per pump.
+
+== Alternatives considered
+
+* *Heat-set inserts:* Each one is a step with the soldering iron and costs more than a nut.
+A nut in a slot cannot be pulled out.
+* *Plain M8 nuts with thread locker:* Same count, but needs a consumable and a defined torque on plastic collars.
+* *D bore alone, without a screw:* Two parts fewer, and the first version of this decision.
+Rejected after a calculation: the flat is 3 mm wide and 14 mm long in the bore, so the full motor torque of 0.55 Nm presses on its edge with about 50 MPa, the yield strength of PETG.
+* *Grub screw:* A third kind of screw.
+The M3 × 8 socket head does the same.
+* *Captive lid screws with O-rings:* Five more parts per pump.
+
+== Consequences
+
+* **Good:** 20 fewer purchased parts per pump, no soldering iron, one hex key.
+* **Good:** The nut slots of the housing are loaded against solid plastic across the print layers.
+* **Bad:** The lid screws are not captive and can be dropped.
+* **Bad:** Small nibs keep the nuts in their slots while the screws are out.
+How well they hold depends on the printer and is checked on the fit coupon.
+* **Bad:** The lock screw is reached only from below, so the rotor is fitted and removed with the pump out of the pod.
+* **Bad:** The preload of the lock screw decays as the plastic behind its nut creeps.
+The self-cut thread keeps the screw from turning, and the D bore still drives the rotor if the preload is gone.

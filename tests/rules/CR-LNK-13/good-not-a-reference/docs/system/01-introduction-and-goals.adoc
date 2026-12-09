@@ -1,0 +1,8 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Write \<<term-cockpit>> to link a term, or +<<x>>+, ++<<y>>++ and pass:[<<z>>] as passthroughs.
+
+ Literal <<not-read>> stays as written.
+
+The Station mixes cocktails.

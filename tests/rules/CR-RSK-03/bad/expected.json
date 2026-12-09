@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 12,
+    "message": "RISK-01 Source 03-context-and-scope.md#if-card-refund does not resolve: no anchor if-card-refund on 03-context-and-scope.md"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 12,
+    "message": "RISK-01 Source 02-architecture-constraints.md#con-01 links chapter 2, not chapter 3, 9 or 10"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 44,
+    "message": "RISK-03 Source links ADR-04, which is superseded"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 60,
+    "message": "RISK-04 Source #risk-01 links chapter 11, not chapter 3, 9 or 10; only a debt item links the risk item it grew from"
+  }
+]

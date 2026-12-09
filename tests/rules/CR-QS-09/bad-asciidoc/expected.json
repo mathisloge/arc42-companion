@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.adoc",
+    "line": 20,
+    "message": "QS-32 is open under the further goal QG-06: waits on the CI runner upgrade"
+  }
+]

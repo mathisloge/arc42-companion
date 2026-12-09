@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 31,
+    "message": "the Fitness functions row \"HIL stop test on the test rig, link capture\" has no Failure path"
+  }
+]

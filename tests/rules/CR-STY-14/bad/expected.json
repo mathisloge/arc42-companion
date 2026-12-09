@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "key \"payment\" is labelled \"Payments service\" here and \"Payment\" in 03-context-and-scope.md:29"
+  }
+]

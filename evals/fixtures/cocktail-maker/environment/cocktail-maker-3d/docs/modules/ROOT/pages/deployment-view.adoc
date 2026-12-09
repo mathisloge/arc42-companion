@@ -1,0 +1,87 @@
+= 7 Deployment View
+
+This chapter shows where each part sits in a machine of one Station and one Pod.
+The Station stands alone, and the Pod stands freely wherever there is room, joined only by its cables and its drink lines.
+The decisions behind it are xref:adr:037-station-stands-alone.adoc[] and xref:adr:038-station-outer-form.adoc[].
+
+.Station and Pod in the machine
+[d2, target="mechanics-7-deployment", format="svg", link=self]
+----
+include::system:ROOT:partial$d2-style.d2[]
+direction: right
+pod: "Pod · stands freely" {
+  class: boundary
+  bottles: "Bottles · HDPE 2.5 l · on load cells" {class: fluid-part}
+  pumps: "Pumps · peristaltic · 8" {class: mechanical-part}
+  octopus: "Octopus · Pod controller" {class: data-part}
+}
+station: "Station · stands alone" {
+  class: boundary
+  inlet: "Inlet · low in the back face" {class: block}
+  niche: "Glass niche · outlet, drip tray" {class: fluid-part}
+  band: "Gloss band · Pi, power supply,\nlight controller, air pumps" {class: data-part}
+  columns: "Show columns · acrylic tubes · lit" {class: block}
+}
+pod.bottles -> pod.pumps: feeds the ingredient {class: fluid}
+pod.pumps -> station.inlet: pumps it through the drink line {class: fluid}
+station.inlet -> station.niche: pours into the glass {class: [fluid; key]}
+pod.octopus -> station.band: talks over USB CDC through the inlet {class: data}
+station.band -> pod.octopus: supplies 24 V DC through the inlet {class: power}
+station.band -> station.columns: blows air into the bubbling show column {class: normal}
+----
+Which parts belong to the Station and which to the Pod, and what joins them at the inlet?
+
+== Frame
+
+The Station frame has its origin on the table under the middle of the front face of the panes, with +X to the right, +Y to the back and +Z up.
+The Pod has its own frame, see xref:pod-body.adoc[].
+The two frames have no fixed relation, because the Pod stands wherever there is room.
+
+image::assembly/station.png[The Station from the front at an angle: the dark body, the smoked panes with the lit show columns rising under the blinds, the niche and the drip tray in front]
+
+image::assembly/station-side.png[The Station from the side: the band leans back, the top falls to the back, and the drip tray stands out in front]
+
+The 3D model shows the Station alone.
+Drag the model to turn it, and use the switches below it to show or hide its groups.
+
+++++
+<iframe class="cm3d-viewer" title="3D model of the Station" loading="lazy"
+  src="_attachments/viewer/index.html?model=assembly/station"
+  style="width:100%;aspect-ratio:4/3;border:0"></iframe>
+++++
+
+== The inlet
+
+The cables and the drink lines of the Pod come in at the inlet, low in the back face of the Station behind the niche.
+The cables are USB, 24 V and the protective earth.
+The inlet keeps room for the drink lines of a second Pod.
+How the drink lines run on to the outlet is still open, see xref:risks-and-technical-debt.adoc[].
+
+== Zones
+
+[cols="1,2,2"]
+|===
+| Zone | What is in it | Where
+
+| Wet, open | drip tray, glass, outlet | the niche and the drip tray in front of it
+| Wet, closed | show columns with their liquid, show column LEDs | the wings behind the panes, over the floor of the body, which catches a leak
+| Dry | display, Pi, power supply, light controller, air pumps | the band, above everything wet
+|===
+
+The zones of the Pod follow in the Pod round.
+The Pod layout of round 1 on the page xref:pod-body.adoc[] still shows the Pod behind the Station.
+
+== Service paths
+
+[cols="1,2,2"]
+|===
+| Task | How | Keep-out in the layout
+
+| Take the glass | from the front, off the drip tray | `reach_keepout()`
+| Empty the drip tray | lift it off the niche floor and the lip, empty it and put it in the dishwasher | `reach_keepout()`
+| Clean the outlet | from the front, through the niche | `reach_keepout()`
+| Reach the inside | lift the top cover off | the top cover lifts straight up, tested in the layout
+| Change the show column liquid, about once a year | open, decided in the Station milestone of the show columns | none yet
+|===
+
+The service paths of the Pod follow in the Pod round, and the keep-outs of round 1 are in `cm3d.pod.body`.

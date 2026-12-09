@@ -1,0 +1,121 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      # commitizen and pre-commit are Python tools; they run through uvx at pinned versions.
+      # Keep COMMITIZEN equal to the commitizen hook's rev in .pre-commit-config.yaml.
+      COMMITIZEN: commitizen@4.20.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          # uv only runs pinned tools (commitizen, pre-commit); key the cache on the files that pin them
+          cache-dependency-glob: |
+            .github/workflows/*.yml
+            .pre-commit-config.yaml
+      - uses: pnpm/action-setup@v6.1.1  # takes pnpm's version from package.json (packageManager)
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - name: Dependencies (the scripts read YAML with the yaml package; the format-locality hook parses with @swc/core)
+        run: pnpm install --frozen-lockfile
+
+      - name: pre-commit hooks pass on every file
+        run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
+        env:
+          SKIP: oxlint,tsc  # the typescript job runs these two through pnpm
+
+      - name: A spec change is its own PR (guardrail 1)
+        run: node scripts/check-spec-only-pr.mjs "$BASE" "$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
+      - name: Version files agree
+        run: node scripts/check-version-agreement.mjs
+
+      - name: Commits are conventional (cz check)
+        run: uvx --from "$COMMITIZEN" cz check --rev-range "$BASE..$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
+      - name: PR title is a conventional commit
+        run: uvx --from "$COMMITIZEN" cz check --message "$PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+
+      - name: Directory readiness
+        run: node scripts/check-directory-readiness.mjs
+
+      - name: Skill copies equal the shared reference
+        run: node scripts/build-shared-reference.mjs --check
+
+      - name: Licences, attribution headers and credits are in place
+        run: node scripts/check-licence-notices.mjs
+
+  typescript:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["24", "lts/*"]  # the minimum we promise (engines) and the current LTS
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.1  # takes pnpm's version from package.json (packageManager)
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10.4.1  # the release-bump test runs commitizen through uvx
+        with:
+          cache-dependency-glob: |
+            .github/workflows/*.yml
+            .pre-commit-config.yaml
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (tsc --noEmit)
+        run: pnpm typecheck
+
+      - name: Lint (oxlint type-aware, dependency-cruiser import rules)
+        run: pnpm lint
+
+      - name: Format (Prettier)
+        run: pnpm format
+
+      - name: Build and test (vitest)
+        run: pnpm test
+
+      - name: Rule catalogue, TypeScript registry and test cases agree
+        run: node scripts/check-rule-coverage.mjs
+
+      - name: Setup record schema is current (generated from zod)
+        run: node scripts/setup-record-schema.mjs
+
+      - name: No unused files, exports or dependencies (knip)
+        run: pnpm knip
+
+      - name: Package manifest (publint)
+        run: pnpm publint
+
+  plugin-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: npm install --global @anthropic-ai/claude-code
+      - name: claude plugin validate passes and lists every skill folder
+        run: node scripts/smoke-test-plugin.mjs .

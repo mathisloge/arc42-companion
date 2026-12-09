@@ -1,0 +1,40 @@
+/**
+ * Diagrams: D2.js (loading, validating, formatting, rendering), the diagrams of a page
+ * with their Diagram bridges (the hash and the SVG), the style of the Diagram guide and a
+ * lenient reader for D2 source. Imports only `document`: a page's Format.
+ */
+export {
+  classUses,
+  hasOtherIncludes,
+  labelsOf,
+  settingsOf,
+  sourceOf,
+  statementsOf,
+  values,
+  type Setting,
+} from "./body.js";
+export type { Board, BoardEdge } from "./board.js";
+export { d2Comment, d2Comments } from "./comments.js";
+export { bridgeHash, renderBridge, withBridgeHash } from "./bridge.js";
+export { loadD2, TARGET_D2_VERSION, type D2, type D2Loader } from "./d2.js";
+export {
+  d2Includes,
+  d2Macros,
+  extractDiagrams,
+  STYLE_BEGIN,
+  STYLE_END,
+  STYLE_FILE,
+  type Bridge,
+  type Diagram,
+  type DiagramFile,
+  type DiagramSourceFile,
+  type IsStyleTarget,
+} from "./extract.js";
+export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
+export { ARROWS, edgeCounts, previewDiagram } from "./preview.js";
+export { rasterise, type Rasteriser } from "./raster.js";
+export { readBack, type ReadBack } from "./read-back.js";
+export { refreshDiagram, styleHead } from "./refresh.js";
+export { DEFAULT_STYLE_TEXT, styleOf, stripCopyHeader, textLines, type Style } from "./style.js";
+export { walk, type Statement } from "./syntax.js";
+export { checkDiagram, type D2Check } from "./validate.js";

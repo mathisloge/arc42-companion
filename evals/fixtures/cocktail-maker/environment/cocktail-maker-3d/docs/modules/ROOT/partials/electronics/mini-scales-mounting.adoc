@@ -1,0 +1,175 @@
+[cols="2,2,1,3,2,2,1,5"]
+|===
+|Mounting point |Position x, y, z (mm) |Axis |Hole (mm) |Thread |Nut access |Usable |Source
+
+|top -4 centre
+|0, -4, 18
+|+Z
+|Ø3, 6 deep
+|M3, 6 deep; screw at most 6 deep
+|–
+|yes
+|drawing unit_mini_scales_asm.pdf: M3, 6 deep; STL region 1: hexagon pocket 4.86 across flats from z = 12 up to the label recess, the bore under it 3.0 (STL region 4); under the top label on the real part; the user, 2026-11-13: every top and bottom hole may be used
+
+|top -8 left
+|-8, -8, 18
+|+Z
+|Ø3.2, 6 deep
+|M3, 4.29 deep; screw at most 6 deep
+|nut pushed in along +X
+|yes
+|STL region 1: M3 nut slot open to the side face under the hole (a nut pushed in along x up to its hexagonal seat on the axis), a shank channel below it; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top -8 right
+|8, -8, 18
+|+Z
+|Ø3.2, 6 deep
+|M3, 4.29 deep; screw at most 6 deep
+|nut pushed in along −X
+|yes
+|STL region 1: M3 nut slot open to the side face under the hole (a nut pushed in along x up to its hexagonal seat on the axis), a shank channel below it; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top 0 left
+|-8, 0, 18
+|+Z
+|Ø3.2, 6 deep
+|M3, 4.29 deep; screw at most 6 deep
+|nut pushed in along +X
+|yes
+|STL region 1: M3 nut slot open to the side face under the hole (a nut pushed in along x up to its hexagonal seat on the axis), a shank channel below it; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top 0 right
+|8, 0, 18
+|+Z
+|Ø3.2, 6 deep
+|M3, 4.29 deep; screw at most 6 deep
+|nut pushed in along −X
+|yes
+|STL region 1: M3 nut slot open to the side face under the hole (a nut pushed in along x up to its hexagonal seat on the axis), a shank channel below it; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top -16 centre
+|0, -16, 18
+|+Z
+|Ø3.2, 6 deep
+|–; screw at most 6 deep, locates only
+|–
+|yes
+|STL region 1: plain through hole, a round Ø5.8 × 3.2 counterbore from the underside, no nut; no thread: locates only (a pin or dowel up to max_screw_depth), does not fasten; below it the Grove slot; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top 8 centre
+|0, 8, 18
+|+Z
+|Ø3.2, 6 deep
+|–; screw at most 6 deep, locates only
+|–
+|yes
+|STL region 1: plain through hole, a round Ø5.8 × 3.2 counterbore from the underside, no nut; no thread: locates only (a pin or dowel up to max_screw_depth), does not fasten; below it the inner part (STL region 4, z 8 ... 10.7); a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top -16 left
+|-8, -16, 18
+|+Z
+|Ø4.73, 6 deep
+|–; screw at most 6 deep, locates only
+|–
+|yes
+|STL region 1: plain through hole of the top half (Lego pitch), no thread: locates only (a pin or dowel up to max_screw_depth), does not fasten; below it the bottom half's corner hole (the -Y bottom screws pass here); a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top -16 right
+|8, -16, 18
+|+Z
+|Ø4.73, 6 deep
+|–; screw at most 6 deep, locates only
+|–
+|yes
+|STL region 1: plain through hole of the top half (Lego pitch), no thread: locates only (a pin or dowel up to max_screw_depth), does not fasten; below it the bottom half's corner hole (the -Y bottom screws pass here); a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top 8 left
+|-8, 8, 18
+|+Z
+|Ø4.73, 6 deep
+|–; screw at most 6 deep, locates only
+|–
+|yes
+|STL region 1: plain through hole of the top half (Lego pitch), no thread: locates only (a pin or dowel up to max_screw_depth), does not fasten; below it the inner part; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|top 8 right
+|8, 8, 18
+|+Z
+|Ø4.73, 6 deep
+|–; screw at most 6 deep, locates only
+|–
+|yes
+|STL region 1: plain through hole of the top half (Lego pitch), no thread: locates only (a pin or dowel up to max_screw_depth), does not fasten; below it the inner part; a screw must end above the top half's underside (z = 12); the user, 2026-11-13: every top and bottom hole may be used
+
+|bottom -16 left
+|-8, -16, 0
+|−Z
+|Ø4.85, 7 deep, counterbore Ø6.2 × 1, head at most Ø4.73 (cannot seat on Ø4.85)
+|–
+|–
+|yes
+|STL region 2 and drawing: corner hole through the bottom half up to the head seat at z = 7; above it an upper counterbore Ø6 up to the boss top at z = 8 (a wider head seats there); reached through the top half's corner hole (Ø4.73): a head that passes cannot seat on Ø4.85, how these screws are set is open, confirm on the real part; the user, 2026-11-13: every top and bottom hole may be used
+
+|bottom -16 right
+|8, -16, 0
+|−Z
+|Ø4.85, 7 deep, counterbore Ø6.2 × 1, head at most Ø4.73 (cannot seat on Ø4.85)
+|–
+|–
+|yes
+|STL region 2 and drawing: corner hole through the bottom half up to the head seat at z = 7; above it an upper counterbore Ø6 up to the boss top at z = 8 (a wider head seats there); reached through the top half's corner hole (Ø4.73): a head that passes cannot seat on Ø4.85, how these screws are set is open, confirm on the real part; the user, 2026-11-13: every top and bottom hole may be used
+
+|bottom 16 left
+|-8, 16, 0
+|−Z
+|Ø4.85, 7 deep, counterbore Ø6.2 × 1
+|–
+|–
+|yes
+|STL region 2 and drawing: corner hole through the bottom half up to the head seat at z = 7; above it an upper counterbore Ø6 up to the boss top at z = 8 (a wider head seats there); free on the ledge; the user, 2026-11-13: every top and bottom hole may be used
+
+|bottom 16 right
+|8, 16, 0
+|−Z
+|Ø4.85, 7 deep, counterbore Ø6.2 × 1
+|–
+|–
+|yes
+|STL region 2 and drawing: corner hole through the bottom half up to the head seat at z = 7; above it an upper counterbore Ø6 up to the boss top at z = 8 (a wider head seats there); free on the ledge; the user, 2026-11-13: every top and bottom hole may be used
+
+|bottom -9 left
+|-8, -9, 0
+|−Z
+|Ø2.06, 2.6 deep
+|–
+|–
+|no
+|STL region 2: countersunk hole under the bottom label, not a mounting hole (the user, 2026-11-13)
+
+|bottom -9 right
+|8, -9, 0
+|−Z
+|Ø2.06, 2.6 deep
+|–
+|–
+|no
+|STL region 2: countersunk hole under the bottom label, not a mounting hole (the user, 2026-11-13)
+
+|bottom 9 left
+|-8, 9, 0
+|−Z
+|Ø2.06, 2.6 deep
+|–
+|–
+|no
+|STL region 2: countersunk hole under the bottom label, not a mounting hole (the user, 2026-11-13)
+
+|bottom 9 right
+|8, 9, 0
+|−Z
+|Ø2.06, 2.6 deep
+|–
+|–
+|no
+|STL region 2: countersunk hole under the bottom label, not a mounting hole (the user, 2026-11-13)
+|===

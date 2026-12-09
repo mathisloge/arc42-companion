@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 27,
+    "message": "QS-02 is open under QG-03 (rank 3): waits on the display hardware"
+  }
+]

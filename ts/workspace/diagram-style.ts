@@ -1,0 +1,93 @@
+/**
+ * The diagram style of a unit: its style file (conventions-and-diagrams.md section 3) and
+ * how a Subsystem documentation shares its system's (ADR 0006): a copy beside its 1.4 page,
+ * which the check compares, or an include of the system component's partial, whose target
+ * the check resolves. Where the style file is and how it is shared is the Site's
+ * (`sites/plain.ts`, `sites/antora.ts`); this module holds what both Sites give.
+ *
+ * A unit without a style file has no Diagram guide style: its diagrams are not held to a
+ * style, and a new diagram written for it follows the default style.
+ */
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { DEFAULT_STYLE_TEXT, styleOf, type Diagram, type Style } from "../diagrams/index.js";
+import { formatOf } from "../document/index.js";
+import type { SetupRecord } from "./setup-record.js";
+
+/** A diagram whose style include names a partial that does not exist. */
+export interface MissingPartial {
+  readonly diagram: Diagram;
+  /** The include's target, as written. */
+  readonly target: string;
+}
+
+/** How a unit gets its system's style file (ADR 0006). */
+export type StyleSharing =
+  /** Plain: the unit keeps its own file; a Subsystem documentation keeps a copy of its system's. */
+  | {
+      readonly kind: "copy";
+      /** The unit's own style file, as read; null when it has none. */
+      readonly own: Style | null;
+      /** A Subsystem documentation's system's style file; null when not reached or it has none. */
+      readonly system: Style | null;
+    }
+  /** Antora: the diagrams include a partial; a Subsystem documentation's names the system component's. */
+  | {
+      readonly kind: "partial";
+      /** The `include::` target that names the style file (`partial$diagram-style.d2`); null while undecided. */
+      readonly include: string | null;
+      /** Without `diagram_style`: the partials the D2 diagrams include when that is not exactly one (CR-STY-16), empty when they include none; null when the style file is decided. */
+      readonly undecided: readonly string[] | null;
+      /**
+       * Each diagram whose style include names a partial that does not exist, with the
+       * include's target. A partial in a component the playbook's local sources do not reach
+       * is not decided and not listed.
+       */
+      readonly missingPartials: readonly MissingPartial[];
+    };
+
+/** The style side of a unit, read once when the workspace opens. */
+export interface DiagramStyle {
+  /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none, it cannot be read, or it is undecided. */
+  readonly style: Style | null;
+  /**
+   * The style a diagram that follows the Diagram guide is expanded, written and hashed with:
+   * `style`, else the default style. Null only for a Subsystem documentation whose system's
+   * style cannot be read: its diagrams are then not validated, refreshed or hashed.
+   */
+  readonly effective: Style | null;
+  readonly sharing: StyleSharing;
+  /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style file. */
+  includeLine(page: string): string | null;
+}
+
+/** The style file at `file` in `folder`, as read; null when there is none or it cannot be read. */
+export async function readStyle(folder: string, file: string | null): Promise<Style | null> {
+  if (file === null) return null;
+  const text = await readFile(path.join(folder, file), "utf8").catch(() => null);
+  return text === null ? null : styleOf(text, file);
+}
+
+/**
+ * The include of a style file from a page, by its path relative to the unit folder, as the
+ * page's format writes it; null where the format has no include.
+ */
+export function relativeInclude(page: string, file: string): string | null {
+  return formatOf(page)?.include(path.posix.relative(path.posix.dirname(page), file)) ?? null;
+}
+
+/**
+ * The style a unit's diagrams follow (`style`, `effective`) from what its Site read: its own
+ * file and its system's. An undecided style file decides no style.
+ */
+export function followedStyle(
+  record: SetupRecord,
+  own: Style | null,
+  system: Style | null,
+  decided: boolean,
+): Pick<DiagramStyle, "style" | "effective"> {
+  const subsystem = record.mode === "subsystem";
+  const style = decided ? (own ?? (subsystem ? system : null)) : null;
+  return { style, effective: style ?? (subsystem ? null : styleOf(DEFAULT_STYLE_TEXT, null)) };
+}

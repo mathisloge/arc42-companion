@@ -1,0 +1,10 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails, as <<no-such-id>> says.
+
+The recipes are in xref:#recipe-book[the book]; `<<in-a-code-span>>` is no reference.
+
+----
+<<in-a-listing>>
+----

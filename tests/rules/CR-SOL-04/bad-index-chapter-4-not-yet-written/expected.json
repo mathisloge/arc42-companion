@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 4,
+    "message": "chapter 9 shows ADR-05 as accepted, but its Status is superseded"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 9,
+    "message": "chapter 9 shows ADR-07 as proposed, but its Status is rejected"
+  }
+]

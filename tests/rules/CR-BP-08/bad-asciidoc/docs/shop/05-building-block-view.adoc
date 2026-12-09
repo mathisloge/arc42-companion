@@ -1,0 +1,26 @@
+[[section-building-block-view]]
+== Building Block View
+
+The shop splits ordering from payment, because only payment handles card data.
+
+=== Modules
+
+* `shop-core`
+* `shop-ordering`
+* +shop-payment+
+* `shop-catalogue`
+* `shop-notifications`
+* `shop-reporting`
+* `shop-admin`
+* `shop-common`
+
+=== Build order
+
+. `shop-common`
+. `shop-core`
+. `shop-catalogue`
+. `shop-ordering`
+. `shop-payment`
+. `shop-notifications`
+. `shop-reporting`
+. `shop-admin`

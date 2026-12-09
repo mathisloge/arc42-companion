@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "07-deployment-view.md",
+    "line": 6,
+    "message": "a yaml block of 13 lines pasted into the page: link the file instead"
+  }
+]

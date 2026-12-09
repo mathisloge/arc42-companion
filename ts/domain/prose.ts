@@ -1,0 +1,180 @@
+/**
+ * The prose of a unit as the Boilerplate rules read it (check-rules.md, BP): paragraphs of
+ * content lines and the cells of table bodies, split into sentences and words by Unicode
+ * rules (`Intl.Segmenter` in the unit's language). Code, comments, headings, anchors, the
+ * official template's help blocks, link targets, the 1.4 avoid table, chapter 12 term
+ * tables and the visible lines of the gap forms ("Open point: …") are not prose; a link reads
+ * as its text. A list item starts a paragraph of its own.
+ */
+import {
+  isCommentLine,
+  isMarkupLine,
+  listItemText,
+  plainText,
+  wordsOf,
+  type Page,
+} from "../document/index.js";
+import { chapterAt, type ChapterKey, type DocumentationUnit } from "../workspace/index.js";
+import { notProse } from "./conventions.js";
+import { markersIn } from "./gaps.js";
+import { perUnit } from "./memo.js";
+import type { LineRange } from "./readers.js";
+
+/** A line of a paragraph, or a table cell, as read: links as their text, no inline code. */
+export interface ProseText {
+  /** The page, relative to the unit folder. */
+  readonly page: string;
+  readonly line: number;
+  readonly text: string;
+  /** The chapter that holds the line (`chapterAt`: an ADR page is chapter 9); null outside every one. */
+  readonly section: ChapterKey | null;
+}
+
+/** A sentence of the prose, at the line it starts on. */
+export interface Sentence extends ProseText {
+  /** Its words, in lower case, without punctuation. */
+  readonly words: readonly string[];
+}
+
+/** A paragraph of the prose (a run of adjacent lines, a list item or a table cell), at its first line. */
+export interface Paragraph extends ProseText {
+  /** Its words, in lower case, without punctuation. */
+  readonly words: readonly string[];
+}
+
+/** The prose of a unit, in page and line order. */
+export interface Prose {
+  readonly texts: readonly ProseText[];
+  readonly sentences: readonly Sentence[];
+  readonly paragraphs: readonly Paragraph[];
+}
+
+interface Part {
+  readonly line: number;
+  readonly text: string;
+}
+
+/** A text as read: links become their text, inline code and link targets are dropped. */
+function read(text: string): string {
+  return wordsOf(plainText(text)).replace(/\s+/gu, " ").trim();
+}
+
+/** The paragraphs of a page: runs of adjacent prose lines, and each table body cell. */
+function paragraphsOf(page: Page, skip: readonly LineRange[], gapLines: Set<number>): Part[][] {
+  const content = new Set(page.content);
+  const prose = (line: number): boolean =>
+    content.has(line) &&
+    !gapLines.has(line) &&
+    !skip.some(({ first, last }) => first <= line && line <= last);
+  const paragraphs: Part[][] = [];
+  let current: Part[] | null = null;
+  for (const line of page.prose) {
+    const written = page.lines[line - 1] ?? "";
+    if (!prose(line) || isMarkupLine(written.trim()) || isCommentLine(written)) {
+      current = null;
+      continue;
+    }
+    const item = listItemText(written);
+    if (current === null || item !== null || current.at(-1)?.line !== line - 1) {
+      current = [];
+      paragraphs.push(current);
+    }
+    current.push({ line, text: read(item ?? written) });
+  }
+  for (const { rows } of page.tables) {
+    for (const { text, line } of rows.flatMap((row) => row.cells)) {
+      if (prose(line) && read(text) !== "") paragraphs.push([{ line, text: read(text) }]);
+    }
+  }
+  return paragraphs.toSorted((a, b) => (a[0]?.line ?? 0) - (b[0]?.line ?? 0));
+}
+
+/**
+ * The stop words the Boilerplate rules leave out when they compare a sentence's words with
+ * a heading Label or a diagram edge (CR-BP-01, CR-BP-06). English only, used in every language.
+ */
+export const STOP_WORDS: ReadonlySet<string> = new Set(
+  (
+    "a an the and or but nor of to in on at by for from with without into onto as is are was " +
+    "were be been being it its this that these those our your their there here we you they " +
+    "all any each every some no not so than then also only"
+  ).split(" "),
+);
+
+/** The words of a text by Unicode rules, in lower case, without punctuation. */
+export function wordsIn(text: string, language: string): string[] {
+  const segmenter = new Intl.Segmenter(language, { granularity: "word" });
+  return [...segmenter.segment(text)]
+    .filter(({ isWordLike }) => isWordLike === true)
+    .map(({ segment }) => segment.toLowerCase());
+}
+
+/** Every run of `size` consecutive words, joined by spaces. */
+export function wordRuns(words: readonly string[], size: number): Set<string> {
+  const found = new Set<string>();
+  for (let start = 0; start + size <= words.length; start += 1) {
+    found.add(words.slice(start, start + size).join(" "));
+  }
+  return found;
+}
+
+/** The sentences of a paragraph, each at the line it starts on. */
+function sentencesOf(parts: readonly Part[], language: string): { line: number; text: string }[] {
+  const starts: number[] = [];
+  let joined = "";
+  for (const { text } of parts) {
+    if (joined !== "") joined += " ";
+    starts.push(joined.length);
+    joined += text;
+  }
+  const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
+  return [...segmenter.segment(joined)].flatMap(({ segment, index }) => {
+    const text = segment.trim();
+    if (text === "") return [];
+    const at = index + segment.length - segment.trimStart().length;
+    const part = starts.findLastIndex((start) => start <= at);
+    return [{ line: parts[part]?.line ?? 0, text }];
+  });
+}
+
+/** The prose of a unit's pages. */
+export const prose = perUnit((unit: DocumentationUnit): Prose => {
+  const { language } = unit.labels;
+  const skip = notProse(unit);
+  const texts: ProseText[] = [];
+  const sentences: Sentence[] = [];
+  const paragraphs: Paragraph[] = [];
+  for (const [name, page] of unit.pages) {
+    const gapLines = new Set(
+      markersIn(unit, name, page).flatMap(({ visible }) =>
+        visible === null ? [] : [visible.line],
+      ),
+    );
+    for (const parts of paragraphsOf(page, skip.get(name) ?? [], gapLines)) {
+      for (const { line, text } of parts) {
+        texts.push({ page: name, line, text, section: chapterAt(unit, name, line) });
+      }
+      const first = parts[0];
+      if (first !== undefined) {
+        const text = parts.map((part) => part.text).join(" ");
+        const words = wordsIn(text, language);
+        if (words.length > 0) {
+          paragraphs.push({
+            page: name,
+            line: first.line,
+            text,
+            words,
+            section: chapterAt(unit, name, first.line),
+          });
+        }
+      }
+      for (const { line, text } of sentencesOf(parts, language)) {
+        const words = wordsIn(text, language);
+        if (words.length > 0) {
+          sentences.push({ page: name, line, text, words, section: chapterAt(unit, name, line) });
+        }
+      }
+    }
+  }
+  return { texts, sentences, paragraphs };
+});

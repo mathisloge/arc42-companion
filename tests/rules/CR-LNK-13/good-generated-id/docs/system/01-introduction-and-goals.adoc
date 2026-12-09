@@ -1,0 +1,16 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails; <<_requirements_overview>>, xref:_quality_goals_v2_0[the goals] and <<Quality Goals v2.0>> say why, <<_stakeholders>> says for whom.
+
+=== Requirements Overview
+
+The Station takes orders.
+
+=== Quality Goals v2.0
+
+The goals follow.
+
+=== *Stake*holders
+
+The guests and the staff.

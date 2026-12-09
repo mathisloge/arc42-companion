@@ -1,0 +1,78 @@
+= CM3D-021: Pushes, bumps and tilt are constraints on the Pod, not design loads of the bottle parts
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: Partly superseded by xref:025-bottle-fixed-base.adoc[CM3D-025]: the pushes as constraints on the Pod, with the head stops and the stop faces of the frame.
+The rest of this decision stands.
+
+== Context
+
+The bottle spec asks for a safety test with the empty and the full bottle and the arm closed: a push of 30 to 50 N on the glass in every horizontal direction, a pull of 30 to 50 N on the arm and a tilt of 15° must not tip the bottle or open the arm.
+It also limits the bending of the spine to 2 mm at the cap under 50 N, and it sends harder pushes into stops of the Pod frame.
+A push of 50 N about 220 mm above the seat floor is a moment of about 10 N·m at the root of the spine.
+The spine prints on its back, so its foot and its lip rise through the layers (xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019]).
+The foot under the seat floor has only about 5 mm of height over the load cell.
+As a 24 × 5 mm PETG beam across the layers it would see about 100 MPa, against an allowed 19.4 MPa, and no foot that fits there passes in strength or in stiffness.
+The same moment would also go into the top half of the load cell through its screws, and a beam load cell does not take that.
+How the bottles are arranged in the Pod is not decided, and bottles that stand in a group are not bumped one by one.
+
+=== Decision Drivers
+
+* **Protect the load cell:** a push must not lift, shift, twist or overload the load cell (QG-02, QS-34).
+* **A bottle that stays in place:** a glass bottle that tips can break and hurt someone (QG-01).
+* **Solid base, no over-engineering:** loads that depend on the Pod layout belong to the Pod design.
+* **Keep the bottle parts printable:** the root of the spine cannot grow without changing the stack on the load cell.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-01[QG-01]: the Pod must keep a bottle from tipping, with its stops, a guard and its layout.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: the frame's stops take a push before the load cell does, so the reading stays true.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: a load cell that is never overloaded keeps its calibration.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: the bottle parts are not built for loads they will not see in the Pod.
+
+== Decision
+
+Pushes, pulls, bumps and tilt are constraints on the Pod design, and the safety test of the spec becomes a test of the Pod.
+The bottle interface publishes the faces and the limits the Pod needs to take them: the down and up landing pads on the seat flange, the three side pads of the skirt at the height of the load cell, the twist notch for a frame pin, the two side faces of the spine's head with a force and a stiffness limit for each face, and the room for an optional front guard, but no landing face at the back of the spine.
+
+== Alternatives Considered
+
+=== Bottle parts built for the push test
+
+A thicker foot, up to 12 mm, with M3 × 20 screws, and a deep keel or aluminium behind the load cell for the stiffness.
+
+Rejected: it lowers the load cell by 7 mm and changes the whole stack, and the top half of the load cell would still take the moment.
+
+=== A separate foot part with the stiffener across the joint
+
+The spine is split, and a flat printed foot part carries the root moment.
+
+Rejected: the foot under the floor is the weak member, whatever part it belongs to.
+
+=== A head stop at the back of the spine
+
+A frame stop on the back face of the spine's head takes a push from the front.
+
+Rejected: the tube runs down behind the spine (xref:020-bottle-tube-over-the-hinge.adoc[CM3D-020]), so a stop there would sit in its room.
+A push from the front or the back goes to the seat's stop pads or to a front guard.
+
+== Consequences
+
+* **Good:** the bottle parts stay simple: a 5 mm foot, one spine part and an arm without a latch.
+* **Good:** the Pod chooses its own way to take a push, with the faces and limits that the interface publishes.
+* **Bad:** until the Pod exists, nothing keeps a push off the load cell, and a bump can tip the bottle or open the arm.
+* **Bad:** a side face of the spine's head takes only a few newtons, so a frame stop there needs a gap of about a tenth of a millimetre, and the Pod will most likely use the seat's stop pads and a front guard instead.
+* **Bad:** the 2 mm limit of the spec on the bending of the spine is no longer checked.
+* **Bad:** the three side pads face the load point and cannot stop a twist, so the Pod needs a pin in the twist notch.
+* **Open:** the engage value of the up stops is found with a spring scale in the first build.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-01[QG-01]: Worse until the Pod is designed, because the bottle parts alone do not keep a bumped bottle in place.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Neutral, because the stops of the frame protect the load cell once the Pod has them.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: Neutral, for the same reason.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: Better, because the bottle parts carry only the loads they see.

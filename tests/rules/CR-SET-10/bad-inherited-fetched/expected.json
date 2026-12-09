@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 1,
+    "message": "the custom ADR template adr-template.md inherited from the System documentation does not exist"
+  }
+]

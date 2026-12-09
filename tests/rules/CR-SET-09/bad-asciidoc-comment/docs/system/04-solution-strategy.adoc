@@ -1,0 +1,9 @@
+[[section-solution-strategy]]
+== Solution Strategy
+
+////
+Marker of an earlier draft:
+// arc42:not-yet-written
+////
+// arc42:not-yet-written
+Every pump stops on any fault.

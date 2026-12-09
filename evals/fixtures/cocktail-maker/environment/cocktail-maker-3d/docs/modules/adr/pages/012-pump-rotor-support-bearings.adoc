@@ -1,0 +1,44 @@
+= CM3D-012: Pump rotor support and bearings: front support bearing and 608ZZ
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-13
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:004-pump-closed-housing-bearing-lid.adoc[CM3D-004] gave the rotor a front support: a stub in the lid carries a 608 in the rotor cap.
+The pump has 3 rollers of two 608 bearings each, so with the support bearing it uses 7 bearings.
+Two questions came up again with the build123d pump: is the support bearing needed, and do the 608 have to be good bearings?
+
+* *Roller load:* a roller carries roughly 30 to 60 N against the tube.
+A 608 has a dynamic rating of about 3.3 kN, so the bearing is loaded to about 2 % of its rating at most, and its quality does not matter at this load.
+* *Without the front support* the rotor is a cantilever on the motor shaft.
+With about 40 N at the tube axis, z = 24.4 mm in front of the motor flange, the load on the flange is about 40 N × 24 mm ≈ 1 N·m.
+A typical NEMA17 allows 28 N at 20 mm, which is 0.56 N·m, so the cantilever would be about 1.7 times over the rating.
+It is only safe with the tube within about 15 mm of the flange.
+
+== Decision
+
+* *The front support bearing stays.*
+The bearing lid of CM3D-004 with the stub, the support bearing in the rotor cap and the lid that centres on the bearing remain as they are.
+* *Bearings:* 2 × 608 per roller plus the support bearing, 7 per pump, bought as cheap no-name 608ZZ.
+608ZZ is the same bearing as 608-2Z, with shields on both sides.
+They come from AliExpress, 40 pieces for 12.89 EUR, and are in the catalog.
+The load is far below the rating, so a branded bearing brings nothing.
+
+== Alternatives considered
+
+* *No front support (cantilevered rotor):* Fewest parts, but rejected because of the 1 N·m against 0.56 N·m above.
+CM3D-004 had rejected it for the same reason with an estimate of 20 to 45 N.
+* *Branded bearings:* Rejected, because the load is about 2 % of the dynamic rating, and a bearing only has to turn freely.
+
+== Consequences
+
+* **Good:** The motor flange carries only the torque and a small share of the roller force.
+* **Good:** Cheap bearings: 7 per pump cost little and are one catalog line.
+* **Bad:** One more bearing and the printed stub as a wear part.
+Both have to be confirmed on the first prototype.
+* **Note:** The estimated roller force is the basis of the stub design.
+The first print shows it through wear and play of the stub.

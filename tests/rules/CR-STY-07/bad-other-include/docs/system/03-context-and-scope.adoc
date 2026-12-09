@@ -1,0 +1,10 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+[d2,context-shop]
+----
+include::system:ROOT:partial$d2-style.d2[]
+shop: "Shop" { class: house }
+----

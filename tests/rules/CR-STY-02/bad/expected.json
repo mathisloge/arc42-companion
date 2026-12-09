@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "diagram-style.d2",
+    "line": 14,
+    "message": "class \"node\" has no legend entry"
+  }
+]

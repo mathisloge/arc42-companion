@@ -1,0 +1,11 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-07]]
+=== ADR-07 Stop every motor on any encoder fault
+
+[horizontal]
+Status:: proposed
+Winning goal:: QG-01
+
+When one encoder reports a fault, the controller stops every motor at once, because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes an hour.

@@ -1,0 +1,5 @@
+[[section-design-decisions]]
+= Architecture Decisions
+
+* xref:arch:adr/adr-01-charge-cards-through-the-hosted-page.adoc#adr-01[ADR-01 Charge cards through the hosted page]
+* xref:shop:arch:adr/adr-02-cache-prices-for-one-minute.adoc[ADR-02 Cache prices for one minute]

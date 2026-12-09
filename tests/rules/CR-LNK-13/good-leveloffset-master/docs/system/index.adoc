@@ -1,0 +1,13 @@
+= Cocktail Station
+
+:toc:
+
+include::01-introduction-and-goals.adoc[leveloffset=+0]
+
+include::12-glossary.adoc[]
+
+Every term is in the <<section-glossary,glossary>>.
+
+include::notes.adoc[leveloffset=+1]
+
+The <<_notes>> explain the rest.

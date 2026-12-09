@@ -1,0 +1,29 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station is the touch display and the controller of the machine.
+
+[[section-quality-goals]]
+=== Quality Goals
+
+The quality goals of this system are in the link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#section-quality-goals[System documentation].
+This subsystem helps meet:
+
+[cols="1,3", options="header"]
+|===
+| Goal | How
+| link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#qg-01[QG-01] | Its pump driver stops every pump on a fault.
+|===
+
+[[qg-07]]
+==== QG-07 Pump accuracy
+
+[horizontal]
+Rank:: 1
+Statement:: Every pump pours the set volume.
+Why:: Guests stand next to moving pumps; the Operator services the machine alone.
+Serves:: <<sh-guest,`guest`>>, <<sh-operator,`operator`>>
+Q42:: `#safe`
+Floor:: ≤ 500 ms
+Not this goal:: Food safety of the ingredients
+Scenarios:: xref:quality-requirements.adoc#scenarios-qg-07[Chapter 10]

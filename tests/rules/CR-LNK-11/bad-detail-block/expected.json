@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.adoc",
+    "line": 15,
+    "message": "the block has more than one block anchor and only the last (con-01) renders: con-legacy does not; keep one id on the block"
+  }
+]

@@ -1,0 +1,13 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-07]]
+=== ADR-07 Stop every pump on any Pod fault
+
+[horizontal]
+Status:: accepted
+Winning goal:: <<qg-01,QG-01>>
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.

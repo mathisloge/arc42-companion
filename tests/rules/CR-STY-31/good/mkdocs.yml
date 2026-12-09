@@ -1,0 +1,6 @@
+site_name: Shop
+docs_dir: docs
+extra_css:
+  - arc42/arc42-entries.css
+extra_javascript:
+  - arc42/arc42-entries.js

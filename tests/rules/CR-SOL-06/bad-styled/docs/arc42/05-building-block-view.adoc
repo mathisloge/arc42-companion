@@ -1,0 +1,8 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-payment]]
+=== Payment
+
+[horizontal]
+Responsibility:: Takes card payments for orders and reports each result to Ordering.

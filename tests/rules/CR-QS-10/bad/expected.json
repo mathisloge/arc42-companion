@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 11,
+    "message": "QS-01 title says 200 ms, but its Target is ≤ 150 ms"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 20,
+    "message": "QS-02 title says 500 ms, but its Target is ≤ 200 ms"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 30,
+    "message": "QS-03 title says 1 s, but its Target is ≤ 1000 ms"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 39,
+    "message": "QS-04 title says 2 seconds, 300 ms, but its Target is ≤ 250 ms"
+  }
+]

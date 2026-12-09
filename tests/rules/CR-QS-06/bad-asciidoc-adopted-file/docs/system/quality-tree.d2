@@ -1,0 +1,26 @@
+tree: "Quality Goals" {
+  class: boundary
+  grid-columns: 2
+  qg-01: "QG-01 Human safety" {
+    class: block
+    grid-columns: 1
+    tag-safe: "#safe" {
+      class: boundary
+      grid-columns: 1
+      qs-04: "QS-04 Every pump is at rest\nwithin 500 ms of a fault" {
+        class: block
+      }
+    }
+  }
+  qg-02: "QG-02 Reliability" {
+    class: block
+    grid-columns: 1
+    tag-reliable: "#reliable" {
+      class: boundary
+      grid-columns: 1
+      qs-05: "QS-05 The machine runs 4 h\nwithout an Operator restart" {
+        class: block
+      }
+    }
+  }
+}

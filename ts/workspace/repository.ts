@@ -1,0 +1,131 @@
+/**
+ * The git repository that holds a unit, read in the load phase: the files git tracks, and
+ * which of the unit's code blocks equal one of them (CR-BP-07). Outside a git repository,
+ * or without git, a unit has none, and the rules that read it decide nothing.
+ */
+import { readFile, realpath, stat } from "node:fs/promises";
+import path from "node:path";
+
+import { x } from "tinyexec";
+
+import { isDirectory, posix } from "./paths.js";
+
+/** The repository that holds a unit. */
+export interface Repository {
+  /** Its top folder, absolute. */
+  readonly root: string;
+  /** Every file git tracks, relative to `root`, POSIX, in git's order. */
+  readonly files: readonly string[];
+  /** The unit folder, relative to `root`, POSIX; empty when the unit folder is the top folder. */
+  readonly unitFolder: string;
+  /**
+   * The tracked file whose text equals `text` (both LF-normalised, outer blank lines
+   * trimmed), relative to the unit folder; null when none does. Only the texts handed to
+   * `openRepository` are known.
+   */
+  fileEqualTo(text: string): string | null;
+}
+
+/** A file this many bytes larger than the text may still equal it: CRLF line ends, outer blank lines. */
+const SLACK_BYTES = 4096;
+
+const blank = (line: string | undefined): boolean => line?.trim() === "";
+
+/** A text as compared with a tracked file: LF line ends, no blank lines before or after. */
+function comparable(text: string): string {
+  const lines = text.replace(/\r\n?/gu, "\n").split("\n");
+  while (blank(lines[0])) lines.shift();
+  while (blank(lines.at(-1))) lines.pop();
+  return lines.join("\n");
+}
+
+async function git(cwd: string, ...args: string[]): Promise<string | null> {
+  try {
+    const done = await x("git", ["-C", cwd, ...args], {
+      nodeOptions: { env: { ...process.env, LC_ALL: "C" } },
+    });
+    return done.exitCode === 0 ? done.stdout : null;
+  } catch {
+    // git is not installed.
+    return null;
+  }
+}
+
+/** The top folder of the repository that holds `folder`, absolute; null outside a git repository. */
+export async function repositoryTop(folder: string): Promise<string | null> {
+  const top = await git(folder, "rev-parse", "--show-toplevel");
+  return top === null ? null : path.resolve(top.trim());
+}
+
+/** A file as the git index holds it. */
+interface IndexVersion {
+  /** The top folder of the repository that holds the file, absolute. */
+  readonly root: string;
+  /** The file's text in the index; null when the index does not hold it. */
+  readonly text: string | null;
+}
+
+/**
+ * The text of `file` (absolute) in the git index of the repository that holds its folder;
+ * null outside a git repository. Read-only.
+ */
+export async function indexVersion(file: string): Promise<IndexVersion | null> {
+  // The folder of a deleted file may be gone too: start from the nearest one that exists.
+  let folder = path.dirname(file);
+  while (!(await isDirectory(folder))) {
+    if (path.dirname(folder) === folder) return null;
+    folder = path.dirname(folder);
+  }
+  const root = await repositoryTop(folder);
+  if (root === null) return null;
+  const real = path.join(await realpath(folder), path.relative(folder, file));
+  const text = await git(root, "show", `:${posix(path.relative(root, real))}`);
+  return { root, text };
+}
+
+/** The text git's index holds for `file` (absolute); null when it holds none, or outside git. */
+export function indexText(file: string): Promise<string | null> {
+  return git(path.dirname(file), "show", `:./${path.basename(file)}`);
+}
+
+/**
+ * The repository that holds `folder`, with the tracked files whose text equals one of
+ * `texts`; null outside a git repository.
+ */
+export async function openRepository(
+  folder: string,
+  texts: readonly string[],
+): Promise<Repository | null> {
+  const root = await repositoryTop(folder);
+  const listed = root === null ? null : await git(folder, "ls-files", "-z", "--full-name", ":/");
+  if (root === null || listed === null) return null;
+  const here = await realpath(folder).catch(() => folder);
+  const files = listed.split("\0").filter((file) => file !== "");
+  const wanted = new Map<string, number>();
+  for (const text of texts) {
+    const key = comparable(text);
+    if (key !== "") wanted.set(key, Buffer.byteLength(key));
+  }
+  const sizes = [...new Set(wanted.values())];
+  const equal = new Map<string, string>();
+  if (sizes.length > 0) {
+    const fits = (size: number): boolean =>
+      sizes.some((length) => length <= size && size <= 2 * length + SLACK_BYTES);
+    const found = await Promise.all(
+      files.map(async (file) => {
+        const absolute = path.join(root, file);
+        const info = await stat(absolute).catch(() => null);
+        if (info?.isFile() !== true || !fits(info.size)) return null;
+        const key = comparable(await readFile(absolute, "utf8").catch(() => ""));
+        return wanted.has(key) ? { key, file: posix(path.relative(here, absolute)) } : null;
+      }),
+    );
+    for (const hit of found) if (hit !== null && !equal.has(hit.key)) equal.set(hit.key, hit.file);
+  }
+  return Object.freeze({
+    root,
+    files: Object.freeze(files),
+    unitFolder: posix(path.relative(root, here)),
+    fileEqualTo: (text: string) => equal.get(comparable(text)) ?? null,
+  });
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 4,
+    "message": "\"rack\" is on the avoid list; replacement: Station"
+  },
+  {
+    "unit": "docs/station",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 4,
+    "message": "\"hose\" is on the avoid list; replacement: Pump tube"
+  }
+]

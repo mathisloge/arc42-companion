@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.adoc",
+    "line": 5,
+    "message": "the reason \"the shop is deployed by others.\" holds no anchor: link a page, name an id (CON-02, ADR-03) or a chapter 12 term"
+  },
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.adoc",
+    "line": 4,
+    "message": "arc42:not-applicable is not followed by its visible line \"Not applicable: <reason>\""
+  }
+]

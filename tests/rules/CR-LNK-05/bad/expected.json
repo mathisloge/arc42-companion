@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 12,
+    "message": "ADR-02 deviates from ../system/08-concepts.md#concept-loging, which does not resolve in the System documentation: page 08-concepts.md has no anchor concept-loging in docs/system"
+  }
+]

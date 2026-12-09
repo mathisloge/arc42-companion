@@ -1,0 +1,6 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+include::partial$cockpit.adoc[]
+
+The <<term-cockpit,Cockpit>> shows every running order.

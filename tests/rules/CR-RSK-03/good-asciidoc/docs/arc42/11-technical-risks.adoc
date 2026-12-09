@@ -1,0 +1,32 @@
+[[section-technical-risks]]
+== Risks and Technical Debts
+
+[#risk-01.arc42-entry.arc42-risk]
+=== RISK-01 Paid orders stay unconfirmed when Ordering restarts during a webhook
+
+[horizontal.arc42-fields]
+Kind:: [.arc42-kind.kind-risk]#risk#
+Priority:: [.arc42-priority.priority-high]#high#
+Status:: [.arc42-status.status-occurred]#occurred#
+Source:: xref:03-context-and-scope.adoc#if-card-payment[Card payment]
+
+Ordering acknowledges the provider's webhook before it stores the result.
+
+*Consequence.* A paid order stays open, and the customer pays a second time.
+
+*Measure.* Store each webhook before acknowledging it. Owner: Ordering team.
+
+[#risk-02.arc42-entry.arc42-risk]
+=== RISK-02 Paid orders stuck open since the March outage
+
+[horizontal.arc42-fields]
+Kind:: [.arc42-kind.kind-debt]#debt#
+Priority:: [.arc42-priority.priority-high]#high#
+Status:: [.arc42-status.status-open]#open#
+Source:: <<risk-01>>
+
+Twelve orders paid during the March outage are still open in Ordering.
+
+*Consequence.* Their customers get no confirmation.
+
+*Measure.* Close them by hand from the provider's report. Owner: support lead.

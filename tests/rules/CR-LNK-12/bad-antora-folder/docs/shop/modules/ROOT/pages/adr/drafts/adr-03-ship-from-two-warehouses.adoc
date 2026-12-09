@@ -1,0 +1,5 @@
+[#adr-03]
+= ADR-03 Ship from two warehouses
+
+[horizontal.arc42-fields]
+Status:: proposed

@@ -1,0 +1,6 @@
+site:
+  title: Shop
+content:
+  sources:
+    - url: '.'
+      start_paths: docs/sys*, docs/{payment,st*}

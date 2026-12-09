@@ -1,0 +1,22 @@
+= 9 Architecture Decisions
+
+Each decision that affects more than one part of the machine has its own ADR.
+This list shows all System ADRs:
+
+* xref:adr:001-system-split.adoc[]
+* xref:adr:002-pysical-pod-connection.adoc[]
+* xref:adr:003-protocol-communication.adoc[]
+* xref:adr:004-power-architecture.adoc[]
+* xref:adr:005-embedded-os.adoc[]
+* xref:adr:006-protocol-serialization.adoc[]
+* xref:adr:007-calibration-and-fill-level.adoc[]
+* xref:adr:008-enclosure-colours.adoc[]
+* xref:adr:009-wetted-parts.adoc[]
+* xref:adr:010-pod-supply-24v.adoc[]
+* xref:adr:011-german-mains.adoc[]
+* xref:adr:012-pods-changed-switched-off.adoc[]
+* xref:adr:013-pod-pumps-and-valves.adoc[]
+* xref:adr:014-quality-model-q42.adoc[]
+* xref:adr:015-food-contact-plastic-bottles.adoc[]
+* xref:adr:016-station-show-front.adoc[]
+* xref:adr:017-station-colours.adoc[]

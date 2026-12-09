@@ -1,0 +1,13 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-02]]
+=== ADR-02 Log to a ring buffer on the Station
+
+[horizontal]
+Status:: accepted
+Winning goal::
+Superseded by::
+Deviates from:: xref:system::concepts.adoc#concept-loging[Logging concept]
+
+The Station has no persistent storage, so it keeps the last 1000 lines in memory.

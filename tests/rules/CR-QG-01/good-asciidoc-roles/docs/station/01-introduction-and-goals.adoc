@@ -1,0 +1,17 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station is the touch display and the controller of the machine.
+
+[[section-quality-goals]]
+=== Quality Goals
+
+The quality goals of this system are in the link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#section-quality-goals[System documentation].
+This subsystem helps meet:
+
+[.arc42-table.arc42-subsystem-goal,cols="1,3", options="header"]
+|===
+| Goal | How
+| link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#qg-01[QG-01] | Its pump driver stops every pump on a fault.
+| link:https://github.com/example/cocktail-maker/blob/main/docs/system/01-introduction-and-goals.adoc#qg-03[QG-03] | Its display shows the service steps.
+|===

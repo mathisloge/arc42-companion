@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "12-glossary.adoc",
+    "line": 16,
+    "message": "own tag `#sicher` stands for more than one Q42 tag (`#safe`, `#secure`)"
+  }
+]

@@ -1,0 +1,10 @@
+[[section-building-block-view]]
+== Building Block View
+
+The Shop is built from a few blocks.
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop" { class: subject }
+----

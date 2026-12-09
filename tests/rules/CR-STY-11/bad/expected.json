@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "the diagram sets \"theme\" in d2-config; only layout-engine may be set outside the style"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "the diagram sets \"sketch\" in d2-config; only layout-engine may be set outside the style"
+  }
+]

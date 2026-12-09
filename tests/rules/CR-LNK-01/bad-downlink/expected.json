@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 9,
+    "message": "https://github.com/example/payment/blob/main/docs/payment/01-introduction-and-goals.md#section-nothing: page docs/payment/01-introduction-and-goals.md has no anchor section-nothing in https://github.com/example/payment"
+  }
+]

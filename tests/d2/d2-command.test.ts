@@ -1,0 +1,284 @@
+/**
+ * `arc42-companion d2 <page>`: after a skill writes a diagram, refresh the style block,
+ * format and validate the page's D2 in place, through `run`. D2.js is embedded, so no case
+ * skips for lack of a local D2.
+ */
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { afterEach, expect, it } from "vitest";
+
+import { run } from "../../ts/cli/index.js";
+import { testIo } from "../cli/io.js";
+
+const STYLE = `classes: {
+  subject: { shape: rectangle; style: { stroke-width: 3 } }
+  external: { shape: rectangle; style: { stroke-dash: 4 } }
+}
+`;
+const STALE_STYLE = STYLE.replace("stroke-width: 3", "stroke-width: 2");
+const INTRO = `<a id="section-introduction-and-goals"></a>
+# Introduction and Goals
+
+The Shop sells goods.
+`;
+const ADOC_INTRO = `[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Shop sells goods.
+`;
+const CONTEXT_HEAD = `<a id="section-context-and-scope"></a>
+# Context and Scope
+
+The Shop talks to the payment provider.
+`;
+
+/** A Markdown D2 fence, with the style between its markers when given. */
+function fence(style: string | null, body: string): string {
+  const block = style === null ? "" : `# arc42:style begin\n${style}# arc42:style end\n`;
+  return `\`\`\`d2\n${block}${body}\`\`\`\n`;
+}
+
+const roots: string[] = [];
+
+afterEach(async () => {
+  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+});
+
+/** A unit with a style file and a context page; returns the working directory and the page. */
+async function unit(context: string, extension = "md"): Promise<{ root: string; page: string }> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const folder = path.join(root, "docs", "system");
+  await mkdir(folder, { recursive: true });
+  await writeFile(
+    path.join(folder, `01-introduction-and-goals.${extension}`),
+    extension === "md" ? INTRO : ADOC_INTRO,
+  );
+  await writeFile(path.join(folder, `03-context-and-scope.${extension}`), context);
+  await writeFile(path.join(folder, "diagram-style.d2"), STYLE);
+  return { root, page: `docs/system/03-context-and-scope.${extension}` };
+}
+
+/** Run `d2` on a page; returns the exit code and what the CLI wrote. */
+async function d2(root: string, args: string[], loader?: Parameters<typeof testIo>[2]) {
+  const io = testIo(root, undefined, loader);
+  const code = await run(["d2", ...args], io);
+  return { code, out: io.out(), err: io.err() };
+}
+
+const read = (root: string, page: string): Promise<string> =>
+  readFile(path.join(root, page), "utf8");
+
+/** The `--json` report of `d2`. */
+interface Report {
+  page: string;
+  d2: string;
+  exit_code: number;
+  diagrams: {
+    id: string | null;
+    line: number;
+    changed: boolean;
+    validated: boolean;
+    problems: { line: number; message: string }[];
+  }[];
+}
+
+function jsonReport(text: string): Report {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  return JSON.parse(text) as Report;
+}
+
+it("a D2.js that cannot load is an environment error: exit 2, the page stays as it is", async () => {
+  const context = `${CONTEXT_HEAD}\n${fence(STALE_STYLE, 'shop:   "Shop"\n')}`;
+  const { root, page } = await unit(context);
+
+  const result = await d2(root, [page], () => Promise.reject(new Error("no wasm")));
+
+  expect(result.code).toBe(2);
+  expect(result.err).toContain("D2.js could not load");
+  expect(await read(root, page)).toBe(context);
+});
+
+it("refreshes the style block and formats the source", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(STALE_STYLE, 'shop:   "Shop" { class: subject }\nshop -> pay\n')}`,
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(result.err).toBe("");
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${fence(STYLE, 'shop: "Shop" {class: subject}\nshop -> pay\n')}`,
+  );
+});
+
+it("a fence without markers gets the style block, so it is self-contained", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(null, 'shop: "Shop" { class: subject }\n')}`,
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${fence(STYLE, 'shop: "Shop" {class: subject}\n')}`,
+  );
+});
+
+it("a page that is already ready is left alone", async () => {
+  const context = `${CONTEXT_HEAD}\n${fence(STYLE, 'shop: "Shop" {class: subject}\n')}`;
+  const { root, page } = await unit(context);
+
+  const result = await d2(root, [page, "--json"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(context);
+  const report = jsonReport(result.out);
+  expect(report.diagrams.map((diagram) => diagram.changed)).toEqual([false]);
+});
+
+it("an AsciiDoc block keeps its style include and has its source formatted", async () => {
+  const context =
+    "[[section-context-and-scope]]\n== Context and Scope\n\n" +
+    "[d2,context-shop]\n----\ninclude::diagram-style.d2[]\n" +
+    'shop:   "Shop" { class: subject }\n----\n';
+  const { root, page } = await unit(context, "adoc");
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(
+    context.replace('shop:   "Shop" { class: subject }', 'shop: "Shop" {class: subject}'),
+  );
+});
+
+it("a diagram D2 rejects is still written, and the exit code says the document fails", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(null, 'shop: "Shop" {\n  class: subject\n')}`,
+  );
+
+  const result = await d2(root, [page, "--json"]);
+
+  expect(result.code).toBe(1);
+  const report = jsonReport(result.out);
+  expect(report.exit_code).toBe(1);
+  expect(report.diagrams).toHaveLength(1);
+  expect(report.diagrams[0]?.changed).toBe(true);
+  expect(report.diagrams[0]?.problems[0]?.message).toBe("maps must be terminated with }");
+  // The block was added, so the page now holds it, and the problem sits on a line of the page.
+  const written = await read(root, page);
+  expect(written).toContain("# arc42:style begin");
+  const problemLine = report.diagrams[0]?.problems[0]?.line ?? 0;
+  expect(written.split("\n")[problemLine - 1]).toContain('shop: "Shop" {');
+});
+
+it("--id readies one diagram and leaves the others", async () => {
+  const context =
+    "[[section-context-and-scope]]\n== Context and Scope\n\n" +
+    '[d2,first]\n----\ninclude::diagram-style.d2[]\nshop:   "Shop"\n----\n\n' +
+    '[d2,second]\n----\ninclude::diagram-style.d2[]\nshop:   "Shop"\n----\n';
+  const { root, page } = await unit(context, "adoc");
+
+  const result = await d2(root, [page, "--id", "second"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(
+    context.replace(
+      '[d2,second]\n----\ninclude::diagram-style.d2[]\nshop:   "Shop"',
+      '[d2,second]\n----\ninclude::diagram-style.d2[]\nshop: "Shop"',
+    ),
+  );
+});
+
+it("an id that names no diagram of the page is a usage error", async () => {
+  const { root, page } = await unit(`${CONTEXT_HEAD}\n${fence(STYLE, 'shop: "Shop"\n')}`);
+
+  const result = await d2(root, [page, "--id", "missing"]);
+
+  expect(result.code).toBe(2);
+  expect(result.err).toContain("no diagram with id missing");
+});
+
+it("a diagram that includes other files is left alone", async () => {
+  const context =
+    "[[section-context-and-scope]]\n== Context and Scope\n\n" +
+    '[d2,context-shop]\n----\ninclude::diagram-style.d2[]\ninclude::other.d2[]\nshop:   "Shop"\n----\n';
+  const { root, page } = await unit(context, "adoc");
+
+  const result = await d2(root, [page, "--json"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(context);
+  const report = jsonReport(result.out);
+  expect(report.diagrams.map((diagram) => diagram.validated)).toEqual([false]);
+});
+
+it("a diagram whose source is the file a `d2::` macro names is left alone, page and file", async () => {
+  const context = "[[section-context-and-scope]]\n== Context and Scope\n\nd2::context.d2[svg]\n";
+  const { root, page } = await unit(context, "adoc");
+  const file = path.join(path.dirname(page), "context.d2");
+  await writeFile(path.join(root, file), 'shop:   "Shop" { class: subject }\n');
+
+  const result = await d2(root, [page, "--json"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(context);
+  expect(await read(root, file)).toBe('shop:   "Shop" { class: subject }\n');
+  expect(jsonReport(result.out).diagrams.map((diagram) => diagram.validated)).toEqual([false]);
+  expect((await d2(root, [page])).out).toContain(
+    "03-context-and-scope.adoc:4  diagram  left alone, its source is context.d2\n",
+  );
+});
+
+it("under Antora a second partial next to the style partial stays, so the diagram is left alone", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  await cp(path.join(import.meta.dirname, "../rules/CR-STY-16/bad"), root, { recursive: true });
+  const page = "docs/system/modules/ROOT/pages/context-and-scope.adoc";
+  const before = await read(root, page);
+
+  const result = await d2(root, [page, "--json"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(before);
+  expect(jsonReport(result.out).diagrams.map((diagram) => diagram.validated)).toEqual([false]);
+});
+
+it("a subsystem whose system's style cannot be read is a usage error, and the page stays", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const from = "../rules/CR-STY-08/good-subsystem-style-unreadable";
+  await cp(path.join(import.meta.dirname, from), root, { recursive: true });
+  const page = "docs/payment/03-context-and-scope.md";
+  const before = await read(root, page);
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(2);
+  expect(result.err).toContain("the system's diagram style cannot be read");
+  expect(await read(root, page)).toBe(before);
+});
+
+it("a file that is no page is a usage error", async () => {
+  const { root } = await unit(`${CONTEXT_HEAD}\n`);
+
+  const result = await d2(root, ["docs/system/diagram-style.d2"]);
+
+  expect(result.code).toBe(2);
+  expect(result.err).toContain("is not a Markdown or AsciiDoc page");
+});
+
+it("the text report names each diagram, its problems and the D2 version", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(STYLE, 'shop: "Shop" {class: subject}\n')}`,
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(result.out).toMatch(
+    /^03-context-and-scope\.md:\d+ {2}diagram {2}unchanged\nD2 \d+\.\d+\.\d+\n$/u,
+  );
+});

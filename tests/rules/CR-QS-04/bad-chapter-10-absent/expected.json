@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "01-introduction-and-goals.md",
+    "line": 13,
+    "message": "ranked goal QG-01 has no scenario"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "01-introduction-and-goals.md",
+    "line": 14,
+    "message": "ranked goal QG-02 has no scenario"
+  }
+]

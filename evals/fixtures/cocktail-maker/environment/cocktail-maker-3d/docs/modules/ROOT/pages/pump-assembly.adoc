@@ -1,0 +1,80 @@
+= Assembling the pump
+
+Parts and tools are listed in xref:pump.adoc[].
+Print and check the fit coupon first (xref:pump-printing.adoc[]).
+In the pictures grey parts are already mounted and orange parts belong to the step.
+
+. Push the five M3 nuts into their slots until they snap past the nib: two from the front into the shoulders, three into the lid bosses (the upper two from the side, the lower one from above).
++
+image::pump/asm-01-nuts.png[]
+
+. Screw the motor to the housing from the inside with four M3 × 8.
+The connector points to the bottom wall.
++
+image::pump/asm-02-motor.png[]
+
+. Build the rotor on the bench.
+Push the three M8 × 40 bolts through the hub from the back until the heads sit in the hex pockets.
++
+image::pump/asm-03-hub-bolts.png[]
+
+. Slide two 608-2Z onto each bolt.
+Both sides of a 608-2Z have a shield, so either way round is fine.
++
+image::pump/asm-04-rollers.png[]
+
+. Press an M3 nut into the slot of the hub boss.
+Two small ribs hold it tight.
+Screw an M3 × 8 in from the side: it runs freely into the nut and then turns stiffly, because it cuts its own thread in the hub, and that thread keeps it from working loose.
+Stop before its tip shows in the bore.
+Press the support bearing into the cap, put the cap on and turn the three self-locking nuts on with a 13 mm wrench while you hold the hub.
++
+image::pump/asm-05-cap.png[]
++
+WARNING: Turn the nuts only until the bearings have no play along the bolt.
+Do not tighten them, because the collars are plastic.
+
+. Push the rotor onto the shaft, lock screw toward the flat, until the shaft tip stops in the bore.
++
+image::pump/asm-06-rotor.png[]
+
+. Turn the rotor until the wide notch of the cap points to the mark in the top wall.
+Put the long hex driver through the small hole in the bottom wall and rock the rotor a little until the driver drops into the screw.
+Tighten until the rotor has no play on the shaft, then a quarter turn more.
++
+image::pump/asm-07-lock-screw.png[]
++
+WARNING: Do not tighten the lock screw hard.
+Its nut bears on plastic.
+
+. Put the tube bed in from the front, push it back to the stop, and start the two M3 × 25 through the top wall with a few turns.
++
+image::pump/asm-08-bed.png[]
+
+. Turn the rotor until a notch of the cap points to the mark in the top wall.
+A roller now stands at the bed centre.
++
+image::pump/asm-09-mark.png[]
+
+. Push the pump piece onto both barbs, 9 mm deep, so about 3 mm of the spigot stay free before the collar.
+Lift the bed with a finger and lay tube and barbs in from the front: the barbs into their grooves, the tube under the front lip of the bed.
++
+image::pump/asm-10-tube.png[]
+
+. Put the lid on straight and tighten the three M3 × 8.
+The stub enters the support bearing and the posts enter the barb slots.
++
+image::pump/asm-11-lid.png[]
+
+. Tighten both bed screws through the top wall, in turns, until the bed sits on the shoulders.
++
+image::pump/asm-12-tighten-bed.png[]
++
+WARNING: Tighten the bed last, with the lid already on.
+Only then the lid centres on an unloaded rotor and the support bearing carries its share.
+
+. Mount the pump with four M3 screws through the ears and push the external tubes onto the spigots below the housing.
++
+image::pump/asm-13-mount.png[]
++
+WARNING: Never run the pump without the lid.

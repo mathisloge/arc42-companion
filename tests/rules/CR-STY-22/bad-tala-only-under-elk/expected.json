@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "\"top\" places \"payment\" by hand; let the layout engine place it; only TALA reads it, elk ignores it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 27,
+    "message": "\"direction\" sets the direction inside \"payment-provider\" alone; only TALA reads it, elk ignores it"
+  }
+]

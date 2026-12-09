@@ -1,0 +1,15 @@
+== 12. Glossar
+
+[cols="1,4",options="header"]
+|===
+| Begriff | Definition
+
+| Abholbezirk
+| Gebiet, in dem alle Tonnen am selben Tag geleert werden.
+
+| Abholtermin
+| Tag, an dem eine Tonnenart in einem Abholbezirk geleert wird.
+
+| Tonnenart
+| Restmüll, Biotonne, Papier oder Gelber Sack.
+|===

@@ -1,0 +1,19 @@
+[[section-technical-risks]]
+== Risks and Technical Debts
+
+[#risk-01.arc42-entry.arc42-risk]
+=== RISK-01 Paid orders stay unconfirmed when Ordering restarts during a webhook
+
+[horizontal.arc42-fields]
+Kind:: [.arc42-kind.kind-risk]#risk#
+Priority:: [.arc42-priority.priority-high]#high#
+Status:: [.arc42-status.status-open]#open#
+
+Ordering acknowledges the provider's webhook before it stores the result, and a deploy restarts Ordering several times a day.
+
+[.arc42-fieldline]
+*Measure.* Store each webhook before acknowledging it. Owner: Ordering team.
+
+The class `[.arc42-hazard]` in a code span is no role.
+
+// [.arc42-hazard] in a comment is no role either.

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 13,
+    "message": "concept Idempotent payment calls applies to one block only (Payment): it may belong in that block's entry, or be a decision"
+  }
+]

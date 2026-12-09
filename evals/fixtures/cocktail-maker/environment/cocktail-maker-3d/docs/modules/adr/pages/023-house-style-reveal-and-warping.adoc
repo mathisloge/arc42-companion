@@ -1,0 +1,131 @@
+= CM3D-023: House style for visible printed parts, with rules for reveals, hinges, warping and labels
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: Since xref:034-house-style-lit-columns.adoc[CM3D-034] the driver "the bottle is the hero" reads "the lit columns and the light lines are the hero".
+The eight rules below stay in effect.
+
+== Context
+
+This ADR supersedes xref:017-house-style.adoc[CM3D-017], which set eight rules for the look of every visible printed part.
+Its reasons, its sources (the keys E1 to T2) and its alternatives still hold, and this ADR keeps its rules.
+A test of the rules on a visible cover with a slot and a hinged lid, and the bottle arm, found five points that CM3D-017 left open or got wrong:
+
+* Rule 5 did not say how the reveal meets the edge break of rule 1 and the inside radius of rule 3, so the gap could be read as 1.0 mm at the face or 1.0 mm between the walls.
+* No rule covered the gap round a moving part or a printed hinge.
+* Rule 1 named horizontal edges, which does not fit a part that prints tilted, such as the bottle arm.
+* A large flat bed outline warps at sharp corners, and the radius against it can be larger than the card radius of rule 2.
+* No rule said where a label goes on a visible part.
+
+=== Decision Drivers
+
+* **One language with the UI:** the machine and its screen must look like one product (QG-05).
+* **The bottle is the hero:** the parts recede, so the lit glass stands out.
+* **Printable without tricks:** every rule must print clean in PETG on the Core One with a 0.4 mm nozzle and 0.2 mm layers, without supports.
+* **One answer per conflict:** where two rules meet, the rule says which one wins, so every part solves it the same way.
+* **Testable:** every rule can be checked on the model.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the visible parts share one edge, radius and gap language with the Station UI, so the machine looks like one product.
+
+== Decision
+
+Every visible printed part follows these eight rules, with the values in `cm3d.common.style`.
+The changes against CM3D-017 are in rules 1, 2, 5, 6 and 7.
+
+[cols="1,4,2"]
+|===
+| Rule | What | Basis
+
+| 1 Square in elevation
+| Every visible edge that is not along Z in print, top and bed, gets the edge break `EDGE`: one 45° chamfer of 0.6 mm (3 layers).
+No fillets on these edges.
+A part that prints tilted is judged in its print pose.
+| E1, E4, value: judgement
+
+| 2 Small radius in plan
+| Vertical outer edges get the card radius `card_radius(w)`: the value of `R_FAMILY` (1.0, 1.6, 2.5, 4.0, 6.3, 10 mm) nearest 3 % of the visible width, at least 1.0 mm.
+When the longest side of the bed outline is over 150 mm, its corners get at least 5 mm against warping, and on a visible part that is 6.3 mm where the card radius gives less.
+| R4 to R6, the 3 % from the UI, the 150 mm and 5 mm: rule of thumb
+
+| 3 Nest by offset
+| An inner outline is an offset of the outer one, with the radius `shell_inner_radius(r, t)` = r − t, at least 0.5 mm.
+Concave plan corners that face no neighbour get `R_INSIDE` = 1.0 mm on visible parts.
+| R1, R2
+
+| 4 Round only where round
+| Full rounds (capsules) only for round function: the bottle seat, a hinge boss, slot ends, the tube path.
+| R7
+
+| 5 Uniform reveal
+| Every visible joint is a `REVEAL` of 1.0 mm, at least 2 mm deep or backed by a shadow-line lip, on one shared reference plane.
+The reveal is measured wall to wall below the edge breaks, and both edges keep `EDGE`, so the line at the face is 2.2 mm.
+The receiving outline is the inserted outline offset by `REVEAL`, so its concave corners get r + `REVEAL` instead of `R_INSIDE`.
+A visible gap round a moving part is a `REVEAL` too, and a smaller clearance that the function needs hides behind a lip.
+In a hinge zone every face across the gap is concentric to the hinge axis: the knuckle is a full round, the face opposite is a cove of that round offset by `REVEAL`, and knuckles stand `REVEAL` apart along the axis.
+| G1 to G3, depth, face line and hinge zone: judgement
+
+| 6 One accent, hidden labels
+| At most one Yellow Gold element per Pod front, on the element the user acts on, as a flush accent inlay 0.9 mm wide (`ACCENT_W`) and 0.6 mm deep (`ACCENT_DEPTH`) on a top face.
+Labels go on a face that nobody sees in use: the rear, the underside or the inside.
+Visible text is a decision of its own for each case.
+| L1, values and labels: judgement
+
+| 7 The bottle pitch is the module
+| Visible joints, reveals and panel splits lie on the bottle pitch of the Pod or midway between two bottles.
+Other free sizes come from R10 preferred numbers, not from the golden ratio.
+The bottle pitch belongs to the Pod layout and is provisional until the Pod exists.
+| P1, P7, grid: judgement
+
+| 8 G1 and real corrections only
+| Tangent (G1) fillets and arcs are enough.
+Optical corrections are made only where they change the part by more than 0.2 mm (`OPTICAL_MIN`).
+| T2, P2, P3
+|===
+
+The build123d skill (`references/style.md`) holds the recipes and the tests for each rule.
+
+== Alternatives Considered
+
+=== A reveal of 1.0 mm at the face
+
+The edge breaks are left off at a joint, or the walls stand closer, so that the line at the face is 1.0 mm.
+
+Rejected: without `EDGE` on one side the joint breaks rule 1.
+With `EDGE` on both sides, a line of 1.0 mm at the face would let the walls overlap, with no room for the print tolerance of about ±0.2 mm per part.
+
+=== R_INSIDE in the corners of a recess
+
+The recess keeps the inside radius of rule 3.
+
+Rejected: then the gap grows at every corner, because the inserted part has its card radius there, and the reveal is no longer even.
+
+=== The card radius also on large bed outlines
+
+Rule 2 alone decides, also over 150 mm.
+
+Rejected: between 150 and 172 mm the card radius is 4.0 mm, and a sharp corner of a large PETG outline lifts from the bed.
+
+=== A free place for each label
+
+Each part puts its label where it fits best.
+
+Rejected: text on a visible face competes with the lit bottle and the one accent.
+
+== Consequences
+
+* **Good:** a joint, a recess, a hinge and a large panel each have one answer, and the answer is testable.
+* **Good:** the line at a reveal shows as a dark 1.0 mm gap between two lit facets, the same on every joint.
+* **Bad:** the visible line at a joint is 2.2 mm, wider than the 1.0 mm that CM3D-017 suggested.
+* **Bad:** the 150 mm threshold, the face line and the label rule are judgement, not sourced, and may change after the first prints.
+* **Bad:** the bottle seat, the bottle skirt and the bottle spine still carry the 0.5 mm bed chamfer of the time before the house style, and they are migrated in their own refactor commit.
+* **Bad:** the code and the skill still name CM3D-017 as the source of the style until they are updated.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: Better, because joints, hinges and large parts of the machine follow one rule each.

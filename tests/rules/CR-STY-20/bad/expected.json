@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "edge \"shop -> payment-provider\" \"requests card payment\" is drawn twice, first at line 28"
+  }
+]

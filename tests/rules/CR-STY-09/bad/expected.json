@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 16,
+    "message": "the style block differs from the style file diagram-style.d2 at its line 9"
+  }
+]

@@ -1,0 +1,56 @@
+= Pod body
+
+The Pod body is everything of the Pod behind the show front: the eight bottles on their load cells, the eight pumps, the two carbonated bottles and the Octopus.
+The decisions are xref:adr:027-station-show-front-pod-behind.adoc[], xref:adr:029-hidden-hdpe-bottles.adoc[] and xref:adr:032-service-through-roof-lids.adoc[].
+The model is the Python package `cm3d.pod.body`.
+It holds the layout only, as envelopes and keep-outs for the tests, without frame or cladding.
+
+[NOTE]
+====
+This layout puts the Pod behind the Station, as xref:adr:027-station-show-front-pod-behind.adoc[CM3D-027] decided.
+xref:adr:037-station-stands-alone.adoc[CM3D-037] superseded that: the Pod stands freely now.
+The layout stays until the Pod round decides on the Pod, and no Station module uses it.
+====
+
+image::body/body.png[The Pod body: bottles and pumps grey, the service, refill and lift paths orange, the tube channel blue]
+
+The 3D model shows the envelopes of the Pod body as neutral placeholders.
+Drag the model to turn it, and use the switches below it to show or hide its groups.
+
+++++
+<iframe class="cm3d-viewer" title="3D model of the Pod body" loading="lazy"
+  src="_attachments/viewer/index.html?model=body/body"
+  style="width:100%;aspect-ratio:4/3;border:0"></iframe>
+++++
+
+== Frame
+
+The origin is on the table in the middle of the dock plane, the back face of the Station column wall.
++X points to the right, +Y to the back and +Z up.
+
+== Main values
+
+The values are the defaults of `BodyParams` in `params.py`.
+They show that the layout fits, and the Pod round may change them.
+
+[cols="2,1,3"]
+|===
+| What | Value | Field
+
+| Depth | 590 mm behind the dock plane | `depth`
+| Bottles | 2 × 2 per wing, Octopus 2500 ml square, 122 × 122 × 260 mm | `bottle_x`, `bottle_y`, `SQUARE_BOTTLE_2500`
+| Pumps | 2 × 2 per wing, lids to the front | `pump_x`, `pump_face_y`, `pump_bottom_z`
+| Carbonated bottles | in the bridge, floor at 298 mm, above the outlet | `carbonated_x`, `carbonated_y`, `carbonated_z`
+| Octopus | upright at the back of the bridge | `octopus_centre`
+| Tube channel for a second Pod | 120 mm wide, 20 to 250 mm high | `tube_channel_half_w`, `tube_channel_z`
+|===
+
+== Interface
+
+`interface.py` gives the other modules:
+
+* `bodies()`: the envelopes of the bottles, the pumps, the carbonated bottles and the Octopus.
+* `service_keepouts()`, `refill_keepouts()`, `lift_keepouts()` and `valve_keepouts()`: the rooms that must stay free.
+* `indicator_points()`: the place of the LED of each dispenser.
+* `station_room()` and `tube_channel()`: the room of the Station niche and the channel for a second Pod.
+* `zones()`, `next_pod_dock()`, `carbonated_bottom_z()` and `dispenser_count()`.

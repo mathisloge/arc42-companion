@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 20,
+    "message": "cp-fraud-scoring has no home in the System documentation yet: adopt it in the system's chapter 3 through the from subsystems round of arc42-views, then link it here"
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 20,
+    "message": "if-fraud-check has no home in the System documentation yet: adopt it in the system's chapter 3 through the from subsystems round of arc42-views, then link it here"
+  }
+]

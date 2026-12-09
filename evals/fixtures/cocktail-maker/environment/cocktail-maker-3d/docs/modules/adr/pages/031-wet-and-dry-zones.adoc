@@ -1,0 +1,64 @@
+= CM3D-031: Only the expensive electronics never depend on a seal, and the zones say where liquid may be
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Superseded
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+:adr-superseded-by: xref:037-station-stands-alone.adoc[CM3D-037]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+The first concern with every concept was a knocked-over glass near the display, the Pi and the power supply.
+The machine of xref:027-station-show-front-pod-behind.adoc[CM3D-027] holds liquid in four places: the glass niche, the show columns, the bottles with their pumps, and the carbonated bottles.
+Some electrical parts must sit next to liquid anyway: the LED under each show column, the load cell under each bottle and the pump motors.
+xref:system::contracts.adoc#IF-07-R04[IF-07-R04] asks that liquid never reaches the electronics of the Pod or the Station.
+
+=== Decision Drivers
+
+* **Safety:** mains and the 24 V supply must never get wet (QG-01).
+* **No leak through a seal:** an expensive part must not rely on a seal that ages (QG-03).
+* **Honest about the cheap parts:** an LED or a load cell in a wet zone is replaced, not protected at any cost.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-01[QG-01]: no liquid reaches mains or the power supply.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: the expensive electronics are dry by their place, not by a seal.
+
+== Decision
+
+Mains, the power supply, the Pi, the display and the Octopus never sit under or beside liquid without a wall or a roof between them.
+Low-voltage parts in a wet zone, such as LEDs, load cells and pump motors, are sealed by their maker or cast in, and they stand over a tray with a drain.
+
+The zones are volumes in the layout code, each with its owner:
+
+[cols="1,2,2,1"]
+|===
+| Zone | What is in it | Where | Owner
+
+| Wet, open | drip tray, glass, outlet | the niche, below the niche roof | Station
+| Wet, closed | show columns with their liquid, show column LEDs | the front 75 mm of the wings, over a tray | Station
+| Dry | display, Pi, power supply, light controller, air pumps | the band, above everything wet | Station
+| Wet, closed | bottles on load cells, pumps, tubes | the wings behind the column wall | Pod
+| Wet, closed | carbonated bottles on load cells, valves | the bridge, high, behind the niche | Pod
+| Dry | Octopus | the back of the bridge, beside the carbonated bottles, not under them | Pod
+|===
+
+== Alternatives Considered
+
+=== No electrical part near any seal
+
+Every LED and load cell sits under a roof or a drip edge.
+
+Rejected: the show columns would have to be lit from the side or the top, and the bottles could not stand on their load cells as SYS-007 needs.
+
+=== Sealed housings for the electronics
+
+Rejected: the safety would rest on a seal that ages.
+
+== Consequences
+
+* **Good:** the expensive and the dangerous parts are dry by where they sit, and the tests check the zones.
+* **Good:** the show columns keep their LED under the floor, and the bottles keep their load cells.
+* **Bad:** a leak in a wet zone can still kill an LED, a load cell or a pump motor, which the Operator then replaces.
+* **Bad:** every tray needs a drain path, which the Station and the Pod rounds must design.

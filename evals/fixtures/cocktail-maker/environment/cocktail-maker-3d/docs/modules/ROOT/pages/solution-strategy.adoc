@@ -1,0 +1,9 @@
+= 4 Solution Strategy
+
+[NOTE]
+====
+Not written yet.
+====
+
+This chapter holds the main ideas of the mechanical design, such as the parametric models in build123d and the printed parts in PETG.
+The decisions behind these ideas are in xref:architecture-decisions.adoc[].

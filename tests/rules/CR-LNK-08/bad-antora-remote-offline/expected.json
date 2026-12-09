@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "info",
+    "owner": "arc42-setup",
+    "file": "../../antora-playbook.yml",
+    "line": 8,
+    "message": "unverified: https://github.com/example/shop-system (not reachable, --offline)"
+  }
+]

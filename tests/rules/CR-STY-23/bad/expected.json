@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 29,
+    "message": "3 edges with class key on one board; the legend's key is the one connection the diagram is about"
+  }
+]

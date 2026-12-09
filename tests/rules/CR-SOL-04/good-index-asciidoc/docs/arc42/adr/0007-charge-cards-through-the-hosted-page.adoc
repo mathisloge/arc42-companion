@@ -1,0 +1,7 @@
+[#adr-07]
+= ADR-07 Charge cards through the hosted page
+
+[horizontal.arc42-fields]
+Status:: rejected: the provider charges per page view
+
+Context, decision and consequences follow in free text.

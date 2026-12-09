@@ -1,0 +1,7 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-payment]]
+=== Payment
+
+Subsystem documentation:: xref:../payment/01-introduction-and-goals.adoc#section-introduction-and-goals[Payment]

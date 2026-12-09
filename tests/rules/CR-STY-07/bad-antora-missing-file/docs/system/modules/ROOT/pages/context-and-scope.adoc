@@ -1,0 +1,16 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+[d2,context-shop]
+----
+include::partial$diagram-style.d2[]
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: external }
+shop -> payment-provider: "card payment" { class: key }
+----
+
+The payment flow, kept in its own D2 file:
+
+d2::partial$missing.d2[svg]

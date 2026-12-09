@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "03-context-and-scope.adoc",
+    "line": 8,
+    "message": "PlantUML diagram, not D2"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": null,
+    "file": "03-context-and-scope.adoc",
+    "line": 15,
+    "message": "Mermaid diagram, not D2"
+  }
+]

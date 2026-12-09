@@ -1,0 +1,151 @@
+= CM3D-019: A seat with a skirt, a stiffened spine and an arm that closes by its own weight hold the bottle
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: Partly superseded by xref:026-bottle-spine-without-stiffener.adoc[CM3D-026]: the aluminium stiffener of the spine.
+The rest of this decision stands.
+
+NOTE: Partly superseded by xref:025-bottle-fixed-base.adoc[CM3D-025]: the spine foot on the load cell, the skirt with the side stops, the cap resting on the pads on the rim and the fit of the cap on the finish.
+The rest of this decision stands.
+
+NOTE: Amended by xref:024-bottle-dip-end-out-through-the-grip.adoc[CM3D-024]: the dip end leaves the neck only after the Operator pulls the tube up through the grip by about 60 mm, so QS-23 is worse than rated below.
+The rest of this decision stands.
+
+NOTE: Corrected on 2026-11-20: the fit coupon prints once per printer and pair of filaments, not once per bottle set, as xref:ROOT:bottle-printing.adoc[] says.
+The consequence "a fit coupon per bottle set" below is wrong in this point.
+
+== Context
+
+The milk bottle stands upright on its load cell, and the pump sucks the drink up through a tube from the top (xref:018-bottle-container-and-drink-path.adoc[CM3D-018]).
+Something must centre the bottle over the load cell, hold its neck, carry the tube and let the Operator refill the bottle in place.
+Everything that holds the bottle must stand on the load cell, because a fixed part that touches the weighed parts changes the reading.
+The glass varies: the height by about ±1.4 mm, the lean by up to about 3 mm at the neck, and the finish outside diameter from about 43.5 to 45.95 mm (ISO 12818, ISO 9100-5).
+The bottle spec chose a low cup, a back spine and a cap on a hinged arm (A3), with a squeeze latch, a preload ring under the cap, a vent, a tube through a hollow hinge axis, and a spine printed flat on its side.
+The build changed several of these points:
+
+* The skirt that carries the side stops hangs below the floor, so it cannot be printed in one body with the floor on the bed.
+* The spine is about 266 mm long, and on its side its outline does not fit the bed, not even diagonally.
+* A spine of PETG alone, 30 × 15 mm, bends about 3.9 mm at the cap under 45 N, by the beam calculation.
+* The rim height varies more than an O-ring can take, and the latch and the preload served the push and tilt test, which is now a Pod constraint (xref:021-bottle-pushes-are-pod-constraints.adoc[CM3D-021]).
+* The tube leaves the cap at the back and wraps over the hinge, and no longer passes a hollow axle (xref:020-bottle-tube-over-the-hinge.adoc[CM3D-020]).
+
+=== Decision Drivers
+
+* **Refill and swap without tools:** the open arm stays open, and the bottle lifts out after the tube (QG-04, QS-22, QS-23).
+* **Weigh the whole set:** every part that holds the bottle stands on the load cell, centred over it (QG-02, QS-34).
+* **Take the glass as it is:** a leaning, tall or short bottle drops in and is held without force.
+* **Printable without support** on the Core One, in PETG.
+* **Solid base, no over-engineering:** each part gets what it needs to work and to print, and loads that depend on the Pod layout are the Pod's.
+* **A calm look:** the parts stand next to a lit bottle, and the bottle is what the Guest sees (xref:023-house-style-reveal-and-warping.adoc[CM3D-023]).
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-04[QG-04]: the arm rests open by itself, and no tool is needed to refill or to change a bottle.
+* xref:system::quality-requirements.adoc#QS-22[QS-22]: the Operator swings the arm up and pours through the neck, with the bottle on its load cell.
+* xref:system::quality-requirements.adoc#QS-23[QS-23]: the bottle lifts out of the cup once the tube is out of it.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: the set stands only on the load cell, and no printed part touches the drink.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: the reading follows the drink, because nothing fixed touches the weighed parts.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: no latch and no spring that can wear or jam.
+
+== Decision
+
+The bottle stands in a printed bottle seat on a bottle skirt, a bottle spine behind it carries the hinge and the tube, and a bottle arm with a closed cap rests on the rim by its own weight.
+The four printed parts and the five screws that clamp them onto the load cell are the bottle set:
+
+* **Bottle seat:** a low cup with four flexure fingers that centre the glass and give way by 4 mm for its lean, a floor of clear PETG that the LED light passes, and a flange with the landing pads of the frame's stops, a drip groove, a twist notch and a spill slot with a spout.
+It prints on its floor.
+* **Bottle skirt:** a separate plate under the seat floor with a U-shaped skirt round the load cell's top half and three side pads at the height of the load cell.
+It prints with the plate on the bed.
+* **Stack:** load cell, spine foot, skirt plate, seat floor, clamped by five ISO 7380 M3 × 12 button head screws into the centre thread and the four side nuts of the load cell.
+* **Bottle spine:** one L-shaped part behind the bottle around an aluminium square tube 15 × 15 × 1.5, with a lip over the flange and the foot under the skirt plate, so its root holds the rim from both sides.
+A saddle at the top holds the back of the neck.
+It prints on its back, diagonally on the bed.
+* **Hinge:** the arm turns on a stainless pin, a piece of 10 × 1 tube pressed into the two cheeks of the spine, and rests open on a stop past the vertical.
+* **Bottle arm:** a closed round cap with a front half-ring that holds the front of the finish, and three small pads that rest on the rim.
+It closes by its own weight, with no latch, no preload ring, no O-ring and no vent, because the air comes in between the pads.
+A slim guide in the cap leads the tube down to the back of the bore, and a grip at its end holds the tube length, which is set for each bottle.
+It prints tilted, on a brim that breaks off.
+
+== Alternatives Considered
+
+=== A1: low cup, back spine and a clip at the neck
+
+The cap is a loose clip on the neck.
+
+Rejected: the cap lies loose during a refill, and the tube has no defined place.
+
+=== A2: a tall cup only
+
+One part holds the bottle low and high.
+
+Rejected: the tube hangs free, the cup hides the lower glass and the light, and it holds the bottle worse at the top.
+
+=== The arm of the spec: latch, preload ring and vent
+
+A squeeze latch holds the arm closed, a silicone ring or a flexure presses the cap onto the rim, and a small hole lets the air in.
+
+Rejected: the latch and the preload served the push and tilt test, which is now a Pod constraint.
+A 3 mm O-ring cannot take the ±1.4 mm of the rim height, a flexure adds a part that must be tuned, and the gaps between the pads let the air in without a hole.
+The two latch teeth on the spine stay as a provision for a later latch.
+
+=== An open cap with a clamp on top
+
+The tube runs through a clamp on top of the cap, adjustable along the cap.
+
+Rejected: things can fall into the bottle, and the tube shows above the cap.
+
+=== The skirt in one body with the seat
+
+The seat carries the skirt below its floor.
+
+Rejected: the skirt hangs about 11 mm below the floor, which cannot be printed with the floor on the bed.
+
+=== The spine printed flat on its side
+
+The bending of the spine runs along the layers, as the spec wanted.
+
+Rejected: the outline of foot and upright does not fit the bed at any angle, and the upper cheek would hang over the room of the knuckle.
+
+=== A spine of PETG alone
+
+A deeper or wider PETG section without metal.
+
+Rejected: by the beam calculation, 30 × 15 mm of PETG bend about 3.9 mm at the cap under 45 N, and 30 × 20 mm with the stiffener about 1 mm.
+A soft head needs a frame stop with a smaller gap, and a larger PETG section hides more of the light.
+
+=== The spine split into a foot part and an upright
+
+A flat printed foot part takes the root moment of the push test, with the stiffener across the joint.
+
+Rejected: the foot under the floor cannot carry the root moment of the push test in strength or in stiffness, whatever its shape, because only 5 mm of height are free over the load cell.
+The push became a Pod constraint instead (CM3D-021), and the spine stays one part.
+
+== Consequences
+
+* **Good:** the bottle drops in, the fingers centre it, and a leaning bottle moves its base without being forced.
+* **Good:** the open arm rests on its stop, so the Operator has both hands for the bottle and the funnel.
+* **Good:** nothing can fall into the bottle, and the tube hangs at the back of the bore, so a funnel fits beside it.
+* **Good:** every part that holds the bottle stands on the load cell, and its stop faces are published for the frame.
+* **Bad:** without a latch, a bump or a tilt can lift the cap, so the Pod must keep bumps away (CM3D-021).
+* **Bad:** the cap rests level only on a bottle of the nominal height and tilts by up to about 2° on the shortest and the tallest one, and the neck has about 1 to 2.3 mm of play forward.
+* **Bad:** without a bottle the arm falls a little below its closed pose, because nothing stops it there.
+* **Bad:** four print jobs and a fit coupon per bottle set, the spine fills the bed diagonally with a 15 mm bridge over its whole length, and the arm needs a brim.
+* **Bad:** the lip covers the back of the flange, so the seat and the skirt slide into the spine from the front, and the three go onto the load cell together.
+* **Bad:** at the back the landing of the spine's lip leaves the drip groove out over about 22 mm.
+* **Bad:** an M3 × 12 screw reaches only 0.31 mm past the side nuts of the load cell and 0.4 mm short of the limit, so the worst case is a check on the first build.
+* **Bad:** the seat is about 131 mm across, so the bottle pitch of the Pod is at least about 135 mm.
+* **Open:** whether the dip end finds the bottle floor reliably.
+If not, the fallback is the rigid dip tube of CM3D-018.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-04[QG-04]: Better, because the refill and the bottle change need no tool and the arm stays open by itself.
+* xref:system::quality-requirements.adoc#QS-22[QS-22]: Better, because the bottle stays on its load cell during a refill.
+* xref:system::quality-requirements.adoc#QS-23[QS-23]: Better, because the bottle lifts out of the cup by hand.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Better, because the whole set is weighed and no printed part touches the drink.
+* xref:system::quality-requirements.adoc#QS-34[QS-34]: Better, but the centre of gravity moves with the fill, see the risks chapter.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: Better, because the arm has no latch or spring, and worse, because a bump can lift the cap until the Pod has its stops.

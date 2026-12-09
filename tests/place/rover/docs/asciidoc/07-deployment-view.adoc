@@ -1,0 +1,15 @@
+[[section-deployment-view]]
+== Deployment View
+
+The reference environment.
+
+[cols="2,3,4", options="header"]
+|===
+| Node | Runs | Why
+| [[node-base,Base station]]Base station | xref:05-building-block-view.adoc#bb-telemetry[Telemetry] | It holds the antenna.
+| [[node-mcu,Microcontroller]]*Microcontroller*
+| xref:05-building-block-view.adoc#bb-rover-control[RoverControl]
+| It drives the motors in real time.
+|===
+
+Each node runs on its own power supply.

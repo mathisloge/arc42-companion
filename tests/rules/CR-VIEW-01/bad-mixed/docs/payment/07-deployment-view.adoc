@@ -1,0 +1,8 @@
+[[section-deployment-view]]
+== Deployment View
+
+[cols="2,3,4", options="header"]
+|===
+| Node | Runs | Why
+| [[node-shop-cluster,Shop cluster]]Shop cluster | <<bb-charging,Charging>> | Payment shares the shop's managed cluster.
+|===

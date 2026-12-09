@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-stakeholders",
+    "file": "stakeholder-map.md",
+    "line": 3,
+    "message": "table with Influence and Interest columns: an influence/interest grid is for the interview and is not published"
+  }
+]

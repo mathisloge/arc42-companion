@@ -1,0 +1,42 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 8,
+    "message": "CON-01's Imposed by does not start with `fixed` or `negotiable`"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 9,
+    "message": "CON-04 has a summary row but no detail block in its category"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 22,
+    "message": "CON-02's detail block has no Consequence"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 26,
+    "message": "CON-05 has a detail block but no summary row in its category"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-constraints",
+    "file": "02-architecture-constraints.md",
+    "line": 26,
+    "message": "CON-05's detail block has no Consequence"
+  }
+]

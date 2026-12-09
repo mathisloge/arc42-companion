@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 17,
+    "message": "pairwise winners form a cycle: QG-01 > QG-02 > QG-03 > QG-01"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 20,
+    "message": "pairwise row QG-01 / QG-03: winner QG-03 ranks below QG-01"
+  }
+]

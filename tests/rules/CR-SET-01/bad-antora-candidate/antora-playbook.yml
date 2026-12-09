@@ -1,0 +1,7 @@
+site:
+  title: Cocktail maker
+content:
+  sources:
+    - url: .
+      branches: HEAD
+      start_path: .

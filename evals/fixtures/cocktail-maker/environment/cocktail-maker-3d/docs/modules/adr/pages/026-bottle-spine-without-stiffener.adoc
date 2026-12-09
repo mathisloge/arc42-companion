@@ -1,0 +1,56 @@
+= CM3D-026: The bottle spine on the base is PETG only and leads the tube in a printed channel
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:019-bottle-seat-spine-and-arm.adoc[CM3D-019] built the bottle spine round an aluminium square tube 15 × 15 × 1.5 mm, the stiffener.
+It rejected a spine of PETG alone, because a push of 45 N on the head would bend PETG about 3.9 mm.
+xref:020-bottle-tube-over-the-hinge.adoc[CM3D-020] leads the silicone tube down inside the stiffener.
+
+xref:025-bottle-fixed-base.adoc[CM3D-025] stands the spine on the bottle base and takes the push of the safety test out of the design loads.
+The design spec of the fixed base left it to the build whether the stiffener stays, and it named the gap at the cap as the test.
+The spine now carries only the arm's own weight, and the arm rests on a closed stop on the spine's saddle.
+The cap must stay at least 2.0 mm over the tallest rim, and the budget of that gap is 1.7 mm.
+This ADR supersedes the stiffener in CM3D-019 and the tube inside the stiffener in CM3D-020.
+
+=== Decision Drivers
+
+* **A true reading:** the cap must not sink onto the rim, so the spine's head must hold the arm within the cap's gap (QG-02).
+* **Solid base, no over-engineering:** a part that the loads no longer need goes away, with its cut, its fit and its purchase (QG-03).
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: the arm's weight turns the spine's head so little that the cap keeps its gap over the rim.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: the bottle set has one purchased part, one cut and one fit less.
+
+== Decision
+
+The bottle spine is PETG only, with no stiffener.
+The silicone tube slides down a printed channel in the middle of the spine, a teardrop with room round the tube, from the slot in the back wall below the head to an exit slot low in the back face.
+
+== Alternatives Considered
+
+=== Keep the stiffener
+
+The spine keeps the aluminium tube, and the silicone tube keeps sliding inside it.
+
+Rejected: the arm's weight bends the PETG spine by only about 0.006 mm at the cap, far inside the cap's gap of 2.0 mm.
+The stiffener was there for a push that is no design load any more, and it costs a purchased part, a cut to length, crush ribs that the coupon must check, and a long bridge of 15.3 mm over the tunnel in the print.
+
+== Consequences
+
+* **Good:** the set buys no aluminium tube, and the assembly has no cut and no press step for it.
+* **Good:** the coupon loses the piece of the tunnel with its crush ribs, and the spine prints without the long bridge over the tunnel.
+* **Bad:** the spine is solid PETG where the tunnel was, so it takes more filament and prints longer.
+* **Bad:** a PETG spine is softer, so a bump that the neck ring stops bends the head of the spine further than with the stiffener.
+This is accepted, because bumps are no design load of the bottle parts (xref:025-bottle-fixed-base.adoc[CM3D-025]).
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Neutral, because the cap keeps its gap with or without the stiffener.
+* xref:system::quality-goals.adoc#QG-03[QG-03]: Better, because the set has fewer parts and steps.

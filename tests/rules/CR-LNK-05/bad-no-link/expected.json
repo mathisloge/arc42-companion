@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 12,
+    "message": "ADR-02 has a Deviates from field with no link to an item of the System documentation"
+  }
+]

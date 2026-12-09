@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-setup",
+    "file": "05-building-block-view.md",
+    "line": 2,
+    "message": "chapter 5 has no up-link to a level-1 entry in the System documentation"
+  }
+]

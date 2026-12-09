@@ -1,0 +1,13 @@
+= 5 Building Block View
+
+The Mechanics docs describe the mechanical parts of the Station and the Pod blocks in the xref:system::building-blocks.adoc[System building block view].
+This page shows the mechanical blocks inside them.
+
+* xref:show-front.adoc[]: the Station alone, with the smoked panes, the rising blinds and the lit show columns, the light lines, the glass niche with the drip tray, the gloss band and the contour line
+* xref:station-frame.adoc[]: the inner 2020 frame of the Station, with its printed ledges, corner strips, guides, holders, seats and the feet on flat bars
+* xref:pod-body.adoc[]: the Pod layout of round 1, with its bottles, pumps, carbonated bottles and service paths, from before the Pod stood freely
+
+* xref:pump.adoc[]: the pump that moves the liquid, 8 per Pod
+* xref:bottle.adoc[]: the bottle set that holds one ingredient on its bottle base and weighs it with its load cell, one per pump
+* xref:pod-electronics.adoc[]: the models of the purchased electronics that the Pod holds
+* xref:structure.adoc[]: which part sits in which parent, with the quantities

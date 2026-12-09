@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "error",
+    "owner": "arc42-quality-goals",
+    "file": "01-introduction-and-goals.md",
+    "line": 14,
+    "message": "QG-04 is not defined as a ranked or further goal in the System documentation"
+  }
+]

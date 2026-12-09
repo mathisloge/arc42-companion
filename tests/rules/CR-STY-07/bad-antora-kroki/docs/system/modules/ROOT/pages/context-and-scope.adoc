@@ -1,0 +1,21 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+[d2,context-shop]
+----
+include::partial$diagram-style.d2[]
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: external }
+shop -> payment-provider: "card payment" { class: key }
+----
+
+The containers of the Shop, from its Structurizr workspace:
+
+structurizr::partial$workspace.dsl[svg,view-key=ContainerDiagram]
+
+[graphviz,context-graph,svg]
+----
+digraph { shop -> payment }
+----

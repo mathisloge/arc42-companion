@@ -1,0 +1,4 @@
+[[section-building-block-view]]
+== Building Block View
+
+Level-1 entry in the System documentation: xref:system::building-block-view.adoc#bb-payment[Payment]

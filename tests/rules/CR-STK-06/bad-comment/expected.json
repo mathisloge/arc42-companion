@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 13,
+    "message": "no Approval relevance column and no Major stakeholders line: the Major stakeholders are not recorded"
+  }
+]

@@ -1,0 +1,73 @@
+= CM3D-037: The Station stands alone, and the Pods stand freely
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-22
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:027-station-show-front-pod-behind.adoc[CM3D-027] put the Pod behind the Station as a U round the glass niche.
+The Pod docked on the back face of the column wall, slid out to the back, and a second Pod docked behind the first one.
+Pods should stand wherever there is room, for example in a cart under the Station, and the Pod will probably become a box for its electronics and pumps.
+xref:031-wet-and-dry-zones.adoc[CM3D-031] placed the wet and dry zones of that machine, and xref:032-service-through-roof-lids.adoc[CM3D-032] served the Pod from above through roof lids on its wings.
+The System contract xref:system::contracts.adoc#IF-07[IF-07] already says that a Pod stands hidden and free from the Station, joined by cables and tubes, and xref:system:adr:016-station-show-front.adoc[SYS-016] says that the Station is everything the Guest sees.
+
+=== Decision Drivers
+
+* **Pods anywhere:** a Pod stands where there is room, also below the Station, and it needs no change of the Station to stand there.
+* **One look:** the Station looks the same with any number of Pods.
+* **A second Pod stays easy:** the Station keeps the way open for a second Pod.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-01[QG-01]: no liquid of the Station drips onto a Pod that stands below it.
+* xref:system::quality-goals.adoc#QG-04[QG-04]: the Operator moves or replaces a Pod without touching the Station.
+
+== Decision
+
+The Station stands alone and safely on a table, with its show columns filled and its drip tray in place.
+Each Pod stands freely, and only its cables and drink lines join it to the Station, at the inlet low in the back face of the Station.
+The Station serves one Pod, and its inlet, its line path and its outlet keep room for the lines of a second Pod.
+The Station catches every liquid of its own, so nothing drips out of its underside onto a Pod below.
+
+The Station keeps the show front of CM3D-027, restated here because xref:028-bubble-columns.adoc[CM3D-028], xref:030-light-lines-frame-the-niche.adoc[CM3D-030] and xref:034-house-style-lit-columns.adoc[CM3D-034] build on it.
+It has eight lit show columns, the eight light lines round the glass niche, the glass niche in the middle with a hidden light in its roof, and a black gloss band with the display.
+xref:038-station-outer-form.adoc[CM3D-038] gives the outer form.
+
+The rule of CM3D-031 stays and covers the Pods too: mains, the power supply, the Pi, the display and the Octopus never sit under or beside liquid without a wall or a roof between them.
+Low-voltage parts in a wet zone, such as LEDs, load cells and pump motors, are sealed by their maker or cast in, and they stand over a tray with a drain.
+The zones of the Station are volumes in `cm3d.station.front`:
+
+[cols="1,2,2"]
+|===
+| Zone | What is in it | Where
+
+| Wet, open | drip tray, glass, outlet | the niche and the drip tray in front of it
+| Wet, closed | show columns with their liquid, show column LEDs | the wings behind the panes, over the floor of the body
+| Dry | display, Pi, power supply, light controller, air pumps | the band, above everything wet
+|===
+
+The zones of a Pod follow in the Pod round.
+CM3D-032 stays in effect for the Pod layout of round 1 in `cm3d.pod.body`, with its roof lids and the LED over each dispenser, until the Pod round decides on the Pod.
+
+The layout is code in `cm3d.station.front`, and nothing in `cm3d.station` imports the Pod.
+`cm3d.pod.body` keeps the Pod layout of CM3D-027 until the Pod round decides on the Pod.
+
+== Alternatives Considered
+
+=== The Pod behind the Station
+
+The Pod is a U round the niche and docks on the back of the column wall, as CM3D-027 decided.
+
+Rejected: the Pod could stand only there, and every Pod design had to fit the Station.
+
+== Consequences
+
+* **Good:** a Pod stands where there is room, and the Station looks the same with one or two Pods.
+* **Good:** the Station and the Pod can be designed one after the other.
+* **Bad:** the drink lines run a longer way, from the Pod to the inlet and on to the outlet.
+* **Bad:** the Station must stand safely on its own, with nothing to lean on.
+* **Bad:** a Pod below the Station cannot feed its carbonated drinks by gravity, as the Pod layout of round 1 did with the carbonated bottles above the outlet.
+* **Bad:** xref:system::contracts.adoc#IF-07-R05[IF-07-R05] and xref:system::contracts.adoc#IF-07-R06[IF-07-R06] assume a Pod that is mounted at the Station, and the System architect has to look at them.

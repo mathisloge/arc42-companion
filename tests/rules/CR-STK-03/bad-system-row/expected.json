@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "warning",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.md",
+    "line": 13,
+    "message": "System stakeholders row `operator` contains an email address"
+  }
+]

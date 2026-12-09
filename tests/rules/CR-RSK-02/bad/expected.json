@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 5,
+    "message": "RISK-01: Priority \"critical\" is not high, medium or low; no Status"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-risks",
+    "file": "11-technical-risks.md",
+    "line": 19,
+    "message": "RISK-02: Kind \"problem\" is not risk or debt; Status \"done\" is not open, mitigated, accepted, occurred or closed"
+  }
+]

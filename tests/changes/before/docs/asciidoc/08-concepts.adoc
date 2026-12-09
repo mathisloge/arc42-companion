@@ -1,0 +1,17 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+=== Security
+
+Security is important. We follow security best practices.
+
+[cols="1,3", options="header"]
+|===
+| Topic | Rule
+| Secrets | Kept in the vault.
+| Updates | Applied monthly.
+|===
+
+=== Logging
+
+We use standard logging.

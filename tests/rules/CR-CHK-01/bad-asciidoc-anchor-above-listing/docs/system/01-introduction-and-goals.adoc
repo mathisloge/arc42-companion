@@ -1,0 +1,16 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[example-order]]
+----
+{ "drink": "mojito" }
+----
+
+[[section-requirements-overview]]
+=== Requirements Overview
+
+// arc42:ignore CR-SET-06 arc42-purpose converts it next
+
+A Guest orders a drink at the Station.

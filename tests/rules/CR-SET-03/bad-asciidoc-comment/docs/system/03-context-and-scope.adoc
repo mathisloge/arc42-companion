@@ -1,0 +1,7 @@
+////
+Anchor of the old page, kept until the links are moved:
+[[section-context-and-scope]]
+////
+== Context and Scope
+
+The Station talks to the shop and to the payment provider.

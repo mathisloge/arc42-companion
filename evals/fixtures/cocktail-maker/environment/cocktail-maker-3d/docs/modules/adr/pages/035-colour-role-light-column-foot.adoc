@@ -1,0 +1,42 @@
+= CM3D-035: The colour role light also covers the show column foot
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+xref:022-colour-roles-light-and-reflector.adoc[CM3D-022] adds the colour roles `light` and `reflector` for the parts at the lit glass bottle.
+The show column of xref:028-bubble-columns.adoc[CM3D-028] stands in a printed foot, and the LED under the clear floor lights it from below.
+The bottle set and its fit coupon still use both roles, so they stay while the bottle set exists.
+
+=== Decision Drivers
+
+* **The show column glows:** the light of the LED must reach the show column (QG-05).
+* **One meaning per role:** a role says what a body does for the look (CM3D-022).
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the foot glows with the show column, so the lit show column stands as one piece.
+
+== Decision
+
+The show column foot is printed in the role `light` (Prusament PETG Clear), so it passes and diffuses the LED light round the cast floor.
+The roles `light` and `reflector` of CM3D-022 stay unchanged for the bottle set, and CM3D-022 carries a note that points here.
+
+== Alternatives Considered
+
+=== A black foot
+
+Rejected: a black foot cuts the show column off at the bottom and hides the glow of the floor.
+
+=== Supersede CM3D-022
+
+Rejected: its roles do not change, and `ColourRole.REFLECTOR` and the bottle fit coupon still use them.
+
+== Consequences
+
+* **Good:** the show column glows from its foot up, and no new role is needed.
+* **Bad:** the role `reflector` has no part on the visible machine, only on the bottle set, which the Pod no longer uses as its bottle.

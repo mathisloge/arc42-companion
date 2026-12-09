@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 26,
+    "message": "QG-01 has more than one Headline scenario: QS-03, QS-04"
+  }
+]

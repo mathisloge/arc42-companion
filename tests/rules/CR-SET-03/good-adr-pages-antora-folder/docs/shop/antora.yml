@@ -1,0 +1,5 @@
+name: shop
+version: ~
+title: Shop
+nav:
+  - modules/ROOT/nav.adoc

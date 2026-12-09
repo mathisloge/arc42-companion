@@ -1,0 +1,8 @@
+[[section-technical-risks]]
+== Risks and Technical Debts
+
+[.arc42-tabel.arc42-stakeholder,cols="1,2",options="header"]
+|===
+| A | B
+| 1 | 2
+|===

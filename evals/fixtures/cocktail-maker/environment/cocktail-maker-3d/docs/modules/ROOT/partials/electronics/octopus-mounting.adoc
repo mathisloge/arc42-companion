@@ -1,0 +1,40 @@
+[cols="2,2,1,3,2,2,1,5"]
+|===
+|Mounting point |Position x, y, z (mm) |Axis |Hole (mm) |Thread |Nut access |Usable |Source
+
+|hole 5 5
+|5, 5, 0
+|−Z
+|Ø3.2, 1.6 deep
+|–
+|–
+|yes
+|STEP M3_6 pads; drawing octopus_size.pdf: 150 x 90 apart; hole diameter re-measure on the real part
+
+|hole 155 5
+|155, 5, 0
+|−Z
+|Ø3.2, 1.6 deep
+|–
+|–
+|yes
+|STEP M3_6 pads; drawing octopus_size.pdf: 150 x 90 apart; hole diameter re-measure on the real part
+
+|hole 5 95
+|5, 95, 0
+|−Z
+|Ø3.2, 1.6 deep
+|–
+|–
+|yes
+|STEP M3_6 pads; drawing octopus_size.pdf: 150 x 90 apart; hole diameter re-measure on the real part
+
+|hole 155 95
+|155, 95, 0
+|−Z
+|Ø3.2, 1.6 deep
+|–
+|–
+|yes
+|STEP M3_6 pads; drawing octopus_size.pdf: 150 x 90 apart; hole diameter re-measure on the real part
+|===

@@ -1,0 +1,20 @@
+[
+  {
+    "unit": "docs/system",
+    "file": "d2/context.d2",
+    "line": 27,
+    "message": "arc42:ignore CR-STY-01 has no effect: CR-STY-01 is an error rule, and errors cannot be suppressed"
+  },
+  {
+    "unit": "docs/system",
+    "file": "d2/context.d2",
+    "line": 28,
+    "message": "arc42:ignore CR-STY-27 has no effect: it gives no reason"
+  },
+  {
+    "unit": "docs/system",
+    "file": "d2/context.d2",
+    "line": 29,
+    "message": "arc42:ignore CR-STY-18 has no effect: it matches no finding of its rule in its file"
+  }
+]

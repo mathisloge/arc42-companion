@@ -1,0 +1,13 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+[[section-quality-goals]]
+=== Quality Goals
+
+[options="header"]
+|===
+| Rank | Goal | Statement | Headline measure
+| 1 | [[qg-01]]QG-01 Availability | Customers can order at any hour. | Monthly uptime of checkout: ≥ 99.9 %
+| 2 | [[qg-02]]QG-02 Secure payment data | No card number leaks from the shop. | Shop components that store card numbers: 0
+| 3 | [[qg-03]]QG-03 Fast checkout | A customer pays without waiting. | Checkout page load at the 95th percentile: ≤ 1 s
+|===

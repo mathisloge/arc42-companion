@@ -1,0 +1,84 @@
+= CM3D-030: Eight light lines in the front plane frame the glass niche
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-21
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+== Context
+
+The show front needs curved lines of light that run from the show columns to the glass like tubes, while the real tubes stay hidden.
+A first try with eight arcs that hung free in many planes looked chaotic and without order.
+The reference phone of xref:027-station-show-front-pod-behind.adoc[CM3D-027] shows light that lies on one face behind smoked glass.
+The light belongs to the Station, which drives it through a WLED controller connected to the Raspberry Pi.
+
+=== Decision Drivers
+
+* **Order, not chaos:** few lines, on one face, strictly symmetric (QG-05).
+* **A pulse that runs:** each LED is its own pixel, so a pulse runs smoothly along the line.
+* **Low cost:** a plain strip is bought, and the channel and the diffuser are printed.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the eight lines read as one bundle that frames the glass.
+
+== Decision
+
+Eight light lines lie in one plane 16 mm behind the smoked front, one per show column.
+Each starts under its show column, runs inward, rises beside the niche and turns toward the middle above the glass.
+The lines of a side run 8 mm apart, their corners share a centre, and no radius is below 60 mm.
+At rest all lines glow dim amber, and while an ingredient pours its line lights up and a pulse runs along it to the glass.
+The strip is SK6812 side-emitting (4020), RGB, 90 LEDs per metre, 5 V, standing on edge in a printed channel behind a printed diffuser, and one 5 m roll holds the eight lines.
+The geometry is `cm3d.station.front.light_lines`.
+
+=== Power budget
+
+The light takes 24 V from the Power Management Unit (xref:system:adr:016-station-show-front.adoc[SYS-016]) and turns it into 5 V in a buck converter of 10 A.
+The eight lines have 416 pixels with the eight pixels under the show columns, from the line lengths of `light_lines()` at 90 LEDs per metre.
+
+[cols="3,1,1"]
+|===
+| Load | Current at 5 V | Power
+
+| All 416 pixels in full white, 60 mA each | 25.0 A | 125 W
+| Realistic: all lines dim amber at 25 %, one line in full amber, the eight show column pixels in full white, the idle current of the chips | 5.5 A | 28 W
+|===
+
+The current limiter of WLED is set to 6 A, so the light never takes more than about 30 W, which is about 1.4 A at 24 V with the losses of the converter.
+A fuse of 7.5 A on the 5 V side guards the strip if the limiter fails.
+Full white on every line is never needed and is cut by the limiter.
+
+== Alternatives Considered
+
+=== Free arcs in many planes
+
+Rejected: they looked chaotic, because they lie in many planes and not on one face.
+
+=== A round arch over the niche
+
+The lines form concentric arches over the niche.
+
+Rejected in favour of the frame with round corners, whose lines read as one bundle that frames the glass.
+
+=== WS2811 at 24 V
+
+Rejected: one chip drives six LEDs, so the pulse jumps in blocks of about 55 mm.
+
+=== Ready-made side-bend neon with one pixel per LED
+
+Adafruit 4310, 8 × 1 m.
+
+Rejected: about 330 EUR against about 57 EUR for the plain strip with the controller and the converter, and eight cut ends to seal.
+
+=== RGBW strip with 144 LEDs per metre
+
+Rejected: about 210 to 270 EUR, against about 57 EUR.
+
+== Consequences
+
+* **Good:** the lines continue the tubes in a calm, symmetric figure, and the pulse shows the way to the glass.
+* **Good:** a plain strip and printed parts cost about 57 EUR with the controller and the converter.
+* **Bad:** amber is mixed from red and green, without a warm white channel.
+* **Bad:** the width of the strip on edge, its bend on edge and its colour order are not measured yet, so the channel waits for the first roll.
+* **Bad:** the lines take about 4570 mm of a 4950 mm roll, so longer lines need a second roll.

@@ -1,0 +1,7 @@
+[#adr-06]
+= ADR-06 Confirm orders from a polling job
+
+[horizontal.arc42-fields]
+Status:: accepted
+
+Context, decision and consequences follow in free text.

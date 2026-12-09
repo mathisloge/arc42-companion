@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 23,
+    "message": "cp-card-vault has no home in the System documentation yet: adopt it in the system's chapter 3 through the from subsystems round of arc42-views, then link it here"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 23,
+    "message": "if-tokenize has no home in the System documentation yet: adopt it in the system's chapter 3 through the from subsystems round of arc42-views, then link it here"
+  }
+]

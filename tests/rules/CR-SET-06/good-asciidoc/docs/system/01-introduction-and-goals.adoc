@@ -1,0 +1,13 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Station mixes cocktails from up to four Pods.
+
+[[section-stakeholders]]
+=== Stakeholders
+
+[cols="1,2,3,3", options="header"]
+|===
+| ID | Role | Concerns | Expectations
+| [[sh-operator]]`operator` | Operator: runs the machine at an event | Refilling takes minutes | Service procedures per Pod type
+|===

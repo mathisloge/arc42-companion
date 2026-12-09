@@ -1,0 +1,30 @@
+# Diagram bridge check. arc42-setup copies this file into a plain-file repository, on yes, as
+# .github/workflows/diagram-bridge.yml, and the Diagram bridge goes with it.
+#
+# It only checks: `bridge verify` recomputes every bridge hash, checks that every bridge SVG
+# exists and finds orphan SVGs, and the job fails on a stale hash, a missing SVG or an
+# orphan. It never commits and changes no file. To fix a failure, run the `d2` subcommand
+# on the page that holds the diagram and commit the result.
+#
+# The version in the run command is written by the release process, like the one in
+# run-command.md. Change `main` to the repository's default branch.
+name: Diagram bridge
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Bridge hashes are current and every SVG belongs to a diagram
+        run: npx --yes arc42-companion@0.1.0-dev.40 bridge verify

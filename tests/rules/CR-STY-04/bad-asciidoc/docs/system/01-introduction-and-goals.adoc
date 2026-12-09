@@ -1,0 +1,33 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Shop sells goods to customers.
+
+[[section-documentation-conventions]]
+=== Documentation Conventions
+
+==== Writing guide
+
+*Avoid.*
+
+[cols="1,1", options="header"]
+|===
+| Word | Replacement
+| simply | (delete)
+| should (in a requirement) | shall
+|===
+
+==== Diagram guide
+
+[cols="1,3", options="header"]
+|===
+| Class | Meaning
+| `subject` | The system or subsystem this diagram is about
+| `block` | A building block inside it
+| `external` | A neighbouring system we do not build
+| `actor` | A person or role
+| `boundary` | A grouping: a system boundary or a level of the quality tree
+| `node` | A deployment target
+| `flow` | A connection
+| `key` | The one connection the diagram is about
+|===

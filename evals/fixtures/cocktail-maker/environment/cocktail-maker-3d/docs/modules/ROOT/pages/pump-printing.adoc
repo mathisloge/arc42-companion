@@ -1,0 +1,174 @@
+= Printing the pump
+
+The shared fits (608 pocket, M3 nut slots, M3 grip hole) are calibrated with the common fit coupon in xref:common-printing.adoc[] and live in `cm3d.common.fits`.
+All parts are PETG (see xref:adr:003-petg-pump-material.adoc[]).
+The filament of each part comes from its colour role in the colour scheme, and the print list in xref:purchasing.adoc[] names it (see xref:adr:014-materials-and-filaments.adoc[]).
+`uv run cm3d export pump` writes the STL files to `build/stl` and the 3MF files (all materials of a part as separate bodies) to `build/3mf`.
+Every part prints without supports in the orientation of its STL file.
+
+== Fit coupon first
+
+Print `pump_fit_coupon` once per printer and filament, with the settings of the rotor parts.
+Every feature is cut with the helper of the real part and lies the way it prints there, so four of them are on the underside.
+Try every feature with the real part.
+The shared fits (608 pocket, M3 nut slots, M3 grip hole) are calibrated on the common coupon in xref:common-printing.adoc[].
+A wrong value is corrected in `cm3d.common.fits`, never in the part.
+
+[cols="2,2,3,3"]
+|===
+|Feature |Try with |Good fit |Constant
+
+|Round pocket with a step, underside (cap bearing seat)
+|608-2Z
+|goes in with firm thumb pressure, sits flat on the step and does not fall out
+|`FIT_608_POCKET_D`
+
+|Shallow round recess, underside (pilot recess)
+|pilot boss of the motor
+|drops in without force and has no play you can feel sideways
+|`FIT_PILOT_D`
+
+|Stub with ribs, standing up
+|bore of a 608-2Z
+|goes on and comes off by hand, no play
+|`FIT_STUB_RIB_D`, `FIT_STUB_CORE_D`, `FIT_STUB_RIBS`
+
+|D-shaped hole (D bore)
+|motor shaft
+|tight push fit by hand, no turning play
+|`FIT_DBORE_D`, `FIT_DBORE_FLAT`
+
+|Hex pocket with hole, underside (M8 head pocket and axle hole)
+|M8 × 40 bolt
+|the head drops in and cannot turn, the shank has no play
+|`FIT_M8_HEAD_AF`, `FIT_M8_AXLE_D`
+
+|Nut slot open to the top, with crush ribs and the screw holes from the front face (lock-nut slot)
+|M3 nut and M3 × 8 screw
+|the nut drops in from the top and stays on its load face against the ribs, the screw turns stiffly once it has passed the nut
+|`FIT_M3_NUT_RIB_H`, `FIT_M3_GRIP_D`
+
+|Groove in the edge, open to the top (barb groove)
+|barbed fitting with a piece of tube pushed on
+|drops in from the top, no play along the tube
+|`BARB_5MM` in `cm3d.common.vitamins`, the pump clearance
+|===
+
+One fit is not on the coupon: the tube bed between the side walls of the housing.
+Check it on the first housing: with its screws out the bed must drop onto the shoulders by its own weight and must not rattle sideways.
+If it binds, raise `FIT_BED_SIDE_CLEAR`.
+If it rattles, lower it.
+
+The lock screw of the hub is on the coupon (lock-nut slot).
+It cuts its thread over the same length as in the hub, from the shaft flat to the nut slot.
+It must turn stiffly once it has passed its nut.
+If it turns freely, lower `FIT_M3_GRIP_D`.
+
+Measure the barbed fitting before printing: collar diameter and thickness, spigot diameter and length.
+`BARB_SPIGOT_D = 6` is an assumption.
+Measure the depth of the M3 threads of the motor as well (`NEMA17_THREAD_DEPTH`, 4.5 mm assumed).
+The motor screws use 4 mm of it.
+
+== Slicer settings
+
+These are starting values for PrusaSlicer.
+They are not yet confirmed by a print.
+Start from the stock 0.20 mm structural profile of the printer and the PETG profile of the filament, and change only what the table lists.
+
+[cols="2,3,1,1,4"]
+|===
+|Part |Orientation |Perimeters |Infill |Seam and notes
+
+|`pump_housing`
+|back face on the bed
+|3
+|20 %
+|Seam aligned, on an outer corner.
+The walls are 3 mm, so three perimeters fill them.
+
+|`pump_lid`
+|outer face on the bed; cone, stub and posts stand up
+|4
+|30 %
+|Print the stub and its neck solid: add a cylinder modifier of Ø14 mm over them with 100 % infill.
+Clear PETG is an option, so the rotor can be seen.
+
+|`pump_bed_<gap>`
+|front face with the label up
+|4
+|30 %
+|Paint the seam onto the outer face of the arch, so no seam lies on the running surface of the tube.
+Load the `body` and `label` bodies of the 3MF file together as one object and give the label the second filament.
+
+|`pump_hub`
+|back face on the bed, boss up
+|4
+|30 %
+|Seam aligned on the rim.
+The four perimeters carry the roller axles.
+
+|`pump_cap`
+|front face on the bed, collars up
+|4
+|30 %
+|Paint the seam onto the rim, so no seam lies in the bearing pocket.
+
+|`pump_fit_coupon`
+|flat, as exported
+|4
+|30 %
+|Same settings as the rotor parts, so the fits transfer.
+|===
+
+For all parts: layer height 0.20 mm, no supports, no brim.
+Keep the layer height: the bridge reliefs above the bolt head pockets and behind the lid screw heads are two layers of 0.20 mm (`PRINT_LAYER_H`).
+The longest bridges are 13 mm across the bolt head pockets of the hub.
+All others are 6.5 mm or less.
+The pilot recess of the housing and the bearing seat of the cap have 45 degree roofs instead of bridges.
+
+== Volumes
+
+Solid volume of each part, as an upper bound.
+The slicer shows the real weight.
+
+[cols="2,1"]
+|===
+|Part |Solid volume
+
+|`pump_housing`
+|245 cm³
+
+|`pump_lid`
+|67 cm³
+
+|`pump_bed_1.7`
+|36 cm³
+
+|`pump_hub`
+|30 cm³
+
+|`pump_cap`
+|28 cm³
+
+|`pump_fit_coupon`
+|24 cm³
+|===
+
+== Grams after slicing
+
+The purchasing page counts the spools from the grams of each print job.
+Enter them after you slice a part in PrusaSlicer:
+
+. Run `uv run cm3d volume <job>`.
+It prints the model volume of each body and a `filaments` entry for each body with the date of today.
+. Slice the part with the settings above and read the grams of each filament in PrusaSlicer.
+Take the total that PrusaSlicer shows for each filament, so the purge of the label filament counts too.
+. In `src/cm3d/pod/pump/prints.py`, give the print job its own `filaments` dict instead of the shared `INSIDE` or `BED`.
+Paste the entries into it and replace `GRAMS` with the grams.
+Add `from datetime import date` and `from decimal import Decimal` once, if the file has no such imports yet.
+. Run `uv run cm3d bom` to update the bill of materials.
+
+For the tube bed, slice the gap variant that the pump uses (`pump_bed_1.7`, see the print list in xref:purchasing.adoc[]).
+
+`uv run cm3d bom --check` warns about each body without grams.
+It also warns when the model volume of a body differs by more than 3 % from the volume when it was sliced, so slice it again then.

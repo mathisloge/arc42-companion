@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "file": "11-technical-risks.adoc",
+    "line": 4,
+    "message": "unknown role arc42-hazard; the stylesheet has no style for it"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "file": "11-technical-risks.adoc",
+    "line": 10,
+    "message": "unknown role arc42-severity; the stylesheet has no style for it"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "shape \"warehouse\" has no Entry: no cp-, bb- or node- anchor of the unit and no home link in chapter 3 has its key"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 36,
+    "message": "Entry \"cp-auditor\" has no shape: no diagram of chapter 3 shows the key \"auditor\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "shape \"search\" has no Entry: no cp-, bb- or node- anchor of the unit and no home link in chapter 5 has its key"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 41,
+    "message": "Entry \"bb-audit\" has no shape: no diagram of chapter 5 shows the key \"audit\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "07-deployment-view.md",
+    "line": 32,
+    "message": "Entry \"node-backup\" has no shape: no diagram of chapter 7 shows the key \"backup\""
+  }
+]

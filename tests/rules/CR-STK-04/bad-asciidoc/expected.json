@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-stakeholders",
+    "file": "01-introduction-and-goals.adoc",
+    "line": 17,
+    "message": "table with Influence and Interest columns: an influence/interest grid is for the interview and is not published"
+  }
+]

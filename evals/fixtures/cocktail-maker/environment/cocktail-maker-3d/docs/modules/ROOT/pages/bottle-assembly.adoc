@@ -1,0 +1,204 @@
+= Assembling the bottle set
+
+Parts and tools are listed in xref:bottle.adoc[].
+Print and check the fit coupon first (xref:bottle-printing.adoc[]).
+The steps follow the model, and the first build checks them (xref:risks-and-technical-debt.adoc#bottle-first-build[11 Risks and Technical Debt]).
+In the pictures grey parts are already mounted and orange parts belong to the step.
+
+You need these tools:
+
+* a 2.0 mm hex key for the M3 button heads,
+* a 2.5 mm hex key or hex driver for the M3 socket heads,
+* a feeler gauge with blades of 0.2 and 0.3 mm,
+* a known weight of 3 kg and a reader for the load cell, such as the Pod or a test setup on the bench.
+
+== Cut the metal parts
+
+Cut the two stainless tubes before you start:
+
+* Cut the 10 × 1 stainless tube to 20 mm for the hinge pin, and the 6 × 0.5 stainless tube to 160 mm for the end piece.
+The exact lengths are in the bill of materials on xref:bottle.adoc[].
+* Cut a notch about 1.5 mm wide and 1.5 mm deep across one end of the end piece, through both walls, with a cut-off disc.
+The notch keeps the end piece from sucking itself onto the glass.
+* Deburr every cut end, inside and outside.
+A burr shaves the bores of the hinge, and a burr on the end piece cuts the silicone tube.
+
+== Nuts and stop screws in the base
+
+The base holds 14 M3 nuts in slots under a roof.
+Eight of them lie in the plate and hold the load cell, the spine and the twist key, so each of their screws clamps the plate under its nut.
+The other six lie in the stop columns and the side bosses and carry the set stops.
+
+. Push the eight M3 nuts of the plate into their slots until each one snaps past the nibs: two for the load cell and four for the spine's foot, each from its well beside the pocket, and two for the twist key from the edge of the plate at +X.
++
+image::bottle/asm-01-plate-nuts.png[The base with the eight nuts of the plate in orange over their wells and beside the edge at +X]
+
+. Push an M3 nut into the slot under the top of each of the three stop columns, from the side of the column.
+Push an M3 nut into each of the three side bosses on the outer wall, along the wall and flats up.
++
+image::bottle/asm-02-stop-nuts.png[The front stop column and side boss with their two nuts in orange beside the slots, the other two stops take theirs the same way]
+
+. Turn three M3 × 8 into the stop columns from below, one into each column through its tunnel in the underside of the base, only until it holds.
+These are the down stops.
++
+image::bottle/asm-03-down-stops.png[The base from below with the three down stops in orange under their tunnels]
+
+. Turn three M3 × 8 into the side bosses from outside, one into each boss, only until its tip is flush with the inner face of the boss.
+These are the side stops.
++
+image::bottle/asm-04-side-stops.png[The base with the three side stops in orange outside their bosses]
+
+== The load cell and the spine on the base
+
+[start=5]
+. Push the four M3 nuts into the side slots of the load cell, so that each one sits on its screw axis.
++
+image::bottle/asm-05-cell-nuts.png[The load cell with its four side nuts in orange beside their slots]
+
+. Put the load cell into its pocket on the plate, its Grove end to the back.
+Turn two ISO 7380 M3 × 12 button heads into the nuts of the plate with the 2.0 mm hex key, one through each of the two corner holes on the ledge at the front of its bottom half.
+The two corner holes at the back stay empty.
+Lead the Grove cable down through the cable hole at the back of the base.
++
+image::bottle/asm-06-cell.png[The load cell with its nuts and the two M3 × 12 button heads in orange over its pocket in the base]
+
+. Put the knuckle of the arm between the two cheeks of the spine and line up the bores.
+Press the hinge pin through the first cheek, the knuckle and the second cheek, until it is flush with both cheeks.
+The pin is pressed in the cheeks and turns freely in the knuckle.
++
+image::bottle/asm-07-hinge.png[The head of the spine with the arm and the hinge pin in orange beside the cheeks]
+
+. Swing the arm from closed up to its rest stop and back.
+It must turn without binding and stay on the rest stop by its own weight.
++
+image::bottle/asm-08-swing.png[The head of the spine with the arm in orange on its rest stop]
+
+. Put the foot of the spine into its pocket behind the load cell.
++
+image::bottle/asm-09-spine.png[The spine with the arm and the hinge pin in orange over the foot's pocket in the base]
+
+. Turn four M3 × 8 through the wings of the foot into the nuts of the plate.
++
+image::bottle/asm-10-foot-screws.png[The foot of the spine from behind with its four M3 × 8 in orange over the holes in its wings, the spine cut off above the seat]
+
+== The seat on the load cell
+
+The seat floor lies on the top face of the load cell.
+Five ISO 4762 M3 × 8 hold it, the centre one in the thread of the load cell and the other four in its side nuts.
+Two more M3 × 8 stand out of the floor as pins and locate the seat in the plain holes of the load cell.
+
+[start=11]
+. Turn the two M3 × 8 pin screws into the pilot holes of the floor from above with the 2.5 mm hex key, until their heads sit in the counterbores.
+They form their thread in the floor and stand out under it.
++
+image::bottle/asm-11-seat-pins.png[The seat with the two M3 × 8 pin screws in orange over their pilot holes]
+
+. Swing the arm up to its rest stop.
+Lower the seat onto the load cell, its key tab at +X and its spout to the left, until the pins go into the two plain holes of the load cell and the floor lies on its top face.
++
+image::bottle/asm-12-seat.png[The seat with its pins in orange over the load cell, the arm on its rest stop]
+
+. Turn the five M3 × 8 in with the 2.5 mm hex key, the centre one first, until their heads sit in the counterbores of the floor.
+Check that the seat touches nothing but the load cell and its own screws.
++
+image::bottle/asm-13-seat-screws.png[The seat on the load cell with its five M3 × 8 in orange over their counterbores, the spine cut off above the seat]
++
+WARNING: Use only M3 × 8 in the seat.
+A longer screw reaches the inner part of the load cell and bridges its load path.
+A shorter one does not reach past the side nuts.
+
+== Set the stops
+
+The stops keep the seat on the load cell when someone bumps the bottle, and they protect the load cell from overload.
+Set them on the bench, with the load cell connected to its reader and no bottle in the seat.
+There are no up stops: a stuck bottle is loosened with warm water and never pulled up by force (xref:bottle-service.adoc[]).
+
+[start=14]
+. Put the twist key on the plate at +X, with its fork round the key tab of the seat.
+Turn two M3 × 8 through the slots of its ears into the nuts of the plate, only until they hold.
++
+image::bottle/asm-14-twist-key.png[The twist key and its two M3 × 8 in orange over its place at +X, the spine cut off above the seat]
+
+. Slide the twist key along its slots until the feeler gauge shows a gap of 0.2 to 0.3 mm on both sides of the key tab, then tighten its two M3 × 8.
++
+image::bottle/asm-15-set-twist-key.png[The twist key and its two M3 × 8 in orange round the key tab of the seat, the spine cut off above the seat]
+
+. Turn each of the three M3 × 8 side stops in with the 2.5 mm hex key until the feeler gauge shows a gap of 0.2 to 0.3 mm between its tip and the rim face of the seat.
++
+image::bottle/asm-16-set-side-stops.png[The three side stops and a hex key in each of them in orange, the spine cut off above the seat]
+
+. Lay the base on two blocks, so the tunnels in its underside are free.
+Put the 3 kg weight on the seat floor, on the bottle axis.
+Turn each of the three M3 × 8 down stops up with the 2.5 mm hex driver until the reading just starts to drop, then take the weight off.
+The down stops then engage at about 3 kg, above the 2 kg of a full bottle of syrup and below the 5 kg rating of the load cell.
++
+image::bottle/asm-17-set-down-stops.png[The base from below with the three down stops and a hex driver in each of them in orange, the spine cut off above the seat]
++
+NOTE: The down stops are set from below, so the base comes out of the Pod to set them again.
+
+== The tube
+
+The pump's silicone tube runs from the bottle floor through the cap, over the hinge behind the spine, down the channel in the spine and out low at its back.
+It is clamped only in the grip of the cap, and it slides everywhere else (xref:adr:020-bottle-tube-over-the-hinge.adoc[]).
+
+[start=18]
+. Push one end of the silicone tube into the guide at the back of the cap, through the bend and the grip, until it comes out under the cap by a hand's width.
+The grip holds the tube, so it needs a firm push.
++
+image::bottle/asm-18-tube-in-cap.png[The head of the spine with the arm on its rest stop, see-through, and the tube in orange from the guide's entry through the cap]
+
+. Push the end piece into that end of the tube, the end without the notch first, 15 mm deep.
++
+image::bottle/asm-19-end-piece.png[The end piece in orange under the end of the tube]
+
+. Lead the other end of the tube back over the head of the spine, into the slot in its back wall, and push it down the channel until it comes out of the slot low in the back face, over the plate of the base.
+Lead the tube from the back of the spine in a slack loop in one plane to the pump.
+Leave room in the loop for about 80 mm of tube that the opening arm pushes into it.
++
+image::bottle/asm-20-tube-down-spine.png[The set from behind with the tube from the cap down the channel of the spine in orange]
+
+== The dip length and the mark
+
+The dip end hovers over the bottle floor, so that any of the bottles fits at any place.
+The grip sets the dip length, and a mark on the tube brings it back after a bottle change.
+
+[start=21]
+. Swing the arm down onto its closed stop, with no bottle in the seat.
+The end piece now hangs straight down.
++
+image::bottle/asm-21-arm-down.png[The arm in orange on its closed stop, the end piece hanging straight down]
+
+. Pull the tube gently out at the back of the spine until the free tube lies taut over the head of the spine.
+The tube slides in the spine, and the grip keeps the end piece where it is.
++
+image::bottle/asm-22-tube-taut.png[The set from behind with the free tube over the head of the spine and down its channel in orange]
+
+. Set the dip length at the grip: push or pull the tube through the grip until the tip of the end piece stands 8.8 mm over the seat floor, within 1 mm.
+The tube below the exit of the guide is then 249.6 mm long.
+The tube that this takes from the free tube or gives to it slides through the spine, so the free tube stays taut.
++
+image::bottle/asm-23-dip-length.png[The tube under the cap and the end piece in orange over the floor of the see-through seat]
+
+. Mark the tube where it enters the guide at the back of the cap, with a marker line or a food-grade silicone ring.
+The end piece cannot leave the neck while the grip holds the dip length, so a bottle change and a cleaning pull the tube up through the grip, and the mark brings the dip length back (xref:bottle-service.adoc[], xref:adr:024-bottle-dip-end-out-through-the-grip.adoc[]).
+The dip length is the same for every bottle, so the mark stays.
++
+image::bottle/asm-24-mark.png[The head of the spine with the mark in orange on the tube where it enters the guide at the back of the cap]
++
+NOTE: The grip sets the dip length, and everywhere else the tube slides.
+If you pull the free tube taut again later, pull gently, so that the tube slides in the spine and not through the grip, and check that the mark is still at the entry of the guide.
+
+== The bottle
+
+[start=25]
+. Put the bottle in as in a bottle change (xref:bottle-service.adoc[]): arm up, tube pulled up through the grip, bottle in, dip end into the neck, tube back to its mark, arm down.
+The fingers centre the bottle.
++
+image::bottle/asm-25-bottle.png[The bottle in see-through orange over the seat, the arm on its rest stop]
+
+. Open and close the arm twice.
+On opening the tube must slide down through the spine and out into the loop, and on closing it must slide back, so that the arm rests on its closed stop.
+If the arm stops before it rests on its stop, press it down and note it for the first build.
+Check that the cap, the neck ring and the tube touch neither the bottle nor the seat.
++
+image::bottle/asm-26-close.png[The arm in orange closed over the see-through bottle]

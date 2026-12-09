@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-decisions",
+    "file": "09-architecture-decisions.md",
+    "line": 5,
+    "message": "ADR-04 is superseded but its Superseded by field names no successor"
+  }
+]

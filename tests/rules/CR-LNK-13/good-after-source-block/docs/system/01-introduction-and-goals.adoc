@@ -1,0 +1,20 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+[source,python]
+----
+def mix():
+
+    return "drink"
+----
+[[term-target]]The target follows the block, see <<term-target>> and <<sec-two>>.
+
+[[sec-two]]
+=== Two
+
+Term::
+
+  A description body after a blank line, see <<term-target>>.
+
+[.arc42-entry#e2]
+Some entry, see <<e2>>.

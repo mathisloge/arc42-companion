@@ -1,0 +1,133 @@
+# Push to develop: dev release (X.Y.Z-dev.<run number>), changelog untouched.
+# Push to main: final release, CHANGELOG.md, vX.Y.Z tag and GitHub release, then main is merged back into develop.
+# See docs/spec/packaging-and-releases.md, section 5, and ADR 0014.
+name: Release
+
+on:
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # commitizen is a Python tool; it runs through uvx at a pinned version.
+      # Keep COMMITIZEN equal to the commitizen hook's rev in .pre-commit-config.yaml.
+      COMMITIZEN: commitizen@4.20.1
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          # uv only runs pinned tools (commitizen); key the cache on the files that pin them
+          cache-dependency-glob: |
+            .github/workflows/*.yml
+            .pre-commit-config.yaml
+      - uses: pnpm/action-setup@v6.1.1  # takes pnpm's version from package.json (packageManager)
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Every catalogue rule is built (final releases only)
+        if: github.ref_name == 'main'
+        run: pnpm build && node scripts/check-rule-coverage.mjs --require-all
+
+      - name: Bump (commits the version files with [skip ci] and tags)
+        id: bump
+        run: |
+          if [ "$GITHUB_REF_NAME" = develop ]; then
+            uvx --from "$COMMITIZEN" cz bump --devrelease "$GITHUB_RUN_NUMBER" --yes
+          else
+            uvx --from "$COMMITIZEN" cz bump --changelog --yes
+          fi
+          echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Version files agree
+        run: node scripts/check-version-agreement.mjs
+
+      - name: Skill copies carry the new version (the bump rebuilt them)
+        run: node scripts/build-shared-reference.mjs --check
+
+      - name: Push the bump commit and tag
+        run: git push --atomic origin "HEAD:$GITHUB_REF_NAME" "v${{ steps.bump.outputs.version }}"
+
+      - name: Build and pack the package
+        run: |
+          pnpm build
+          pnpm pack --pack-destination dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+      - name: GitHub release
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          awk -v h="## v$VERSION " 'index($0,h)==1{p=1;next} /^## /{p=0} p' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" dist/* --title "v$VERSION" --notes-file notes.md --verify-tag
+
+      - name: Merge main back into develop
+        if: github.ref_name == 'main'
+        run: |
+          git fetch origin develop
+          git checkout -B develop origin/develop
+          git merge --no-ff main -m "Merge branch 'main' into develop"
+          git push origin develop
+
+  # Off until the repository variable PUBLISH_TO_NPM is true: it needs the npm trusted publisher
+  # (npm Trusted Publishing, environment npm). Going public: packaging spec, section 7.
+  publish:
+    needs: release
+    if: vars.PUBLISH_TO_NPM == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"  # npm 11.5 or later publishes with the OIDC token
+          registry-url: https://registry.npmjs.org
+      - name: Publish (dev releases under the dev tag, so latest names a final release)
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          if [[ "$VERSION" == *-dev.* ]]; then tag=dev; else tag=latest; fi
+          npm publish dist/*.tgz --provenance --access public --tag "$tag"
+
+  release-check:
+    needs: [release, publish]
+    if: vars.PUBLISH_TO_NPM == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - name: The run command, exactly as written, resolves with npx
+        run: node scripts/check-run-command.mjs

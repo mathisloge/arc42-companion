@@ -1,0 +1,23 @@
+== 9. Architekturentscheidungen
+
+[[AE-1]]
+=== AE-1 Nächtliche Übernahme der CSV-Datei statt einer Live-Schnittstelle
+
+Status:: akzeptiert
+
+Kontext:: Der Abfallwirtschaftsbetrieb stellt nur eine CSV-Datei bereit und keine Schnittstelle.
+
+Entscheidung:: Ein Import liest die Datei jede Nacht und ersetzt alle Termine.
+
+Folgen:: Eine Änderung steht erst am nächsten Tag in der App.
+
+[[AE-2]]
+=== AE-2 Eine Instanz im Rechenzentrum der Stadt
+
+Status:: akzeptiert
+
+Kontext:: Die Stadt erlaubt keinen Cloud-Dienst und stellt eine virtuelle Maschine bereit.
+
+Entscheidung:: Die App läuft als eine Instanz ohne Cluster.
+
+Folgen:: Bei einem Update ist die App für kurze Zeit nicht erreichbar.

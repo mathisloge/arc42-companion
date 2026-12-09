@@ -1,0 +1,15 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+[[section-quality-scenarios-by-goal]]
+=== Quality Scenarios
+
+[[scenarios-qg-01]]
+==== QG-01 Human safety
+
+[[qs-03,QS-03]]
+===== QS-03 A Pod ends its pour within 1 s after its link to the Station breaks
+
+[horizontal]
+Goal:: xref:01-introduction-and-goals.adoc#qg-01[QG-01]
+State:: [.arc42-state.state-open]#open#: Floor waits on the pour limit (xref:contracts.adoc#if-01-r11[IF-01-R11])

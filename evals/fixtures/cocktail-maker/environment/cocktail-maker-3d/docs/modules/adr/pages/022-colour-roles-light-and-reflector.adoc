@@ -1,0 +1,73 @@
+= CM3D-022: The colour roles light and reflector for the parts at the lit bottle
+// one-of: Proposed, Accepted, Deprecated, Superseded
+:adr-status: Accepted
+:adr-date: 2026-11-20
+:adr-authors: {gh}mathisloge[@mathisloge]
+
+include::partial$adr-header.adoc[]
+
+NOTE: xref:035-colour-role-light-column-foot.adoc[CM3D-035] adds the column foot to the role `light`.
+The bottle skirt went away with xref:025-bottle-fixed-base.adoc[CM3D-025].
+The bottle base and the twist key are hidden and use the role `inside` of CM3D-014, so the bottle fit coupon has a third body in `inside`.
+
+== Context
+
+xref:014-materials-and-filaments.adoc[CM3D-014] gives every printed body a colour role, and one colour scheme maps each role to a Prusament PETG filament.
+Its roles were outside, accent, inside and label.
+The bottle set brings two kinds of parts that none of them fits:
+
+* The bottle seat stands between the LED ring and the bottle, and its floor must pass the light, so that the glass glows from below.
+Clear PETG printed solid diffuses the light, so the floor glows rather than looks clear.
+* The bottle spine and the bottle arm stand behind and above the glass.
+A clear drink magnifies what is behind it, so the Guest sees them through the drink, and a dark part shows there as a dark bar.
+
+The outside of the Station follows the colours of the Station UI (xref:system:adr:017-station-colours.adoc[SYS-017], which supersedes SYS-008), and the house style (xref:023-house-style-reveal-and-warping.adoc[CM3D-023]) lets the parts recede, so that the lit bottle stands out.
+
+=== Decision Drivers
+
+* **The bottle glows:** the light must reach the glass, and nothing dark may show through the drink (QG-05).
+* **A colour change without part changes:** the colour of these parts must follow the scheme, as for every other role (CM3D-014).
+* **One meaning per role:** a role says what a body does for the look, so a change for one kind of body does not recolour another.
+
+== Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: the lit bottle and the parts around it look like one deliberate product, as SYS-008 asks for the outside.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: the roles cover only printed parts, which stay out of the drink path (xref:018-bottle-container-and-drink-path.adoc[CM3D-018]).
+
+== Decision
+
+We add two colour roles to the scheme of CM3D-014: `light` for a body that the LED light passes through, printed in Prusament PETG Clear, and `reflector` for a body behind the glass that reflects the light, printed in Prusament PETG Signal White.
+The bottle seat and the bottle skirt are `light`, the bottle spine and the bottle arm are `reflector`, and the bottle fit coupon has one body in each, so each fit is calibrated in the filament of its part.
+
+== Alternatives Considered
+
+=== The spine and the arm in the outside role
+
+The bottle parts are Jet Black like the enclosure.
+
+Rejected: a black part behind a clear drink shows magnified as a dark bar and takes light away from the glass.
+
+=== The label role for the reflecting parts
+
+Signal White is already the filament of the label role.
+
+Rejected: a new label colour would then recolour the spine and the arm.
+
+=== A clear window in a black seat
+
+The seat is Jet Black with a clear floor as a second body.
+
+Rejected: the cup and the flange gain nothing from black, because the glass and the lit floor stand above them, and a second body costs a tool change on every layer of the floor.
+
+== Consequences
+
+* **Good:** the lit floor glows under the glass, and the white spine and arm reflect the light instead of shading it.
+* **Good:** a new scheme recolours the bottle parts in one place, as for every other role.
+* **Bad:** the scheme now has six roles, and two of them give the same filament, Signal White, for different jobs.
+* **Bad:** the parts with fits are no longer all in the inside filament, so a module coupon needs a body in each filament of its parts.
+* **Bad:** Clear and Signal White are pale, so the doc pictures show little contrast between the seat and the spine.
+
+=== Effect on the Quality Goals
+
+* xref:system::quality-goals.adoc#QG-05[QG-05]: Better, because the parts at the bottle carry the light instead of hiding it.
+* xref:system::quality-goals.adoc#QG-02[QG-02]: Neutral, because no printed part is in the drink path.

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "info",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 15,
+    "message": "SA-02's Why repeats the text of ADR-01; link the detail instead of restating it"
+  }
+]

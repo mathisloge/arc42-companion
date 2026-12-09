@@ -1,0 +1,24 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[#adr-07.arc42-entry.arc42-adr]
+=== ADR-07 Stop every pump on any Pod fault
+
+[horizontal.arc42-fields]
+Status:: [.arc42-status.status-accepted]#Accepted#
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.
+
+[#adr-08.arc42-entry.arc42-adr]
+=== ADR-08 Connect the Pods through a second USB hub
+
+[horizontal.arc42-fields]
+Status:: [.arc42-status.status-rejected]#✅ rejected#: a second hub adds a fault path
+Winning goal::
+Superseded by::
+Deviates from::
+
+Context, decision and consequences follow in free text.

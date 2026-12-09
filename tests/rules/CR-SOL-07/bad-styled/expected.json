@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-decisions",
+    "file": "04-solution-strategy.adoc",
+    "line": 18,
+    "message": "SA-02's Serves lacks QG-02, the Winning goal of ADR-01"
+  }
+]

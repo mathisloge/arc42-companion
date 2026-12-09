@@ -1,0 +1,44 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "inline \"shape\" on \"payment\": its look has no legend entry; use a class of the style file"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 27,
+    "message": "inline \"style.fill\" on \"payment-provider\": its look has no legend entry; use a class of the style file"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 30,
+    "message": "inline \"icon\" on \"audit\": its look has no legend entry; use a class of the style file"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 31,
+    "message": "inline \"style.stroke\" on \"audit\": its look has no legend entry; use a class of the style file"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 33,
+    "message": "inline \"shape\" on \"note\": its look has no legend entry; use a class of the style file"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 34,
+    "message": "inline \"style.stroke-dash\" on \"payment -> payment-provider\": its look has no legend entry; use a class of the style file"
+  }
+]

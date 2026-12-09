@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 28,
+    "message": "concept anchor concept-Audit-Logging is already used by Audit logging (line 17)"
+  },
+  {
+    "unit": "docs/arc42",
+    "severity": "error",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 39,
+    "message": "concept anchor concept-order-log is already used by Audit logging (line 17)"
+  }
+]

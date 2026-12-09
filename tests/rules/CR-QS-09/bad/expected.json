@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 27,
+    "message": "QS-30 is open under QG-03 (rank 3): waits on the Operator survey"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 45,
+    "message": "QS-32 is open under the further goal QG-06: waits on the CI runner upgrade"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 53,
+    "message": "QS-33 is open under the further goal QG-06: it names nothing it waits on"
+  }
+]

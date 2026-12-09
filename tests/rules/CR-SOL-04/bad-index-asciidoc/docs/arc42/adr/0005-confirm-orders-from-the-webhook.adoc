@@ -1,0 +1,8 @@
+[#adr-05]
+= ADR-05 Confirm orders from the provider's webhook
+
+[horizontal.arc42-fields]
+Status:: superseded
+Superseded by:: ADR-06
+
+Context, decision and consequences follow in free text.

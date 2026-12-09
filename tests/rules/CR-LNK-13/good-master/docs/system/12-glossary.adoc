@@ -1,0 +1,8 @@
+[[section-glossary]]
+== Glossary
+
+[options="header"]
+|===
+| Term | Definition | Avoid
+| [[term-cockpit,Cockpit]]Cockpit | The screen that shows every running order; see <<section-introduction-and-goals>>. |
+|===

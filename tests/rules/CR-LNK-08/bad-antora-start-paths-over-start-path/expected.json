@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "info",
+    "owner": "user (chapter 1)",
+    "file": "modules/ROOT/pages/index.adoc",
+    "line": 4,
+    "message": "unverified: component station (not in the playbook's content sources)"
+  }
+]

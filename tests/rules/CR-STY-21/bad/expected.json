@@ -1,0 +1,23 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 26,
+    "message": "shape \"payment\" has no label of its own"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 27,
+    "message": "shape \"audit\" has no class"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 28,
+    "message": "shape \"ordering\" has no class and no label of its own"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "the context diagram has an edge from \"shop\" to \"payment-provider\", but the level-1 diagram has none from a level-1 block to \"payment-provider\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 30,
+    "message": "the level-1 diagram has an edge from \"payment-provider\" to \"payment\", but the context diagram has none from \"payment-provider\" to \"shop\""
+  }
+]

@@ -1,0 +1,4 @@
+[[section-introduction-and-goals]]
+= Introduction and Goals
+
+The Station mixes cocktails; <<section-introduction-and-goals,this page>> says why.
