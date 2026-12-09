@@ -32,7 +32,7 @@
     "publint": "publint --strict"
   },
   "dependencies": {
-    "@asciidoctor/core": "4.3.0",
+    "@asciidoctor/core": "4.4.0",
     "@commander-js/extra-typings": "15.1.0",
     "@resvg/resvg-wasm": "2.6.2",
     "@terrastruct/d2": "0.3.0",
