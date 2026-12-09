@@ -1,6 +1,6 @@
 # Research: glossaries, domain terms and a path to Domain-Driven Design
 
-Ticket: [#78](https://github.com/mathisloge/arc42-companion/issues/78) (`arc42-glossary`, spec PR #82 on branch `docs/spec-arc42-glossary`).
+Ticket: archived issue #78 (`arc42-glossary`, spec PR #82 on branch `docs/spec-arc42-glossary`). Issue and PR numbers in this note refer to the project's earlier repository, which is not public.
 Researched 2026-12-03 against primary sources: docs.arc42.org, faq.arc42.org, the arc42 template repository, Eric Evans' *DDD Reference*, Martin Fowler's bliki, the DDD Crew repositories, contextmapper.org, ISO/IEC Directives Part 2, the NORDTERM *Guide to Terminology*, docs.asciidoctor.org, the GFM spec and GitHub's own Markdown renderer.
 Terms follow `GLOSSARY.md`: **System documentation**, **Subsystem documentation**, **Single-repo documentation**, **Documentation unit**, **Check rule**. "The spec" means the branch `docs/spec-arc42-glossary`: `skill-arc42-glossary.md`, the *Chapter 12 term (strict)* form in `documentation-structure.md`, and CR-LNK-06, CR-STY-04 and CR-GLO-01/02 in `check-rules.md`.
 
