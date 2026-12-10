@@ -49,7 +49,7 @@ document, labels, q42: import no other module
 - `vsCodeEditor(process.env)`, an editor only inside VS Code (`TERM_PROGRAM=vscode` and `code` on `PATH`);
 - a browser built from the environment in the opener order of the tool-package spec, absent when none is found.
 
-`changes --open` uses the editor when there is one, else the browser. Tests pass:
+`changes --open` uses the editor when there is one. Without an editor, it uses the browser only for a large write and opens nothing for a smaller one ([tool-package.md](spec/tool-package.md#the-change-summary)). Tests pass:
 
 - the working copy of a case folder and string buffers;
 - the redirecting fetcher;
@@ -57,7 +57,7 @@ document, labels, q42: import no other module
 
 The bin's smoke test covers the environment-built browser with a recording `$BROWSER`.
 
-**`hooks/`, outside `ts/`.** The review-pane mod (ADR 0026, [packaging-and-releases.md](spec/packaging-and-releases.md#1-repository-layout)) is a module of the plugin, not of the tool package: `hooks/register.tsx` registers its `review_write` tool and pane, and reaches the tool package only through one run-command call per write, `changes <file>… --json --preview`, never by import. It draws the grouped model as engine elements in VS Code only, and decides nothing about what changed (ADR 0027). It is outside the repository's `tsconfig` and the dependency check, because its `claude-code` types exist only in the mod runtime, and it is tested by `claude plugin test` (section *Testing*).
+**`hooks/`, outside `ts/`.** The review-pane mod (ADR 0026, [packaging-and-releases.md](spec/packaging-and-releases.md#1-repository-layout)) is a module of the plugin, not of the tool package: `hooks/register.tsx` registers its `review_write` tool and pane, and reaches the tool package only through one run-command call per write, `changes <file>… --json --preview`, never by import. It draws the grouped model as engine elements on every surface except the terminal, and decides nothing about what changed (ADR 0027). It is outside the repository's `tsconfig` and the dependency check, because its `claude-code` types exist only in the mod runtime, and it is tested by `claude plugin test` (section *Testing*).
 
 ## Page formats
 

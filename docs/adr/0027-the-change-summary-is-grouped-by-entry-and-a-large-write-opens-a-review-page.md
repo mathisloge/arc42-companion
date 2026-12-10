@@ -14,7 +14,7 @@ The view was also tied to one host. In the Claude Code terminal, a required host
 
 What the hosts can draw (map #14, tickets #15 and #16):
 - A Claude Code mod draws only the engine's elements, not HTML.
-- `Svg` is drawn in VS Code only.
+- `Svg` is drawn on every mod surface except the terminal (VS Code, the desktop app, mobile).
 - A mod cannot serve HTTP.
 - Agent hosts cut off a blocking command after 10 to 30 seconds, so no tool call can wait for a click in a browser.
 
@@ -29,15 +29,19 @@ What the hosts can draw (map #14, tickets #15 and #16):
   - renames as `(was X)`;
   - a changed field as its changed words in context;
   - any long text cut at about 100 characters, ending in `… (n words more)`.
-- **In the review pane**, Claude Code in VS Code only:
+- **In the review pane**, on every Claude Code surface except the terminal (VS Code, the required host, and the desktop app and mobile, which are not tested):
   - Yes and No at the top, then one card per Entry;
   - removed text and diagrams collapsed behind a button.
   - In the terminal the mod opens no pane, and the user answers in chat.
+  - The CLI cannot tell whether the mod is loaded. In the desktop app, which is not VS Code, a large write therefore also opens a Review page next to the pane. This duplicate is accepted on a host that is not required.
 - **In a Review page**, outside VS Code and only for a large write (a diagram changed; a section was added, removed or moved; or the chat text has 10 or more change lines):
   - **The page.** `changes --open` writes one self-contained HTML file into the git-ignored `.arc42/review/` and opens it in the browser (`$BROWSER` first). It prints the page's path as the last line of the Change summary.
   - **Display only.** The page shows everything in full, with the diagrams' before and after. It has no buttons and no server: the answer is always given in chat.
   - **A small write** opens nothing, because it is easy to follow in chat.
-- **The skill text does not change.** A skill still runs `changes <file>… --open` on every write and calls `review_write` when the tool is present. The CLI chooses what opens, by host and by size, in tested code.
+- **The CLI chooses what opens**, by host and by size, in tested code. Skill text never checks the host. A skill still runs `changes <file>… --open` on every write, copies its output line for line (the `Review page:` line included), and calls `review_write` when the tool is present.
+- **The shared skill reference changes in two places:**
+  - its description of `changes --open` ("elsewhere it opens nothing") gives way to the host and size rule;
+  - the workspace fallback passes `--open` too, so a large proposal also gets a Review page.
 
 ## Considered Options
 
@@ -56,8 +60,9 @@ What the hosts can draw (map #14, tickets #15 and #16):
 ## Consequences
 
 - `changes` gains the grouped model, the restructure matching, the counts line, the cut rule and the Review page. `--json` replaces its flat `changes[]` with the grouped Entries (not a breaking change by ADR 0014). The CLI gains a `browser` adapter beside `editor`. There is no new runtime dependency: word segments use the package's own sequence code, and the page is built from strings.
-- The summary's English fixed words grow by `restructured`, `reworded`, `Removed or reworded`, `was`, `words more`, `intro changed`, `template text` and `Review page`. They are still not Labels in v1.
-- The review pane draws the grouped model, in VS Code only. Its minimum Claude Code version stays 2.1.323.
+- The summary's English fixed words grow by `restructured`, `reworded`, `Removed or reworded`, `was`, `words more`, `section text changed`, `template text` and `Review page`. They are still not Labels in v1.
+- The review pane draws the grouped model on every surface except the terminal. Its minimum Claude Code version stays 2.1.323.
+- `shared/companion/` changes as above, and the skills' copies are rebuilt.
 - The glossary gains **Review page**.
 - The manual release check's terminal pass reads the Review page of the transcript's large writes. Pre-tests set `BROWSER` to a no-op, so eval runs never open tabs.
 - Old Review pages stay in `.arc42/review/` like the sketches in `.arc42/sketch/`; nothing cleans them up.

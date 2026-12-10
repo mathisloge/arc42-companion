@@ -2,7 +2,7 @@
 
 **Partly supersedes ADR 0017** (the Entry shown as a diff before it is written) **and ADR 0020** (each move shows the source diff); everything else in both stands.
 
-**Partly superseded by ADR 0027:** the Change summary is grouped by Entry; `changes --open` opens the editor's diff view only inside VS Code and elsewhere opens a Review page for a large write; the review-pane mod draws in VS Code only; the terminal pass of the release check reads the Review page. Everything else stands.
+**Partly superseded by ADR 0027:** the Change summary is grouped by Entry; `changes --open` opens the editor's diff view only inside VS Code and elsewhere opens a Review page for a large write; the review-pane mod draws on every surface except the terminal; the terminal pass of the release check reads the Review page. Everything else stands.
 
 In a real brownfield session with `arc42-views` and `arc42-decisions`, the chat was hard to read:
 - proposals came as page markup (`xref:building-block-view.adoc#bb-rover-control[RoverControl]`);

@@ -70,6 +70,8 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   - **moved:** its parent section differs;
   - **added** or **removed:** no shared anchor.
 
+  An Entry is one item with one kind, the first that holds: renamed, then moved, then changed. A renamed Entry that also moved says so, and a renamed or moved Entry lists its changed fields as a changed one does, so no change is hidden behind its kind. The counts count each Entry once, by its kind.
+
   A rename needs a shared anchor. The same text under a new id with no shared anchor is a removal plus an addition, never guessed from similar text.
 - **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, by the longest common subsequence over its words. Words are separated by whitespace and compared without markup.
 - **Nesting** follows the headings of the page:
@@ -88,9 +90,11 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   - **Both sides in plugin form:** Entries as above.
   - **A restructure** (ADR 0017): the old side is not in plugin form and the new side is.
     - **How each side is read.** The new side is read by Entries. The old side is read line by line, as units: a paragraph, or a table row's cells one by one. A cell or paragraph that holds only an id token is no unit.
-    - **Matching.** An old unit whose text appears unchanged inside a new Entry is matched to that Entry. The comparison ignores markup, Labels, id tokens and whitespace.
-    - **Restructured.** A new Entry with matched text is **restructured**, `from` the old line of its first matched unit. Its `was` is the id token that opens that old unit (the paragraph, or the row's first cell), when there is one. Its text found nowhere on the old side becomes `add` segments.
-    - **Added.** A new Entry with nothing matched is added.
+    - **Matching.** Words are compared without markup, Labels, id tokens and whitespace, and only as whole words.
+      - **A long unit** (4 words or more) is matched to a new Entry whose text holds all of its words, unchanged and in order. When several Entries hold it, the first in page order takes it.
+      - **A short unit** (fewer than 4 words, such as a priority cell `High`) is matched only to the Entry that took a long unit of the same old row or paragraph, and only when it equals one of that Entry's whole field values. Otherwise it is found nowhere.
+    - **Restructured.** A new Entry with a matched long unit is **restructured**, `from` the old line of its first matched long unit. Its `was` is the id token that opens that unit's paragraph or row (the paragraph's first word, or the row's first cell), when there is one. Its text found nowhere on the old side becomes `add` segments.
+    - **Added.** A new Entry with no matched long unit is added.
     - **Removed or reworded.** Old text found nowhere is **removed or reworded**. Template text is the one exception. In a restructure, any inexact match is a wording change and must be shown, so there is no threshold.
   - **New side not in plugin form** (whether or not the old side is): both sides are read line by line under their section headings, as section text. There are no Entry lines and no moves.
 
@@ -111,14 +115,15 @@ A file with no change prints `No change. · <path>` in place of its block, and a
 
   The counts are joined by ` · `, cover child Entries too, and leave out every zero: `6 added · 4 restructured · 1 reworded · section text changed`.
 - **Items.** An item on the new side ends in ` · <path>:<line>`. A place on the old side is printed `:<line>` and is never a link, because that line exists only in the old version.
-  - `Added: <Entry kind> <name>: <text>`. The text is the Entry's fields after its name, joined with ` · `.
+  - `Added: <Entry kind> <name>: <text>`. The text is the Entry's fields after its name, joined with ` · `. An Entry with no field after its name prints no `: <text>`.
   - `Removed: <Entry kind> <name> · :<old line>`.
   - `Changed: <Entry kind> <name>`. One child per changed run of words, `<field>: … <old run> → <new run> …`, where each run carries up to three words of context on each side and ends in `…` where text is skipped.
-  - `Renamed: <Entry kind> <name> (was <old id>)`, with its field children as for `Changed:` when a field changed too.
+  - `Renamed: <Entry kind> <name> (was <old id>)`, followed by ` from <section> to <section>` when it also moved.
   - `Moved: <Entry kind> <name> from <section> to <section>`.
+  - A renamed or moved Entry whose fields changed too carries the same field children as `Changed:`.
   - `Restructured: <Entry kind> <name> from :<old line> (was <old id>)`. The `(was …)` part is left out when the old unit had no id token. Text found nowhere on the old side gets one child per run, `<field>: added … <run> …`.
   - `Added: section <title>`, `Removed: section <title> (<n> lines) · :<old line>`, `Moved: section <title> from <section> to <section>`.
-  - `Section text: <section title>`, with one child per unit: `Changed: <old> → <new>`, `Added: <text>`, `Removed: <text>`, and one `Removed: template text (<n> paragraphs)` for its template text (`paragraph` for one).
+  - `Section text: <section title>`, with one child per unit: `Changed: <old> → <new> · <path>:<line>`, `Added: <text> · <path>:<line>`, `Removed: <text> · :<old line>`, and one `Removed: template text (<n> paragraphs) · :<old line>` for its template text (`paragraph` for one; the line of its first paragraph).
   - `Diagram <key>: <n> edges added, <m> removed`, with the details from `d2 preview`.
 - **Removed or reworded.** A line `Removed or reworded`, then one item per old unit found nowhere, `<text> · :<old line>`, opened by `<old id>: ` when its paragraph or row opens with an id token. Never collapsed or left out.
 - **Cut rule.** One rule for every text in an item: an Entry's text, a changed run, a section-text unit, a removed or reworded unit. A text longer than 100 characters is cut after the last whole word that ends at or before character 100, followed by `… (<n> words more)`. Names, ids, Entry kinds, section titles and places are never cut. `--json`, the review pane and the Review page carry every text in full.
@@ -133,7 +138,7 @@ Quality Requirements › Quality Requirements — qr.adoc:4
 - Section text: Quality Requirements · qr.adoc:4
   - Added: This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly… (48 words more) · qr.adoc:4
   - Added: Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed… (43 words more) · qr.adoc:8
-  - Removed: template text (1 paragraph)
+  - Removed: template text (1 paragraph) · :31
 - Added: Quality goal QG-01 Safe error handling · qr.adoc:32
   - Restructured: Quality scenario QS-02 from :39 (was QS02) · qr.adoc:37
 - Added: Quality goal QG-02 Quick error resolution · qr.adoc:45
@@ -187,7 +192,7 @@ Item = { kind, line, children: [ Item ] } and, by kind:
     - it runs `code` on each preview PNG of the file's changed diagrams, rendering them itself as `--preview` does, so no earlier `d2 preview` run is needed.
     - It writes no Review page.
   - **Anywhere else, for a large write**, it renders the changed diagrams as `--preview` does, writes the **Review page** and opens it with the `browser` adapter.
-    - A write is large when at least one of these holds, over all files of the write: a diagram changed; a section was added, removed or moved; or the text output has 10 or more change lines. A change line is any line except a file header, a counts line and the `Removed or reworded` line.
+    - A write is large when at least one of these holds, over all files of the write: a diagram changed; a section was added, removed or moved; or the text output has 10 or more change lines. A change line is any line except a file header, a counts line, a `No change. · <path>` line, `No change.` and the `Removed or reworded` line. The count is taken before the `Review page:` line is added.
     - The threshold is a named constant. Nothing configures it.
     - The output's last line is `Review page: <path>`, relative to the working directory, printed also when no browser could be opened.
   - **Anywhere else, for a smaller write**, it writes nothing, opens nothing and adds no line.
@@ -195,7 +200,7 @@ Item = { kind, line, children: [ Item ] } and, by kind:
 - **The `browser` adapter** opens one file in the user's browser without waiting for it. The bin builds it from the environment and tries, in order:
   1. the command in `$BROWSER` (VS Code Remote sets it to a helper that opens on the user's machine);
   2. `open` on macOS;
-  3. `cmd /c start` on Windows;
+  3. `cmd /c start "" "<path>"` on Windows (the empty first argument is the window title, so a quoted path is opened, not taken as the title);
   4. `explorer.exe` with the Windows path on WSL;
   5. `xdg-open`.
 
