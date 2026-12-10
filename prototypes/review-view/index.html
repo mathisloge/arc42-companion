@@ -1,0 +1,242 @@
+<!doctype html>
+<!--
+  PROTOTYPE — throwaway. Ticket: "What should the improved Change summary look like?" (arc42-companion #17).
+  Four views of one Write review, switchable via ?variant= (0 Today, A Entry cards, B Before|After, C Outline)
+  and the floating bar (← / → keys). "T" or the bar's "Chat text" button shows the text Change summary
+  the variant implies for the chat.
+  Data: reconstructed from feedback/image.png. ASSUMED for illustration: the old table rows QI01…QU05
+  carried the same scenario text (so they read as renames), and QS-04's text changed in a few words.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>PROTOTYPE · Write review view</title>
+<style>
+  :root { --bg:#1e1e1e; --panel:#252526; --line:#3c3c3c; --fg:#d4d4d4; --dim:#8b8b8b;
+          --add:#2ea04366; --addfg:#7ee787; --del:#f8514966; --delfg:#ffa198; --ren:#d29922; --link:#4daafc; --btn:#0e639c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:0 16px 120px; }
+  a.place { color:var(--link); text-decoration:none; font:12px ui-monospace, monospace; }
+  a.place:hover { text-decoration:underline; }
+  .dim { color:var(--dim); }
+  ins { background:var(--add); color:var(--addfg); text-decoration:none; border-radius:2px; }
+  del { background:var(--del); color:var(--delfg); border-radius:2px; }
+  .badge { font-size:11px; padding:1px 6px; border-radius:9px; border:1px solid currentColor; white-space:nowrap; }
+  .b-add { color:var(--addfg); } .b-del { color:var(--delfg); } .b-ren { color:var(--ren); } .b-chg { color:var(--link); }
+  .sticky { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 0; }
+  .actions { display:flex; gap:8px; }
+  button.yes, button.no { font-size:14px; padding:8px 16px; border-radius:4px; border:0; cursor:pointer; color:#fff; }
+  button.yes { background:var(--btn); } button.no { background:#5a1d1d; }
+  /* Today */
+  .today { padding:8px; font-size:13px; }
+  .today button { background:var(--btn); color:#fff; border:0; font-size:12px; padding:1px 6px; margin-right:4px; }
+  /* A */
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; margin:12px 0; }
+  .card > header { display:flex; gap:8px; align-items:baseline; padding:8px 12px; border-bottom:1px solid var(--line); }
+  .card > header .t { font-weight:600; flex:1; }
+  .card .body { padding:8px 12px; }
+  .row { display:flex; gap:8px; align-items:baseline; padding:4px 0; border-top:1px dashed var(--line); }
+  .row:first-child { border-top:0; }
+  .row .t { flex:1; }
+  .para { margin:6px 0; padding:6px 8px; border-left:3px solid; }
+  .para.add { border-color:var(--addfg); } .para.del { border-color:var(--delfg); color:var(--dim); }
+  /* B */
+  .split { display:grid; grid-template-columns:180px 1fr 1fr; gap:0 12px; }
+  .toc { position:sticky; top:70px; align-self:start; font-size:12px; }
+  .toc div { padding:2px 0; } .toc a { color:var(--fg); text-decoration:none; }
+  .colhead { font-weight:600; color:var(--dim); padding:8px 0; border-bottom:1px solid var(--line); }
+  .cell { padding:8px; border-bottom:1px solid var(--line); min-height:2em; }
+  .cell.empty { background:repeating-linear-gradient(45deg,transparent 0 6px,#ffffff08 6px 12px); }
+  .cell.old { background:#f8514912; } .cell.new { background:#2ea04312; }
+  /* C */
+  .counts { font-size:15px; margin:8px 0 2px; }
+  .tree details { margin:0; }
+  .tree summary { cursor:pointer; padding:3px 0; list-style:none; display:flex; gap:8px; align-items:baseline; }
+  .tree summary::-webkit-details-marker { display:none; }
+  .tree .g { width:1.2em; text-align:center; font-family:ui-monospace,monospace; }
+  .tree .kids { margin-left:22px; border-left:1px solid var(--line); padding-left:8px; }
+  .tree .detail { margin:2px 0 8px 26px; color:var(--dim); }
+  .bottombar { position:fixed; left:0; right:0; bottom:56px; display:flex; justify-content:center; pointer-events:none; }
+  .bottombar .actions { pointer-events:auto; background:var(--panel); border:1px solid var(--line); padding:8px; border-radius:8px; }
+  /* switcher + chat overlay (not part of the design) */
+  #switcher { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:10px; align-items:center;
+              background:#ffd400; color:#000; padding:6px 14px; border-radius:20px; box-shadow:0 4px 16px #000a; font:600 13px system-ui; }
+  #switcher button { border:0; background:#0002; border-radius:12px; padding:2px 10px; cursor:pointer; font:inherit; }
+  #chat { position:fixed; right:12px; top:12px; bottom:60px; width:min(560px,45vw); z-index:40; display:none; overflow:auto;
+          background:#111; border:2px solid #ffd400; border-radius:8px; padding:12px; white-space:pre-wrap; font:12px/1.5 ui-monospace,monospace; }
+  #chat h4 { margin:0 0 8px; color:#ffd400; font:600 12px system-ui; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<pre id="chat"></pre>
+<div id="switcher"><button id="prev">←</button><span id="label"></span><button id="next">→</button><button id="chatbtn">Chat text (T)</button></div>
+<script>
+// ---------- Data: one write, reconstructed from feedback/image.png ----------
+const FILE = "modules/ROOT/pages/quality-requirements.adoc";
+const PAGE = "Quality Requirements";
+const TEMPLATE_PARA = "The initial letters of the identifiers (ID) of the scenarios in the following table each stand for the overarching quality characteristic, e.g. M for Maintainability. These identifiers are also used in the quality tree. The scenarios cannot always be clearly assigned to a characteristic. They therefore sometimes appear several times in the quality tree.";
+const P1 = "This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly one quality goal and is listed under it. A scenario misses its Target or breaches its Floor; a scenario without a Floor treats its Target as a hard limit. The fitness functions of each goal state what happens when a scenario misses its Target or breaches its Floor.";
+const P2 = "Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed (confirmed by the user), withdrawn (kept, so links do not break). Ids are never reused. A further goal loses every conflict with a ranked goal. Further goals are not ranked among themselves; the decision on a conflict between two of them names both.";
+const S = {
+  "QS-01": "A developer wants to work on the project and needs a maximum of one hour to set up a development environment",
+  "QS-02": "When the power management module detects a critical battery voltage level during normal operation, the system shall immediately power off within 100ms to prevent hardware damage",
+  "QS-03": "If the wifi connection is interrupted, the system shall scan for any known wifi to connect, or if no known wifi is found a access point is created",
+  "QS-04": "The running system shall be resettable to a previous ready to use state at any time, e.g. during an exhibition to allow user interaction without fear of interrupting a demonstration",
+  "QS-05": "Visitors on an exhibition shall be able interact with the UI to inspect all telemetry data without further tutorial or support",
+};
+const QS04_OLD = "The running system shall be resettable to a ready to use state at any time"; // ASSUMED
+// Change model the package could hand over (one candidate shape for ticket #18).
+const sections = [
+  { kind:"prose", line:4, title:"Quality Requirements (intro)", removed:[{line:31,text:TEMPLATE_PARA}], added:[{line:4,text:P1},{line:8,text:P2}] },
+  { kind:"goal", id:"QG-01", name:"Safe error handling", line:32, status:"added", scenarios:[
+      { id:"QS-02", was:"QS02", line:37, status:"renamed", text:S["QS-02"], oldLine:39 } ] },
+  { kind:"goal", id:"QG-02", name:"Quick error resolution", line:45, status:"added", scenarios:[
+      { id:"QS-03", was:"QR03", line:50, status:"renamed", text:S["QS-03"], oldLine:44 },
+      { id:"QS-04", was:"QR04", line:58, status:"renamed+changed", text:S["QS-04"], old:QS04_OLD, oldLine:47 } ] },
+  { kind:"goal", id:"QG-03", name:"Intuitive operation without training", line:66, status:"added", scenarios:[
+      { id:"QS-05", was:"QU05", line:71, status:"renamed", text:S["QS-05"], oldLine:49 } ] },
+  { kind:"goal", id:"QG-04", name:"Clear separation of components", line:79, status:"added", scenarios:[] },
+  { kind:"goal", id:"QG-05", name:"Simple installation on target hardware and development hardware", line:84, status:"added", scenarios:[
+      { id:"QS-01", was:"QI01", line:89, status:"renamed", text:S["QS-01"], oldLine:36 } ] },
+];
+const TODAY = [
+  "Quality Requirements — "+FILE+":4",
+  "Added: "+P1+" · "+FILE+":4", "Added: "+P2+" · "+FILE+":8", "Removed: "+TEMPLATE_PARA+" · "+FILE+":31",
+  "Added: QG-01 Safe error handling · "+FILE+":32", "Removed: ID QI01 · "+FILE+":36",
+  "Added: Quality scenario QS-02 "+S["QS-02"]+" · "+FILE+":37", "Removed: ID QS02 · "+FILE+":39",
+  "Removed: ID QR03 · "+FILE+":44", "Added: QG-02 Quick error resolution · "+FILE+":45", "Removed: ID QR04 · "+FILE+":47",
+  "Removed: ID QU05 · "+FILE+":49", "Added: Quality scenario QS-03 "+S["QS-03"]+" · "+FILE+":50",
+  "Added: Quality scenario QS-04 "+S["QS-04"]+" · "+FILE+":58", "Added: QG-03 Intuitive operation without training · "+FILE+":66",
+  "Added: Quality scenario QS-05 "+S["QS-05"]+" · "+FILE+":71", "Added: QG-04 Clear separation of components · "+FILE+":79",
+  "Added: QG-05 Simple installation on target hardware and development hardware · "+FILE+":84",
+  "Added: Quality scenario QS-01 "+S["QS-01"]+" · "+FILE+":89",
+];
+const scen = sections.flatMap(s => s.scenarios || []);
+const goals = sections.filter(s => s.kind === "goal");
+
+// ---------- helpers ----------
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const place = l => `<a class="place" href="vscode://file/${FILE}:${l}" title="Open in editor">${FILE.split("/").pop()}:${l}</a>`;
+function wordDiff(a, b) { // LCS over words → html with <del>/<ins>
+  const x = a.split(/(\s+)/), y = b.split(/(\s+)/), n = x.length, m = y.length;
+  const L = Array.from({length:n+1}, () => new Int32Array(m+1));
+  for (let i=n-1;i>=0;i--) for (let j=m-1;j>=0;j--) L[i][j] = x[i]===y[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  let i=0, j=0, out="";
+  while (i<n && j<m) { if (x[i]===y[j]) { out+=esc(x[i]); i++; j++; } else if (L[i+1][j]>=L[i][j+1]) out+=`<del>${esc(x[i++])}</del>`; else out+=`<ins>${esc(y[j++])}</ins>`; }
+  while (i<n) out+=`<del>${esc(x[i++])}</del>`; while (j<m) out+=`<ins>${esc(y[j++])}</ins>`;
+  return out;
+}
+const actions = `<div class="actions"><button class="yes" onclick="alert('PROTOTYPE: git add')">Yes, stage it</button><button class="no" onclick="alert('PROTOTYPE: git restore')">No, undo it</button></div>`;
+const countsLine = () => {
+  const ren = scen.filter(s => s.status.startsWith("renamed")).length, chg = scen.filter(s => s.status.includes("changed")).length;
+  return `intro rewritten · ${goals.length} quality goals added · ${ren} scenarios renamed and placed under a goal (${chg} also changed) · 1 goal without a scenario`;
+};
+
+// ---------- 0: Today ----------
+function Today() {
+  return `<div class="today"><div class="dim" style="font-weight:600">Write review</div><div>${FILE}</div>
+    <button>Yes, stage it</button><button>No, undo it</button>${TODAY.map(l => `<div>${esc(l)}</div>`).join("")}</div>`;
+}
+function TodayChat() { return TODAY.join("\n"); }
+
+// ---------- A: Entry cards ----------
+function A() {
+  const scenRow = s => `<div class="row"><span class="badge ${s.status.includes("changed")?"b-chg":"b-ren"}">${s.status.includes("changed")?"renamed · changed":"renamed"}</span>
+      <span class="t"><b>${s.id}</b> <span class="dim">was ${s.was}</span><br>${s.old ? wordDiff(s.old, s.text) : esc(s.text)}</span>${place(s.line)}</div>`;
+  const prose = sections[0];
+  return `<div class="sticky"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Write review</b> · ${PAGE}<br><span class="dim">${countsLine()}</span></div>${actions}</div></div>
+    <div class="card"><header><span class="badge b-chg">rewritten</span><span class="t">Section intro</span>${place(prose.line)}</header><div class="body">
+      ${prose.added.map(p => `<div class="para add">${esc(p.text)}</div>`).join("")}
+      <details><summary class="dim">Removed template text (1 paragraph)</summary>${prose.removed.map(p => `<div class="para del">${esc(p.text)}</div>`).join("")}</details></div></div>
+    ${goals.map(g => `<div class="card"><header><span class="badge b-add">added</span><span class="t">Quality goal ${g.id} ${esc(g.name)}</span>${place(g.line)}</header>
+      <div class="body">${g.scenarios.length ? g.scenarios.map(scenRow).join("") : `<div class="dim">No scenario yet.</div>`}</div></div>`).join("")}
+    <div class="card"><header><span class="t dim">▸ Diagrams (none changed in this write)</span></header></div>`;
+}
+function AChat() {
+  const out = [`${PAGE} — ${FILE}:4`, `  ${countsLine()}`, ``, `Section intro · :4  (rewritten)`, `  + ${P1.slice(0,90)}…`, `  + ${P2.slice(0,90)}…`, `  − template text (1 paragraph)`];
+  for (const g of goals) {
+    out.push(``, `Added: Quality goal ${g.id} ${g.name} · :${g.line}`);
+    if (!g.scenarios.length) out.push(`  no scenario yet`);
+    for (const s of g.scenarios) out.push(`  Quality scenario ${s.id} (was ${s.was}) · :${s.line}` + (s.old ? `\n    text: …${'resettable to [+a previous+] ready to use state at any time[+, e.g. during an exhibition …+]'}` : ``));
+  }
+  return out.join("\n");
+}
+
+// ---------- B: Before | After ----------
+function B() {
+  const rows = [];
+  const p = sections[0];
+  rows.push({ id:"intro", label:"Section intro", mark:"~", old:`<div class="para del">${esc(TEMPLATE_PARA)}</div>`, oldL:31,
+    neu:p.added.map(a => `<div class="para add">${esc(a.text)}</div>`).join(""), newL:4 });
+  for (const g of goals) {
+    rows.push({ id:g.id, label:`${g.id} ${g.name}`, mark:"+", old:null, neu:`<b>Quality goal ${g.id}</b> ${esc(g.name)}`, newL:g.line });
+    for (const s of g.scenarios) rows.push({ id:s.id, label:`  ${s.id} ← ${s.was}`, mark:"↻", sub:true,
+      old:`<b>${s.was}</b> ${esc(s.old ?? s.text)}`, oldL:s.oldLine,
+      neu:`<b>${s.id}</b> ${s.old ? wordDiff(s.old, s.text) : esc(s.text)}`, newL:s.line });
+  }
+  const glyph = { "+":"b-add", "~":"b-chg", "↻":"b-ren" };
+  return `<div class="sticky" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>${PAGE}</b> <span class="dim">— before (git index) | after (working tree)</span></div>${actions}</div>
+    <div class="split"><div class="toc"><div class="dim">Entries</div>${rows.map(r => `<div style="${r.sub?'padding-left:12px':''}"><span class="${glyph[r.mark]}">${r.mark}</span> <a href="#r-${r.id}">${esc(r.sub ? r.id : r.label)}</a></div>`).join("")}</div>
+      <div class="colhead">Before</div><div class="colhead">After</div>
+      ${rows.map(r => `<div></div><div class="cell ${r.old?"old":"empty"}" id="r-${r.id}">${r.old ?? ""}${r.old?`<div>${place(r.oldL)}</div>`:""}</div>
+        <div class="cell new">${r.neu}<div>${place(r.newL)}</div></div>`).join("")}</div>`;
+}
+function BChat() {
+  return [`${PAGE} — ${FILE}`, ``, `Before                         │ After`, `───────────────────────────────┼──────────────────────────────`,
+    `template paragraph (:31)       │ 2 new intro paragraphs (:4, :8)`,
+    ...goals.flatMap(g => [`                               │ + Quality goal ${g.id} ${g.name} (:${g.line})`,
+      ...g.scenarios.map(s => `${(s.was + " (:" + s.oldLine + ")").padEnd(31)}│   ${s.id} (:${s.line})${s.old ? "  text changed" : ""}`)]),
+    ``, `(Chat in columns breaks on narrow terminals: this variant implies the chat keeps a different, line-based text.)`].join("\n");
+}
+
+// ---------- C: Outline ----------
+function C() {
+  const node = (g, label, place_, detail, kids="") => `<details ${kids?"open":""}><summary><span class="g ${{"+":"b-add","~":"b-chg","↻":"b-ren"}[g]}">${g}</span><span style="flex:1">${label}</span>${place_}</summary>${detail?`<div class="detail">${detail}</div>`:""}${kids?`<div class="kids">${kids}</div>`:""}</details>`;
+  const p = sections[0];
+  const intro = node("~", "Section intro <span class='dim'>— template text replaced by 2 paragraphs</span>", place(4),
+    p.added.map(a => `<div class="para add">${esc(a.text)}</div>`).join("") + `<div class="para del">${esc(TEMPLATE_PARA)}</div>`);
+  const tree = goals.map(g => node("+", `Quality goal <b>${g.id}</b> ${esc(g.name)}`, place(g.line), g.scenarios.length?"":"No scenario yet.",
+    g.scenarios.map(s => node("↻", `Quality scenario <b>${s.id}</b> <span class="dim">was ${s.was}${s.old?" · text changed":""}</span>`, place(s.line),
+      s.old ? wordDiff(s.old, s.text) : esc(s.text))).join(""))).join("");
+  return `<div class="sticky"><b>${PAGE}</b> <span class="dim">${FILE}</span><div class="counts">${countsLine()}</div></div>
+    <div class="tree" style="margin-top:8px">${intro}${tree}<details><summary><span class="g dim">▸</span><span class="dim">Diagrams: none changed</span></summary></details></div>
+    <div class="bottombar">${actions}</div>`;
+}
+function CChat() {
+  const out = [`${PAGE} — ${FILE}:4`, countsLine(), ``, `~ Section intro: template text replaced by 2 paragraphs · :4`];
+  for (const g of goals) {
+    out.push(`+ Quality goal ${g.id} ${g.name} · :${g.line}` + (g.scenarios.length ? "" : "  (no scenario yet)"));
+    for (const s of g.scenarios) out.push(`    ↻ Quality scenario ${s.id} (was ${s.was})${s.old ? " · text: …resettable to [+a previous+] ready to use state at any time[+, e.g. during an exhibition …+]" : ""} · :${s.line}`);
+  }
+  return out.join("\n");
+}
+
+// ---------- switcher ----------
+const V = [["0","Today",Today,TodayChat],["A","Entry cards",A,AChat],["B","Before | After",B,BChat],["C","Outline",C,CChat]];
+const params = new URLSearchParams(location.search);
+let idx = Math.max(0, V.findIndex(v => v[0] === (params.get("variant") ?? "A")));
+let chatOpen = params.get("chat") === "1";
+function render() {
+  const [k, name, view, chat] = V[idx];
+  document.getElementById("app").innerHTML = view();
+  document.getElementById("label").textContent = `${k} (${name})`;
+  const c = document.getElementById("chat");
+  c.style.display = chatOpen ? "block" : "none";
+  c.innerHTML = `<h4>Chat text this variant implies</h4>${esc(chat())}`;
+  params.set("variant", k); params.set("chat", chatOpen ? "1" : "0");
+  history.replaceState(null, "", "?" + params);
+}
+const go = d => { idx = (idx + d + V.length) % V.length; render(); };
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.getElementById("chatbtn").onclick = () => { chatOpen = !chatOpen; render(); };
+addEventListener("keydown", e => {
+  if (e.target.closest?.("input,textarea,[contenteditable]")) return;
+  if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); else if (e.key.toLowerCase() === "t") { chatOpen = !chatOpen; render(); }
+});
+render();
+</script>
+</body>
+</html>
