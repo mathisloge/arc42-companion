@@ -27,7 +27,7 @@ The contract of the `arc42-companion` tool package and CLI: every step a script 
 | `d2 <page> [--id <diagram-id>]` | after a skill writes a diagram, in place: refresh the Markdown style block, `d2 fmt`, `d2 validate`, and with the Diagram bridge on, render the SVG and update the hash marker | all diagrams of the page, or one with `--id`; uses the embedded D2.js; reads a subsystem's system style without fetching. The bridge part touches only a diagram that already sits between `arc42:d2` markers (the skill writes the wrapper): it writes `diagrams/<id>.svg` for the marker's `id=` and the hash, adding `src=` when it is missing. A marker id that is not a file name is a usage error and nothing is written; a diagram D2 rejects gets no SVG and keeps its hash |
 | `d2 read-back <page> [--id <diagram-id>]` | reads diagrams back as text, from the compiled graph, for the Structure round and the drawing loop | read-only; all diagrams of the page, or one with `--id`; uses the embedded D2.js with the style expanded. Per diagram: a header `<page>:<line>  <id>`, or `diagram <n>` (its position among the page's D2 diagrams, from 1) when it has no id; one line of counts (shapes, containers included, edges, containers); then one line per edge in source order, `<from label> [<from key>] → <to label> [<to key>]: <edge label>`, with `—` for an undirected and `↔` for a two-way edge and `(no label)` for an empty label, then one line per shape without an edge, containers included. An edge written backwards (`b <- a`) is printed in its direction (`a → b`). The lifelines of a sequence diagram are not edges. A label is its first line; a key is its full path (`shop.payment`). `--json`: `{ page, d2, diagrams: [ { id, position, line, kind, … } ], exit_code }`, where `kind` is `read` (with `counts`, `edges`, `unconnected`), `rejected` (with D2's `problems`) or `skipped` (with its `reason`). A diagram D2 rejects is reported with D2's message and the others are still read. A diagram that includes a file other than the style file, or whose style cannot be read, is reported "not read" with the reason, and does not change the exit code |
 | `d2 preview <page> [--id <diagram-id>] [--before <file>]` | renders the before and after of a changed diagram for the Write review and for the agent to look at (ADR 0026) | writes only into `.arc42/sketch/` (the workspace folder, see *Repository reads*), never into the page. "Before" is the diagram in the git index (with `--before <file>`, in that file; with neither, there is no before), "after" is the page as it is. Renders both with the embedded D2.js and the unit's style, the layout engine as the page names it, into `<id>.before.svg`, `<id>.after.svg` and `<id>.after.png` (a diagram without an id uses `<page-stem>-<n>`). The after SVG marks the change as an overlay on top of each edge's and shape's own class, so a `key` edge keeps its style: added edges and shapes outlined, removed ones drawn as a dashed grey ghost. The PNG is rasterised from the after SVG with resvg-wasm at a fixed width, with the bundled Source Sans 3 font passed in (D2's embedded WOFF2 fonts cannot be read by resvg). Prints, per diagram: a header `<page>:<line>  <id>`, the PNG's path, then one line per changed edge or shape, `+ A → B: label`, `- A → B: label`, `~ A → B: old label → new label`. When rasterising fails, it prints the change lines and `preview: not rendered (<reason>)` and exits 0; a diagram D2 rejects exits 1. `--json`: `{ page, diagrams: [ { id, line, png, svg_before, svg_after, changes, rendered, reason } ], exit_code }`; `reason` (why it was not rendered, such as the rasteriser's error or `it includes other files`) is present only with `rendered: false`, and a diagram D2 rejects carries `problems` (`[ { line, message } ]`) instead |
-| `changes <file>… [--proposed <copy>]… [--open] [--preview]` | prints the Change summary of one write, which may span several files (ADR 0026) | read-only, except `--open` and `--preview`, which write only into the workspace folder. Prints one block per file, in the order given, each with its own header. Compares each file in the git index with the working tree (a file not in the index: everything added; a deleted file: everything removed); with `--proposed`, given once per file in the same order, each file as it is (or nothing, for a new file) with its proposed copy. Reads both sides with the unit's Format adapter and matches Entries by anchor. Output: a header `<Page> › <section> — <path>:<line>` (the first changed place); then one line per change, in page order, each ending in ` · <path>:<line>`: `Added: <Entry kind> <name>`, `Removed: <Entry kind> <name>`, `<Entry kind> <name> · <field>: <old> → <new>` (inside prose, only the changed words with a few words of context), `Added: section <title>`, `Removed: section <title> (<n> lines)`, `Moved: <name> from <section> to <section>`, `Diagram <id>: <n> edges added, <m> removed` (details from `d2 preview`). Names and values are printed as their text, never as markup (`markup` passes on every line). A chapter not in plugin form in either version (one or both) is read line by line in both, since it has no Entries to match: one line per changed paragraph or table row, its text without markup (a table row as its cells joined by ` | `), as `Changed: <old> → <new>`, `Added: <text>` or `Removed: <text>`, with the section lines kept and never a `Moved:` or Entry line. A restructure therefore reads line by line. No change prints `No change.` **Language:** the Entry kinds (`Glossary term`, `Decision`, `Building block`, …) and the fixed words of the summary (`Added:`, `Removed:`, `Changed:`, `Moved:`, `from`, `to`, `section`, `Diagram`, `edges added`, `No change.`, …) are English in every unit language in v1, not Labels; names, values and the place header come from the page in its own language, and `place` keeps its `new` Label. `--open`, when run inside VS Code (`TERM_PROGRAM=vscode` and `code` on `PATH`), writes, for each file, the index version to `.arc42/review/<path>` and runs `code --diff` on it and the file (a new file opens on its own), and `code` on each preview PNG of the file's changed diagrams, which it renders itself as `--preview` does, so it needs no earlier `d2 preview` run; elsewhere it opens nothing. `--preview` renders the before and after of every changed D2 diagram of every file exactly as `d2 preview` does (same files, names and overlay in `.arc42/sketch/`; before is the diagram in the git index, or with `--proposed` the file itself, and after is the working tree or the copy), so one call gives the whole write; the text output is unchanged. A diagram that cannot be rendered (rasterising failed, D2 rejects it, D2.js could not load, or its page is in no unit, `reason` `the page is in no unit`) is reported with `rendered: false` and its change lines, and never changes the exit code of `changes`. Outside a git repository, a file without its `--proposed` copy exits 2. `--json`: `{ files: [ { file, header, changes: [ { kind, entry, field, old, new, line } ], diagrams: [ { id, line, png, svg_before, svg_after, changes, rendered } ] } ], summary, exit_code }`, the `diagrams` entries named and filled as in `d2 preview --json` (`changes` its change lines, `reason` or `problems` as there), present only with `--preview`; `summary` is the text output exactly as printed without `--json`, so the review pane shows the same Change summary as the chat |
+| `changes <file>… [--proposed <copy>]… [--open] [--preview]` | prints the Change summary of one write, which may span several files, grouped by Entry (ADR 0026, ADR 0027) | read-only, except `--open` and `--preview`, which write only into the workspace folder. Outside a git repository, a file without its `--proposed` copy exits 2. Contract in [The Change summary](#the-change-summary) |
 | `place <file>:<line> [--new]` | prints the place of one line, for a stage's place line and a source (ADR 0026) | read-only. `--new` marks the place of an Entry not written yet, given as the line it will be written after (or, for a new page, the index or navigation line that will link it): the `new` Label follows the section, `Architecture Decisions › ADR index › new — docs/adr/index.adoc:14`. Prints `<Page> › <section> — <path>:<line>`: the page's title, then the innermost heading holding the line and, inside an Entry, the Entry's name (`Deployment View › Microcontroller` for a node table row, `Building Block View › Level 1 › RoverControl`), each as its text without markup; `<path>` relative to the working directory. An Entry here is a body row of a table with a header row, named by its first cell, or a heading with an explicit anchor none of whose anchors starts with `section-`, named by its text. A line before the first heading prints the page title alone. A line past the end of the file exits 2 |
 | `markup --format asciidoc\|markdown` | decides whether a text holds page markup (AC-CHAT-01) | reads the text on stdin; exits 1 and prints each offending line with its markup when it holds page markup of the format, else exits 0 silently. AsciiDoc: `xref:`, `<<…>>`, `[[…]]`, `link:`, `{attribute}` references, a block-attribute line, a table delimiter `\|===`. Markdown: heading attributes `{#id}`, `<a id=…>`, reference-link definitions. A table row is not markup by itself (chat renders GFM tables), only through the markup it holds. Inline code spans are not markup. The patterns live in the Format adapters, where the readers already keep them; graders and tests use it, skills never run it |
 | `q42 [--dimension <tag>] [--resolve <tag>]` | lists the Q42 characteristics, filters them by dimension, or resolves a synonym to its canonical tag | read-only; output from the package's bundled characteristic list (CC BY-SA data, see [packaging-and-releases.md](packaging-and-releases.md#4-licences-and-attribution)); CR-QG-08 uses the same list. Text output is tab-separated. A `--dimension` that is not one of the nine dimensions, or `--resolve` together with `--dimension`, is a usage error; an unknown `--resolve` tag exits 1 |
@@ -44,6 +44,184 @@ The contract of the `arc42-companion` tool package and CLI: every step a script 
 Global flags: `--version`, and `--json` on every subcommand for machine output (graders, CI).
 
 Removing a subcommand or changing the meaning of an exit code is a breaking change (ADR 0014).
+
+## The Change summary
+
+`changes <file>… [--proposed <copy>]… [--open] [--preview]` prints what one write changed, grouped by Entry (ADR 0026, ADR 0027). The package works out one model. The text output, `--json`, the review pane ([packaging-and-releases.md](packaging-and-releases.md#1-repository-layout)) and the Review page all render that same model. A renderer decides only presentation: layout, collapse and badges. It never decides what changed, so the views cannot disagree.
+
+### Sides
+
+- **One block per file**, in the order given.
+- **What is compared:** each file in the git index with the working tree. A file not in the index counts as everything added; a deleted file as everything removed.
+- **With `--proposed`**, given once per file in the same order: each file as it is (or nothing, for a new file) with its proposed copy.
+- **How it reads:** both sides with the unit's Format adapter.
+- **Outside a git repository**, a file without its `--proposed` copy exits 2.
+
+### The model
+
+- **Entry.** What `place` names as one (see `place` above):
+  - a body row of a table with a header row, named by its first cell;
+  - or a heading with an explicit anchor none of whose anchors starts with `section-`, named by its text.
+
+  Its kind (`Glossary term`, `Quality goal`, `Quality scenario`, `Decision`, `Building block`, …) comes from the form or chapter that holds it.
+- **One Entry on both sides** when the old and the new share an anchor, fixed or alias. Kinds of change:
+  - **changed:** a field differs;
+  - **renamed:** the new Entry's id differs from the old one's, which it keeps as an alias (the structure spec makes every rename do that);
+  - **moved:** its parent section differs;
+  - **added** or **removed:** no shared anchor.
+
+  A rename needs a shared anchor. The same text under a new id with no shared anchor is a removal plus an addition, never guessed from similar text.
+- **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, by the longest common subsequence over its words. Words are separated by whitespace and compared without markup.
+- **Nesting** follows the headings of the page:
+  - **Heading inside an Entry.** An Entry whose heading sits inside another Entry's heading is that Entry's child.
+  - **Group headings.** An Entry inside a group heading tied to an Entry is that Entry's child. The group `scenarios-qg-nn` in 10.2 belongs to goal `qg-nn`.
+  - **Table rows.** A table row Entry is the child of the heading Entry that holds the table.
+  - **Deeper levels** keep their nesting (chapter 5's refined blocks).
+  - **Removed Entries** are placed by the old side's nesting.
+- **Sections.** A heading that is not an Entry can be:
+  - **added** or **removed**;
+  - **moved**: the same anchor under a different parent section, or in a different place among its sibling sections.
+- **Section text.** Prose and table rows of a section that belong to no Entry. It is compared line by line: one unit per paragraph or table row, as its text without markup (a row as its cells joined by ` | `).
+- **Template text.** Old-side text inside a help block (the region the Format reads as help). When removed, it is counted, never listed.
+- **Diagrams.** Per file, paired with their earlier version by key as `d2 preview` pairs them. A diagram is not an Entry.
+- **Chapters not in plugin form** ([documentation-structure.md](documentation-structure.md)):
+  - **Both sides in plugin form:** Entries as above.
+  - **A restructure** (ADR 0017): the old side is not in plugin form and the new side is.
+    - **How each side is read.** The new side is read by Entries. The old side is read line by line, as units: a paragraph, or a table row's cells one by one. A cell or paragraph that holds only an id token is no unit.
+    - **Matching.** An old unit whose text appears unchanged inside a new Entry is matched to that Entry. The comparison ignores markup, Labels, id tokens and whitespace.
+    - **Restructured.** A new Entry with matched text is **restructured**, `from` the old line of its first matched unit. Its `was` is the id token that opens that old unit (the paragraph, or the row's first cell), when there is one. Its text found nowhere on the old side becomes `add` segments.
+    - **Added.** A new Entry with nothing matched is added.
+    - **Removed or reworded.** Old text found nowhere is **removed or reworded**. Template text is the one exception. In a restructure, any inexact match is a wording change and must be shown, so there is no threshold.
+  - **New side not in plugin form** (whether or not the old side is): both sides are read line by line under their section headings, as section text. There are no Entry lines and no moves.
+
+### Text output
+
+Each file block has:
+1. a header `<Page> › <section> — <path>:<line>`, the first changed place, as `place` prints it;
+2. the counts line;
+3. one item per Entry, section, section text and diagram, in the new side's page order, as a GFM list with each child indented two spaces under its parent;
+4. a closing **Removed or reworded** block, when there is any.
+
+A file with no change prints `No change. · <path>` in place of its block, and a write with no change at all prints only `No change.`. The output ends with a `Review page: <path>` line when `--open` wrote a page.
+
+- **Counts line.** One count per kind, in this order:
+  - Entries: `added`, `changed`, `renamed`, `moved`, `removed`, `restructured`, `reworded` (reworded counts the old units found nowhere);
+  - then `sections added`, `sections removed`, `sections moved`, `diagrams changed` (in the singular for one);
+  - then `section text changed`, without a number.
+
+  The counts are joined by ` · `, cover child Entries too, and leave out every zero: `6 added · 4 restructured · 1 reworded · section text changed`.
+- **Items.** An item on the new side ends in ` · <path>:<line>`. A place on the old side is printed `:<line>` and is never a link, because that line exists only in the old version.
+  - `Added: <Entry kind> <name>: <text>`. The text is the Entry's fields after its name, joined with ` · `.
+  - `Removed: <Entry kind> <name> · :<old line>`.
+  - `Changed: <Entry kind> <name>`. One child per changed run of words, `<field>: … <old run> → <new run> …`, where each run carries up to three words of context on each side and ends in `…` where text is skipped.
+  - `Renamed: <Entry kind> <name> (was <old id>)`, with its field children as for `Changed:` when a field changed too.
+  - `Moved: <Entry kind> <name> from <section> to <section>`.
+  - `Restructured: <Entry kind> <name> from :<old line> (was <old id>)`. The `(was …)` part is left out when the old unit had no id token. Text found nowhere on the old side gets one child per run, `<field>: added … <run> …`.
+  - `Added: section <title>`, `Removed: section <title> (<n> lines) · :<old line>`, `Moved: section <title> from <section> to <section>`.
+  - `Section text: <section title>`, with one child per unit: `Changed: <old> → <new>`, `Added: <text>`, `Removed: <text>`, and one `Removed: template text (<n> paragraphs)` for its template text (`paragraph` for one).
+  - `Diagram <key>: <n> edges added, <m> removed`, with the details from `d2 preview`.
+- **Removed or reworded.** A line `Removed or reworded`, then one item per old unit found nowhere, `<text> · :<old line>`, opened by `<old id>: ` when its paragraph or row opens with an id token. Never collapsed or left out.
+- **Cut rule.** One rule for every text in an item: an Entry's text, a changed run, a section-text unit, a removed or reworded unit. A text longer than 100 characters is cut after the last whole word that ends at or before character 100, followed by `… (<n> words more)`. Names, ids, Entry kinds, section titles and places are never cut. `--json`, the review pane and the Review page carry every text in full.
+- **No markup.** Names and values are printed as their text, never as markup (`markup` passes on every line).
+- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edges added`, `words more`, the counts' words, `No change.` and `Review page:`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
+
+Example: the restructure of chapter 10 from the feedback that led to ADR 0027. The template paragraph is removed, five goals are added, four table rows reappear unchanged as scenarios, and QS-04's text changed. The paths are shortened here to `qr.adoc`; the output prints them in full.
+
+```text
+Quality Requirements › Quality Requirements — qr.adoc:4
+6 added · 4 restructured · 1 reworded · section text changed
+- Section text: Quality Requirements · qr.adoc:4
+  - Added: This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly… (48 words more) · qr.adoc:4
+  - Added: Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed… (43 words more) · qr.adoc:8
+  - Removed: template text (1 paragraph)
+- Added: Quality goal QG-01 Safe error handling · qr.adoc:32
+  - Restructured: Quality scenario QS-02 from :39 (was QS02) · qr.adoc:37
+- Added: Quality goal QG-02 Quick error resolution · qr.adoc:45
+  - Restructured: Quality scenario QS-03 from :44 (was QR03) · qr.adoc:50
+  - Added: Quality scenario QS-04: The running system shall be resettable to a previous ready to use state at any time, e.g. during an… (11 words more) · qr.adoc:58
+- Added: Quality goal QG-03 Intuitive operation without training · qr.adoc:66
+  - Restructured: Quality scenario QS-05 from :49 (was QU05) · qr.adoc:71
+- Added: Quality goal QG-04 Clear separation of components · qr.adoc:79
+- Added: Quality goal QG-05 Simple installation on target hardware and development hardware · qr.adoc:84
+  - Restructured: Quality scenario QS-01 from :36 (was QI01) · qr.adoc:89
+Removed or reworded
+- QR04: The running system shall be resettable to a ready to use state at any time · :47
+```
+
+### `--json`
+
+The text's model, with every text in full and in snake_case like every other subcommand:
+
+```text
+{ files: [ { file, header,
+             counts: { added, changed, renamed, moved, removed, restructured, reworded,
+                       sections_added, sections_removed, sections_moved, diagrams_changed,
+                       section_text_changed },
+             items: [ Item ],
+             reworded: [ { text, line } ],
+             diagrams: [ { id, line, png, svg_before, svg_after, changes, rendered } ] } ],
+  summary, review_page, exit_code }
+
+Item = { kind, line, children: [ Item ] } and, by kind:
+  added | removed | changed | renamed | moved | restructured:
+      entry_kind, name, text?, was?, from?, from_section?, to_section?,
+      fields: [ { field, line, segments: [ { op: "same" | "add" | "del", text } ] } ]
+  section_added | section_removed | section_moved:  title, lines?, from_section?, to_section?
+  section_text:  title, units: [ { kind: "changed" | "added" | "removed" | "template", text?, old?, new?, line, paragraphs? } ]
+  diagram:  key, edges_added, edges_removed
+```
+
+- A count of zero is `0`; `section_text_changed` is a boolean.
+- `line` is the line on the side the item lives on: the old side for removed items, `from`, and `reworded`.
+- `diagrams` is present only with `--preview`, or with `--open` when it wrote a Review page. Its entries are named and filled as in `d2 preview --json`: `changes` are its change lines, and `reason` or `problems` appear as there.
+- `review_page` is present only when `--open` wrote one.
+- `summary` is the text output exactly as printed without `--json`, so the chat, the review pane and the Review page show the same Change summary.
+
+### `--preview` and `--open`
+
+- **`--preview`** renders the before and after of every changed D2 diagram of every file exactly as `d2 preview` does: same files, names and overlay in `.arc42/sketch/`. Before is the diagram in the git index, or with `--proposed` the file itself; after is the working tree, or the copy. One call gives the whole write, and the text output is unchanged.
+  - **A diagram that cannot be rendered** (rasterising failed, D2 rejects it, D2.js could not load, or its page is in no unit, with `reason` `the page is in no unit`) is reported with `rendered: false` and its change lines. It never changes the exit code of `changes`.
+- **`--open`** decides what to open by host:
+  - **Inside VS Code** (`TERM_PROGRAM=vscode` and `code` on `PATH`), for every write:
+    - it writes the index version of each file to `.arc42/review/<path>` and runs `code --diff` on it and the file (a new file opens on its own);
+    - it runs `code` on each preview PNG of the file's changed diagrams, rendering them itself as `--preview` does, so no earlier `d2 preview` run is needed.
+    - It writes no Review page.
+  - **Anywhere else, for a large write**, it renders the changed diagrams as `--preview` does, writes the **Review page** and opens it with the `browser` adapter.
+    - A write is large when at least one of these holds, over all files of the write: a diagram changed; a section was added, removed or moved; or the text output has 10 or more change lines. A change line is any line except a file header, a counts line and the `Removed or reworded` line.
+    - The threshold is a named constant. Nothing configures it.
+    - The output's last line is `Review page: <path>`, relative to the working directory, printed also when no browser could be opened.
+  - **Anywhere else, for a smaller write**, it writes nothing, opens nothing and adds no line.
+  - With `--proposed` (the workspace fallback), the VS Code diff view compares each file with its copy (a new file's copy opens on its own), and the Review page is built from the copies.
+- **The `browser` adapter** opens one file in the user's browser without waiting for it. The bin builds it from the environment and tries, in order:
+  1. the command in `$BROWSER` (VS Code Remote sets it to a helper that opens on the user's machine);
+  2. `open` on macOS;
+  3. `cmd /c start` on Windows;
+  4. `explorer.exe` with the Windows path on WSL;
+  5. `xdg-open`.
+
+  With none of them (a bare SSH session, a container), or when the opener fails, nothing opens. The path line is still printed, and the exit code is unchanged.
+
+### The Review page
+
+- **File.** One file, `.arc42/review/<write-id>.html` in the workspace folder (see *Repository reads*).
+  - `<write-id>` is the first 12 hex digits of the SHA-256 over every file of the write, in order: its path, then both sides' contents.
+  - The same write always gives the same page, and nothing reads the clock.
+  - The index copies that `--open` writes in VS Code live beside it as `.arc42/review/<path>`. Nothing deletes old pages.
+- **Self-contained:**
+  - inline CSS;
+  - inline script only for the collapse toggles;
+  - each changed diagram's after and before SVG inlined from `.arc42/sketch/`, with its change lines beneath.
+  - No external URL, no form and no button that answers.
+  - Every text from a page is HTML-escaped.
+  - The builder writes no HTML comment.
+- **Content, top to bottom:**
+  1. a header that names the write (its pages and their first places) and says "Answer yes or no in the chat.";
+  2. per file: the place header and the counts line;
+  3. one card per Entry, with its child Entries as cards inside it. Each card carries its kind of change as a badge (`was <old id>` for a rename or restructure), its place once, and its changed fields with `add` and `del` segments highlighted;
+  4. section-text cards and the **Removed or reworded** block, which is never collapsed;
+  5. the diagrams.
+- **Collapsed at first:** removed Entries, removed and template text, and the diagrams. A button opens each one.
+- **Never cut:** the page applies no cut rule.
 
 ## Run command
 

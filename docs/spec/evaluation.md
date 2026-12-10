@@ -141,7 +141,7 @@ A **pre-test** runs one case on the maintainer's machine through `claude -p`, bi
 
 **Persona process.** A separate `claude -p` with no tools, in an empty directory, holding the Persona as its system prompt. The skill process reaches the Persona files through no path: they sit outside the Fixture copy, behind a Read deny rule and a sandbox `denyRead`. Because `evals/personas/` sits in the plugin folder the skill process loads, both rules name that folder.
 
-**Run command.** An `npx` shim on the skill process's `PATH` runs the working-tree `arc42-companion` and logs each call with its output, which AC-CHAT-05 compares with the write messages.
+**Run command.** An `npx` shim on the skill process's `PATH` runs the working-tree `arc42-companion` and logs each call with its output, which AC-CHAT-05 compares with the write messages. The shim sets `BROWSER` to a no-op, so a large write's Review page is written and its path printed, but no browser tab opens. Harbor containers have no browser, so there the path is only printed.
 
 **Repeats.** Usage counts against the maintainer's subscription windows, so pre-tests stay small:
 
