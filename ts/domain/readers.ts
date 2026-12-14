@@ -6,6 +6,7 @@
  */
 import {
   descriptionEntries,
+  isFieldBlock,
   plainText,
   replaceLinks,
   withoutPresentation,
@@ -132,11 +133,6 @@ export function listedIds(text: string): string[] {
   return ids.filter((id) => id !== "");
 }
 
-/** A field table: a table whose header row is empty, the field name in its first column. */
-function isFieldTable(table: Table): boolean {
-  return table.header.cells.every(({ text }) => text.trim() === "");
-}
-
 /**
  * The fields of the block in the lines from `start` up to `end` (exclusive): a row of a field
  * table (Markdown) or a description list entry `Name:: value` (AsciiDoc). Keys
@@ -146,7 +142,7 @@ export function fieldsBetween(page: Page, start: number, end: number): Map<strin
   const found = new Map<string, Field>();
   for (const table of page.tables) {
     const header = headerLine(table);
-    if (header < start || header >= end || !isFieldTable(table)) continue;
+    if (header < start || header >= end || !isFieldBlock(table)) continue;
     for (const row of table.rows) {
       const [name, value] = row.cells;
       const key = labelForm(name?.text ?? "");

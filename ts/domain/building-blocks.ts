@@ -5,7 +5,7 @@
  * A **block entry** is a heading of chapter 5 with a `bb-` anchor; its first `bb-` anchor
  * gives its key. A **level-1 block** sits at the first entry level, the shallowest heading
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
- * its own level or above, by entries one heading level deeper.
+ * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
 import { plainText } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
@@ -14,7 +14,13 @@ import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, textOf, type Field } from "./readers.js";
+import {
+  chapterOutline,
+  ownEnd,
+  sectionsBelow,
+  type Section as OutlineSection,
+} from "./outline.js";
+import { textOf, type Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
 
@@ -90,30 +96,34 @@ export const codeTree = perUnit((unit: DocumentationUnit): CodeTree | null => {
   };
 });
 
+/** The block entry a section of chapter 5 opens: its heading carries a `bb-` anchor. */
+function entryOf(outline: OutlineSection) {
+  const { heading } = outline;
+  const anchor = heading?.anchors.find((id) => keyOf(ENTRY.block, id) !== null);
+  const key = anchor === undefined ? null : keyOf(ENTRY.block, anchor);
+  return heading === null || anchor === undefined || key === null
+    ? null
+    : { outline, heading, anchor, key };
+}
+
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
 export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockView | null => {
   const located = readableChapter(unit, "5");
   if (located === null) return null;
   const { page, section } = located;
-  const headings = headingsBelow(located);
-  const entries = headings.flatMap((heading) => {
-    const anchor = heading.anchors.find((id) => keyOf(ENTRY.block, id) !== null);
-    const key = anchor === undefined ? null : keyOf(ENTRY.block, anchor);
-    return anchor === undefined || key === null ? [] : [{ heading, anchor, key }];
-  });
+  const entries = sectionsBelow(chapterOutline(unit, located)).flatMap(
+    (outline) => entryOf(outline) ?? [],
+  );
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
-  const blocks = entries.map(({ heading, anchor, key }, index): BuildingBlock => {
-    const next = headings.find(({ line }) => line > heading.line)?.line ?? section.end;
-    const below = entries.slice(index + 1);
-    const end = below.findIndex((entry) => entry.heading.level <= heading.level);
-    const inside = end === -1 ? below : below.slice(0, end);
-    const fields = formFields(page, heading.line, next, BLOCK_FIELDS, unit.labels);
+  const blocks = entries.map(({ outline, heading, anchor, key }): BuildingBlock => {
+    const fields = formFields(page, heading.line, ownEnd(outline), BLOCK_FIELDS, unit.labels);
+    const inside = sectionsBelow(outline).filter((below) => entryOf(below) !== null);
     return {
       key,
       anchor,
       line: heading.line,
       levelOne: heading.level === firstLevel,
-      refined: inside.some((entry) => entry.heading.level === heading.level + 1),
+      refined: inside.some((below) => below.heading?.level === heading.level + 1),
       fields,
       code:
         fields.code === undefined

@@ -7,7 +7,12 @@
  */
 import type { Heading, OutlineBlock, OutlineSection, Page } from "../document/index.js";
 import { entryKindOf, groupOf } from "../entries/index.js";
-import { chapterAt, type ChapterKey, type DocumentationUnit } from "../workspace/index.js";
+import {
+  chapterAt,
+  type ChapterKey,
+  type ChapterSection,
+  type DocumentationUnit,
+} from "../workspace/index.js";
 import { chapters } from "./chapters.js";
 
 /** Chapters and sections carry this anchor prefix; an Entry's anchor never does. */
@@ -76,7 +81,11 @@ const decorated = new WeakMap<Page, Section>();
 
 /** The decorated outline of a version of a page; null where the version has no page. */
 export function outlineOf({ unit, name, page }: Version): Section | null {
-  if (page === null) return null;
+  return page === null ? null : decoratedOf(unit, name, page);
+}
+
+/** The decorated outline of a page, built once per page. */
+function decoratedOf(unit: DocumentationUnit | undefined, name: string, page: Page): Section {
   const known = decorated.get(page);
   if (known !== undefined) return known;
   const ofUnit = unit !== undefined && unit.page(name) !== null ? unit : undefined;
@@ -133,7 +142,19 @@ export function sectionsAt(outline: Section, line: number): Section[] {
   }
 }
 
-/** Every block of a section and of its sections below, in page order. */
-export function blocksIn(section: Section): Block[] {
-  return [...section.blocks, ...section.sections.flatMap(blocksIn)];
+/** The section of a located chapter in its page's decorated outline. */
+export function chapterOutline(unit: DocumentationUnit, located: ChapterSection): Section {
+  const outline = decoratedOf(unit, located.pageName, located.page);
+  const [own = outline] = sectionsAt(outline, located.heading.line);
+  return own;
+}
+
+/** The sections below a section, at every depth, in page order. */
+export function sectionsBelow(section: Section): Section[] {
+  return section.sections.flatMap((inner) => [inner, ...sectionsBelow(inner)]);
+}
+
+/** The end of a section's own text, exclusive: its first section below, else the line after its end. */
+export function ownEnd(section: Section): number {
+  return section.sections[0]?.start ?? section.end + 1;
 }
