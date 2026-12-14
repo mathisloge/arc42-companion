@@ -10,3 +10,7 @@
 QS4: Every motor stops when the battery runs low.
 
 Open question: which radio link do we use?
+
+Q1 Every wheel keeps its own speed limit.
+
+A-1 The arm folds before the rover drives.

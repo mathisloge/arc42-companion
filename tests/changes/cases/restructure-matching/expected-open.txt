@@ -1,5 +1,5 @@
 Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5
-2 added · 1 restructured · 6 reworded
+2 added · 1 restructured · 8 reworded
 - Added: Quality goal QG-01 Safe driving · docs/10-quality-requirements.md:5
   - Restructured: Quality scenario QS-01 The rover stops within 200 ms of an encoder fault from :6 (was QS1) · docs/10-quality-requirements.md:8
     - Response: added Every motor stops
@@ -12,4 +12,6 @@ Removed or reworded
 - QS3: agreed · :8
 - QS4: Every motor stops when the battery runs low. · :10
 - Open question: which radio link do we use? · :12
-Review page: .arc42/review/c418c75f895b.html
+- Q1 Every wheel keeps its own speed limit. · :14
+- A-1 The arm folds before the rover drives. · :16
+Review page: .arc42/review/8bc390103095.html

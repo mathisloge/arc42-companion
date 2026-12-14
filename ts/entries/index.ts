@@ -177,7 +177,7 @@ export function namesId(text: string): boolean {
  * number with optional `.` or `-` parts, with an optional trailing colon (`QS02`, `QG-01`,
  * `QR-1.2:`). Looser than an id form, because an adopted page numbers its own way.
  */
-const ID_TOKEN = /^(\p{Lu}\p{L}*-?\d+(?:[.-]\d+)*):?$/u;
+const ID_TOKEN = /^(\p{Lu}\p{L}+-?\d+(?:[.-]\d+)*):?$/u;
 
 /** The id a word is as an id token, without its colon; null when it is none. */
 export function idToken(word: string): string | null {
