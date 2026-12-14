@@ -235,7 +235,7 @@ export const REPORT = `${JSON.stringify(
             children: [],
             entry_kind: "Glossary term",
             name: "Schedule",
-            text: "The weekly plan of court slots.",
+            text: "The page that shows every court and its free and taken slots for one day.",
             fields: [],
           },
           {

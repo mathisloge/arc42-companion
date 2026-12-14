@@ -238,9 +238,13 @@ test("a removed Entry starts with its content collapsed, its name and old place 
   expect(textOf(await card())).toContain("Removed");
   expect(textOf(await card())).toContain("Glossary term Schedule");
   expect(textOf(await card())).toContain(":8");
-  expect(textOf(await card())).not.toContain("The weekly plan of court slots.");
+  expect(textOf(await card())).not.toContain(
+    "The page that shows every court and its free and taken slots for one day.",
+  );
   await ui.press({ key: `show:${GLOSSARY}:removed:8` });
-  expect(textOf(await card())).toContain("The weekly plan of court slots.");
+  expect(textOf(await card())).toContain(
+    "The page that shows every court and its free and taken slots for one day.",
+  );
   expect(
     (await ui.findAll({ type: "Markdown" })).filter((found) =>
       String(found.props.text).startsWith("[:8]"),
