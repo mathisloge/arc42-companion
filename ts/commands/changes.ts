@@ -7,8 +7,10 @@
  * `--open`, which write only into the workspace folder: `--preview` renders every changed
  * diagram as `d2 preview` does (`sketch`), and `--open`, with an editor (`Io.editor`),
  * renders them too, writes the index version under `.arc42/review/` and opens the diff views
- * and the diagrams' PNGs.
+ * and the diagrams' PNGs. Without an editor, `--open` renders them for a large write only,
+ * writes its Review page (`review-page.ts`) and opens it with the browser (`Io.browser`).
  */
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -31,6 +33,7 @@ import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/
 import { loadEngine } from "./d2.js";
 import { sketch, type DiagramPreview } from "./d2-preview.js";
 import { openFor, UsageError, workspaceFolder, writeJson, type Editor, type Io } from "./io.js";
+import { reviewPage } from "./review-page.js";
 
 /** One file of the write: its two versions as texts. */
 interface Compared {
@@ -430,6 +433,68 @@ const countsJson = (counts: Counts) => ({
   section_text_changed: counts.sectionTextChanged,
 });
 
+// ---------------------------------------------------------------------------------------
+// The Review page
+
+/**
+ * The change lines that make a write large. A change line is a line of the text output that
+ * is no file header, counts line or `No change.` line: a line an item prints.
+ */
+const LARGE_WRITE_LINES = 10;
+
+/** Whether a write is large: a diagram changed, a section was added, removed or moved, or 10+ change lines. */
+function isLarge(blocks: readonly Block[]): boolean {
+  const counts = blocks.map(({ summary }) => summary.counts);
+  if (counts.some((each) => each.diagramsChanged > 0)) return true;
+  if (counts.some((each) => each.sectionsAdded + each.sectionsRemoved + each.sectionsMoved > 0)) {
+    return true;
+  }
+  const lines = blocks.flatMap(({ compared: { shown }, summary }) =>
+    summary.items.flatMap((item) => itemLines(item, shown)),
+  );
+  return lines.length >= LARGE_WRITE_LINES;
+}
+
+/**
+ * The write id: the first 12 hex digits of the SHA-256 over every file of the write, in
+ * order, its path and then both sides' contents, each ended by a NUL.
+ */
+function writeId(compared: readonly Compared[]): string {
+  const hash = createHash("sha256");
+  for (const { shown, before, after } of compared) {
+    for (const part of [shown, before ?? "", after ?? ""]) hash.update(`${part}\0`);
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+/** Write the Review page into the workspace folder's `review/`; its absolute path. */
+async function writeReviewPage(blocks: readonly Block[], io: Io): Promise<string> {
+  const files = blocks.map(({ compared: { shown }, header, summary }) => ({
+    shown,
+    header,
+    counts: countsLine(summary.counts),
+    items: summary.items,
+  }));
+  const diagrams = [];
+  for (const {
+    compared: { shown },
+    diagrams: previews,
+  } of blocks) {
+    for (const preview of previews) {
+      const svg = (file: string | null) =>
+        file === null ? Promise.resolve(null) : readText(path.resolve(io.cwd, file));
+      const [after, before] = await Promise.all([svg(preview.svg_after), svg(preview.svg_before)]);
+      diagrams.push({ shown, preview, after, before });
+    }
+  }
+  const compared = blocks.map(({ compared: each }) => each);
+  const folder = await workspaceFolder(compared[0]?.root ?? io.cwd);
+  const page = path.join(folder, "review", `${writeId(compared)}.html`);
+  await mkdir(path.dirname(page), { recursive: true });
+  await writeFile(page, reviewPage(files, diagrams));
+  return page;
+}
+
 /** `changes <file>… [--proposed <copy>]… [--open] [--preview]`. */
 export async function changes(
   options: { files: string[]; proposed: string[]; open: boolean; preview: boolean; json: boolean },
@@ -441,11 +506,12 @@ export async function changes(
     openFor(io, { pages: new Map(compared.map(({ file, after }) => [file, after])) }),
   ]);
   const editor = options.open ? io.editor : undefined;
-  const render = options.preview || editor !== undefined;
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
-  const blocks: Block[] = [];
+  let blocks: Block[] = [];
+  let page = false;
   try {
+    const found: { block: Block; now: PageAt }[] = [];
     for (const item of compared) {
       const old = await placeIn(earlier, item.file, item.before);
       const now = await placeIn(later, item.file, item.after);
@@ -453,12 +519,12 @@ export async function changes(
       if (old.page === null && now.page === null) {
         summary = fileSummary(item);
       } else {
-        const found = changesOf(old, now);
+        const changed = changesOf(old, now);
         const items: Item[] = [];
-        for (const each of found.items) {
+        for (const each of changed.items) {
           items.push(each.kind === "diagram" ? await withEdges(each, engine, now) : each);
         }
-        summary = { items, counts: found.counts };
+        summary = { items, counts: changed.counts };
       }
       // The first changed place: on the new side, where an old-side item lands there.
       const first = summary.items[0];
@@ -467,24 +533,45 @@ export async function changes(
         line === undefined
           ? null
           : placeLine(now.page === null ? old : now, line, { shown: item.shown });
-      const diagrams = render ? await sketches(summary.items, engine, now, io) : [];
-      blocks.push({ compared: item, header, summary, diagrams });
+      found.push({ block: { compared: item, header, summary, diagrams: [] }, now });
+    }
+    blocks = found.map(({ block }) => block);
+    // Outside VS Code, `--open` writes a Review page for a large write only.
+    page = options.open && editor === undefined && isLarge(blocks);
+    if (options.preview || editor !== undefined || page) {
+      blocks = [];
+      for (const { block, now } of found) {
+        const diagrams = await sketches(block.summary.items, engine, now, io);
+        blocks.push({ ...block, diagrams });
+      }
     }
   } finally {
     await (await loaded)?.dispose();
   }
   if (editor !== undefined) await openInEditor(blocks, editor, io);
-  const text = asText(blocks);
+  let text = asText(blocks);
+  let shown: string | null = null;
+  if (page) {
+    const written = await writeReviewPage(blocks, io);
+    shown = posix(path.relative(io.cwd, written));
+    text += `Review page: ${shown}\n`;
+    await io.browser?.open(written);
+  }
   if (options.json) {
-    const files = blocks.map(({ compared: { shown }, header, summary, diagrams }) => ({
-      file: shown,
+    const files = blocks.map(({ compared: { shown: file }, header, summary, diagrams }) => ({
+      file,
       header,
       counts: countsJson(summary.counts),
       items: summary.items.map(itemJson),
       reworded: [],
-      ...(options.preview ? { diagrams } : {}),
+      ...(options.preview || page ? { diagrams } : {}),
     }));
-    writeJson(io, { files, summary: text, exit_code: 0 });
+    writeJson(io, {
+      files,
+      summary: text,
+      ...(shown === null ? {} : { review_page: shown }),
+      exit_code: 0,
+    });
   } else {
     io.stdout.write(text);
   }

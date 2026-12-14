@@ -1,0 +1,10 @@
+Building Block View › Navigation — docs/05-building-block-view.md:12
+3 added
+- Added: Building block Navigation: Plans the route to the next waypoint. · docs/05-building-block-view.md:12
+  - Added: Building block Path planner: Finds the shortest safe path. · docs/05-building-block-view.md:19
+    - Added: Building block Hazard map: Marks rocks and slopes. · docs/05-building-block-view.md:26
+
+Quality Requirements › Quality Scenarios › QG-02 Reliable telemetry — docs/10-quality-requirements.md:28
+2 added
+- Added: Quality goal QG-02 Reliable telemetry · docs/10-quality-requirements.md:28
+  - Added: Quality scenario QS-02 The ground station receives the rover's state within 2 s of a change: QG-02 · #reliable · usage · The rover's state machine · The state changes · Normal operation, radio… (26 words more) · docs/10-quality-requirements.md:31

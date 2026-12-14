@@ -34,6 +34,11 @@ export interface Io {
    * VS Code; absent elsewhere, and then nothing is opened.
    */
   readonly editor?: Editor | undefined;
+  /**
+   * The browser `changes --open` opens a Review page in outside VS Code: the `bin` builds it
+   * from the environment; absent where none is found, and then nothing is opened.
+   */
+  readonly browser?: Browser | undefined;
   /** How `d2 preview` rasterises an SVG: resvg-wasm unless a test stands in for it. */
   readonly raster?: Rasteriser | undefined;
 }
@@ -41,6 +46,11 @@ export interface Io {
 /** An editor that opens files: `open(...args)` runs it with VS Code's `code` arguments. */
 export interface Editor {
   open(...args: string[]): Promise<void>;
+}
+
+/** A browser that opens one file without waiting for it; it never fails for the file. */
+export interface Browser {
+  open(file: string): Promise<void>;
 }
 
 /** The workspace folder (tool-package.md, *Repository reads*). */

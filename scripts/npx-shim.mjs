@@ -11,7 +11,8 @@
  * and sets `ARC42_CLI_LOG` to the log file. Each call appends one JSON line:
  * `{ time, cwd, args, stdout, stderr, status }`, `time` in ISO 8601, `args` the CLI's own
  * arguments (the package and npx's options dropped). stdin, stdout, stderr and the exit code
- * pass through unchanged. Run after `pnpm build`.
+ * pass through unchanged. It sets `BROWSER` to the no-op `true`, so `changes --open` writes a
+ * large write's Review page and prints its path, but no browser tab opens. Run after `pnpm build`.
  *
  * Exit codes: the CLI's; 127 for any other package; 2 without `ARC42_CLI_LOG`.
  */
@@ -38,6 +39,7 @@ if (log === undefined || log === "") {
   const time = new Date().toISOString();
   const result = spawnSync(process.execPath, [BIN, ...args], {
     stdio: ["inherit", "pipe", "pipe"],
+    env: { ...process.env, BROWSER: "true" },
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });

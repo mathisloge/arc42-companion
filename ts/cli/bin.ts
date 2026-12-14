@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { gitFetcher, run, vsCodeEditor } from "./index.js";
+import { gitFetcher, run, systemBrowser, vsCodeEditor } from "./index.js";
 
 process.exitCode = await run(process.argv.slice(2), {
   cwd: process.cwd(),
@@ -7,5 +7,6 @@ process.exitCode = await run(process.argv.slice(2), {
   stderr: process.stderr,
   stdin: process.stdin,
   editor: await vsCodeEditor(process.env),
+  browser: await systemBrowser(process.env, process.platform),
   fetcher: gitFetcher(),
 });

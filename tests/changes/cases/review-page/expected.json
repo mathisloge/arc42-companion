@@ -1,0 +1,140 @@
+{
+  "files": [
+    {
+      "file": "docs/12-glossary.md",
+      "header": "Glossary › Encoder — docs/12-glossary.md:6",
+      "counts": {
+        "added": 1,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "line": 6,
+          "children": [],
+          "entry_kind": "Glossary term",
+          "name": "Encoder",
+          "fields": [
+            {
+              "field": "Definition",
+              "line": 6,
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Counts the turns of one"
+                },
+                {
+                  "op": "del",
+                  "text": "wheel."
+                },
+                {
+                  "op": "add",
+                  "text": "wheel & its \"direction\"."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "removed",
+          "line": 7,
+          "children": [],
+          "entry_kind": "Glossary term",
+          "name": "Ramp",
+          "fields": []
+        },
+        {
+          "kind": "added",
+          "line": 7,
+          "children": [],
+          "entry_kind": "Glossary term",
+          "name": "<script> tag",
+          "text": "What the page never runs: <script>alert('x')</script>.",
+          "fields": []
+        }
+      ],
+      "reworded": []
+    },
+    {
+      "file": "docs/08-concepts.md",
+      "header": "Cross-cutting Concepts › Security — docs/08-concepts.md:6",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "line": 6,
+          "children": [],
+          "title": "Security",
+          "units": [
+            {
+              "kind": "removed",
+              "text": "The old key is kept for a week.",
+              "line": 8
+            },
+            {
+              "kind": "changed",
+              "old": "Every command is checked.",
+              "new": "Every command is checked if its size is < 4 KiB & signed.",
+              "line": 6
+            }
+          ]
+        }
+      ],
+      "reworded": []
+    },
+    {
+      "file": "docs/03-context-and-scope.md",
+      "header": "Context and Scope — docs/03-context-and-scope.md:4",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 1,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "diagram",
+          "line": 4,
+          "children": [],
+          "key": "03-context-and-scope-1",
+          "edges_added": 1,
+          "edges_removed": 1
+        }
+      ],
+      "reworded": []
+    }
+  ],
+  "summary": "Glossary › Encoder — docs/12-glossary.md:6\n1 added · 1 changed · 1 removed\n- Changed: Glossary term Encoder · docs/12-glossary.md:6\n  - Definition: … turns of one wheel. → … turns of one wheel & its \"direction\".\n- Removed: Glossary term Ramp · :7\n- Added: Glossary term <script> tag: What the page never runs: <script>alert('x')</script>. · docs/12-glossary.md:7\n\nCross-cutting Concepts › Security — docs/08-concepts.md:6\nsection text changed\n- Section text: Security · docs/08-concepts.md:6\n  - Removed: The old key is kept for a week. · :8\n  - Changed: Every command is checked. → Every command is checked if its size is < 4 KiB & signed. · docs/08-concepts.md:6\n\nContext and Scope — docs/03-context-and-scope.md:4\n1 diagram changed\n- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · docs/03-context-and-scope.md:4\n",
+  "exit_code": 0
+}

@@ -6,13 +6,19 @@
  * - `after/`: the files the write changes, copied over the working tree unstaged;
  * - `files.json`: the files of the write, as `changes` takes them;
  * - `expected.txt`: what `changes <files>` prints;
- * - `expected.json`: what `changes <files> --json` prints, its `summary` the text above.
+ * - `expected.json`: what `changes <files> --json` prints, its `summary` the text above;
+ * - `expected-open.txt` (optional): what `changes <files> --open` prints outside VS Code, with
+ *   a recording browser. When its last line is `Review page: <path>`, the browser was asked
+ *   to open that page once and the page equals `expected.html`; otherwise it was asked for
+ *   nothing and no page was written. A diagram's SVGs are inlined as data URLs: each must
+ *   hold a sketch of `.arc42/sketch/`, and `expected.html` shows it as `data:image/svg+xml;base64,…`,
+ *   so a new D2.js never changes the expected file.
  *
  * Adding a case never touches this file.
  */
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
-import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { existsSync, readdirSync } from "node:fs";
+import { cp, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -24,6 +30,8 @@ import { testIo } from "../cli/io.js";
 const CASES = path.resolve(import.meta.dirname, "cases");
 /** git needs an identity; nothing of the machine's own config applies. */
 const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYSTEM: os.devNull };
+const PAGE_LINE = /^Review page: (?<page>.+)$/u;
+const SVG_URL = /data:image\/svg\+xml;base64,(?<data>[A-Za-z0-9+/=]+)/gu;
 
 /** Stage a case: `before/` in the git index, `after/` over the working tree; run `body` in it. */
 async function staged<T>(folder: string, body: (work: string) => Promise<T>): Promise<T> {
@@ -47,10 +55,37 @@ async function changes(work: string, args: string[]): Promise<{ code: number; ou
   return { code, out: io.out() };
 }
 
+/** A browser that records the files it is asked to open, one call per entry. */
+function recorder(): { open(file: string): Promise<void>; calls: string[][] } {
+  const calls: string[][] = [];
+  return {
+    calls,
+    open: (file) => {
+      calls.push([file]);
+      return Promise.resolve();
+    },
+  };
+}
+
+/** The page with each inlined SVG checked against the sketches and shown as `…`. */
+async function withSketchesShown(work: string, page: string): Promise<string> {
+  const folder = path.join(work, ".arc42", "sketch");
+  const names = existsSync(folder) ? await readdir(folder) : [];
+  const sketches = await Promise.all(
+    names.filter((name) => name.endsWith(".svg")).map((name) => readFile(path.join(folder, name))),
+  );
+  for (const { groups } of page.matchAll(SVG_URL)) {
+    const svg = Buffer.from(groups?.["data"] ?? "", "base64");
+    expect(sketches.some((sketch) => sketch.equals(svg))).toBe(true);
+  }
+  return page.replaceAll(SVG_URL, "data:image/svg+xml;base64,…");
+}
+
 const cases = readdirSync(CASES).toSorted();
 
 describe.each(cases)("the case %s", (name) => {
   const folder = path.join(CASES, name);
+  const expectedOpen = path.join(folder, "expected-open.txt");
 
   it("prints the expected text and --json", async () => {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- files.json holds a list of strings
@@ -66,4 +101,30 @@ describe.each(cases)("the case %s", (name) => {
       expect(JSON.parse(written.out)).toMatchObject({ summary: text });
     });
   });
+
+  it.runIf(existsSync(expectedOpen))(
+    "with --open outside VS Code writes and opens the Review page of a large write only",
+    async () => {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- files.json holds a list of strings
+      const files = JSON.parse(await readFile(path.join(folder, "files.json"), "utf8")) as string[];
+      const text = await readFile(expectedOpen, "utf8");
+
+      await staged(folder, async (work) => {
+        const browser = recorder();
+        const io = { ...testIo(work), browser };
+        expect(await run(["changes", ...files, "--open"], io)).toBe(0);
+        expect(io.out()).toBe(text);
+        const shown = PAGE_LINE.exec(text.trimEnd().split("\n").at(-1) ?? "")?.groups?.["page"];
+        const page = shown === undefined ? null : path.join(work, shown);
+        expect(browser.calls).toEqual(page === null ? [] : [[page]]);
+        expect(existsSync(path.join(work, ".arc42", "review"))).toBe(page !== null);
+        const written =
+          page === null ? null : await withSketchesShown(work, await readFile(page, "utf8"));
+        const expected = path.join(folder, "expected.html");
+        expect(written).toBe(existsSync(expected) ? await readFile(expected, "utf8") : null);
+        // Self-contained, and nothing on it answers: no script, form, button, URL or comment.
+        expect(written ?? "").not.toMatch(/<script|<form|<button|<!--|https?:|\/\//iu);
+      });
+    },
+  );
 });

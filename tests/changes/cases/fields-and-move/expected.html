@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review: docs/05-building-block-view.adoc, docs/09-architecture-decisions.adoc, docs/12-glossary.adoc</title>
+<style>
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem 1.5rem 3rem; color: #1f2328; background: #fff; }
+h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
+.answer { font-weight: 600; }
+.counts { color: #59636e; margin: 0 0 .75rem; }
+.card { border: 1px solid #d1d9e0; border-radius: 6px; padding: .5rem .75rem; margin: .5rem 0; }
+.card .card { margin-left: 1rem; }
+summary { cursor: pointer; }
+.badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
+.badge.added { background: #dafbe1; }
+.badge.removed { background: #ffebe9; }
+.place { color: #59636e; font-size: .85rem; margin-left: .4em; }
+.fields { margin: .25rem 0 0; }
+.fields dt { font-weight: 600; }
+.fields dd { margin: 0 0 .25rem 1rem; }
+ins { background: #dafbe1; text-decoration: none; }
+del { background: #ffebe9; }
+.units { margin: .25rem 0 0; padding-left: 1.2rem; }
+figure { margin: .5rem 0; }
+figure img { max-width: 100%; border: 1px solid #d1d9e0; }
+.changes { font-family: ui-monospace, monospace; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>Review of this write</h1>
+<ul class="write"><li>Building Block View › Motor driver — docs/05-building-block-view.adoc:17</li><li>Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5</li><li>Glossary › Encoder — docs/12-glossary.adoc:7</li></ul>
+<p class="answer">Answer yes or no in the chat.</p>
+</header>
+<main>
+<section class="file"><h2>Building Block View › Motor driver — docs/05-building-block-view.adoc:17</h2>
+<p class="counts">1 moved</p>
+<div class="card"><div class="title"><span class="badge moved">moved</span> Building block Motor driver <span class="place">docs/05-building-block-view.adoc:17</span></div><p class="moved">from RoverControl to Telemetry</p></div>
+</section>
+<section class="file"><h2>Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5</h2>
+<p class="counts">1 added · 1 changed</p>
+<div class="card"><div class="title"><span class="badge changed">changed</span> Decision ADR-07 Stop every motor on any encoder fault <span class="place">docs/09-architecture-decisions.adoc:5</span></div><dl class="fields"><dt>Status</dt><dd><del>proposed</del> <ins>accepted</ins></dd><dt>Text</dt><dd>When one encoder reports a fault, the controller stops every motor <del>at once,</del> <ins>within 200 ms,</ins> because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes <del>an hour.</del> <ins>a day.</ins></dd></dl></div>
+<div class="card"><div class="title"><span class="badge added">added</span> Decision ADR-08 Send telemetry over one radio link <span class="place">docs/09-architecture-decisions.adoc:14</span></div><p class="text">proposed</p></div>
+</section>
+<section class="file"><h2>Glossary › Encoder — docs/12-glossary.adoc:7</h2>
+<p class="counts">1 added · 1 changed · 1 removed</p>
+<div class="card"><div class="title"><span class="badge changed">changed</span> Glossary term Encoder <span class="place">docs/12-glossary.adoc:7</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel and its direction.</ins></dd></dl></div>
+<details class="card"><summary><span class="badge removed">removed</span> Glossary term Ramp <span class="place">:8</span></summary></details>
+<div class="card"><div class="title"><span class="badge added">added</span> Glossary term Ground station <span class="place">docs/12-glossary.adoc:9</span></div><p class="text">Receives the telemetry on Earth.</p></div>
+</section>
+</main>
+</body>
+</html>

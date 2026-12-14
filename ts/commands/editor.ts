@@ -10,10 +10,10 @@ import { x } from "tinyexec";
 
 import type { Editor } from "./io.js";
 
-type Env = Readonly<Record<string, string | undefined>>;
+export type Env = Readonly<Record<string, string | undefined>>;
 
 /** Whether `program` is an executable file in a folder of `PATH`. */
-async function onPath(program: string, env: Env): Promise<boolean> {
+export async function onPath(program: string, env: Env): Promise<boolean> {
   for (const folder of (env["PATH"] ?? "").split(path.delimiter).filter(Boolean)) {
     const found = await access(path.join(folder, program), constants.X_OK).then(
       () => true,

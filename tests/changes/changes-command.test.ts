@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -455,5 +455,102 @@ describe("--preview", () => {
     expect(JSON.parse(out)).toMatchObject({
       files: [{ diagrams: [{ id: "03-context-and-scope-1", png: null, rendered: false }] }],
     });
+  });
+});
+
+/** The Review pages written into the staged case's workspace folder. */
+async function reviewPages(): Promise<string[]> {
+  const folder = path.join(staged.work, ".arc42", "review");
+  if (!existsSync(folder)) return [];
+  return (await readdir(folder)).filter((name) => name.endsWith(".html"));
+}
+
+/** A browser that records the files it is asked to open. */
+function browserRecorder(): { open(file: string): Promise<void>; calls: string[] } {
+  const calls: string[] = [];
+  return {
+    calls,
+    open: (file) => {
+      calls.push(file);
+      return Promise.resolve();
+    },
+  };
+}
+
+const PAGE_LINE = /\nReview page: (?<page>\.arc42\/review\/[0-9a-f]{12}\.html)\n$/u;
+
+describe("--open for a large write", () => {
+  it("inside VS Code opens the diff views and writes no Review page", async () => {
+    await changeDiagram();
+    const editor = recorder();
+    const browser = browserRecorder();
+    const io = { ...testIo(staged.work), editor, browser };
+
+    expect(await run(["changes", CONTEXT, "--open"], io)).toBe(0);
+    expect(io.out()).toBe((await changes(CONTEXT)).out);
+    expect(editor.calls[0]?.[0]).toBe("--diff");
+    expect(browser.calls).toEqual([]);
+    expect(await reviewPages()).toEqual([]);
+  });
+
+  it("without a browser still writes the page and prints its path, and exits 0", async () => {
+    await changeDiagram();
+    const io = testIo(staged.work);
+
+    expect(await run(["changes", CONTEXT, "--open"], io)).toBe(0);
+    const shown = PAGE_LINE.exec(io.out())?.groups?.["page"];
+    expect(shown).toBeDefined();
+    expect(existsSync(path.join(staged.work, shown ?? ""))).toBe(true);
+  });
+
+  it("with --proposed builds the page from the copy: the same write gives the same page", async () => {
+    await changeDiagram();
+    const fromIndex = testIo(staged.work);
+    await run(["changes", CONTEXT, "--open"], fromIndex);
+    const shown = PAGE_LINE.exec(fromIndex.out())?.groups?.["page"] ?? "";
+    const page = await readFile(path.join(staged.work, shown), "utf8");
+    await rm(path.join(staged.work, ".arc42"), { recursive: true });
+    // The working tree holds the copy; the file goes back to the version the index holds.
+    const copy = path.join(".arc42", "proposed", "03-context-and-scope.md");
+    await mkdir(path.join(staged.work, ".arc42", "proposed"), { recursive: true });
+    await cp(path.join(staged.work, CONTEXT), path.join(staged.work, copy));
+    execFileSync("git", ["checkout", "--", CONTEXT], { cwd: staged.work, stdio: "pipe" });
+    const browser = browserRecorder();
+    const io = { ...testIo(staged.work), browser };
+
+    expect(await run(["changes", CONTEXT, "--proposed", copy, "--open"], io)).toBe(0);
+    expect(io.out()).toBe(fromIndex.out());
+    expect(browser.calls).toEqual([path.join(staged.work, shown)]);
+    expect(await readFile(path.join(staged.work, shown), "utf8")).toBe(page);
+  });
+
+  it("with --json names the page and lists the rendered diagrams", async () => {
+    await changeDiagram();
+    const io = { ...testIo(staged.work), browser: browserRecorder() };
+
+    const text = testIo(staged.work);
+    await run(["changes", CONTEXT, "--open"], text);
+    const shown = PAGE_LINE.exec(text.out())?.groups?.["page"];
+
+    expect(await run(["changes", CONTEXT, "--open", "--json"], io)).toBe(0);
+    expect(JSON.parse(io.out())).toMatchObject({
+      files: [{ file: CONTEXT, diagrams: [{ id: "03-context-and-scope-1", changes: LINES }] }],
+      summary: text.out(),
+      review_page: shown,
+      exit_code: 0,
+    });
+  });
+
+  it("for a small write writes nothing, opens nothing and adds no line, also with --json", async () => {
+    await write();
+    const browser = browserRecorder();
+    const io = { ...testIo(staged.work), browser };
+
+    expect(await run(["changes", "docs/markdown/12-glossary.md", "--open", "--json"], io)).toBe(0);
+    const written: unknown = JSON.parse(io.out());
+    expect(written).not.toHaveProperty("review_page");
+    expect(written).not.toHaveProperty("files.0.diagrams");
+    expect(browser.calls).toEqual([]);
+    expect(await reviewPages()).toEqual([]);
   });
 });
