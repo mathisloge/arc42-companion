@@ -103,6 +103,11 @@ export interface TextUnit extends Placed {
   readonly after: string | null;
   /** The template text's removed paragraphs, each as its text without markup. */
   readonly paragraphs: readonly string[] | null;
+  /**
+   * Its line on the old side (a removed, changed or template unit); null for an added one.
+   * Units that land on the same new line keep their old order by it.
+   */
+  readonly oldLine: number | null;
 }
 
 export interface SectionTextItem extends Placed {
@@ -1015,6 +1020,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
       before: null,
       after: null,
       paragraphs: removed.map(({ text }) => text),
+      oldLine: first.line,
     };
     units.set(section, [...(units.get(section) ?? []), unit]);
   }
@@ -1050,8 +1056,15 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   return { items: sorted, reworded, counts: countsOf(sorted, reworded.length) };
 }
 
-const byOrderOfUnits = (a: TextUnit, b: TextUnit): number =>
-  a.order - b.order || (a.old === b.old ? 0 : a.old ? -1 : 1);
+/**
+ * Units in the new side's page order; units that land on the same line in their old order,
+ * and a unit with no old line (an added one) after those that have one.
+ */
+function byOrderOfUnits(a: TextUnit, b: TextUnit): number {
+  if (a.order !== b.order) return a.order - b.order;
+  if (a.oldLine !== null && b.oldLine !== null) return a.oldLine - b.oldLine;
+  return a.oldLine === b.oldLine ? 0 : a.oldLine === null ? 1 : -1;
+}
 
 /**
  * The sections on both sides that moved: under a different parent section, or to another
@@ -1099,7 +1112,7 @@ function sectionText(
   onOld: (line: number) => Placed,
 ): Map<string, TextUnit[]> {
   const units = new Map<string, TextUnit[]>();
-  const none = { text: null, before: null, after: null, paragraphs: null };
+  const none = { text: null, before: null, after: null, paragraphs: null, oldLine: null };
   for (const section of new Set([...old, ...now].map((item) => item.section))) {
     const a = old.filter((item) => item.section === section);
     const b = now.filter((item) => item.section === section);
@@ -1114,13 +1127,14 @@ function sectionText(
         const partner = come[index];
         found.push(
           partner === undefined
-            ? { kind: "removed", ...onOld(item.line), ...none, text: item.text }
+            ? { kind: "removed", ...onOld(item.line), ...none, text: item.text, oldLine: item.line }
             : {
                 kind: "changed",
                 ...onNew(partner.line),
                 ...none,
                 before: item.text,
                 after: partner.text,
+                oldLine: item.line,
               },
         );
       }

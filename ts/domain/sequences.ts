@@ -83,13 +83,19 @@ export function segmentsOf(old: string, now: string): { op: Op; text: string }[]
   return segments.map(({ op, words: run }) => ({ op, text: run.join(" ") }));
 }
 
+/** A page's lines, trimmed at the end; the empty text after a final line break is no line. */
+function linesOf(page: Page): string[] {
+  const lines = page.lines.map((line) => line.trimEnd());
+  return lines.at(-1) === "" ? lines.slice(0, -1) : lines;
+}
+
 /** Where each line of the page before lands in the page after: its own line, or where it was removed. */
 export function lineMap(before: Page | null, after: Page | null): (line: number) => number {
   if (before === null || after === null) return (line) => line;
-  const old = before.lines.map((line) => line.trimEnd());
-  const now = after.lines.map((line) => line.trimEnd());
+  const old = linesOf(before);
+  const now = linesOf(after);
   const pairs = common(old.length, now.length, (i, j) => old[i] === now[j]);
-  const length = now.at(-1) === "" ? now.length - 1 : now.length;
+  const { length } = now;
   // A removed line keeps its offset into the run of changed lines it sits in, up to the
   // first line after that run.
   return (line) => {

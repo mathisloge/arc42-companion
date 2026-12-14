@@ -8,8 +8,8 @@ Glossary › Encoder — docs/12-glossary.md:6
 Cross-cutting Concepts › Security — docs/08-concepts.md:6
 section text changed
 - Section text: Security · docs/08-concepts.md:6
-  - Removed: The old key is kept for a week. · :8
   - Changed: Every command is checked. → Every command is checked if its size is < 4 KiB & signed. · docs/08-concepts.md:6
+  - Removed: The old key is kept for a week. · :8
 
 Context and Scope — docs/03-context-and-scope.md:4
 1 diagram changed
