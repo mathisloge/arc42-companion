@@ -221,8 +221,12 @@ The user's look at a change the skill has written into a page but the user has n
 _Avoid_: Diff, preview, approval (alone)
 
 **Change summary**:
-What one write changed, in words: by **Entry** and field, each line with its place in the page, names instead of markup. A **Write review** shows it in place of the source.
+What one write changed, in words: grouped by **Entry**, each child Entry under its parent, renames and changed fields shown as such, each Entry with its place in the page, names instead of markup. A **Write review** shows it in place of the source: in chat, and also in the review pane or a **Review page**.
 _Avoid_: Diff, changelog, change list
+
+**Review page**:
+A self-contained page in the browser that shows one write's **Change summary** in full, with the before and after of its changed diagrams. The tool opens it for a large write outside VS Code. It only displays: the user answers the **Write review** in chat.
+_Avoid_: Web viewer, browser review, preview (that is a diagram's sketch)
 
 ## Consistency
 
