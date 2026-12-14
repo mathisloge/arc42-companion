@@ -13,15 +13,15 @@ chapters:
   "2": absent
   "3": absent
   "4": absent
-  "5": { page: 05-building-block-view.adoc, anchor: section-building-block-view }
+  "5": absent
   "6": absent
   "7": absent
-  "8": { page: 08-concepts.adoc, anchor: section-concepts }
-  "9": { page: 09-architecture-decisions.adoc, anchor: section-design-decisions }
+  "8": absent
+  "9": absent
   "10": absent
   "10.1": absent
   "10.2": absent
   "11": absent
-  "12": { page: 12-glossary.adoc, anchor: section-glossary }
+  "12": absent
 labels: {}
 diagram_bridge: false

@@ -1,9 +1,10 @@
 /**
- * `arc42-companion changes <file>… [--proposed <copy>]… [--open]`: the Change summary of
- * one write, through `run`. The `before` case is a git repository with one unit per format
- * whose index holds the pages as they were; a test copies the pages of `after` over the
- * working tree (or, for `--proposed`, into proposed copies), so the summary compares the two.
- * Chapter 8 of both units is not in plugin form.
+ * `arc42-companion changes <file>… [--proposed <copy>]… [--open] [--preview]`: how one write
+ * is compared, its diagrams and its files as a whole, through `run`. The `before` case is a
+ * git repository with one unit per format whose index holds the pages as they were; a test
+ * copies the pages of `after` over the working tree (or, for `--proposed`, into proposed
+ * copies), so the summary compares the two. The grouped model itself is tested by the case
+ * folders of `change-summary-cases.test.ts`.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -44,107 +45,27 @@ async function changes(...args: string[]): Promise<{ code: number; out: string; 
 /** The summary as printed: its lines, each ending in a newline. */
 const printed = (...lines: string[]): string => lines.map((line) => `${line}\n`).join("");
 
-const ADR = "Decision ADR-07 Stop every motor on any encoder fault";
-
-// The lines differ by format: an AsciiDoc table has its attribute and delimiter lines, and
-// its fields are one line each rather than table rows.
-describe.each([
-  {
-    unit: "docs/markdown",
-    suffix: "md",
-    glossary: { encoder: 6, ramp: 7, station: 8 },
-    decisions: { status: 9, text: 12, added: 15 },
-    blocks: { moved: 19 },
-    concepts: { security: 6, row: 11, section: 13, text: 15 },
-  },
-  {
-    unit: "docs/asciidoc",
-    suffix: "adoc",
-    glossary: { encoder: 7, ramp: 8, station: 9 },
-    decisions: { status: 8, text: 11, added: 14 },
-    blocks: { moved: 17 },
-    concepts: { security: 6, row: 12, section: 15, text: 17 },
-  },
-])("in $unit", ({ unit, suffix, glossary, decisions, blocks, concepts }) => {
-  const glossaryPage = `${unit}/12-glossary.${suffix}`;
-  const decisionsPage = `${unit}/09-architecture-decisions.${suffix}`;
-  const blocksPage = `${unit}/05-building-block-view.${suffix}`;
-  const conceptsPage = `${unit}/08-concepts.${suffix}`;
-
-  it("prints a changed field, a removed and an added row of a table form by Entry", async () => {
-    await write();
-
-    expect(await changes(glossaryPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Glossary › Encoder — ${glossaryPage}:${glossary.encoder}`,
-        `Glossary term Encoder · Definition: Counts the turns of one wheel. → Counts the turns of one wheel and its direction. · ${glossaryPage}:${glossary.encoder}`,
-        `Removed: Glossary term Ramp · ${glossaryPage}:${glossary.ramp}`,
-        `Added: Glossary term Ground station · ${glossaryPage}:${glossary.station}`,
-      ),
-      err: "",
-    });
-  });
-
-  it("prints only the changed words of prose, with a few words around them", async () => {
-    await write();
-
-    expect(await changes(decisionsPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Architecture Decisions › ADR-07 Stop every motor on any encoder fault — ${decisionsPage}:${decisions.status}`,
-        `${ADR} · Status: proposed → accepted · ${decisionsPage}:${decisions.status}`,
-        `${ADR} · Text: … stops every motor at once, because a single … the recovery takes an hour. → … stops every motor within 200 ms, because a single … the recovery takes a day. · ${decisionsPage}:${decisions.text}`,
-        `Added: Decision ADR-08 Send telemetry over one radio link · ${decisionsPage}:${decisions.added}`,
-      ),
-      err: "",
-    });
-  });
-
-  it("prints an Entry that moved to another parent", async () => {
-    await write();
-
-    expect(await changes(blocksPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Building Block View › Motor driver — ${blocksPage}:${blocks.moved}`,
-        `Moved: Motor driver from RoverControl to Telemetry · ${blocksPage}:${blocks.moved}`,
-      ),
-      err: "",
-    });
-  });
-
-  it("reads a chapter not in plugin form line by line, with its sections", async () => {
-    await write();
-
-    expect(await changes(conceptsPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Cross-cutting Concepts › Security — ${conceptsPage}:${concepts.security}`,
-        `Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten. · ${conceptsPage}:${concepts.security}`,
-        `Changed: Updates | Applied monthly. → Updates | Applied every week. · ${conceptsPage}:${concepts.row}`,
-        `Removed: section Logging (3 lines) · ${conceptsPage}:${concepts.section}`,
-        `Added: section Retries · ${conceptsPage}:${concepts.section}`,
-        `Added: Every call to the ground station is retried twice. · ${conceptsPage}:${concepts.text}`,
-      ),
-      err: "",
-    });
-  });
-});
-
 describe("a write over several files", () => {
   const glossary = "docs/markdown/12-glossary.md";
   const decisions = "docs/markdown/09-architecture-decisions.md";
-  const summary = printed(
+  const glossaryBlock = [
     `Glossary › Encoder — ${glossary}:6`,
-    `Glossary term Encoder · Definition: Counts the turns of one wheel. → Counts the turns of one wheel and its direction. · ${glossary}:6`,
-    `Removed: Glossary term Ramp · ${glossary}:7`,
-    `Added: Glossary term Ground station · ${glossary}:8`,
+    "1 added · 1 changed · 1 removed",
+    `- Changed: Glossary term Encoder · ${glossary}:6`,
+    "  - Definition: … turns of one wheel. → … turns of one wheel and its direction.",
+    "- Removed: Glossary term Ramp · :7",
+    `- Added: Glossary term Ground station: Receives the telemetry on Earth. · ${glossary}:8`,
+  ];
+  const summary = printed(
+    ...glossaryBlock,
     "",
-    `Architecture Decisions › ADR-07 Stop every motor on any encoder fault — ${decisions}:9`,
-    `${ADR} · Status: proposed → accepted · ${decisions}:9`,
-    `${ADR} · Text: … stops every motor at once, because a single … the recovery takes an hour. → … stops every motor within 200 ms, because a single … the recovery takes a day. · ${decisions}:12`,
-    `Added: Decision ADR-08 Send telemetry over one radio link · ${decisions}:15`,
+    `Architecture Decisions › ADR-07 Stop every motor on any encoder fault — ${decisions}:5`,
+    "1 added · 1 changed",
+    `- Changed: Decision ADR-07 Stop every motor on any encoder fault · ${decisions}:5`,
+    "  - Status: proposed → accepted",
+    "  - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …",
+    "  - Text: … the recovery takes an hour. → … the recovery takes a day.",
+    `- Added: Decision ADR-08 Send telemetry over one radio link: proposed · ${decisions}:15`,
   );
 
   it("prints one block per file, in the order given", async () => {
@@ -176,7 +97,7 @@ describe("a write over several files", () => {
     const unchanged = "docs/markdown/arc42.yml";
 
     expect((await changes(glossary, unchanged)).out).toBe(
-      `${summary.split("\n").slice(0, 4).join("\n")}\n\nNo change. · ${unchanged}\n`,
+      printed(...glossaryBlock, "", `No change. · ${unchanged}`),
     );
   });
 });
@@ -201,8 +122,9 @@ describe("the whole of a file", () => {
       code: 0,
       out: printed(
         `Risks and Technical Debts — ${risks}:2`,
-        `Added: section Risks and Technical Debts · ${risks}:2`,
-        `Added: Risk RISK-01 The radio link drops in dust storms · ${risks}:5`,
+        "1 added · 1 section added",
+        `- Added: section Risks and Technical Debts · ${risks}:2`,
+        `- Added: Risk RISK-01 The radio link drops in dust storms · ${risks}:5`,
       ),
       err: "",
     });
@@ -216,7 +138,8 @@ describe("the whole of a file", () => {
       code: 0,
       out: printed(
         `Glossary — ${glossary}:2`,
-        `Removed: section Glossary (7 lines) · ${glossary}:2`,
+        "1 section removed",
+        "- Removed: section Glossary (7 lines) · :2",
       ),
       err: "",
     });
@@ -228,7 +151,7 @@ describe("the whole of a file", () => {
 
     expect(await changes(record)).toEqual({
       code: 0,
-      out: printed(`arc42.yml — ${record}:1`, `Changed: file arc42.yml · ${record}:1`),
+      out: printed(`arc42.yml — ${record}:1`, `- Changed: file arc42.yml · ${record}:1`),
       err: "",
     });
   });
@@ -358,7 +281,8 @@ describe("a diagram", () => {
       code: 0,
       out: printed(
         `Context and Scope — ${context}:6`,
-        `Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${context}:6`,
+        "1 diagram changed",
+        `- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${context}:6`,
       ),
       err: "",
     });
@@ -384,44 +308,42 @@ describe("a diagram", () => {
 });
 
 describe("--json", () => {
-  it("writes each file's header and changes, and the summary as printed, without diagrams", async () => {
-    await write();
-    const glossary = "docs/markdown/12-glossary.md";
-    const text = (await changes(glossary)).out;
-    const { code, out } = await changes(glossary, "--json");
+  it("writes a changed diagram as an item with its edge counts, and no diagrams without --preview", async () => {
+    await changeDiagram();
+    const text = (await changes(CONTEXT)).out;
+    const { code, out } = await changes(CONTEXT, "--json");
 
     expect(code).toBe(0);
     expect(JSON.parse(out)).toEqual({
       files: [
         {
-          file: glossary,
-          header: `Glossary › Encoder — ${glossary}:6`,
-          changes: [
+          file: CONTEXT,
+          header: `Context and Scope — ${CONTEXT}:6`,
+          counts: {
+            added: 0,
+            changed: 0,
+            renamed: 0,
+            moved: 0,
+            removed: 0,
+            restructured: 0,
+            reworded: 0,
+            sections_added: 0,
+            sections_removed: 0,
+            sections_moved: 0,
+            diagrams_changed: 1,
+            section_text_changed: false,
+          },
+          items: [
             {
-              kind: "field",
-              entry: "Glossary term Encoder",
-              field: "Definition",
-              old: "Counts the turns of one wheel.",
-              new: "Counts the turns of one wheel and its direction.",
+              kind: "diagram",
               line: 6,
-            },
-            {
-              kind: "removed",
-              entry: "Glossary term Ramp",
-              field: null,
-              old: "Glossary term Ramp",
-              new: null,
-              line: 7,
-            },
-            {
-              kind: "added",
-              entry: "Glossary term Ground station",
-              field: null,
-              old: null,
-              new: "Glossary term Ground station",
-              line: 8,
+              children: [],
+              key: "03-context-and-scope-1",
+              edges_added: 1,
+              edges_removed: 1,
             },
           ],
+          reworded: [],
         },
       ],
       summary: text,

@@ -1,17 +1,32 @@
 /**
  * `changes <file>… [--proposed <copy>]… [--open] [--preview]`: the Change summary of one
- * write (ADR 0026), one block per file in the order given. Each file is compared as the git
- * index holds it with the working tree, or, with `--proposed`, as it is with its proposed
- * copy. Read-only, except `--preview` and `--open`, which write only into the workspace
- * folder: `--preview` renders every changed diagram as `d2 preview` does (`sketch`), and
- * `--open`, with an editor (`Io.editor`), renders them too, writes the index version under
- * `.arc42/review/` and opens the diff views and the diagrams' PNGs.
+ * write (ADR 0026, ADR 0027), one block per file in the order given. Each file is compared as
+ * the git index holds it with the working tree, or, with `--proposed`, as it is with its
+ * proposed copy. The domain works out the grouped model (`changesOf`); this file renders it
+ * as the chat text, with its cut rule, and as `--json`. Read-only, except `--preview` and
+ * `--open`, which write only into the workspace folder: `--preview` renders every changed
+ * diagram as `d2 preview` does (`sketch`), and `--open`, with an editor (`Io.editor`),
+ * renders them too, writes the index version under `.arc42/review/` and opens the diff views
+ * and the diagrams' PNGs.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { edgeCounts, type D2 } from "../diagrams/index.js";
-import { changesOf, placeLine, withEdgeCounts, type Change, type PageAt } from "../domain/index.js";
+import {
+  changesOf,
+  countsOf,
+  placeLine,
+  withEdgeCounts,
+  type Counts,
+  type DiagramItem,
+  type EntryItem,
+  type FileSummary,
+  type Item,
+  type PageAt,
+  type Segment,
+  type TextUnit,
+} from "../domain/index.js";
 import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
 import { loadEngine } from "./d2.js";
 import { sketch, type DiagramPreview } from "./d2-preview.js";
@@ -36,8 +51,9 @@ interface Compared {
 /** One file's block of the summary. */
 interface Block {
   readonly compared: Compared;
+  /** The place line of its first change; null when it did not change. */
   readonly header: string | null;
-  readonly found: readonly Change[];
+  readonly summary: FileSummary;
   /** Its changed diagrams, rendered; empty unless they were rendered. */
   readonly diagrams: readonly DiagramPreview[];
 }
@@ -79,34 +95,25 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   return { unit, name, page };
 }
 
-/**
- * A changed diagram's line, with its edges added and removed as `d2 preview` counts them
- * (and those relabelled, when any), where D2.js reads both versions.
- */
+/** A changed diagram with its edges added and removed, where D2.js reads both versions. */
 async function withEdges(
-  change: Change,
+  item: DiagramItem,
   engine: () => Promise<D2 | null>,
   after: PageAt,
-): Promise<Change> {
-  const { before: old, after: now } = change.diagram ?? {};
-  if (change.kind !== "diagram-changed" || old == null || now == null) return change;
+): Promise<DiagramItem> {
   const d2 = after.unit === undefined ? null : await engine();
-  if (d2 === null || after.unit === undefined) return change;
-  const counts = await edgeCounts(d2, now, old, after.unit.diagramStyle);
-  return counts === null ? change : withEdgeCounts(change, counts);
+  if (d2 === null || after.unit === undefined) return item;
+  const counts = await edgeCounts(d2, item.after, item.before, after.unit.diagramStyle);
+  return counts === null ? item : withEdgeCounts(item, counts);
 }
 
-/** A file that is no page: one line, whether it was added, removed or changed. */
-function fileChange({ before, after, file }: Compared): Change[] {
-  if (before === after) return [];
+/** The summary of a file that is no page: one item, whether it was added, removed or changed. */
+function fileSummary({ before, after, file }: Compared): FileSummary {
+  if (before === after) return { items: [], counts: countsOf([]) };
+  const change = before === null ? "added" : after === null ? "removed" : "changed";
   const name = path.basename(file);
-  const [kind, text] =
-    before === null
-      ? (["text-added", `Added: file ${name}`] as const)
-      : after === null
-        ? (["text-removed", `Removed: file ${name}`] as const)
-        : (["text-changed", `Changed: file ${name}`] as const);
-  return [{ kind, entry: name, field: null, old: null, new: null, line: 1, text }];
+  const items: Item[] = [{ kind: "file", change, name, line: 1, old: false, order: 1 }];
+  return { items, counts: countsOf(items) };
 }
 
 /**
@@ -114,26 +121,23 @@ function fileChange({ before, after, file }: Compared): Change[] {
  * with its before as `d2 preview` does; one that cannot be rendered is reported so.
  */
 async function sketches(
-  found: readonly Change[],
+  items: readonly Item[],
   engine: () => Promise<D2 | null>,
   after: PageAt,
   io: Io,
 ): Promise<DiagramPreview[]> {
   const previews: DiagramPreview[] = [];
-  for (const { kind, entry, diagram } of found) {
-    const now = diagram?.after;
-    if ((kind !== "diagram-changed" && kind !== "diagram-added") || entry === null || !now) {
-      continue;
-    }
-    const none = { id: entry, line: now.line, png: null, svg_before: null, svg_after: null };
+  for (const item of items) {
+    if (item.kind !== "diagram" || item.after === null) continue;
+    const { key, after: now } = item;
+    const none = { id: key, line: now.line, png: null, svg_before: null, svg_after: null };
     const d2 = after.unit === undefined ? null : await engine();
     if (after.unit === undefined || d2 === null) {
       const reason = after.unit === undefined ? "the page is in no unit" : "D2.js could not load";
       previews.push({ ...none, changes: [], rendered: false, reason });
       continue;
     }
-    const before = diagram.before ?? null;
-    previews.push(await sketch(d2, { key: entry, after: now, before }, after.unit, io));
+    previews.push(await sketch(d2, { key, after: now, before: item.before }, after.unit, io));
   }
   return previews;
 }
@@ -160,17 +164,271 @@ async function openInEditor(blocks: readonly Block[], editor: Editor, io: Io): P
   }
 }
 
+// ---------------------------------------------------------------------------------------
+// The chat text
+
+/** The most characters of a text an item shows before it is cut. */
+const CUT_AT = 100;
+/** The words of context around a changed run of words. */
+const CONTEXT = 3;
+/** The text of an empty value. */
+const NONE = "—";
+/** What joins an added Entry's fields; never counted as a word. */
+const JOIN = "·";
+
+/** `n thing`, or `n things` for any other number than one. */
+const counted = (n: number, one: string, more: string): string => `${n} ${n === 1 ? one : more}`;
+
+/**
+ * The cut rule: a text longer than 100 characters is cut after the last whole word that ends
+ * at or before character 100, followed by `… (<n> words more)`.
+ */
+function cut(text: string): string {
+  if (text.length <= CUT_AT) return text;
+  const words = text.split(" ");
+  const kept: string[] = [];
+  for (const word of words) {
+    if ([...kept, word].join(" ").length > CUT_AT) break;
+    kept.push(word);
+  }
+  while (kept.at(-1) === JOIN) kept.pop();
+  const more = words.slice(kept.length).filter((word) => word !== JOIN).length;
+  return `${kept.join(" ")}… (${counted(more, "word", "words")} more)`;
+}
+
+/** The counts line: every count that is not zero, in the spec's order. */
+function countsLine(counts: Counts): string {
+  const entries = [
+    [counts.added, "added"],
+    [counts.changed, "changed"],
+    [counts.renamed, "renamed"],
+    [counts.moved, "moved"],
+    [counts.removed, "removed"],
+    [counts.restructured, "restructured"],
+    [counts.reworded, "reworded"],
+  ] as const;
+  const sections = [
+    [counts.sectionsAdded, "section added", "sections added"],
+    [counts.sectionsRemoved, "section removed", "sections removed"],
+    [counts.sectionsMoved, "section moved", "sections moved"],
+    [counts.diagramsChanged, "diagram changed", "diagrams changed"],
+  ] as const;
+  return [
+    ...entries.filter(([n]) => n > 0).map(([n, word]) => `${n} ${word}`),
+    ...sections.filter(([n]) => n > 0).map(([n, one, more]) => counted(n, one, more)),
+    ...(counts.sectionTextChanged ? ["section text changed"] : []),
+  ].join(" · ");
+}
+
+/** The words of a text, separated by whitespace. */
+const wordsIn = (text: string): string[] => text.split(" ").filter(Boolean);
+
+/** Lines indented one level of a GFM list deeper. */
+const indent = (lines: readonly string[]): string[] => lines.map((text) => `  ${text}`);
+
+/** The lines of a changed field: one per changed run of words, with its context. */
+function runLines(field: string, segments: readonly Segment[]): string[] {
+  const lines: string[] = [];
+  for (const [index, segment] of segments.entries()) {
+    // A run starts at a changed segment after a same one, or at the start.
+    if (segment.op === "same" || (segments[index - 1]?.op ?? "same") !== "same") continue;
+    let end = index;
+    while ((segments[end + 1]?.op ?? "same") !== "same") end += 1;
+    const run = segments.slice(index, end + 1);
+    const lead = segments.slice(0, index).flatMap(({ text }) => wordsIn(text));
+    const trail = segments.slice(end + 1).flatMap(({ text }) => wordsIn(text));
+    const before = lead.slice(-CONTEXT);
+    const after = trail.slice(0, CONTEXT);
+    const side = (op: Segment["op"]): string => {
+      const changed = run.filter((part) => part.op === op).flatMap(({ text }) => wordsIn(text));
+      const text = [...before, ...changed, ...after].join(" ");
+      if (text === "") return NONE;
+      const open = lead.length > before.length ? "… " : "";
+      const close = trail.length > after.length ? " …" : "";
+      return `${open}${cut(text)}${close}`;
+    };
+    lines.push(`${field}: ${side("del")} → ${side("add")}`);
+  }
+  return lines;
+}
+
+/** The text of an item, its place appended: ` · <path>:<line>`, or ` · :<line>` on the old side. */
+function itemLines(item: Item, shown: string): string[] {
+  const place = `${item.old ? "" : shown}:${item.line}`;
+  const line = (text: string): string => `- ${text} · ${place}`;
+  switch (item.kind) {
+    case "added":
+    case "removed":
+    case "changed":
+    case "renamed":
+    case "moved": {
+      const runs = item.fields.flatMap(({ field, segments }) => runLines(field, segments));
+      return [
+        line(entryText(item)),
+        ...indent(runs.map((run) => `- ${run}`)),
+        ...indent(item.children.flatMap((child) => itemLines(child, shown))),
+      ];
+    }
+    case "section_added":
+      return [line(`Added: section ${item.title}`)];
+    case "section_removed":
+      return [line(`Removed: section ${item.title} (${item.lines ?? 0} lines)`)];
+    case "section_moved":
+      return [line(`Moved: section ${item.title} from ${item.fromSection} to ${item.toSection}`)];
+    case "section_text":
+      return [
+        line(`Section text: ${item.title}`),
+        ...indent(item.units.map((unit) => `- ${unitText(unit, shown)}`)),
+      ];
+    case "diagram": {
+      const { key, edgesAdded, edgesRemoved } = item;
+      const edges =
+        edgesAdded === null || edgesRemoved === null
+          ? "changed"
+          : `${counted(edgesAdded, "edge", "edges")} added, ${edgesRemoved} removed`;
+      return [line(`Diagram ${key}: ${edges}`)];
+    }
+    default: {
+      const verb = { added: "Added", removed: "Removed", changed: "Changed" }[item.change];
+      return [line(`${verb}: file ${item.name}`)];
+    }
+  }
+}
+
+/** An Entry item's own line, before its place. */
+function entryText(item: EntryItem): string {
+  const label = item.entryKind === null ? item.name : `${item.entryKind} ${item.name}`;
+  const moved = item.fromSection === null ? "" : ` from ${item.fromSection} to ${item.toSection}`;
+  switch (item.kind) {
+    case "added":
+      return `Added: ${label}${item.text === null ? "" : `: ${cut(item.text)}`}`;
+    case "removed":
+      return `Removed: ${label}`;
+    case "changed":
+      return `Changed: ${label}`;
+    case "renamed":
+      return `Renamed: ${label} (was ${item.was})${moved}`;
+    default:
+      return `Moved: ${label}${moved}`;
+  }
+}
+
+/** A unit of section text, its place appended. */
+function unitText(unit: TextUnit, shown: string): string {
+  const place = `${unit.old ? "" : shown}:${unit.line}`;
+  switch (unit.kind) {
+    case "changed":
+      return `Changed: ${cut(unit.before ?? "")} → ${cut(unit.after ?? "")} · ${place}`;
+    case "added":
+      return `Added: ${cut(unit.text ?? "")} · ${place}`;
+    case "removed":
+      return `Removed: ${cut(unit.text ?? "")} · ${place}`;
+    default: {
+      const paragraphs = counted(unit.paragraphs ?? 0, "paragraph", "paragraphs");
+      return `Removed: template text (${paragraphs}) · ${place}`;
+    }
+  }
+}
+
 function asText(blocks: readonly Block[]): string {
-  if (blocks.every(({ found }) => found.length === 0)) return "No change.\n";
-  const texts = blocks.map(({ compared, header, found }) =>
-    header === null
-      ? `No change. · ${compared.shown}`
-      : [header, ...found.map(({ text, line }) => `${text} · ${compared.shown}:${line}`)].join(
-          "\n",
-        ),
-  );
+  if (blocks.every(({ header }) => header === null)) return "No change.\n";
+  const texts = blocks.map(({ compared: { shown }, header, summary }) => {
+    if (header === null) return `No change. · ${shown}`;
+    const counts = countsLine(summary.counts);
+    return [
+      header,
+      ...(counts === "" ? [] : [counts]),
+      ...summary.items.flatMap((item) => itemLines(item, shown)),
+    ].join("\n");
+  });
   return `${texts.join("\n\n")}\n`;
 }
+
+// ---------------------------------------------------------------------------------------
+// --json
+
+/** An object with the entries whose value is not null. */
+const present = (entries: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== null));
+
+/** An item as `--json` writes it: snake_case, every text in full. */
+function itemJson(item: Item): Record<string, unknown> {
+  const { kind, line } = item;
+  switch (item.kind) {
+    case "added":
+    case "removed":
+    case "changed":
+    case "renamed":
+    case "moved":
+      return {
+        kind,
+        line,
+        children: item.children.map(itemJson),
+        entry_kind: item.entryKind,
+        name: item.name,
+        ...present({
+          text: item.text,
+          was: item.was,
+          from_section: item.fromSection,
+          to_section: item.toSection,
+        }),
+        fields: item.fields,
+      };
+    case "section_added":
+    case "section_removed":
+    case "section_moved":
+      return {
+        kind,
+        line,
+        children: [],
+        title: item.title,
+        ...present({
+          lines: item.lines,
+          from_section: item.fromSection,
+          to_section: item.toSection,
+        }),
+      };
+    case "section_text":
+      return {
+        kind,
+        line,
+        children: [],
+        title: item.title,
+        units: item.units.map((unit) => ({
+          kind: unit.kind,
+          ...present({ text: unit.text, old: unit.before, new: unit.after }),
+          line: unit.line,
+          ...present({ paragraphs: unit.paragraphs }),
+        })),
+      };
+    case "diagram":
+      return {
+        kind,
+        line,
+        children: [],
+        key: item.key,
+        edges_added: item.edgesAdded,
+        edges_removed: item.edgesRemoved,
+      };
+    default:
+      return { kind, line, children: [], change: item.change, name: item.name };
+  }
+}
+
+const countsJson = (counts: Counts) => ({
+  added: counts.added,
+  changed: counts.changed,
+  renamed: counts.renamed,
+  moved: counts.moved,
+  removed: counts.removed,
+  restructured: counts.restructured,
+  reworded: counts.reworded,
+  sections_added: counts.sectionsAdded,
+  sections_removed: counts.sectionsRemoved,
+  sections_moved: counts.sectionsMoved,
+  diagrams_changed: counts.diagramsChanged,
+  section_text_changed: counts.sectionTextChanged,
+});
 
 /** `changes <file>… [--proposed <copy>]… [--open] [--preview]`. */
 export async function changes(
@@ -191,45 +449,44 @@ export async function changes(
     for (const item of compared) {
       const old = await placeIn(earlier, item.file, item.before);
       const now = await placeIn(later, item.file, item.after);
-      let found: Change[];
+      let summary: FileSummary;
       if (old.page === null && now.page === null) {
-        found = fileChange(item);
+        summary = fileSummary(item);
       } else {
-        found = [];
-        for (const change of changesOf(old, now)) {
-          found.push(await withEdges(change, engine, now));
+        const found = changesOf(old, now);
+        const items: Item[] = [];
+        for (const each of found.items) {
+          items.push(each.kind === "diagram" ? await withEdges(each, engine, now) : each);
         }
+        summary = { items, counts: found.counts };
       }
-      const first = found[0];
+      // The first changed place: on the new side, where an old-side item lands there.
+      const first = summary.items[0];
+      const line = first?.old === false ? first.line : first?.order;
       const header =
-        first === undefined
+        line === undefined
           ? null
-          : placeLine(now.page === null ? old : now, first.line, { shown: item.shown });
-      const diagrams = render ? await sketches(found, engine, now, io) : [];
-      blocks.push({ compared: item, header, found, diagrams });
+          : placeLine(now.page === null ? old : now, line, { shown: item.shown });
+      const diagrams = render ? await sketches(summary.items, engine, now, io) : [];
+      blocks.push({ compared: item, header, summary, diagrams });
     }
   } finally {
     await (await loaded)?.dispose();
   }
   if (editor !== undefined) await openInEditor(blocks, editor, io);
-  const summary = asText(blocks);
+  const text = asText(blocks);
   if (options.json) {
-    const files = blocks.map(({ compared: { shown }, header, found, diagrams }) => ({
+    const files = blocks.map(({ compared: { shown }, header, summary, diagrams }) => ({
       file: shown,
       header,
-      changes: found.map(({ kind, entry, field, old, new: now, line }) => ({
-        kind,
-        entry,
-        field,
-        old,
-        new: now,
-        line,
-      })),
+      counts: countsJson(summary.counts),
+      items: summary.items.map(itemJson),
+      reworded: [],
       ...(options.preview ? { diagrams } : {}),
     }));
-    writeJson(io, { files, summary, exit_code: 0 });
+    writeJson(io, { files, summary: text, exit_code: 0 });
   } else {
-    io.stdout.write(summary);
+    io.stdout.write(text);
   }
   return 0;
 }

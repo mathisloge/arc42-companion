@@ -1,0 +1,95 @@
+{
+  "files": [
+    {
+      "file": "docs/05-building-block-view.md",
+      "header": "Building Block View › Navigation — docs/05-building-block-view.md:12",
+      "counts": {
+        "added": 3,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "added",
+          "line": 12,
+          "children": [
+            {
+              "kind": "added",
+              "line": 19,
+              "children": [
+                {
+                  "kind": "added",
+                  "line": 26,
+                  "children": [],
+                  "entry_kind": "Building block",
+                  "name": "Hazard map",
+                  "text": "Marks rocks and slopes.",
+                  "fields": []
+                }
+              ],
+              "entry_kind": "Building block",
+              "name": "Path planner",
+              "text": "Finds the shortest safe path.",
+              "fields": []
+            }
+          ],
+          "entry_kind": "Building block",
+          "name": "Navigation",
+          "text": "Plans the route to the next waypoint.",
+          "fields": []
+        }
+      ],
+      "reworded": []
+    },
+    {
+      "file": "docs/10-quality-requirements.md",
+      "header": "Quality Requirements › Quality Scenarios › QG-02 Reliable telemetry — docs/10-quality-requirements.md:28",
+      "counts": {
+        "added": 2,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "added",
+          "line": 28,
+          "children": [
+            {
+              "kind": "added",
+              "line": 31,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-02 The ground station receives the rover's state within 2 s of a change",
+              "text": "QG-02 · #reliable · usage · The rover's state machine · The state changes · Normal operation, radio link up · Telemetry sender · The ground station shows the new state · Time from the change to the display on the ground station · ≤ 2 s · proposed",
+              "fields": []
+            }
+          ],
+          "entry_kind": "Quality goal",
+          "name": "QG-02 Reliable telemetry",
+          "fields": []
+        }
+      ],
+      "reworded": []
+    }
+  ],
+  "summary": "Building Block View › Navigation — docs/05-building-block-view.md:12\n3 added\n- Added: Building block Navigation: Plans the route to the next waypoint. · docs/05-building-block-view.md:12\n  - Added: Building block Path planner: Finds the shortest safe path. · docs/05-building-block-view.md:19\n    - Added: Building block Hazard map: Marks rocks and slopes. · docs/05-building-block-view.md:26\n\nQuality Requirements › Quality Scenarios › QG-02 Reliable telemetry — docs/10-quality-requirements.md:28\n2 added\n- Added: Quality goal QG-02 Reliable telemetry · docs/10-quality-requirements.md:28\n  - Added: Quality scenario QS-02 The ground station receives the rover's state within 2 s of a change: QG-02 · #reliable · usage · The rover's state machine · The state changes · Normal operation, radio… (26 words more) · docs/10-quality-requirements.md:31\n",
+  "exit_code": 0
+}

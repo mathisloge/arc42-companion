@@ -43,7 +43,7 @@ describe.each(readdirSync(FIXTURES).toSorted())("the Fixture %s", (fixture) => {
 
       const summary = testIo(work);
       expect(await run(["changes", ...pages], summary)).toBe(0);
-      expect(summary.out()).toMatch(/^.+ — .+:\d+\nAdded: /u);
+      expect(summary.out()).toMatch(/^.+ — .+:\d+\n.+\n- (?:Added|Section text): /u);
 
       const checked = { ...testIo(work), stdin: Readable.from([summary.out()]) };
       const code = await run(["markup", "--format", format], checked);

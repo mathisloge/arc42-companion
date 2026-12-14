@@ -26,7 +26,18 @@ export { openPoints, type OpenPoint } from "./open-points.js";
 export { listings } from "./listings.js";
 export { FORMAT_NAMES, pageMarkup } from "./markup.js";
 export { placeLine, type PageAt } from "./place.js";
-export { changesOf, withEdgeCounts, type Change } from "./changes.js";
+export {
+  changesOf,
+  countsOf,
+  withEdgeCounts,
+  type Counts,
+  type DiagramItem,
+  type EntryItem,
+  type FileSummary,
+  type Item,
+  type Segment,
+  type TextUnit,
+} from "./changes.js";
 export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
 export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";

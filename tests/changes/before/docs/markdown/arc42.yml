@@ -13,10 +13,10 @@ chapters:
   "2": absent
   "3": absent
   "4": absent
-  "5": { page: 05-building-block-view.md, anchor: section-building-block-view }
+  "5": absent
   "6": absent
   "7": absent
-  "8": { page: 08-concepts.md, anchor: section-concepts }
+  "8": absent
   "9": { page: 09-architecture-decisions.md, anchor: section-design-decisions }
   "10": absent
   "10.1": absent

@@ -13,3 +13,11 @@ Security is important. We follow security best practices.
 ## Logging
 
 We use standard logging.
+
+## Persistence
+
+Every state change is written to flash.
+
+## Power
+
+The rover sleeps at night.

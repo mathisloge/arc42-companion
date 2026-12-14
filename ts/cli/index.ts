@@ -179,7 +179,7 @@ export async function run(argv: readonly string[], io: Io): Promise<number> {
     });
   program
     .command("changes")
-    .description("Print the Change summary of one write: by Entry and field, with each place.")
+    .description("Print the Change summary of one write, grouped by Entry, with each place.")
     .argument("<file...>", "The files of the write, relative to the working directory.")
     .option(
       "--proposed <copy>",

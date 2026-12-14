@@ -112,18 +112,24 @@ function marked(
 
 /**
  * How many edges a D2 diagram adds, removes and relabels against its before, counted as the
- * preview's change lines count them, without drawing; null when D2 reads either not.
+ * preview's change lines count them, without drawing; a missing version has no edges. Null
+ * when D2 reads either not.
  */
 export async function edgeCounts(
   d2: D2,
-  after: Diagram,
-  before: Diagram,
+  after: Diagram | null,
+  before: Diagram | null,
   unit: UnitStyle,
 ): Promise<{ added: number; removed: number; changed: number } | null> {
-  const now = await compiled(d2, after, unit);
-  const then = await compiled(d2, before, unit);
-  if ("kind" in now || "kind" in then) return null;
-  const { added, removed, changed } = edgeChanges(then.read.edges, now.read.edges);
+  const edgesOf = async (diagram: Diagram | null): Promise<readonly Edge[] | null> => {
+    if (diagram === null) return [];
+    const read = await compiled(d2, diagram, unit);
+    return "kind" in read ? null : read.read.edges;
+  };
+  const now = await edgesOf(after);
+  const then = await edgesOf(before);
+  if (now === null || then === null) return null;
+  const { added, removed, changed } = edgeChanges(then, now);
   return { added: added.length, removed: removed.length, changed: changed.length };
 }
 

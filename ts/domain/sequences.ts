@@ -4,13 +4,6 @@
  */
 import type { Page } from "../document/index.js";
 
-/** The text of an empty value. */
-export const NONE = "—";
-/** A value of at most this many words is shown whole; a longer one only around its changes. */
-const SHORT = 12;
-/** The words of context shown on each side of a change in a longer value. */
-const CONTEXT = 3;
-
 /** Lines `from` to `to`, both included. */
 export function span(from: number, to: number): number[] {
   return Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
@@ -60,45 +53,37 @@ export function common(
   return pairs;
 }
 
-/** A value's old and new text: whole when both are short, else only around its changed words. */
-export function wordChange(old: string, now: string): [string, string] {
-  const a = old.split(" ").filter(Boolean);
-  const b = now.split(" ").filter(Boolean);
-  if (a.length <= SHORT && b.length <= SHORT) return [old || NONE, now || NONE];
-  const pairs = common(a.length, b.length, (i, j) => a[i] === b[j]);
-  const runs: { a0: number; a1: number; b0: number; b1: number }[] = [];
-  let ai = 0;
-  let bi = 0;
-  for (const [i, j] of [...pairs, [a.length, b.length] as [number, number]]) {
-    if (i > ai || j > bi) runs.push({ a0: ai, a1: i, b0: bi, b1: j });
-    ai = i + 1;
-    bi = j + 1;
+/** A run of words of a changed field: the same on both sides, added, or deleted. */
+export interface Segment {
+  readonly op: "same" | "add" | "del";
+  readonly text: string;
+}
+
+/**
+ * A field's old and new value as word segments, by the longest common subsequence over
+ * their words (separated by whitespace); neighbouring words of one op form one segment.
+ */
+export function segmentsOf(old: string, now: string): Segment[] {
+  const a = old.split(/\s+/u).filter(Boolean);
+  const b = now.split(/\s+/u).filter(Boolean);
+  const words: { op: Segment["op"]; word: string }[] = [];
+  let i = 0;
+  let j = 0;
+  const pairs = common(a.length, b.length, (x, y) => a[x] === b[y]);
+  for (const [mi, mj] of [...pairs, [a.length, b.length] as const]) {
+    for (const word of a.slice(i, mi)) words.push({ op: "del", word });
+    for (const word of b.slice(j, mj)) words.push({ op: "add", word });
+    if (mi < a.length) words.push({ op: "same", word: a[mi] ?? "" });
+    i = mi + 1;
+    j = mj + 1;
   }
-  const hunks: typeof runs = [];
-  for (const run of runs) {
-    const last = hunks.at(-1);
-    if (last !== undefined && run.a0 - last.a1 <= 2 * CONTEXT) {
-      hunks[hunks.length - 1] = { a0: last.a0, a1: run.a1, b0: last.b0, b1: run.b1 };
-    } else {
-      hunks.push(run);
-    }
+  const segments: { op: Segment["op"]; words: string[] }[] = [];
+  for (const { op, word } of words) {
+    const last = segments.at(-1);
+    if (last?.op === op) last.words.push(word);
+    else segments.push({ op, words: [word] });
   }
-  const side = (
-    words: readonly string[],
-    ranges: readonly (readonly [number, number])[],
-  ): string => {
-    const parts = ranges.map(([from, to]) => words.slice(from, to).join(" "));
-    const first = ranges[0]?.[0] ?? 0;
-    const end = ranges.at(-1)?.[1] ?? words.length;
-    const text = `${first > 0 ? "… " : ""}${parts.join(" … ")}${end < words.length ? " …" : ""}`;
-    return text.trim() === "" ? NONE : text;
-  };
-  // The words around a hunk are matched words, so each side has as many of them.
-  const lead = ({ a0 }: (typeof hunks)[number]): number => Math.min(CONTEXT, a0);
-  const trail = ({ a1 }: (typeof hunks)[number]): number => Math.min(CONTEXT, a.length - a1);
-  const aRanges = hunks.map((hunk) => [hunk.a0 - lead(hunk), hunk.a1 + trail(hunk)] as const);
-  const bRanges = hunks.map((hunk) => [hunk.b0 - lead(hunk), hunk.b1 + trail(hunk)] as const);
-  return [side(a, aRanges), side(b, bRanges)];
+  return segments.map(({ op, words: run }) => ({ op, text: run.join(" ") }));
 }
 
 /** Where each line of the page before lands in the page after: its own line, or where it was removed. */

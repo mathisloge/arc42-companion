@@ -1,0 +1,10 @@
+Cross-cutting Concepts — docs/08-concepts.adoc:2
+section text changed
+- Section text: Cross-cutting Concepts · docs/08-concepts.adoc:2
+  - Removed: template text (2 paragraphs) · :7
+- Section text: Security · docs/08-concepts.adoc:6
+  - Changed: Every command is checked. → Every command the ground station sends is signed with the mission key, and the rover rejects any… (6 words more) · docs/08-concepts.adoc:6
+
+Glossary › Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board — docs/12-glossary.adoc:8
+1 added
+- Added: Glossary term Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board: Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the… (4 words more) · docs/12-glossary.adoc:8

@@ -15,8 +15,9 @@
 |---|---|
 | Responsibility | Sends the rover's state to the ground station. |
 
+<a id="bb-drive-unit"></a>
 <a id="bb-motor-driver"></a>
-### Motor driver
+### Drive unit
 
 | | |
 |---|---|

@@ -1,0 +1,81 @@
+{
+  "files": [
+    {
+      "file": "docs/08-concepts.md",
+      "header": "Cross-cutting Concepts › Security — docs/08-concepts.md:6",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 1,
+        "sections_removed": 1,
+        "sections_moved": 1,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "line": 6,
+          "children": [],
+          "title": "Security",
+          "units": [
+            {
+              "kind": "changed",
+              "old": "Security is important. We follow security best practices.",
+              "new": "Security is important. We follow the OWASP top ten.",
+              "line": 6
+            },
+            {
+              "kind": "changed",
+              "old": "Updates | Applied monthly.",
+              "new": "Updates | Applied every week.",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "kind": "section_removed",
+          "line": 13,
+          "children": [],
+          "title": "Logging",
+          "lines": 3
+        },
+        {
+          "kind": "section_moved",
+          "line": 17,
+          "children": [],
+          "title": "Persistence",
+          "from_section": "Cross-cutting Concepts",
+          "to_section": "Cross-cutting Concepts"
+        },
+        {
+          "kind": "section_added",
+          "line": 21,
+          "children": [],
+          "title": "Retries"
+        },
+        {
+          "kind": "section_text",
+          "line": 23,
+          "children": [],
+          "title": "Retries",
+          "units": [
+            {
+              "kind": "added",
+              "text": "Every call to the ground station is retried twice.",
+              "line": 23
+            }
+          ]
+        }
+      ],
+      "reworded": []
+    }
+  ],
+  "summary": "Cross-cutting Concepts › Security — docs/08-concepts.md:6\n1 section added · 1 section removed · 1 section moved · section text changed\n- Section text: Security · docs/08-concepts.md:6\n  - Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten. · docs/08-concepts.md:6\n  - Changed: Updates | Applied monthly. → Updates | Applied every week. · docs/08-concepts.md:11\n- Removed: section Logging (3 lines) · :13\n- Moved: section Persistence from Cross-cutting Concepts to Cross-cutting Concepts · docs/08-concepts.md:17\n- Added: section Retries · docs/08-concepts.md:21\n- Section text: Retries · docs/08-concepts.md:23\n  - Added: Every call to the ground station is retried twice. · docs/08-concepts.md:23\n",
+  "exit_code": 0
+}

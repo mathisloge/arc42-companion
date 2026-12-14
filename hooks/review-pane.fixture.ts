@@ -28,11 +28,31 @@ export const EDITS = [
 /** What `changes <FILES>` prints. */
 export const CHANGES =
   "Context and Scope — docs/arc42/03-context-and-scope.md:15\n" +
-  "Diagram context-court-booking: 1 edge added, 0 removed · docs/arc42/03-context-and-scope.md:15\n" +
+  "1 diagram changed\n" +
+  "- Diagram context-court-booking: 1 edge added, 0 removed · docs/arc42/03-context-and-scope.md:15\n" +
   "\n" +
   "Glossary › Slot — docs/arc42/12-glossary.md:9\n" +
-  "Glossary term Slot · Definition: A bookable period of 60 minutes on one court. → " +
-  "A bookable period of 45 minutes on one court. · docs/arc42/12-glossary.md:9\n";
+  "1 changed\n" +
+  "- Changed: Glossary term Slot · docs/arc42/12-glossary.md:9\n" +
+  "  - Definition: … bookable period of 60 minutes on one … → " +
+  "… bookable period of 45 minutes on one …\n";
+
+/** The counts of a file, zero but for `counts`. */
+const counts = (nonZero: Record<string, number | boolean>) => ({
+  added: 0,
+  changed: 0,
+  renamed: 0,
+  moved: 0,
+  removed: 0,
+  restructured: 0,
+  reworded: 0,
+  sections_added: 0,
+  sections_removed: 0,
+  sections_moved: 0,
+  diagrams_changed: 0,
+  section_text_changed: false,
+  ...nonZero,
+});
 
 /** What `changes <FILES> --json --preview` prints: the one call the mod makes. */
 export const REPORT = `${JSON.stringify(
@@ -41,16 +61,18 @@ export const REPORT = `${JSON.stringify(
       {
         file: "docs/arc42/03-context-and-scope.md",
         header: "Context and Scope — docs/arc42/03-context-and-scope.md:15",
-        changes: [
+        counts: counts({ diagrams_changed: 1 }),
+        items: [
           {
-            kind: "diagram-changed",
-            entry: "context-court-booking",
-            field: null,
-            old: null,
-            new: null,
+            kind: "diagram",
             line: 15,
+            children: [],
+            key: "context-court-booking",
+            edges_added: 1,
+            edges_removed: 0,
           },
         ],
+        reworded: [],
         diagrams: [
           {
             id: "context-court-booking",
@@ -66,16 +88,29 @@ export const REPORT = `${JSON.stringify(
       {
         file: "docs/arc42/12-glossary.md",
         header: "Glossary › Slot — docs/arc42/12-glossary.md:9",
-        changes: [
+        counts: counts({ changed: 1 }),
+        items: [
           {
-            kind: "field",
-            entry: "Glossary term Slot",
-            field: "Definition",
-            old: "A bookable period of 60 minutes on one court.",
-            new: "A bookable period of 45 minutes on one court.",
+            kind: "changed",
             line: 9,
+            children: [],
+            entry_kind: "Glossary term",
+            name: "Slot",
+            fields: [
+              {
+                field: "Definition",
+                line: 9,
+                segments: [
+                  { op: "same", text: "A bookable period of" },
+                  { op: "del", text: "60" },
+                  { op: "add", text: "45" },
+                  { op: "same", text: "minutes on one court." },
+                ],
+              },
+            ],
           },
         ],
+        reworded: [],
         diagrams: [],
       },
     ],
