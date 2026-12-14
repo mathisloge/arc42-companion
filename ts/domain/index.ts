@@ -35,6 +35,7 @@ export {
   type EntryItem,
   type FileSummary,
   type Item,
+  type Reworded,
   type Segment,
   type TextUnit,
 } from "./changes.js";

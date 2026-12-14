@@ -460,16 +460,21 @@ const countsJson = (counts: Counts) => ({
  */
 const LARGE_WRITE_LINES = 10;
 
-/** Whether a write is large: a diagram changed, a section was added, removed or moved, or 10+ change lines. */
+/**
+ * Whether a write is large: a diagram changed, a section was added, removed or moved, or 10+
+ * change lines.
+ */
 function isLarge(blocks: readonly Block[]): boolean {
   const counts = blocks.map(({ summary }) => summary.counts);
   if (counts.some((each) => each.diagramsChanged > 0)) return true;
   if (counts.some((each) => each.sectionsAdded + each.sectionsRemoved + each.sectionsMoved > 0)) {
     return true;
   }
-  const lines = blocks.flatMap(({ compared: { shown }, summary }) =>
-    summary.items.flatMap((item) => itemLines(item, shown)),
-  );
+  // Each removed or reworded unit is a change line; the `Removed or reworded` line is not.
+  const lines = blocks.flatMap(({ compared: { shown }, summary }) => [
+    ...summary.items.flatMap((item) => itemLines(item, shown)),
+    ...summary.reworded,
+  ]);
   return lines.length >= LARGE_WRITE_LINES;
 }
 
@@ -492,6 +497,7 @@ async function writeReviewPage(blocks: readonly Block[], io: Io): Promise<string
     header,
     counts: countsLine(summary.counts),
     items: summary.items,
+    reworded: summary.reworded,
   }));
   const diagrams = [];
   for (const {

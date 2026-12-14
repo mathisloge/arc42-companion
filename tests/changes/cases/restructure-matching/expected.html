@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review: docs/10-quality-requirements.md</title>
+<style>
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem 1.5rem 3rem; color: #1f2328; background: #fff; }
+h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
+.answer { font-weight: 600; }
+.counts { color: #59636e; margin: 0 0 .75rem; }
+.card { border: 1px solid #d1d9e0; border-radius: 6px; padding: .5rem .75rem; margin: .5rem 0; }
+.card .card { margin-left: 1rem; }
+summary { cursor: pointer; }
+.badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
+.badge.added { background: #dafbe1; }
+.badge.removed { background: #ffebe9; }
+.place { color: #59636e; font-size: .85rem; margin-left: .4em; }
+.fields { margin: .25rem 0 0; }
+.fields dt { font-weight: 600; }
+.fields dd { margin: 0 0 .25rem 1rem; }
+ins { background: #dafbe1; text-decoration: none; }
+del { background: #ffebe9; }
+.units { margin: .25rem 0 0; padding-left: 1.2rem; }
+figure { margin: .5rem 0; }
+figure img { max-width: 100%; border: 1px solid #d1d9e0; }
+.reworded h3 { font-size: 1rem; margin: 0; }
+.changes { font-family: ui-monospace, monospace; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>Review of this write</h1>
+<ul class="write"><li>Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5</li></ul>
+<p class="answer">Answer yes or no in the chat.</p>
+</header>
+<main>
+<section class="file"><h2>Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5</h2>
+<p class="counts">2 added · 1 restructured · 6 reworded</p>
+<div class="card"><div class="title"><span class="badge added">added</span> Quality goal QG-01 Safe driving <span class="place">docs/10-quality-requirements.md:5</span></div><div class="card"><div class="title"><span class="badge restructured">restructured</span> <span class="badge was">was QS1</span> Quality scenario QS-01 The rover stops within 200 ms of an encoder fault <span class="place">from :6</span> <span class="place">docs/10-quality-requirements.md:8</span></div><dl class="fields"><dt>Response</dt><dd><ins>Every motor stops</ins></dd><dt>Target</dt><dd><ins>≤ 200 ms</ins></dd></dl></div><div class="card"><div class="title"><span class="badge added">added</span> Quality scenario QS-02 The rover reports an encoder fault to the ground station <span class="place">docs/10-quality-requirements.md:18</span></div><p class="text">QG-01 · The rover stops within 200 ms of an encoder fault and reports the fault to the ground station · agreed</p></div></div>
+<div class="card reworded"><h3>Removed or reworded</h3><ul class="units"><li>QS2: <del>Telemetry reaches the ground station in time</del><span class="place">:7</span></li><li>QS2: <del>agreed</del><span class="place">:7</span></li><li>QS3: <del>Fast</del><span class="place">:8</span></li><li>QS3: <del>agreed</del><span class="place">:8</span></li><li><del>QS4: Every motor stops when the battery runs low.</del><span class="place">:10</span></li><li><del>Open question: which radio link do we use?</del><span class="place">:12</span></li></ul></div>
+</section>
+</main>
+</body>
+</html>

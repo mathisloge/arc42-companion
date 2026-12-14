@@ -6,7 +6,7 @@
  * applies. A changed diagram's SVGs are inlined as `data:` URLs, so their styles and ids
  * stay apart from the page's. Internal to `changes.ts`.
  */
-import type { EntryItem, Item, Segment, TextUnit } from "../domain/index.js";
+import type { EntryItem, Item, Reworded, Segment, TextUnit } from "../domain/index.js";
 import type { DiagramPreview } from "./d2-preview.js";
 
 /** One file of the write as the page shows it. */
@@ -18,6 +18,8 @@ interface ReviewFile {
   /** The counts line, as the chat text prints it. */
   readonly counts: string;
   readonly items: readonly Item[];
+  /** Old text of a restructure found nowhere on the new side. */
+  readonly reworded: readonly Reworded[];
 }
 
 /** A changed diagram of a file, with its sketches' SVG texts where it was rendered. */
@@ -60,6 +62,7 @@ del { background: #ffebe9; }
 .units { margin: .25rem 0 0; padding-left: 1.2rem; }
 figure { margin: .5rem 0; }
 figure img { max-width: 100%; border: 1px solid #d1d9e0; }
+.reworded h3 { font-size: 1rem; margin: 0; }
 .changes { font-family: ui-monospace, monospace; font-size: .85rem; }
 `;
 
@@ -88,7 +91,10 @@ function card(title: string, body: readonly string[], collapsed: boolean): strin
   return `<div class="card"><div class="title">${title}</div>${body.join("")}</div>`;
 }
 
-/** An Entry's card: its kind of change, `was` its old id, its place, fields and children. */
+/**
+ * An Entry's card: its kind of change, `was` its old id, a restructure's old line, its place,
+ * fields and children.
+ */
 function entryCard(item: EntryItem, shown: string): string {
   const label =
     item.entryKind === null ? html(item.name) : `${html(item.entryKind)} ${html(item.name)}`;
@@ -96,6 +102,7 @@ function entryCard(item: EntryItem, shown: string): string {
     badge(item.kind),
     ...(item.was === null ? [] : [badge(`was ${item.was}`, "was")]),
     label,
+    ...(item.from === null ? [] : [`<span class="place">from :${item.from}</span>`]),
     placeHtml(item.old, item.line, shown),
   ].join(" ");
   const body = [
@@ -180,8 +187,22 @@ function itemHtml(item: Item, shown: string): string {
   }
 }
 
-/** A file's part: its place header, its counts, its Entry cards, then its section-text cards. */
-function fileHtml({ shown, header, counts, items }: ReviewFile): string {
+/** The Removed or reworded block, never collapsed: each old unit found nowhere, `<old id>: ` first. */
+function rewordedHtml(reworded: readonly Reworded[]): string {
+  const units = reworded
+    .map(
+      ({ id, text, line }) =>
+        `<li>${id === null ? "" : `${html(id)}: `}<del>${html(text)}</del>${placeHtml(true, line, "")}</li>`,
+    )
+    .join("");
+  return `<div class="card reworded"><h3>Removed or reworded</h3><ul class="units">${units}</ul></div>`;
+}
+
+/**
+ * A file's part: its place header, its counts, its Entry cards, its section-text cards, then
+ * its Removed or reworded block.
+ */
+function fileHtml({ shown, header, counts, items, reworded }: ReviewFile): string {
   if (header === null)
     return `<section class="file"><h2>No change. · ${html(shown)}</h2></section>`;
   const entries = items.filter(({ kind }) => kind !== "section_text");
@@ -190,6 +211,7 @@ function fileHtml({ shown, header, counts, items }: ReviewFile): string {
     `<section class="file"><h2>${html(header)}</h2>`,
     ...(counts === "" ? [] : [`<p class="counts">${html(counts)}</p>`]),
     ...[...entries, ...texts].map((item) => itemHtml(item, shown)),
+    ...(reworded.length === 0 ? [] : [rewordedHtml(reworded)]),
     "</section>",
   ].join("\n");
 }
