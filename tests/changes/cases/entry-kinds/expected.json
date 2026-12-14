@@ -3,6 +3,8 @@
     {
       "file": "docs/01-introduction-and-goals.md",
       "header": "Introduction and Goals › Stakeholders › scientist — docs/01-introduction-and-goals.md:10",
+      "counts_line": "1 added",
+      "change_lines": 1,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -20,12 +22,18 @@
       "items": [
         {
           "kind": "added",
-          "line": 10,
-          "children": [],
+          "headline": "Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples.",
+          "badge": "added",
+          "place": {
+            "line": 10,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Stakeholder",
           "name": "scientist",
           "text": "Scientist · Samples from the crater. · Clean samples.",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []
@@ -33,6 +41,8 @@
     {
       "file": "docs/02-architecture-constraints.md",
       "header": "Architecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9",
+      "counts_line": "1 added · section text changed",
+      "change_lines": 4,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -50,30 +60,54 @@
       "items": [
         {
           "kind": "added",
-          "line": 9,
-          "children": [],
+          "headline": "Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · —",
+          "badge": "added",
+          "place": {
+            "line": 9,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Architecture constraint",
           "name": "CON-02",
           "text": "Weighs under 10 kg · fixed · Launch provider · —",
-          "fields": []
+          "fields": [],
+          "children": []
         },
         {
           "kind": "section_text",
-          "line": 18,
-          "children": [],
+          "headline": "Section text: Technical",
+          "badge": "section text",
+          "place": {
+            "line": 18,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Technical",
           "units": [
             {
               "kind": "added",
-              "text": "Background: The lander carries no more.",
-              "line": 18
+              "headline": "Added: Background: The lander carries no more.",
+              "badge": "added",
+              "place": {
+                "line": 18,
+                "side": "new"
+              },
+              "collapsed": false,
+              "text": "Background: The lander carries no more."
             },
             {
               "kind": "added",
-              "text": "Consequence: One battery pack only.",
-              "line": 19
+              "headline": "Added: Consequence: One battery pack only.",
+              "badge": "added",
+              "place": {
+                "line": 19,
+                "side": "new"
+              },
+              "collapsed": false,
+              "text": "Consequence: One battery pack only."
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
@@ -81,6 +115,8 @@
     {
       "file": "docs/08-concepts.md",
       "header": "Cross-cutting Concepts › Retries — docs/08-concepts.md:10",
+      "counts_line": "1 added",
+      "change_lines": 1,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -98,12 +134,18 @@
       "items": [
         {
           "kind": "added",
-          "line": 10,
-          "children": [],
+          "headline": "Added: Concept Retries: Every radio call is retried three times.",
+          "badge": "added",
+          "place": {
+            "line": 10,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Concept",
           "name": "Retries",
           "text": "Every radio call is retried three times.",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []
@@ -111,6 +153,8 @@
     {
       "file": "docs/09-architecture-decisions.md",
       "header": "Architecture Decisions › SYS-014 Stop every motor on any encoder fault — docs/09-architecture-decisions.md:5",
+      "counts_line": "1 changed",
+      "change_lines": 2,
       "counts": {
         "added": 0,
         "changed": 1,
@@ -128,14 +172,22 @@
       "items": [
         {
           "kind": "changed",
-          "line": 5,
-          "children": [],
+          "headline": "Changed: Decision SYS-014 Stop every motor on any encoder fault",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Decision",
           "name": "SYS-014 Stop every motor on any encoder fault",
           "fields": [
             {
               "field": "Status",
-              "line": 9,
+              "place": {
+                "line": 9,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "del",
@@ -147,7 +199,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
@@ -155,6 +208,8 @@
     {
       "file": "docs/11-risks.md",
       "header": "Risks and Technical Debts › RISK-01 The radio link drops in dust storms — docs/11-risks.md:5",
+      "counts_line": "1 changed",
+      "change_lines": 2,
       "counts": {
         "added": 0,
         "changed": 1,
@@ -172,14 +227,22 @@
       "items": [
         {
           "kind": "changed",
-          "line": 5,
-          "children": [],
+          "headline": "Changed: Risk item RISK-01 The radio link drops in dust storms",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Risk item",
           "name": "RISK-01 The radio link drops in dust storms",
           "fields": [
             {
               "field": "Kind",
-              "line": 9,
+              "place": {
+                "line": 9,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "del",
@@ -191,7 +254,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
