@@ -10,6 +10,7 @@
  */
 import { ruleById, type Finding } from "../rules/index.js";
 import {
+  anchorAt,
   commentFiles,
   contains,
   sectionAt,
@@ -66,7 +67,7 @@ function noEffect(
 
 /** Where a suppressed finding sits: its section's anchor on a page, else its line. */
 function whereIn({ file, page }: CommentFile, line: number): string {
-  const anchor = page === null ? null : sectionAt(page, line).anchor;
+  const anchor = page === null ? null : anchorAt(page, line);
   return anchor === null ? `${file}:${line}` : `${file}#${anchor}`;
 }
 

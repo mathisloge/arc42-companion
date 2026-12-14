@@ -26,6 +26,7 @@ import {
   type IsStyleTarget,
 } from "../diagrams/index.js";
 import {
+  anchorAt,
   contains,
   FORMATS,
   formatOf,
@@ -72,7 +73,7 @@ import type {
 
 export { CHAPTER_KEYS, RECORD_NAME, type ChapterKey };
 export { commentFiles, commentIn, pageLineOf, type CommentFile } from "./comment-files.js";
-export { contains, sectionAt, type Page };
+export { anchorAt, contains, sectionAt, type Page };
 export type { ChapterSection } from "./chapters.js";
 export type { DiagramStyle } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";

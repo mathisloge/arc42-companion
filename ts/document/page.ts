@@ -336,8 +336,11 @@ export interface Page extends PageStructure {
   outline: Outline;
 }
 
-/** A section of the page outline: its heading, its span, its blocks and its sections below. */
-export interface OutlineSection {
+/**
+ * A section of the page outline: its heading, its span, its blocks and its sections below. The
+ * one section type: `sectionAt` gives the outline's own section, and `domain` decorates it.
+ */
+export interface Section {
   /** Its heading; null for the page itself (its text before the first heading, and every section). */
   readonly heading: Heading | null;
   /** Its heading's level; 0 for the page. */
@@ -345,20 +348,29 @@ export interface OutlineSection {
   /** Its heading's line; 1 for the page. */
   readonly start: number;
   /**
-   * Its last non-blank line before the next heading of the same or a higher level, or before
-   * the page's end: the one section end.
+   * Exclusive, the one section end: the line after its last non-blank line before the next
+   * heading of the same or a higher level, or before the page's end. A line lies in it when
+   * `start <= line < end`.
    */
   readonly end: number;
+  /** The section around it; null for the page itself. */
+  readonly parent: Section | null;
   /** The sections one level below it, in page order. */
-  readonly sections: readonly OutlineSection[];
+  readonly sections: readonly Section[];
   /** The blocks it holds itself, outside its sections, in page order. */
   readonly blocks: readonly OutlineBlock[];
 }
 
 /** The page outline: the page as its outermost section. */
-export type Outline = OutlineSection;
+export type Outline = Section;
 
-/** A block of the page outline, from its first line to its last. */
+/** What a line brings into a page: an include, an image or a block macro. */
+export type Brought =
+  | { readonly kind: "include"; readonly include: Include }
+  | { readonly kind: "image"; readonly image: Image }
+  | { readonly kind: "macro"; readonly macro: BlockMacro };
+
+/** A block of the page outline, from its first line to its last, both included. */
 export type OutlineBlock =
   /** A body row of a table with a header row. */
   | {
@@ -369,21 +381,31 @@ export type OutlineBlock =
       readonly row: Row;
     }
   /**
-   * A field of a field block: a row of a headerless table (`row`, its value cells in
-   * `values`), or a description-list entry `Name:: value` (its value, then each line it
-   * continues on, in `values`).
+   * A field: a row of a headerless table (`table`: `row`, its value cells in `values`), a
+   * description-list entry `Name:: value` (`description`) or a Label line `Name: value`
+   * (`label`); for the last two, its value, then each line it continues on, in `values`. A
+   * field line that holds several fields separated by ` · ` gives one field per part that
+   * names a field, all on its line.
    */
   | {
       readonly kind: "field";
       readonly start: number;
       readonly end: number;
+      readonly written: "table" | "description" | "label";
       readonly name: string;
       readonly values: readonly string[];
       readonly row: Row | null;
     }
+  /** A line that brings something in: an include, an image or a block macro. */
+  | {
+      readonly kind: "brought";
+      readonly start: number;
+      readonly end: number;
+      readonly brought: Brought;
+    }
   /**
    * A paragraph of prose, continuation lines included: each line as it reads, without its
-   * line markup. A line that names a field (a Label line) opens a paragraph of its own.
+   * line markup.
    */
   | {
       readonly kind: "paragraph";

@@ -10,7 +10,7 @@
  * home, the fixed one and its aliases. Names are compared exactly, case included, after
  * markup is removed and runs of spaces are collapsed; a label by its first line.
  */
-import { linksIn, plainText, type Page } from "../document/index.js";
+import { linksIn, plainText, sectionsBelow, type Page } from "../document/index.js";
 import { ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
 import {
   CHAPTER_KEYS,
@@ -25,7 +25,7 @@ import { chapter, readableChapter } from "./chapters.js";
 import { formTables, INTERFACE_TABLE, NODE_TABLE, PARTNER_TABLE, type TableForm } from "./forms.js";
 import { diagrams } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, textOf } from "./readers.js";
+import { textOf } from "./readers.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 import { ownKey } from "./views.js";
 
@@ -149,7 +149,8 @@ function tableHomes<Name extends string>(
 
 /** The `bb-` entries of chapter 5, at every level. */
 function blockHomes(homes: Map<string, Home>, located: ChapterSection): void {
-  for (const heading of headingsBelow(located)) {
+  for (const { heading } of sectionsBelow(located.section)) {
+    if (heading === null) continue;
     addHome(homes, ENTRY.block, heading.anchors, {
       name: sharedName(heading.text),
       file: located.pageName,

@@ -7,9 +7,8 @@ import type { Page } from "./page.js";
 
 export type * from "./page.js";
 export { FORMATS, formatOf } from "./formats/index.js";
-export { contains, sectionAt, type Section } from "./section.js";
-export { isFieldBlock } from "./lines.js";
-export { descriptionEntries } from "./descriptions.js";
+export { anchorAt, contains, sectionAt } from "./section.js";
+export { blocksIn, ownEnd, rowLine, sectionsAt, sectionsBelow } from "./outline.js";
 export {
   afterInlineComment,
   firstLinkText,
@@ -46,7 +45,6 @@ export async function readPage(file: string, text?: string): Promise<Page> {
   const lines = text.split(/\r\n|\r|\n/u);
   const { prose, markers, content, fields } = scanLines(lines, structure.regions, format.lines);
   const names = fieldNames(fields, structure.tables);
-  const fieldLines = new Set(fields.map(({ line }) => line));
-  const outline = outlineOf({ ...structure, format, lines, content, fieldLines });
+  const outline = outlineOf({ ...structure, format, lines, content, fields });
   return { ...structure, format, lines, prose, markers, content, fieldNames: names, outline };
 }

@@ -95,6 +95,11 @@ export const ENTRY_KINDS: readonly EntryKind[] = Object.values(ENTRY);
 /** The prefix reserved for chapters and sections; it opens no Entry. */
 export const SECTION_PREFIX = "section";
 
+/** Whether an anchor is a chapter's or section's: `section-` opens it, matched without case. */
+export function opensSection(anchor: string): boolean {
+  return anchor.toLowerCase().startsWith(`${SECTION_PREFIX}-`);
+}
+
 /** The chapter whose adopted ADR ids name a Decision by their own prefix (`sys-014`). */
 const DECISIONS_CHAPTER = "9";
 
@@ -111,9 +116,7 @@ export function entryKindOf(anchor: string, chapter: string | null = null): Entr
   const found = ENTRY_KINDS.find(({ prefix }) => lower.startsWith(`${prefix}-`));
   if (found !== undefined) return found;
   const adopted =
-    chapter === DECISIONS_CHAPTER &&
-    NUMBERED_ANCHOR.test(anchor) &&
-    !lower.startsWith(`${SECTION_PREFIX}-`);
+    chapter === DECISIONS_CHAPTER && NUMBERED_ANCHOR.test(anchor) && !opensSection(anchor);
   return adopted ? ENTRY.decision : null;
 }
 

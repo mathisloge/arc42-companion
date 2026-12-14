@@ -5,7 +5,7 @@
  * QG ids are compared by number: `QG-2` and `QG-02` are the same id (documentation-
  * structure.md section 6).
  */
-import { plainText } from "../document/index.js";
+import { plainText, sectionsBelow } from "../document/index.js";
 import {
   sectionAt,
   type ChapterSection,
@@ -14,7 +14,7 @@ import {
 } from "../workspace/index.js";
 import { formFields, GOAL_BLOCK_FIELDS, type FieldOf } from "./forms.js";
 import { ENTRY, idOf } from "../entries/index.js";
-import { headingsBelow, listedIds, type Field } from "./readers.js";
+import { listedIds, type Field } from "./readers.js";
 
 const TAG = /#[\p{L}\p{N}_-]+/gu;
 const LEADING_NUMBER = /^\d+/u;
@@ -66,9 +66,9 @@ export function idHeadings(
   located: ChapterSection,
   pattern: RegExp,
 ): { line: number; match: RegExpExecArray }[] {
-  return headingsBelow(located).flatMap((heading) => {
-    const match = pattern.exec(plainText(heading.text));
-    return match === null ? [] : [{ line: heading.line, match }];
+  return sectionsBelow(located.section).flatMap(({ heading }) => {
+    const match = heading === null ? null : pattern.exec(plainText(heading.text));
+    return heading === null || match === null ? [] : [{ line: heading.line, match }];
   });
 }
 

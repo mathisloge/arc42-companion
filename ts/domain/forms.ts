@@ -12,7 +12,14 @@
  * A reader takes a table's rows as `FormRow`s (`formTables`, `formRows`): cells by the form's
  * column names, type-checked, and `text` as the one form a compared cell is read in.
  */
-import { plainText, type Cell, type Page, type Section, type Table } from "../document/index.js";
+import {
+  plainText,
+  rowLine,
+  type Cell,
+  type Page,
+  type Section,
+  type Table,
+} from "../document/index.js";
 import {
   contains,
   type ChapterKey,
@@ -26,8 +33,6 @@ import {
   fieldsBetween,
   headerLine,
   labelForm,
-  labelLinesBetween,
-  rowLine,
   textOf,
   type Columns,
   type Field,
@@ -175,16 +180,6 @@ export const CONSTRAINT_FIELDS = fieldForm("line", {
   consequence: "constraints.consequence",
 });
 
-/** The fields of a written block in the lines from `start` up to `end` (exclusive), in its form's syntax. */
-function writtenFields(
-  page: Page,
-  start: number,
-  end: number,
-  syntax: FieldForm["syntax"],
-): Map<string, Field> {
-  return syntax === "block" ? fieldsBetween(page, start, end) : labelLinesBetween(page, start, end);
-}
-
 /**
  * The fields of a form written in the lines from `start` up to `end` (exclusive), by name, in
  * the form's syntax; a field the block does not write is left out. CR-SET-06 recognises the
@@ -197,7 +192,7 @@ export function formFields<Name extends string>(
   { syntax, fields, names }: FieldForm<Name>,
   labels: Labels,
 ): Partial<Record<Name, Field>> {
-  const written = writtenFields(page, start, end, syntax);
+  const written = fieldsBetween(page, start, end, syntax);
   const found: Partial<Record<Name, Field>> = {};
   for (const name of names) {
     const field = written.get(labelForm(labels.text(fields[name])));

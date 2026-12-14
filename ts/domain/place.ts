@@ -2,24 +2,27 @@
  * The place of a line in a page (ADR 0026): the page's title, the innermost section heading
  * holding the line and, inside an Entry, the Entry's name, each as its text without markup.
  * `placeLine` is the one place line: `place` prints it, and a Change summary header is it. It
- * is a lookup in the page's decorated outline.
+ * is a lookup in the page's decorated outline. `shownOf` is how a version of a page shows a
+ * heading, cell or value as text, for the place line and the Change summary alike.
  */
 import path from "node:path";
 
 import {
   plainText,
+  replaceLinks,
+  sectionsAt,
   withAttributeValues,
   withoutPresentation,
   withoutWrappers,
 } from "../document/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
-import { outlineOf, sectionsAt, type Section } from "./outline.js";
+import { outlineOf, titleOf, type Section } from "./outline.js";
 
 const CODE_SPAN = /`([^`]*)`/gu;
 
 /** Where a line sits in its page; a part is null where the line has none. */
 interface Place {
-  /** The page's title: its first heading; null for a page without one. */
+  /** The page's title; null for a page without one. */
   readonly page: string | null;
   /** The innermost heading holding the line that is neither the page's title nor an Entry. */
   readonly section: string | null;
@@ -37,7 +40,7 @@ export function readable(text: string): string {
 
 /** The first cell of the table row (of a table with a header) holding `line`; null outside every such row. */
 function rowName(section: Section, line: number): string | null {
-  for (const { block } of section.blocks) {
+  for (const block of section.blocks) {
     if (block.kind === "row" && block.start <= line && line <= block.end)
       return block.row.cells[0]?.text ?? "";
   }
@@ -62,12 +65,27 @@ export interface PageAt {
  * The attribute values a version of a page is rendered with: as its unit resolves them for
  * one of its pages, else as the page's header sets them.
  */
-export function attributesOf({ unit, name, page }: PageAt): AttributeValue {
+function attributesOf({ unit, name, page }: PageAt): AttributeValue {
   if (unit !== undefined && unit.page(name) !== null) return unit.attributesAt(name);
   return (attribute) => {
     const value = page?.headerAttributes.get(attribute);
     return typeof value === "string" ? value : null;
   };
+}
+
+/**
+ * How a version of a page shows a text of its own as text: attribute references as their
+ * values, links as their text (a link without a text of its own as its target), without
+ * markup. The place line and the Change summary both show texts through it.
+ */
+export function shownOf(at: PageAt, page: Page): (text: string) => string {
+  const attribute = attributesOf(at);
+  return (text) =>
+    readable(
+      replaceLinks(withAttributeValues(text, page.format, attribute), ({ target, label }) =>
+        label === "" ? target : label,
+      ),
+    );
 }
 
 /**
@@ -82,10 +100,7 @@ export function placeLine(
   { shown, entry }: { shown: string; entry?: string | undefined },
 ): string {
   const untitled = path.posix.basename(at.name);
-  const name =
-    at.page === null
-      ? untitled
-      : placeName(at, at.page, line, { untitled, entry, attribute: attributesOf(at) });
+  const name = at.page === null ? untitled : placeName(at, at.page, line, { untitled, entry });
   return `${name} — ${shown}:${line}`;
 }
 
@@ -94,30 +109,25 @@ function placeName(
   at: PageAt,
   page: Page,
   line: number,
-  {
-    untitled,
-    entry,
-    attribute,
-  }: { untitled: string; entry: string | undefined; attribute: AttributeValue },
+  { untitled, entry }: { untitled: string; entry: string | undefined },
 ): string {
-  const place = placeOf(at, page, line, attribute);
+  const place = placeOf(at, page, line);
   const parts = [place.page ?? untitled, place.section, entry ?? place.entry];
   return parts.filter((part) => part !== null).join(" › ");
 }
 
 /** The place of `line` in a version of a page, from its decorated outline. */
-function placeOf(at: PageAt, page: Page, line: number, attribute: AttributeValue): Place {
-  const show = (text: string): string =>
-    readable(withAttributeValues(text, page.format, attribute));
+function placeOf(at: PageAt, page: Page, line: number): Place {
+  const show = shownOf(at, page);
   const outline = outlineOf({ ...at, page });
   const held = outline === null ? [] : sectionsAt(outline, line);
-  const title = page.headings[0];
+  const title = outline === null ? null : titleOf(outline);
   const section = held.find((found) => found.heading !== null && !found.title && !found.entry);
   const [innermost] = held;
   const row = innermost === undefined ? null : rowName(innermost, line);
   const entry = row ?? held.find((found) => found.entry)?.heading?.text ?? null;
   return {
-    page: title === undefined ? null : show(title.text),
+    page: title?.heading == null ? null : show(title.heading.text),
     section: section?.heading == null ? null : show(section.heading.text),
     entry: entry === null ? null : show(entry),
   };

@@ -21,7 +21,7 @@ import path from "node:path";
 import { parse } from "yaml";
 
 import { STYLE_FILE } from "../../diagrams/index.js";
-import { FORMATS, sectionAt, type Page, type PageLink } from "../../document/index.js";
+import { anchorAt, FORMATS, type Page, type PageLink } from "../../document/index.js";
 import { ENTRY, entryKindOf } from "../../entries/index.js";
 import { followedStyle, readStyle, relativeInclude, type DiagramStyle } from "../diagram-style.js";
 import { nearestMkdocs } from "../entry-stylesheet.js";
@@ -154,7 +154,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
           }
         : null;
     }
-    const entry = sectionAt(page, link.line).anchor ?? "";
+    const entry = anchorAt(page, link.line) ?? "";
     if (record.mode === "system" && entryKindOf(entry) === ENTRY.block) {
       return { locator: { kind: "pointer", repo, branch, path: "" }, page: file };
     }

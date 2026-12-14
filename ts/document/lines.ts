@@ -13,8 +13,8 @@ import type { FieldName, LineSyntax, Page, Region, Table } from "./page.js";
 /** What the scan reads from a page's lines. */
 type LineScan = Pick<Page, "prose" | "markers" | "content"> & { fields: FieldName[] };
 
-/** `Name: value`, also bold (`**Name:** value`, `**Name**: value`) and as a list item (`- **Name:** value`). */
-const LEADING_LABEL = /^(?:[-*+]\s+)?\**([^:|`<>[\](){}*_]{1,80}?)\**:\**(?:\s+(.*))?$/u;
+/** `Name: value`, also bold or italic (`**Name:** value`, `**Name**: value`, `_Name_: value`) and as a list item (`- **Name:** value`). */
+const LEADING_LABEL = /^(?:[-*+]\s+)?[*_]*([^:|`<>[\](){}*_]{1,80}?)[*_]*:[*_]*(?:\s+(.*))?$/u;
 
 /** The label before a colon at the start of a trimmed line and the text after it, in either format. */
 export function leadingLabel(stripped: string): Omit<FieldName, "line"> | null {

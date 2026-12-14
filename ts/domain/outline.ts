@@ -1,36 +1,31 @@
 /**
  * A page's outline from `document`, decorated (docs/architecture.md, *Page outline*): each
  * section is marked an Entry, with its Entry kind, or a plain section; each block knows the
- * Entry that holds it; and each section knows its chapter and that chapter's reading mode.
- * Built once per version of a page. Readers that need nesting walk it, and rebuild no
- * heading stack or section end of their own.
+ * Entry that holds it, and a table row its anchors and Entry kind; each section knows its
+ * chapter and that chapter's reading mode on its side. Which heading is the page's title is
+ * decided here once. The structure is built once per page (`page.outline`), the decoration
+ * once per page, unit and name. Readers that need nesting walk it, and rebuild no heading
+ * stack or section end of their own.
  */
-import type { Heading, OutlineBlock, OutlineSection, Page } from "../document/index.js";
-import { entryKindOf, groupOf } from "../entries/index.js";
 import {
-  chapterAt,
-  type ChapterKey,
-  type ChapterSection,
-  type DocumentationUnit,
-} from "../workspace/index.js";
+  sectionsBelow,
+  type Heading,
+  type OutlineBlock,
+  type Page,
+  type Section as PageSection,
+} from "../document/index.js";
+import { entryKindOf, groupOf, opensSection } from "../entries/index.js";
+import { chapterAt, type ChapterKey, type DocumentationUnit } from "../workspace/index.js";
 import { chapters } from "./chapters.js";
+import { rowKindOf } from "./forms.js";
 
-/** Chapters and sections carry this anchor prefix; an Entry's anchor never does. */
-const SECTION_ANCHOR = /^section-/u;
-
-/** A section of the decorated outline. */
-export interface Section {
-  /** The section as `document` reads it: heading, span, blocks. */
-  readonly outline: OutlineSection;
-  readonly heading: Heading | null;
-  readonly start: number;
-  /** Its last line: its last non-blank line before the next heading of its level or above. */
-  readonly end: number;
+/** A section of the decorated outline: the outline's section with what `domain` knows of it. */
+export interface Section extends PageSection {
   /** The section around it; null for the page itself. */
   readonly parent: Section | null;
   readonly sections: readonly Section[];
   readonly blocks: readonly Block[];
-  /** Whether its heading is the page's title, its first heading. */
+  /** Whether its heading is the page's title: the page's first heading. */
   readonly title: boolean;
   /**
    * Whether it is an Entry: its heading carries an anchor and none of a section's, and it is
@@ -41,18 +36,25 @@ export interface Section {
   readonly entryKind: string | null;
   /** The key of the chapter that holds it; null outside a unit's chapters. */
   readonly chapter: ChapterKey | null;
-  /** How its chapter is read: by Entries where it is in plugin form, else line by line. */
+  /** How its chapter is read on this side: by Entries where it is in plugin form, else line by line. */
   readonly mode: "entries" | "lines";
 }
 
 /** A block of the decorated outline. */
-export interface Block {
-  readonly block: OutlineBlock;
+export type Block = OutlineBlock & {
   /** The innermost section that holds it. */
   readonly section: Section;
   /** The innermost Entry that holds it; null outside every Entry. */
-  readonly entry: Section | null;
-}
+  readonly holder: Section | null;
+  /** A table row's anchors, in the order written; empty for any other block. */
+  readonly anchors: readonly string[];
+  /**
+   * A table row's Entry kind name: by its anchor, else by the table form that holds it, else
+   * the one kind of its chapter; null for a row of a form whose rows are no Entries, and for
+   * any other block.
+   */
+  readonly entryKind: string | null;
+};
 
 /** The parts of a version of a file the outline is decorated from (`PageAt` of `place`). */
 interface Version {
@@ -63,56 +65,65 @@ interface Version {
 
 /** An Entry heading: it carries an anchor, and none of its anchors is a section's. */
 function isEntry(heading: Heading): boolean {
-  return heading.anchors.length > 0 && !heading.anchors.some((id) => SECTION_ANCHOR.test(id));
+  return heading.anchors.length > 0 && !heading.anchors.some(opensSection);
 }
 
 /**
  * An Entry's kind name from its anchors in a chapter: the kind one of them names, else the
  * kind of the goal a group's anchor belongs to.
  */
-export function kindOf(anchors: readonly string[], chapter: string | null): string | null {
+function kindOf(anchors: readonly string[], chapter: string | null): string | null {
   const named = anchors.map((anchor) => entryKindOf(anchor, chapter)).find((kind) => kind !== null);
   const goal = anchors.map(groupOf).find((anchor) => anchor !== null);
   const kind = named ?? (goal === undefined ? null : entryKindOf(goal));
   return kind?.name ?? null;
 }
 
-const decorated = new WeakMap<Page, Section>();
+/** The decorations of each page, by the unit that holds it (none outside one) and its name. */
+const decorated = new WeakMap<Page, Map<DocumentationUnit | undefined, Map<string, Section>>>();
 
 /** The decorated outline of a version of a page; null where the version has no page. */
 export function outlineOf({ unit, name, page }: Version): Section | null {
   return page === null ? null : decoratedOf(unit, name, page);
 }
 
-/** The decorated outline of a page, built once per page. */
+/** The decorated outline of a page as the unit holds it under `name`, built once for each. */
 function decoratedOf(unit: DocumentationUnit | undefined, name: string, page: Page): Section {
-  const known = decorated.get(page);
-  if (known !== undefined) return known;
   const ofUnit = unit !== undefined && unit.page(name) !== null ? unit : undefined;
+  const byUnit =
+    decorated.get(page) ?? new Map<DocumentationUnit | undefined, Map<string, Section>>();
+  decorated.set(page, byUnit);
+  const byName = byUnit.get(ofUnit) ?? new Map<string, Section>();
+  byUnit.set(ofUnit, byName);
+  const known = byName.get(name);
+  if (known !== undefined) return known;
+  const found = decorate(ofUnit, name, page);
+  byName.set(name, found);
+  return found;
+}
+
+/** Decorate a page's outline as `unit` (if any) holds it under `name`. */
+function decorate(unit: DocumentationUnit | undefined, name: string, page: Page): Section {
   const loose =
-    ofUnit === undefined
+    unit === undefined
       ? new Set<string>()
       : new Set(
-          chapters(ofUnit)
+          chapters(unit)
             .filter(({ availability }) => availability === "not-in-form")
             .map(({ key }) => key),
         );
+  const labels = unit?.labels ?? null;
   const [title] = page.headings;
-  const decorate = (
-    outline: OutlineSection,
-    parent: Section | null,
-    around: Section | null,
-  ): Section => {
+  const anchorsIn = (start: number, end: number): string[] =>
+    page.anchors.filter(({ line }) => start <= line && line <= end).map(({ id }) => id);
+  const walk = (outline: PageSection, parent: Section | null, around: Section | null): Section => {
     const { heading } = outline;
-    const chapter = ofUnit === undefined ? null : chapterAt(ofUnit, name, outline.start);
+    const chapter = unit === undefined ? null : chapterAt(unit, name, outline.start);
     const entry = heading !== null && heading !== title && isEntry(heading);
     const sections: Section[] = [];
     const blocks: Block[] = [];
     const section: Section = {
-      outline,
-      heading,
-      start: outline.start,
-      end: outline.end,
+      ...outline,
       parent,
       sections,
       blocks,
@@ -123,38 +134,24 @@ function decoratedOf(unit: DocumentationUnit | undefined, name: string, page: Pa
       mode: chapter !== null && loose.has(chapter) ? "lines" : "entries",
     };
     const holder = entry ? section : around;
-    blocks.push(...outline.blocks.map((block) => ({ block, section, entry: holder })));
-    sections.push(...outline.sections.map((inner) => decorate(inner, section, holder)));
+    for (const block of outline.blocks) {
+      const anchors = block.kind === "row" ? anchorsIn(block.start, block.end) : [];
+      let entryKind: string | null = null;
+      if (block.kind === "row") {
+        entryKind =
+          anchors.length > 0
+            ? kindOf(anchors, chapter)
+            : (rowKindOf(block.table, chapter, labels)?.name ?? null);
+      }
+      blocks.push({ ...block, section, holder, anchors, entryKind });
+    }
+    sections.push(...outline.sections.map((inner) => walk(inner, section, holder)));
     return section;
   };
-  const found = decorate(page.outline, null, null);
-  decorated.set(page, found);
-  return found;
+  return walk(page.outline, null, null);
 }
 
-/** The innermost section holding `line`, then the sections around it, innermost first. */
-export function sectionsAt(outline: Section, line: number): Section[] {
-  const found: Section[] = [outline];
-  for (;;) {
-    const inner = found[0]?.sections.find(({ start, end }) => start <= line && line <= end);
-    if (inner === undefined) return found;
-    found.unshift(inner);
-  }
-}
-
-/** The section of a located chapter in its page's decorated outline. */
-export function chapterOutline(unit: DocumentationUnit, located: ChapterSection): Section {
-  const outline = decoratedOf(unit, located.pageName, located.page);
-  const [own = outline] = sectionsAt(outline, located.heading.line);
-  return own;
-}
-
-/** The sections below a section, at every depth, in page order. */
-export function sectionsBelow(section: Section): Section[] {
-  return section.sections.flatMap((inner) => [inner, ...sectionsBelow(inner)]);
-}
-
-/** The end of a section's own text, exclusive: its first section below, else the line after its end. */
-export function ownEnd(section: Section): number {
-  return section.sections[0]?.start ?? section.end + 1;
+/** The section of the page's title, its first heading; null for a page without a heading. */
+export function titleOf(outline: Section): Section | null {
+  return sectionsBelow(outline).find(({ title }) => title) ?? null;
 }

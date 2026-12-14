@@ -18,10 +18,7 @@ import { idHeadings } from "./goal-blocks.js";
 import { anchorOf, landingOf, linksWithText, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { prose, type Paragraph } from "./prose.js";
-import { labelForm, textOf, type Field } from "./readers.js";
-
-const FIELD_SEPARATOR = /\s+·\s+/u;
-const NAMED_PART = /^([^:]+?):\s*(.*)$/u;
+import { fieldsBetween, labelForm, type Field } from "./readers.js";
 
 /** A QG or CON id a *Serves* link points at. */
 export interface ServesId {
@@ -97,22 +94,10 @@ function read(unit: DocumentationUnit): Approaches | null {
   const approaches = idHeadings(located, ENTRY.approach.id.title).map(
     ({ line, match }): Approach => {
       const end = sectionAt(page, line).end;
-      const found = new Map<string, Field>();
-      const fieldLines = new Set<number>();
-      for (const number of page.content) {
-        if (number <= line || number >= end) continue;
-        for (const part of (page.lines[number - 1] ?? "").trim().split(FIELD_SEPARATOR)) {
-          const named = NAMED_PART.exec(part);
-          const name = labelForm(named?.[1] ?? "");
-          if (named === null || (name !== servesName && name !== detailsName)) continue;
-          fieldLines.add(number);
-          const value = named[2] ?? "";
-          if (!found.has(name))
-            found.set(name, { line: number, end: number, value, text: textOf(value) });
-        }
-      }
-      const serves = found.get(servesName) ?? null;
-      const details = found.get(detailsName) ?? null;
+      const written = fieldsBetween(page, line + 1, end, "line");
+      const serves = written.get(servesName) ?? null;
+      const details = written.get(detailsName) ?? null;
+      const fieldLines = new Set([serves, details].flatMap((field) => field?.line ?? []));
       const servesLinks = serves === null ? [] : linksWithText(serves.value, page.format);
       const servesIds = servesLinks.flatMap(({ link }): ServesId[] => {
         const anchor = anchorOf(link) ?? "";

@@ -11,7 +11,7 @@
  * in 1.2. A scenario sits in the section of its goal (`goalSections`); its Goal field names
  * the goal, and where the field names none the section it sits in does.
  */
-import { plainText } from "../document/index.js";
+import { plainText, sectionsBelow } from "../document/index.js";
 import type { Diagram } from "../diagrams/index.js";
 import {
   contains,
@@ -26,15 +26,7 @@ import { FITNESS_TABLE, formFields, formTables, SCENARIO_FIELDS, type FieldOf } 
 import { targetQuantity, titleQuantities, type Quantity } from "./quantities.js";
 import { WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
-import {
-  closedValue,
-  headingsBelow,
-  labelForm,
-  stripMarkup,
-  textOf,
-  titleSays,
-  type Field,
-} from "./readers.js";
+import { closedValue, labelForm, stripMarkup, textOf, titleSays, type Field } from "./readers.js";
 import { subsystemNodes, type SubsystemNode } from "./subsystem-nodes.js";
 
 const STATE = /^(open|proposed|agreed|withdrawn)\b\s*(?::\s*(.*))?$/iu;
@@ -262,14 +254,14 @@ function overviewOf(unit: DocumentationUnit, chapter: ChapterSection): ChapterSe
   const mapped = unit.chapter("10.1");
   if (mapped !== null) return mapped;
   const { page, pageName } = chapter;
-  const heading = headingsBelow(chapter).find(
-    (candidate) =>
-      candidate.anchors.includes("section-quality-requirements-overview") ||
-      titleSays(unit.labels, "section.10.1", candidate.text),
+  const section = sectionsBelow(chapter.section).find(
+    ({ heading }) =>
+      heading !== null &&
+      (heading.anchors.includes("section-quality-requirements-overview") ||
+        titleSays(unit.labels, "section.10.1", heading.text)),
   );
-  return heading === undefined
-    ? null
-    : { pageName, page, heading, section: sectionAt(page, heading.line) };
+  const heading = section?.heading ?? null;
+  return section === undefined || heading === null ? null : { pageName, page, heading, section };
 }
 
 function treeOf(unit: DocumentationUnit, chapter: ChapterSection): TreeBlock | null {
@@ -300,24 +292,30 @@ function read(unit: DocumentationUnit): ScenariosView | null {
   const further = new RegExp(`^(.*?)\\s*\\(\\s*${RegExp.escape(marker)}\\s*\\)\\s*$`, "iu");
   const headings = idHeadings(located, ENTRY.goal.id.title);
   // A goal's section is tied to its goal by its group anchor, never by its title.
-  const goalSections = headingsBelow(located).flatMap((heading): GoalSection[] => {
-    const goal = heading.anchors.map(groupOf).find((anchor) => anchor !== null);
-    const digits =
-      goal === undefined ? undefined : ENTRY.goal.id.anchor.exec(goal.toLowerCase())?.[1];
-    if (digits === undefined) return [];
-    const title = ENTRY.goal.id.title.exec(plainText(heading.text));
-    return [
-      {
-        line: heading.line,
-        id: idOf(ENTRY.goal.id, title?.[1] ?? digits),
-        number: Number(digits),
-        further: further.test(title?.[2] ?? ""),
-      },
-    ];
-  });
+  const spans: { goal: GoalSection; end: number }[] = sectionsBelow(located.section).flatMap(
+    ({ heading, end }) => {
+      if (heading === null) return [];
+      const goal = heading.anchors.map(groupOf).find((anchor) => anchor !== null);
+      const digits =
+        goal === undefined ? undefined : ENTRY.goal.id.anchor.exec(goal.toLowerCase())?.[1];
+      if (digits === undefined) return [];
+      const title = ENTRY.goal.id.title.exec(plainText(heading.text));
+      return [
+        {
+          goal: {
+            line: heading.line,
+            id: idOf(ENTRY.goal.id, title?.[1] ?? digits),
+            number: Number(digits),
+            further: further.test(title?.[2] ?? ""),
+          },
+          end,
+        },
+      ];
+    },
+  );
+  const goalSections = spans.map(({ goal }) => goal);
   const sectionOf = (line: number): GoalSection | null =>
-    goalSections.findLast((goal) => goal.line <= line && line < sectionAt(page, goal.line).end) ??
-    null;
+    spans.findLast(({ goal, end }) => goal.line <= line && line < end)?.goal ?? null;
   const goalOf = (line: number): number | null => sectionOf(line)?.number ?? null;
   const goals = headings.flatMap(({ line, match }) => {
     const suffix = further.exec(match[2] ?? "");

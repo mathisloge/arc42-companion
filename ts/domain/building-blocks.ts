@@ -7,19 +7,18 @@
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
  * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
-import { plainText } from "../document/index.js";
+import {
+  ownEnd,
+  plainText,
+  sectionsBelow,
+  type Section as OutlineSection,
+} from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import {
-  chapterOutline,
-  ownEnd,
-  sectionsBelow,
-  type Section as OutlineSection,
-} from "./outline.js";
 import { textOf, type Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
@@ -111,9 +110,7 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
   const located = readableChapter(unit, "5");
   if (located === null) return null;
   const { page, section } = located;
-  const entries = sectionsBelow(chapterOutline(unit, located)).flatMap(
-    (outline) => entryOf(outline) ?? [],
-  );
+  const entries = sectionsBelow(located.section).flatMap((outline) => entryOf(outline) ?? []);
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
   const blocks = entries.map(({ outline, heading, anchor, key }): BuildingBlock => {
     const fields = formFields(page, heading.line, ownEnd(outline), BLOCK_FIELDS, unit.labels);

@@ -8,11 +8,11 @@
  * repeated spaces; an Avoid word that differs from its own row's term only in case is marked
  * as a casing variant.
  */
-import { plainText } from "../document/index.js";
+import { plainText, rowLine } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { formTables, TERM_TABLE } from "./forms.js";
 import { perUnit } from "./memo.js";
-import { rowLine, stripMarkup, type LineRange } from "./readers.js";
+import { stripMarkup, type LineRange } from "./readers.js";
 
 /** A word as written in a Term or Avoid cell, and the form two words are compared in. */
 export interface Word {

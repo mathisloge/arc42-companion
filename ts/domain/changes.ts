@@ -15,24 +15,16 @@
 import path from "node:path";
 
 import { diagramKey, extractDiagrams, matchBefore, type Diagram } from "../diagrams/index.js";
-import {
-  proseLineOf,
-  replaceLinks,
-  withAttributeValues,
-  type Page,
-  type Table,
-} from "../document/index.js";
+import { proseLineOf, sectionsBelow, type Brought, type Page } from "../document/index.js";
 import { groupOf, idToken } from "../entries/index.js";
 import type { ChapterKey } from "../workspace/index.js";
-import { chapters, type Availability } from "./chapters.js";
-import { rowKindOf } from "./forms.js";
 import {
-  kindOf,
   outlineOf,
+  titleOf,
   type Block as OutlineBlock,
   type Section as OutlineSection,
 } from "./outline.js";
-import { attributesOf, readable, type PageAt } from "./place.js";
+import { shownOf, type PageAt } from "./place.js";
 import { common, lineMap, segmentsOf } from "./sequences.js";
 
 // ---------------------------------------------------------------------------------------
@@ -229,57 +221,58 @@ interface PageVersion {
    * and in plugin form on the new side, read as units to match against the new Entries.
    */
   readonly restructured: (section: OutlineSection) => boolean;
-  /** The value of a document attribute where the page is rendered; null where unknown. */
-  readonly attribute: (name: string) => string | null;
+  /** How the version shows a text of its own as text. */
+  readonly show: (text: string) => string;
   /** The page's diagrams, as `extractDiagrams` reads them. */
   readonly diagrams: readonly Diagram[];
-  /** The Entry kind name of a table's anchorless row in a section. */
-  readonly rowKind: (table: Table, section: OutlineSection) => string | null;
 }
 
-/** The availability of each chapter of a version's unit. */
-function availabilityOf(at: PageAt): (key: ChapterKey | null) => Availability | null {
-  const found = new Map((at.unit === undefined ? [] : chapters(at.unit)).map((c) => [c.key, c]));
-  return (key) => (key === null ? null : (found.get(key)?.availability ?? null));
+/** The reading mode of each chapter in a decorated outline, by chapter key. */
+function modesOf(outline: OutlineSection | null): (key: ChapterKey | null) => string | null {
+  const modes = new Map<ChapterKey, OutlineSection["mode"]>();
+  for (const section of outline === null ? [] : [outline, ...sectionsBelow(outline)])
+    if (section.chapter !== null) modes.set(section.chapter, section.mode);
+  return (key) => (key === null ? null : (modes.get(key) ?? null));
 }
 
 /** A version of a page, read through its decorated outline. */
-function versionOf(at: PageAt, reading: Pick<PageVersion, "byLine" | "restructured">): PageVersion {
+function versionOf(
+  at: PageAt,
+  outline: OutlineSection | null,
+  reading: Pick<PageVersion, "byLine" | "restructured">,
+): PageVersion {
   const { unit, name, page } = at;
   const diagrams =
     page === null
       ? []
       : extractDiagrams(name, page, unit?.styleTarget ?? (() => false), unit?.diagramSources ?? [])
           .diagrams;
-  const labels = unit !== undefined && unit.page(name) !== null ? unit.labels : null;
   return {
     page,
-    outline: outlineOf(at),
-    attribute: attributesOf(at),
+    outline,
+    show: page === null ? (text) => text : shownOf(at, page),
     diagrams,
-    rowKind: (table, section) => rowKindOf(table, section.chapter, labels)?.name ?? null,
     ...reading,
   };
 }
 
 /**
- * The two versions of a page and how each section is read. A section is read line by line
- * where its outline's reading mode says so. A chapter not in plugin form on the new side is
- * read line by line on both sides; one not in plugin form only on the old side is a
- * restructure when the new side is in plugin form, and is read line by line when the new side
- * has it in no form.
+ * The two versions of a page and how each section is read. Each side's reading mode is its
+ * outline's; the one rule across the two sides is the summary's own. A chapter read line by
+ * line on the new side is read line by line on both sides; one read line by line only on the
+ * old side is a restructure there when the new side reads it by Entries.
  */
 function versionsOf(beforeAt: PageAt, afterAt: PageAt): [PageVersion, PageVersion] {
-  const [was, now] = [availabilityOf(beforeAt), availabilityOf(afterAt)];
-  const inForm = (section: OutlineSection): boolean => now(section.chapter) === "readable";
-  const before = versionOf(beforeAt, {
+  const [was, now] = [outlineOf(beforeAt), outlineOf(afterAt)];
+  const nowMode = modesOf(now);
+  const before = versionOf(beforeAt, was, {
     byLine: (section) =>
-      (section.mode === "lines" && !inForm(section)) || now(section.chapter) === "not-in-form",
-    restructured: (section) => section.mode === "lines" && inForm(section),
+      (section.mode === "lines" && nowMode(section.chapter) !== "entries") ||
+      nowMode(section.chapter) === "lines",
+    restructured: (section) => section.mode === "lines" && nowMode(section.chapter) === "entries",
   });
-  const after = versionOf(afterAt, {
-    byLine: (section) =>
-      section.mode === "lines" || (was(section.chapter) === "not-in-form" && !inForm(section)),
+  const after = versionOf(afterAt, now, {
+    byLine: (section) => section.mode === "lines",
     restructured: () => false,
   });
   return [before, after];
@@ -292,14 +285,15 @@ const TITLE = "Heading";
 // ---------------------------------------------------------------------------------------
 // The model of a page: sections, Entries, section text, help text and diagrams
 
-interface Section {
+/** A section of the model: a heading that is no Entry, matched by anchor, else by title. */
+interface SectionNode {
   readonly key: string;
   readonly title: string;
   readonly line: number;
   /** Its lines, sub-sections included: from its heading to its section end. */
   readonly lines: number;
   /** The section around it; null directly under the page's title. */
-  readonly parent: Section | null;
+  readonly parent: SectionNode | null;
   readonly within: readonly string[];
 }
 
@@ -314,7 +308,7 @@ interface Entry {
   readonly row: boolean;
   readonly line: number;
   /** The innermost heading around it, Entry or section, the page's title aside. */
-  readonly parent: Entry | Section | null;
+  readonly parent: Entry | SectionNode | null;
   /** The innermost Entry around it. */
   readonly owner: Entry | null;
   readonly fields: Map<string, { value: string; line: number }>;
@@ -352,7 +346,7 @@ interface DiagramPiece {
 
 interface Model {
   readonly title: string | null;
-  readonly sections: Map<string, Section>;
+  readonly sections: Map<string, SectionNode>;
   readonly entries: Entry[];
   readonly loose: Loose[];
   readonly help: Loose[];
@@ -366,9 +360,9 @@ interface Around {
   /** The keys of the sections open around it, the page's title included. */
   readonly within: readonly string[];
   /** The innermost section open around it, the page's title included; null for none. */
-  readonly section: Section | null;
+  readonly section: SectionNode | null;
   /** The innermost Entry or section around it, the page's title aside. */
-  readonly parent: Entry | Section | null;
+  readonly parent: Entry | SectionNode | null;
   /** The Entry whose field its text is, and the field; null outside an Entry's own text. */
   readonly open: { readonly entry: Entry; readonly field: string } | null;
   /** The innermost Entry around it. */
@@ -416,8 +410,8 @@ type Piece =
   | {
       readonly type: "row";
       readonly start: number;
-      /** The table that holds it. */
-      readonly table: Table;
+      /** Its Entry kind name, as the outline decorates the row. */
+      readonly entryKind: string | null;
       readonly anchors: readonly string[];
       readonly cells: readonly (readonly [string, string])[];
       /** The line of each cell. */
@@ -438,17 +432,27 @@ type Piece =
       readonly key: string;
     };
 
+/** What a line brings in, as the summary names it. */
+function broughtText(brought: Brought): string {
+  switch (brought.kind) {
+    case "include":
+      return `included file ${brought.include.target}`;
+    case "image":
+      return `image ${brought.image.target}`;
+    case "macro":
+      return `${brought.macro.name} ${brought.macro.target}`;
+    default:
+      return brought satisfies never;
+  }
+}
+
 /**
  * A block as the summary reads it, its texts shown without markup: a line that brings
  * something in (an include, an image, a block macro) reads as what it brings, a code block by
- * its length, a Label line as a field. Null for a paragraph without text.
+ * its length. Null for a paragraph without text.
  */
-function pieceOf(
-  page: Page,
-  { block }: OutlineBlock,
-  version: PageVersion,
-  show: (text: string) => string,
-): Piece | null {
+function pieceOf(page: Page, block: OutlineBlock, version: PageVersion): Piece | null {
+  const { show } = version;
   const join = (texts: readonly string[], by: string): string =>
     texts.map(show).filter(Boolean).join(by);
   switch (block.kind) {
@@ -463,17 +467,14 @@ function pieceOf(
       return { type: "text", start: source.line, key: source.text, text };
     }
     case "row": {
-      const { table, row, start, end } = block;
+      const { table, row, start, anchors, entryKind } = block;
       const names = table.header.cells.map(({ text }) => show(text));
       const cells = row.cells.map(({ text }, column) => {
         const name = names[column] ?? "";
         return [name === "" ? `column ${column + 1}` : name, show(text)] as const;
       });
-      const anchors = page.anchors
-        .filter(({ line }) => start <= line && line <= end)
-        .map(({ id }) => id);
       const lines = row.cells.map(({ line }) => line);
-      return { type: "row", start, table, anchors, cells, lines };
+      return { type: "row", start, anchors, entryKind, cells, lines };
     }
     case "field": {
       if (block.row !== null) {
@@ -483,50 +484,30 @@ function pieceOf(
       const name = show(proseLineOf(block.name, page.format).text);
       return { type: "field", start: block.start, name, value: join(block.values, " ") };
     }
+    case "brought": {
+      const text = broughtText(block.brought);
+      return { type: "text", start: block.start, key: text, text };
+    }
     case "help":
       return { type: "help", start: block.start, text: block.lines.map(show).join(" ") };
-    case "paragraph":
-      break;
+    case "paragraph": {
+      const text = join(block.lines, " ");
+      return text === "" ? null : { type: "text", start: block.start, key: "", text };
+    }
+    default:
+      return block satisfies never;
   }
-  // A paragraph.
-  const { start, lines } = block;
-  const brought = broughtIn(page, start);
-  if (brought !== null) return { type: "text", start, key: brought, text: brought };
-  const field = page.fieldNames.find(({ line }) => line === start);
-  if (field !== undefined) {
-    const name = show(proseLineOf(field.name, page.format).text);
-    return { type: "field", start, name, value: join([field.value, ...lines.slice(1)], " ") };
-  }
-  const text = join(lines, " ");
-  return text === "" ? null : { type: "text", start, key: "", text };
-}
-
-/** What a line brings in, as the summary names it; null for a line that brings nothing in. */
-function broughtIn(page: Page, line: number): string | null {
-  const include = page.includes.find((found) => found.line === line);
-  if (include !== undefined) return `included file ${include.target}`;
-  const image = page.images.find((found) => found.line === line);
-  if (image !== undefined) return `image ${image.target}`;
-  const macro = page.blockMacros.find((found) => found.line === line);
-  return macro === undefined ? null : `${macro.name} ${macro.target}`;
 }
 
 /** The model of a version of a page, read by walking its decorated outline. */
 function modelOf(version: PageVersion): Model {
-  const { page, outline, attribute, restructured } = version;
+  const { page, outline, show, restructured } = version;
   if (page === null || outline === null) return emptyModel();
   // The old side of a restructure has no Entries either: it is read as units.
   const byLine = (section: OutlineSection): boolean =>
     version.byLine(section) || restructured(section);
-  // A link without a text of its own reads as its target.
-  const show = (text: string): string =>
-    readable(
-      replaceLinks(withAttributeValues(text, page.format, attribute), ({ target, label }) =>
-        label === "" ? target : label,
-      ),
-    );
-  const title = page.headings[0];
-  const model: Model = { ...emptyModel(), title: title === undefined ? null : show(title.text) };
+  const title = titleOf(outline)?.heading ?? null;
+  const model: Model = { ...emptyModel(), title: title === null ? null : show(title.text) };
 
   /** A section's own blocks with what is open around them. */
   const read = (section: OutlineSection, around: Around): void => {
@@ -559,7 +540,7 @@ function modelOf(version: PageVersion): Model {
     };
     const { open } = around;
     for (const block of section.blocks) {
-      const piece = pieceOf(page, block, version, show);
+      const piece = pieceOf(page, block, version);
       if (piece === null) continue;
       switch (piece.type) {
         case "row": {
@@ -587,11 +568,7 @@ function modelOf(version: PageVersion): Model {
                 ? anchors.map((anchor) => `#${anchor}`)
                 : [`row:${first?.[0]}:${name}`],
             id: anchors[0] ?? null,
-            // A row without an anchor takes the kind of its table form, else of its chapter.
-            kind:
-              anchors.length === 0
-                ? version.rowKind(piece.table, section)
-                : kindOf(anchors, section.chapter),
+            kind: piece.entryKind,
             name,
             row: true,
             line: piece.start,
@@ -661,11 +638,11 @@ function modelOf(version: PageVersion): Model {
       return { ...around, parent: entry, open: { entry, field: BODY }, owner: entry };
     }
     const key = unique(model.sections, heading.anchors[0] ?? `title:${name}`);
-    const found: Section = {
+    const found: SectionNode = {
       key,
       title: name,
       line: heading.line,
-      lines: section.end - heading.line + 1,
+      lines: section.end - section.start,
       parent: section.title ? null : nearestSection(around),
       within: around.within,
     };
@@ -684,7 +661,7 @@ function modelOf(version: PageVersion): Model {
 }
 
 /** The innermost section around, the page's title aside. */
-function nearestSection(around: Around): Section | null {
+function nearestSection(around: Around): SectionNode | null {
   let parent = around.parent;
   while (parent !== null && !("title" in parent)) parent = parent.parent;
   return parent;
@@ -886,7 +863,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     within.some((key) => removedSections.has(key));
   const top: Item[] = [];
   const onOld = (line: number): Placed => ({ line, old: true, order: at(line) });
-  const titleOf = (node: Entry | Section | null, model: Model): string =>
+  const nameOf = (node: Entry | SectionNode | null, model: Model): string =>
     node === null ? (model.title ?? "") : "title" in node ? node.title : node.name;
 
   // Entries: one on both sides by a shared anchor.
@@ -902,7 +879,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     taken.add(was);
   }
   const pairedNew = new Map([...pairs].map(([entry, was]) => [was, entry]));
-  const sameNode = (was: Entry | Section | null, node: Entry | Section | null): boolean => {
+  const sameNode = (was: Entry | SectionNode | null, node: Entry | SectionNode | null): boolean => {
     if (was === null || node === null) return was === node;
     if ("title" in was) return "title" in node && was.key === node.key;
     return pairedNew.get(was) === node;
@@ -953,8 +930,8 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
       ...onNew(entry.line),
       ...base(entry),
       was: renamed ? was.id : null,
-      fromSection: moved ? titleOf(was.parent, old) : null,
-      toSection: moved ? titleOf(entry.parent, now) : null,
+      fromSection: moved ? nameOf(was.parent, old) : null,
+      toSection: moved ? nameOf(entry.parent, now) : null,
       fields,
     });
   }
@@ -992,8 +969,8 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
       ...onNew(section.line),
       title: section.title,
       lines: null,
-      fromSection: was === undefined ? null : titleOf(was.parent, old),
-      toSection: was === undefined ? null : titleOf(section.parent, now),
+      fromSection: was === undefined ? null : nameOf(was.parent, old),
+      toSection: was === undefined ? null : nameOf(section.parent, now),
     });
   }
 
@@ -1096,11 +1073,11 @@ function byOrderOfUnits(a: TextUnit, b: TextUnit): number {
 function movedSections(
   old: Model,
   now: Model,
-  sameNode: (was: Entry | Section | null, node: Entry | Section | null) => boolean,
+  sameNode: (was: Entry | SectionNode | null, node: Entry | SectionNode | null) => boolean,
 ): Set<string> {
   const moved = new Set<string>();
   const siblings = new Map<string, { old: string[]; now: string[] }>();
-  const group = (parent: Section | null) => {
+  const group = (parent: SectionNode | null) => {
     const key = parent?.key ?? "";
     const found = siblings.get(key) ?? { old: [], now: [] };
     siblings.set(key, found);

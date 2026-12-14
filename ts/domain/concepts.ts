@@ -3,19 +3,17 @@
  * section 12, Chapter 8 concept). A Concept is a heading below the chapter heading that
  * carries a `concept-` anchor; every `concept-` anchor on or above it names it, the fixed
  * anchor first and the aliases after. Its block runs to the next heading of its level or
- * above. The field line is the content line of the block that opens with the
- * `concept.applies-to` Label before a colon; its fields are separated by ` · `.
+ * above. Its *Applies to* is the outline's field named by the `concept.applies-to` Label (a
+ * field line holds its fields separated by ` · `).
  */
-import { linksIn, plainText, type Page } from "../document/index.js";
-import { sectionAt, type DocumentationUnit } from "../workspace/index.js";
+import { linksIn, plainText, sectionsBelow, type Page } from "../document/index.js";
+import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { ENTRY, entryKindOf } from "../entries/index.js";
 import { landingOf } from "./landings.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, labelForm, textOf } from "./readers.js";
-
-const FIELD_SEPARATOR = " · ";
+import { fieldsBetween, labelForm, textOf } from "./readers.js";
 
 /** One entry of a concept's *Applies to* field. */
 export interface AppliesToEntry {
@@ -49,15 +47,6 @@ export interface Concepts {
   readonly concepts: readonly Concept[];
 }
 
-/** The value of the field named `label` in a field line, as written; null when it has none. */
-function fieldValue(line: string, label: string): string | null {
-  for (const part of line.split(FIELD_SEPARATOR)) {
-    const colon = part.indexOf(":");
-    if (colon > 0 && labelForm(part.slice(0, colon)) === label) return part.slice(colon + 1);
-  }
-  return null;
-}
-
 /** Read chapter 8; null when the unit maps no chapter 8 or it is skipped. */
 function read(unit: DocumentationUnit): Concepts | null {
   const located = readableChapter(unit, "8");
@@ -66,27 +55,23 @@ function read(unit: DocumentationUnit): Concepts | null {
   const appliesLabel = labelForm(unit.labels.text("concept.applies-to"));
   const wholeSystem = labelForm(unit.labels.text("concept.whole-system"));
   const drawn = diagrams(unit).drawn.filter(({ diagram }) => diagram.page === pageName);
-  const concepts = headingsBelow(located).flatMap((heading): Concept[] => {
+  const concepts = sectionsBelow(located.section).flatMap(({ heading, end }): Concept[] => {
+    if (heading === null) return [];
     const anchors = heading.anchors.filter((id) => entryKindOf(id) === ENTRY.concept);
     if (anchors.length === 0) return [];
-    const end = sectionAt(page, heading.line).end;
-    const fieldLine = page.content.find(
-      (number) =>
-        number > heading.line &&
-        number < end &&
-        fieldValue(page.lines[number - 1] ?? "", appliesLabel) !== null,
-    );
-    const value =
-      fieldLine === undefined ? null : fieldValue(page.lines[fieldLine - 1] ?? "", appliesLabel);
+    const field = fieldsBetween(page, heading.line + 1, end, "line").get(appliesLabel);
     return [
       {
         line: heading.line,
         name: textOf(plainText(heading.text)),
         anchors,
         appliesTo:
-          fieldLine === undefined || value === null
+          field === undefined
             ? null
-            : { line: fieldLine, entries: entriesOf(unit, page, pageName, value, wholeSystem) },
+            : {
+                line: field.line,
+                entries: entriesOf(unit, page, pageName, field.value, wholeSystem),
+              },
         diagrams: drawn.filter(({ diagram }) => diagram.line > heading.line && diagram.line < end),
       },
     ];

@@ -3,7 +3,7 @@
  * leads where it says, the up-link of a Subsystem documentation's chapter 5, and whether a
  * System documentation lists a subsystem at level 1.
  */
-import { contains, sectionAt, type CrossLink, type DocumentationUnit } from "../workspace/index.js";
+import { anchorAt, contains, type CrossLink, type DocumentationUnit } from "../workspace/index.js";
 import { anchorOf, ENTRY, entryKindOf } from "../entries/index.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 
@@ -105,6 +105,6 @@ export function listsSubsystem(subsystem: DocumentationUnit): boolean {
       file === pageName &&
       line !== null &&
       contains(section, line) &&
-      entryKindOf(sectionAt(page, line).anchor ?? "") === ENTRY.block,
+      entryKindOf(anchorAt(page, line) ?? "") === ENTRY.block,
   );
 }

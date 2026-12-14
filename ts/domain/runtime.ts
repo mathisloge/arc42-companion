@@ -8,13 +8,13 @@
  * its fields sit between its heading and its first section below, and its diagrams anywhere in its
  * reach. An **actor** is a shape D2 places as an actor of a sequence diagram, by its own key.
  */
+import { ownEnd, sectionsBelow } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams } from "./diagrams.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { formFields, RUNTIME_FIELDS } from "./forms.js";
 import { perUnit } from "./memo.js";
-import { chapterOutline, ownEnd, sectionsBelow } from "./outline.js";
 import type { Field } from "./readers.js";
 import { context, ownKey } from "./views.js";
 
@@ -68,7 +68,7 @@ export const runtimeScenarios = perUnit((unit: DocumentationUnit): RuntimeView |
   const drawn = diagrams(unit).drawn.filter(
     ({ chapter: key, diagram }) => key === "6" && diagram.page === pageName,
   );
-  const below = sectionsBelow(chapterOutline(unit, located));
+  const below = sectionsBelow(located.section);
   const scenarios = below.flatMap((section): RuntimeScenario[] => {
     const { heading } = section;
     const id = heading === null ? null : scenarioId(heading.text, heading.anchors);
@@ -76,7 +76,7 @@ export const runtimeScenarios = perUnit((unit: DocumentationUnit): RuntimeView |
     const next = ownEnd(section);
     const { whyKept } = formFields(page, heading.line, next, RUNTIME_FIELDS, unit.labels);
     const actors = drawn
-      .filter(({ diagram }) => diagram.line > heading.line && diagram.line <= section.end)
+      .filter(({ diagram }) => diagram.line > heading.line && diagram.line < section.end)
       .flatMap(({ diagram, board }) =>
         board.shapes
           .filter(({ role }) => role === "actor")

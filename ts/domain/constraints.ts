@@ -12,15 +12,15 @@
  * constraint. CON ids are compared by number: `CON-2` and `CON-02` are the same id
  * (documentation-structure.md section 6).
  */
-import { listItemText, plainText } from "../document/index.js";
-import { contains, sectionAt, type DocumentationUnit } from "../workspace/index.js";
+import { listItemText, plainText, rowLine, sectionsBelow } from "../document/index.js";
+import { contains, type DocumentationUnit } from "../workspace/index.js";
 import { chapter } from "./chapters.js";
 import { idsIn, type AdrId } from "./decisions.js";
 import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formColumns, formFields, formRows } from "./forms.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { perUnit } from "./memo.js";
 import { systemOf } from "./system.js";
-import { headerLine, headingsBelow, rowLine, says, textOf, type Field } from "./readers.js";
+import { headerLine, says, textOf, type Field } from "./readers.js";
 
 /** `CON-02` anywhere in a text: group 1 is the number, group 2 the text after it. */
 /** The first word of an Imposed by cell; it stays English in every language. */
@@ -100,13 +100,12 @@ function read(unit: DocumentationUnit): Constraints | null {
   const located = unit.chapter("2");
   if (located === null) return null;
   const { page, pageName, section } = located;
-  const subHeadings = headingsBelow(located);
+  const below = sectionsBelow(section);
   /** The sub-heading a line sits under; null directly under the chapter heading. */
-  const headingOf = (line: number) => subHeadings.findLast((heading) => heading.line < line);
-  const liftedHeading = subHeadings.find((heading) =>
-    says(unit.labels, "constraints.lifted", heading.text),
-  );
-  const lifted = liftedHeading === undefined ? null : sectionAt(page, liftedHeading.line);
+  const headingOf = (line: number) => below.findLast(({ start }) => start < line)?.heading;
+  const lifted =
+    below.find(({ heading }) => says(unit.labels, "constraints.lifted", heading?.text ?? "")) ??
+    null;
   const inLifted = (line: number): boolean => lifted !== null && contains(lifted, line);
   const categoryOf = (line: number): Category | null => {
     const text = headingOf(line)?.text ?? "";
@@ -164,7 +163,7 @@ function read(unit: DocumentationUnit): Constraints | null {
     .map(({ line }) => line)
     .toSorted((a, b) => a - b);
   for (const [index, line] of anchors.entries()) {
-    const next = [anchors[index + 1], ...subHeadings.map((heading) => heading.line)].filter(
+    const next = [anchors[index + 1], ...below.map(({ start }) => start)].filter(
       (start): start is number => start !== undefined && start > line,
     );
     const end = Math.min(section.end, ...next);
@@ -200,7 +199,7 @@ function read(unit: DocumentationUnit): Constraints | null {
 
   if (lifted !== null) {
     for (const line of page.content) {
-      if (!contains(lifted, line) || line === liftedHeading?.line) continue;
+      if (!contains(lifted, line) || line === lifted.start) continue;
       const item = listItemText(page.lines[line - 1] ?? "");
       const id = item === null ? null : conId(item);
       if (id === null) continue;
@@ -213,7 +212,7 @@ function read(unit: DocumentationUnit): Constraints | null {
         lifted: true,
         row: null,
         block: null,
-        group: liftedHeading?.line ?? 0,
+        group: lifted.start,
       });
     }
   }

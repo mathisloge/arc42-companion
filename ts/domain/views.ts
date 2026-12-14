@@ -10,7 +10,6 @@
  */
 import {
   contains,
-  sectionAt,
   type ChapterKey,
   type ChapterSection,
   type DocumentationUnit,
@@ -22,8 +21,8 @@ import { formTables, PARTNER_TABLE, TECHNICAL_TABLE } from "./forms.js";
 import { diagrams, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
 import { markersIn } from "./gaps.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, titleSays } from "./readers.js";
-import { linkTarget, linksIn, type Section } from "../document/index.js";
+import { titleSays } from "./readers.js";
+import { linkTarget, linksIn, sectionsBelow, type Section } from "../document/index.js";
 import type { Board } from "../diagrams/index.js";
 
 /** A row of the chapter 3 partner table. */
@@ -246,10 +245,10 @@ function partnerRows(located: ChapterSection, unit: DocumentationUnit): PartnerR
 
 /** The 3.2 sub-heading of chapter 3 and the lines up to the next heading of its level or above. */
 function technicalSection(located: ChapterSection, unit: DocumentationUnit): Section | null {
-  const heading = headingsBelow(located).find((candidate) =>
-    titleSays(unit.labels, "context.technical-context", candidate.text),
+  const found = sectionsBelow(located.section).find(({ heading }) =>
+    titleSays(unit.labels, "context.technical-context", heading?.text ?? ""),
   );
-  return heading === undefined ? null : sectionAt(located.page, heading.line);
+  return found ?? null;
 }
 
 /** 3.2 of chapter 3: its rows, its technical context diagram and whether it is Not applicable. */

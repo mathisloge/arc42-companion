@@ -5,8 +5,7 @@
  * section 10).
  */
 import {
-  descriptionEntries,
-  isFieldBlock,
+  blocksIn,
   plainText,
   replaceLinks,
   withoutPresentation,
@@ -15,7 +14,6 @@ import {
   type Table,
 } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
-import { contains, type ChapterSection } from "../workspace/index.js";
 import { stakeholderAnchorIds } from "./text.js";
 
 const MARKUP = /^[`*_ \t]+|[`*_ \t]+$/gu;
@@ -76,11 +74,6 @@ export function headerLine(table: Table): number {
   return table.header.cells[0]?.line ?? 0;
 }
 
-/** The line of a table row: the line of its first cell. */
-export function rowLine(row: Row): number {
-  return row.cells[0]?.line ?? 0;
-}
-
 /** A value without the backticks and emphasis marks around it. */
 export function stripMarkup(text: string): string {
   return text.replace(MARKUP, "");
@@ -108,11 +101,6 @@ export function titleSays(labels: Labels, key: string, title: string): boolean {
   return says(labels, key, plainText(title).replace(SECTION_NUMBER, ""));
 }
 
-/** The headings inside a chapter's section, below its own heading: all of them deeper than it. */
-export function headingsBelow({ page, section, heading }: ChapterSection): Page["headings"] {
-  return page.headings.filter(({ line }) => line > heading.line && contains(section, line));
-}
-
 /** A table's rows that hold any text. */
 export function body(table: Table): Row[] {
   return table.rows.filter((row) => row.cells.some(({ text }) => text.trim() !== ""));
@@ -134,41 +122,38 @@ export function listedIds(text: string): string[] {
 }
 
 /**
- * The fields of the block in the lines from `start` up to `end` (exclusive): a row of a field
- * table (Markdown) or a description list entry `Name:: value` (AsciiDoc). Keys
- * are the field names in `labelForm`; a name written twice keeps its first line.
+ * How a block writes its fields: `block`, a field table's rows or description-list entries
+ * `Name:: value`; `line`, Label lines `Name: value` or description-list entries.
  */
-export function fieldsBetween(page: Page, start: number, end: number): Map<string, Field> {
-  const found = new Map<string, Field>();
-  for (const table of page.tables) {
-    const header = headerLine(table);
-    if (header < start || header >= end || !isFieldBlock(table)) continue;
-    for (const row of table.rows) {
-      const [name, value] = row.cells;
-      const key = labelForm(name?.text ?? "");
-      if (value === undefined || key === "" || found.has(key)) continue;
-      const line = rowLine(row);
-      found.set(key, fieldOf(line, line, value.text.trim()));
-    }
-  }
-  for (const { name, line, end: last, value } of descriptionEntries(page, start, end)) {
-    const key = labelForm(name);
-    if (!found.has(key)) found.set(key, fieldOf(line, last, value));
-  }
-  return found;
-}
+export type FieldSyntax = "block" | "line";
+
+/** The ways of writing a field each syntax reads. */
+const WRITTEN: Readonly<Record<FieldSyntax, readonly string[]>> = {
+  block: ["table", "description"],
+  line: ["label", "description"],
+};
 
 /**
- * The fields of a block written as Label lines: `Name: value` (`- **Name:** value` in Markdown)
- * or `Name:: value` (AsciiDoc), never the rows of a table.
+ * The fields written in the lines from `start` up to `end` (exclusive) in a syntax: the
+ * outline's field blocks there. Keys are the field names in `labelForm`; a name written twice
+ * keeps its first. A field table's value is its second cell; any other field's value is its
+ * text with the lines it continues on.
  */
-export function labelLinesBetween(page: Page, start: number, end: number): Map<string, Field> {
-  const tableLines = new Set(page.tables.flatMap(({ rows }) => rows.map(rowLine)));
+export function fieldsBetween(
+  page: Page,
+  start: number,
+  end: number,
+  syntax: FieldSyntax,
+): Map<string, Field> {
   const found = new Map<string, Field>();
-  for (const { name, line, value } of page.fieldNames) {
-    const key = labelForm(name);
-    if (line < start || line >= end || tableLines.has(line) || found.has(key)) continue;
-    found.set(key, fieldOf(line, line, value));
+  for (const block of blocksIn(page.outline)) {
+    if (block.kind !== "field" || block.start < start || block.start >= end) continue;
+    if (!WRITTEN[syntax].includes(block.written)) continue;
+    const key = labelForm(block.name);
+    const [first] = block.values;
+    if (key === "" || found.has(key) || first === undefined) continue;
+    const value = block.row === null ? block.values.join(" ").trim() : first.trim();
+    found.set(key, fieldOf(block.start, block.end, value));
   }
   return found;
 }
