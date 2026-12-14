@@ -18,13 +18,8 @@
  * rules read the further goals and the scenarios' Goal and Q42 fields; `defined` are the
  * numbers of the goals the unit defines.
  */
-import { isMarkupLine, listItemText, plainText } from "../document/index.js";
-import {
-  contains,
-  sectionAt,
-  type ChapterSection,
-  type DocumentationUnit,
-} from "../workspace/index.js";
+import { isMarkupLine, listItemText, plainText, sectionsBelow } from "../document/index.js";
+import { contains, type ChapterSection, type DocumentationUnit } from "../workspace/index.js";
 import { goalBlock, idHeadings, leadingNumber, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, numberIn } from "../entries/index.js";
 import { chapter } from "./chapters.js";
@@ -303,20 +298,17 @@ function reasonsIn(
 /** The tombstones in the Withdrawn goals list. */
 function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdrawn[] {
   const { page, section } = located;
-  const list = page.headings.find(
-    (heading) =>
-      contains(section, heading.line) &&
-      says(unit.labels, "quality-goals.withdrawn-goals", heading.text),
+  const list = sectionsBelow(section).find(({ heading }) =>
+    says(unit.labels, "quality-goals.withdrawn-goals", heading?.text ?? ""),
   );
   if (list === undefined) return [];
-  const end = sectionAt(page, list.line).end;
+  const { start, end } = list;
   const replaced = new RegExp(
     `\\s*${RegExp.escape(unit.labels.text("quality-goals.replaced-by").trim())}\\s*:\\s*(.*)$`,
     "iu",
   );
   return page.prose.flatMap((number): Withdrawn[] => {
-    const item =
-      list.line < number && number < end ? listItemText(page.lines[number - 1] ?? "") : null;
+    const item = start < number && number < end ? listItemText(page.lines[number - 1] ?? "") : null;
     const goal = item === null ? null : ENTRY.goal.id.title.exec(plainText(item));
     if (goal === null) return [];
     const [name = "", ...rest] = (goal[2] ?? "").split(":");
