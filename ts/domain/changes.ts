@@ -58,7 +58,10 @@ export interface EntryItem extends Placed {
   /** `Glossary term`, `Quality goal`, …; null where neither form nor anchor names one. */
   readonly entryKind: string | null;
   readonly name: string;
-  /** An added Entry's fields after its name, joined with ` · `; null for none or another kind. */
+  /**
+   * An added Entry's fields after its name, joined with ` · `, or a removed one's on the old
+   * side; null for none or another kind.
+   */
   readonly text: string | null;
   /** A renamed Entry's old id; a restructured one's id token on the old side, if any. */
   readonly was: string | null;
@@ -963,7 +966,8 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   });
   for (const entry of old.entries) {
     if (pairedNew.has(entry) || gone(entry.within)) continue;
-    items.set(entry, { kind: "removed", ...onOld(entry.line), ...base(entry) });
+    const text = textOf(entry);
+    items.set(entry, { kind: "removed", ...onOld(entry.line), ...base(entry), text });
   }
   // A restructure: the old units matched against the new Entries without an old one.
   const restructured = restructure(

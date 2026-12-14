@@ -6,7 +6,7 @@
  * command and opens a pane beside the chat that draws the grouped Change summary: the files
  * and their counts lines, the Yes and No buttons, one card per Entry with its child Entries
  * inside, section-text cards, the Removed or reworded block, then each changed diagram After,
- * then Before, at one scale. Removed Entries, removed and template text and the diagrams start
+ * then Before, at one scale. A removed Entry's content, removed and template text and the diagrams start
  * collapsed. Yes runs `git add`, No runs `git restore` and deletes new files; both start the
  * next turn.
  */
@@ -477,19 +477,7 @@ export const register: Register = (on) => {
           // An Entry: added, removed, changed, renamed, moved or restructured.
           head.push(badge(kindLabel(item.kind)));
           if (item.was !== undefined) head.push(<Text> </Text>, badge(`was ${item.was}`));
-          const named = <Text bold>{[item.entry_kind, item.name].filter(Boolean).join(" ")}</Text>;
-          if (item.kind === "removed") {
-            body.push(toggle(key, "removed Entry"));
-            if (!opened.has(key)) {
-              return (
-                <Box key={key} flexDirection="column" borderStyle="round" paddingX={1}>
-                  <Box flexDirection="row">{head}</Box>
-                  {body}
-                </Box>
-              );
-            }
-          }
-          body.push(named);
+          body.push(<Text bold>{[item.entry_kind, item.name].filter(Boolean).join(" ")}</Text>);
           if (item.from !== undefined) body.push(<Text>{`from :${item.from}`}</Text>);
           if (item.from_section !== undefined) {
             body.push(
@@ -498,8 +486,12 @@ export const register: Register = (on) => {
               </Text>,
             );
           }
-          if (item.text !== undefined) body.push(<Text>{item.text}</Text>);
-          body.push(...(item.fields ?? []).map(segments));
+          // A removed Entry shows its badge, name and place; its content opens with a button.
+          if (item.kind === "removed") body.push(toggle(key, "removed Entry"));
+          if (item.kind !== "removed" || opened.has(key)) {
+            if (item.text !== undefined) body.push(<Text>{item.text}</Text>);
+            body.push(...(item.fields ?? []).map(segments));
+          }
         }
       }
       return (

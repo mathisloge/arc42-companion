@@ -165,6 +165,7 @@
           "children": [],
           "entry_kind": "Glossary term",
           "name": "Ramp",
+          "text": "The slope the rover leaves the lander by.",
           "fields": []
         },
         {

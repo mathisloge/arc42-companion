@@ -228,7 +228,7 @@ test("a section-text card shows the old and the new unit", async ($, on) => {
   await ui.unmount();
 });
 
-test("a removed Entry starts collapsed, its place on the old side never a link", async ($, on) => {
+test("a removed Entry starts with its content collapsed, its name and old place shown", async ($, on) => {
   engine(on);
   await review($);
 
@@ -236,10 +236,11 @@ test("a removed Entry starts collapsed, its place on the old side never a link",
   const card = () => ui.find({ key: `${GLOSSARY}:removed:8` });
 
   expect(textOf(await card())).toContain("Removed");
-  expect(textOf(await card())).not.toContain("Glossary term Schedule");
-  await ui.press({ key: `show:${GLOSSARY}:removed:8` });
   expect(textOf(await card())).toContain("Glossary term Schedule");
   expect(textOf(await card())).toContain(":8");
+  expect(textOf(await card())).not.toContain("The weekly plan of court slots.");
+  await ui.press({ key: `show:${GLOSSARY}:removed:8` });
+  expect(textOf(await card())).toContain("The weekly plan of court slots.");
   expect(
     (await ui.findAll({ type: "Markdown" })).filter((found) =>
       String(found.props.text).startsWith("[:8]"),
