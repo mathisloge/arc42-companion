@@ -232,7 +232,7 @@ Ids are stable and never reused, also after the item is withdrawn, demoted or su
 | Glossary term | `term-` | — | 12 | a row of the terms table | — |
 
 - **Kind of an anchor.** An anchor names the kind whose prefix opens it. The prefix is matched without case, as an id's prefix is (*Numbers* below), so the alias `QG-01` and the fixed `qg-01` name the same kind. An adopted ADR prefix (`sys-014`) names a Decision only in chapter 9. `section-` opens no Entry.
-- **Kind of an anchorless Entry.** A table row without an anchor takes the kind of the table form that holds it, else the one kind of its chapter. A column header never names a kind.
+- **Kind of an anchorless Entry.** A table row without an anchor takes the kind of the table form that holds it, else the one kind of its chapter. A row of a table form whose rows are no Entries (trade-offs, fitness functions, the 1.4 legend and avoid tables, Q42 tags) has no kind, not its chapter's. A column header never names a kind.
 - **Group anchor.** A heading anchored `scenarios-<goal anchor>` groups the Entries of the goal with that anchor (`scenarios-qg-01` belongs to `qg-01`). Every reader ties a group to its goal by this anchor, never by the heading's title.
 - **Block role.** The `arc42-<kind>` role of an Entry written as a block ([section 13](#13-presentation)). An Entry written as a row has a table kind instead.
 - **Name.** The Entry kind as the Change summary names it, English in every unit language in v1.

@@ -113,13 +113,14 @@ The package says every change once, in one internal module of `commands` ([archi
   - `header`: the place header `<Page> › <section> — <path>:<line>` of the file's first item, as `place` prints it. When that item's place is on the old side, it names the new-side line the item lands on.
   - `counts_line`: the counts line, or none when every count is zero.
   - `change_lines`: how many change lines the file has (below).
-  - its items and its **Removed or reworded** units.
+  - its items and its **Removed or reworded** units, with the block's title `Removed or reworded` when it has any.
 - **Per item, per section-text unit and per Removed or reworded unit:**
   - `headline`: the uncut text of its line, without its place;
   - `badge`: its kind of change, in lower case (a Removed or reworded unit has none);
   - `place`: `{ line, side }`, its line and the side that line is on, `old` or `new`;
   - `collapsed`: whether it starts collapsed;
-  - an item's `children`, in order.
+  - an item's `children`, in order;
+  - a diagram's words for its preview, where it has one: `After: <id>` and `Before: <id>` for its two sketches, `Not rendered: <reason>` when it was not rendered, and the details `d2 preview` prints below its header.
 - **Order.** Items, their children and a section-text item's units are in the new side's page order. An old-side item sits where its old place lands on the new side, so a removed Entry stays among its old neighbours. Every renderer keeps this one order.
 - **Lines by kind.** A headline's fixed opening word has a capital letter (`Added:`, `Section text:`, `Diagram`); a badge is all lower case. A count word is in the singular for one and the plural otherwise: `1 line`, `2 lines`, `1 paragraph`, `1 edge added`.
 
@@ -170,7 +171,7 @@ A file with no change prints `No change. · <path>` in place of its block, and a
 - **Removed or reworded.** A line `Removed or reworded`, then one list item per unit, its headline and its place. Never collapsed or left out.
 - **Cut rule.** One rule for every text in an item: an Entry's text, a changed run, a section-text unit, a removed or reworded unit. A text longer than 100 characters is cut after the last whole word that ends at or before character 100, followed by `… (<n> words more)`. Names, ids, Entry kinds, section titles and places are never cut. `--json`, the review pane and the Review page carry every text in full.
 - **No markup.** Names and values are printed as their text, never as markup (`markup` passes on every line).
-- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, the badges, the counts' words, `No change.` and `Review page:`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
+- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, `—` (one side of a changed run has no words), `After:`, `Before:`, `Not rendered:`, the badges, the counts' words, `No change.` and `Review page:`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
 
 Example: the restructure of chapter 10 from the feedback that led to ADR 0027. The template paragraph is removed, five goals are added, four table rows reappear unchanged as scenarios, and QS-04's text changed. The paths are shortened here to `qr.adoc`; the output prints them in full.
 
@@ -205,6 +206,7 @@ The said model, with every text in full and in snake_case like every other subco
                        sections_added, sections_removed, sections_moved, diagrams_changed,
                        section_text_changed },
              items: [ Item ],
+             reworded_title,
              reworded: [ { id, text, headline, place } ] } ],
   summary, review_page, exit_code }
 
@@ -217,14 +219,16 @@ Item = Said & { kind, children: [ Item ] } and, by kind:
       fields: [ { field, place, segments: [ { op: "same" | "add" | "del", text } ] } ]
   section_added | section_removed | section_moved:  title, lines?, from_section?, to_section?
   section_text:  title, units: [ Unit ]
-  diagram:  key, change: "added" | "removed" | "changed", edges_added, edges_removed, preview?
+  diagram:  key, change: "added" | "removed" | "changed", edges_added, edges_removed, preview?,
+            captions?: { after, before, not_rendered }
   file:     change: "added" | "removed" | "changed", name
 
 Unit    = Said & { kind: "changed" | "added" | "removed" | "template", text?, old?, new?, paragraphs? }
 preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
 ```
 
-- A count of zero is `0`; `section_text_changed` is a boolean. `header` and `counts_line` are `null` where the said model has none.
+- A count of zero is `0`; `section_text_changed` is a boolean. `header`, `counts_line` and `reworded_title` are `null` where the said model has none.
+- A diagram's `captions` sit beside its `preview`: the said model's words for its after and before sketches, and `not_rendered` (`null` when it was rendered).
 - `entry_kind` is `null` for an Entry that no kind fits. `from` is a line on the old side. `edges_added` and `edges_removed` are `null` when D2.js could not count them.
 - `reworded[].id` is the id token that opens the unit's paragraph or row, or `null`; `text` is the unit without it.
 - A template unit's `paragraphs` are its removed paragraphs, each as its text without markup.
@@ -272,7 +276,7 @@ preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
 - **Content, top to bottom:**
   1. a header that names the write (its pages and their first places) and says "Answer yes or no in the chat.";
   2. per file: its `header` and its `counts_line`;
-  3. one card per item, in the said model's order, with its children as cards inside it. Each card shows its badge, its headline and its place once, then its text, its changed fields with `add` and `del` segments highlighted, a section-text item's units, a template unit's paragraphs, and a diagram's after and before SVG with its change lines beneath;
+  3. one card per item, in the said model's order, with its children as cards inside it. Each card shows its badge, its headline and its place once, then its text, its changed fields with `add` and `del` segments highlighted, a section-text item's units, a template unit's paragraphs, and a diagram's after and before SVG under the said model's captions (or its `Not rendered:` line), with its change lines beneath;
   4. the **Removed or reworded** block, which is never collapsed.
 - **Collapsed at first:** every item and unit whose `collapsed` is true, as *The said model* says. A button opens each one.
 - **Never cut:** the page applies no cut rule.
