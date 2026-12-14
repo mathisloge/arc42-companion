@@ -3,6 +3,8 @@
     {
       "file": "docs/05-building-block-view.adoc",
       "header": "Building Block View › Motor driver — docs/05-building-block-view.adoc:17",
+      "counts_line": "1 moved",
+      "change_lines": 1,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -20,13 +22,19 @@
       "items": [
         {
           "kind": "moved",
-          "line": 17,
-          "children": [],
+          "headline": "Moved: Building block Motor driver from RoverControl to Telemetry",
+          "badge": "moved",
+          "place": {
+            "line": 17,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Building block",
           "name": "Motor driver",
           "from_section": "RoverControl",
           "to_section": "Telemetry",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []
@@ -34,6 +42,8 @@
     {
       "file": "docs/09-architecture-decisions.adoc",
       "header": "Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5",
+      "counts_line": "1 added · 1 changed",
+      "change_lines": 5,
       "counts": {
         "added": 1,
         "changed": 1,
@@ -51,14 +61,22 @@
       "items": [
         {
           "kind": "changed",
-          "line": 5,
-          "children": [],
+          "headline": "Changed: Decision ADR-07 Stop every motor on any encoder fault",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Decision",
           "name": "ADR-07 Stop every motor on any encoder fault",
           "fields": [
             {
               "field": "Status",
-              "line": 8,
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "del",
@@ -72,7 +90,10 @@
             },
             {
               "field": "Text",
-              "line": 11,
+              "place": {
+                "line": 11,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "same",
@@ -100,16 +121,23 @@
                 }
               ]
             }
-          ]
+          ],
+          "children": []
         },
         {
           "kind": "added",
-          "line": 14,
-          "children": [],
+          "headline": "Added: Decision ADR-08 Send telemetry over one radio link: proposed",
+          "badge": "added",
+          "place": {
+            "line": 14,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Decision",
           "name": "ADR-08 Send telemetry over one radio link",
           "text": "proposed",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []
@@ -117,6 +145,8 @@
     {
       "file": "docs/12-glossary.adoc",
       "header": "Glossary › Encoder — docs/12-glossary.adoc:7",
+      "counts_line": "1 added · 1 changed · 1 removed",
+      "change_lines": 4,
       "counts": {
         "added": 1,
         "changed": 1,
@@ -134,14 +164,22 @@
       "items": [
         {
           "kind": "changed",
-          "line": 7,
-          "children": [],
+          "headline": "Changed: Glossary term Encoder",
+          "badge": "changed",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Glossary term",
           "name": "Encoder",
           "fields": [
             {
               "field": "Definition",
-              "line": 7,
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "same",
@@ -157,25 +195,38 @@
                 }
               ]
             }
-          ]
+          ],
+          "children": []
         },
         {
           "kind": "removed",
-          "line": 8,
-          "children": [],
+          "headline": "Removed: Glossary term Ramp",
+          "badge": "removed",
+          "place": {
+            "line": 8,
+            "side": "old"
+          },
+          "collapsed": true,
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
-          "fields": []
+          "fields": [],
+          "children": []
         },
         {
           "kind": "added",
-          "line": 9,
-          "children": [],
+          "headline": "Added: Glossary term Ground station: Receives the telemetry on Earth.",
+          "badge": "added",
+          "place": {
+            "line": 9,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Glossary term",
           "name": "Ground station",
           "text": "Receives the telemetry on Earth.",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []

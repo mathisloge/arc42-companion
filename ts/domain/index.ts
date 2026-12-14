@@ -29,7 +29,6 @@ export { placeLine, type PageAt } from "./place.js";
 export {
   changesOf,
   countsOf,
-  withEdgeCounts,
   type Counts,
   type DiagramItem,
   type EntryChange,

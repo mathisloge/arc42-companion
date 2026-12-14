@@ -308,7 +308,7 @@ describe("a diagram", () => {
 });
 
 describe("--json", () => {
-  it("writes a changed diagram as an item with its edge counts, and no diagrams without --preview", async () => {
+  it("writes a changed diagram as an item with its edge counts, and no preview without --preview", async () => {
     await changeDiagram();
     const text = (await changes(CONTEXT)).out;
     const { code, out } = await changes(CONTEXT, "--json");
@@ -319,6 +319,8 @@ describe("--json", () => {
         {
           file: CONTEXT,
           header: `Context and Scope — ${CONTEXT}:6`,
+          counts_line: "1 diagram changed",
+          change_lines: 1,
           counts: {
             added: 0,
             changed: 0,
@@ -336,11 +338,15 @@ describe("--json", () => {
           items: [
             {
               kind: "diagram",
-              line: 6,
-              children: [],
+              headline: "Diagram 03-context-and-scope-1: 1 edge added, 1 removed",
+              badge: "diagram changed",
+              place: { line: 6, side: "new" },
+              collapsed: true,
               key: "03-context-and-scope-1",
+              change: "changed",
               edges_added: 1,
               edges_removed: 1,
+              children: [],
             },
           ],
           reworded: [],
@@ -349,6 +355,35 @@ describe("--json", () => {
       summary: text,
       exit_code: 0,
     });
+  });
+
+  it("says a removed diagram on the old side, its edges counted against an empty side", async () => {
+    await writeFile(path.join(staged.work, CONTEXT), contextPage('lander -> rover: "power"'));
+    execFileSync("git", ["add", CONTEXT], { cwd: staged.work, stdio: "pipe" });
+    const page = await readFile(path.join(staged.work, CONTEXT), "utf8");
+    await writeFile(path.join(staged.work, CONTEXT), page.replace(/```d2[\s\S]*```\n/u, ""));
+
+    const { code, out } = await changes(CONTEXT, "--json", "--preview");
+
+    expect(code).toBe(0);
+    expect(JSON.parse(out)).toMatchObject({
+      files: [
+        {
+          counts_line: "1 diagram changed",
+          items: [
+            {
+              kind: "diagram",
+              headline: "Diagram 03-context-and-scope-1: 0 edges added, 2 removed",
+              badge: "diagram removed",
+              place: { line: 6, side: "old" },
+              collapsed: true,
+              change: "removed",
+            },
+          ],
+        },
+      ],
+    });
+    expect(JSON.parse(out)).not.toHaveProperty("files.0.items.0.preview");
   });
 });
 
@@ -380,7 +415,7 @@ describe("--preview", () => {
     expect(existsSync(sketch("03-context-and-scope-1.after.png"))).toBe(true);
   });
 
-  it("with --json writes each file's diagrams as d2 preview names them, and the summary", async () => {
+  it("with --json writes each diagram's preview in its item as d2 preview names it, and the summary", async () => {
     await changeDiagram();
     await write();
     const glossary = "docs/markdown/12-glossary.md";
@@ -392,19 +427,20 @@ describe("--preview", () => {
       files: [
         {
           file: CONTEXT,
-          diagrams: [
+          items: [
             {
-              id: "03-context-and-scope-1",
-              line: 6,
-              png: ".arc42/sketch/03-context-and-scope-1.after.png",
-              svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
-              svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
-              changes: LINES,
-              rendered: true,
+              kind: "diagram",
+              preview: {
+                png: ".arc42/sketch/03-context-and-scope-1.after.png",
+                svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
+                svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
+                changes: LINES,
+                rendered: true,
+              },
             },
           ],
         },
-        { file: glossary, diagrams: [] },
+        { file: glossary },
       ],
       summary: text,
       exit_code: 0,
@@ -419,7 +455,12 @@ describe("--preview", () => {
     expect(JSON.parse(io.out())).toMatchObject({
       files: [
         {
-          diagrams: [{ id: "03-context-and-scope-1", png: null, changes: LINES, rendered: false }],
+          items: [
+            {
+              key: "03-context-and-scope-1",
+              preview: { png: null, changes: LINES, rendered: false },
+            },
+          ],
         },
       ],
     });
@@ -433,12 +474,10 @@ describe("--preview", () => {
     expect(JSON.parse(io.out())).toMatchObject({
       files: [
         {
-          diagrams: [
+          items: [
             {
-              id: "03-context-and-scope-1",
-              png: null,
-              rendered: false,
-              reason: "D2.js could not load",
+              key: "03-context-and-scope-1",
+              preview: { png: null, rendered: false, reason: "D2.js could not load" },
             },
           ],
         },
@@ -453,7 +492,9 @@ describe("--preview", () => {
 
     expect(code).toBe(0);
     expect(JSON.parse(out)).toMatchObject({
-      files: [{ diagrams: [{ id: "03-context-and-scope-1", png: null, rendered: false }] }],
+      files: [
+        { items: [{ key: "03-context-and-scope-1", preview: { png: null, rendered: false } }] },
+      ],
     });
   });
 });
@@ -524,7 +565,7 @@ describe("--open for a large write", () => {
     expect(await readFile(path.join(staged.work, shown), "utf8")).toBe(page);
   });
 
-  it("with --json names the page and lists the rendered diagrams", async () => {
+  it("with --json names the page and carries each rendered diagram's preview", async () => {
     await changeDiagram();
     const io = { ...testIo(staged.work), browser: browserRecorder() };
 
@@ -534,7 +575,7 @@ describe("--open for a large write", () => {
 
     expect(await run(["changes", CONTEXT, "--open", "--json"], io)).toBe(0);
     expect(JSON.parse(io.out())).toMatchObject({
-      files: [{ file: CONTEXT, diagrams: [{ id: "03-context-and-scope-1", changes: LINES }] }],
+      files: [{ file: CONTEXT, items: [{ kind: "diagram", preview: { changes: LINES } }] }],
       summary: text.out(),
       review_page: shown,
       exit_code: 0,
@@ -550,6 +591,7 @@ describe("--open for a large write", () => {
     const written: unknown = JSON.parse(io.out());
     expect(written).not.toHaveProperty("review_page");
     expect(written).not.toHaveProperty("files.0.diagrams");
+    expect(written).not.toHaveProperty("files.0.items.0.preview");
     expect(browser.calls).toEqual([]);
     expect(await reviewPages()).toEqual([]);
   });

@@ -14,8 +14,8 @@ h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
 .card .card { margin-left: 1rem; }
 summary { cursor: pointer; }
 .badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
-.badge.added { background: #dafbe1; }
-.badge.removed { background: #ffebe9; }
+.badge[class$="added"] { background: #dafbe1; }
+.badge[class$="removed"] { background: #ffebe9; }
 .place { color: #59636e; font-size: .85rem; margin-left: .4em; }
 .fields { margin: .25rem 0 0; }
 .fields dt { font-weight: 600; }
@@ -38,11 +38,11 @@ figure img { max-width: 100%; border: 1px solid #d1d9e0; }
 <main>
 <section class="file"><h2>Cross-cutting Concepts › Security — docs/08-concepts.md:6</h2>
 <p class="counts">1 section added · 1 section removed · 1 section moved · section text changed</p>
-<div class="card"><div class="title"><span class="badge removed">section removed</span> Logging (3 lines) <span class="place">:13</span></div></div>
-<div class="card"><div class="title"><span class="badge section-moved">section moved</span> Persistence <span class="place">docs/08-concepts.md:17</span></div><p class="moved">from Cross-cutting Concepts to Cross-cutting Concepts</p></div>
-<div class="card"><div class="title"><span class="badge added">section added</span> Retries <span class="place">docs/08-concepts.md:21</span></div></div>
-<div class="card"><div class="title"><span class="badge section-text">section text</span> Security <span class="place">docs/08-concepts.md:6</span></div><ul class="units"><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:6</span><div><del>Security is important. We follow security best practices.</del></div><div><ins>Security is important. We follow the OWASP top ten.</ins></div></li><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:11</span><div><del>Updates | Applied monthly.</del></div><div><ins>Updates | Applied every week.</ins></div></li></ul></div>
-<div class="card"><div class="title"><span class="badge section-text">section text</span> Retries <span class="place">docs/08-concepts.md:23</span></div><ul class="units"><li><span class="badge added">added</span><span class="place">docs/08-concepts.md:23</span><div><ins>Every call to the ground station is retried twice.</ins></div></li></ul></div>
+<div class="card"><div class="title"><span class="badge section-text">section text</span> <span class="headline">Section text: Security</span> <span class="place">docs/08-concepts.md:6</span></div><ul class="units"><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:6</span><div><span class="headline">Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten.</span></div></li><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:11</span><div><span class="headline">Changed: Updates | Applied monthly. → Updates | Applied every week.</span></div></li></ul></div>
+<div class="card"><div class="title"><span class="badge section-removed">section removed</span> <span class="headline">Removed: section Logging (3 lines)</span> <span class="place">:13</span></div></div>
+<div class="card"><div class="title"><span class="badge section-moved">section moved</span> <span class="headline">Moved: section Persistence from Cross-cutting Concepts to Cross-cutting Concepts</span> <span class="place">docs/08-concepts.md:17</span></div></div>
+<div class="card"><div class="title"><span class="badge section-added">section added</span> <span class="headline">Added: section Retries</span> <span class="place">docs/08-concepts.md:21</span></div></div>
+<div class="card"><div class="title"><span class="badge section-text">section text</span> <span class="headline">Section text: Retries</span> <span class="place">docs/08-concepts.md:23</span></div><ul class="units"><li><span class="badge added">added</span><span class="place">docs/08-concepts.md:23</span><div><span class="headline">Added: Every call to the ground station is retried twice.</span></div></li></ul></div>
 </section>
 </main>
 </body>

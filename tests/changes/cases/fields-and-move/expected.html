@@ -14,8 +14,8 @@ h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
 .card .card { margin-left: 1rem; }
 summary { cursor: pointer; }
 .badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
-.badge.added { background: #dafbe1; }
-.badge.removed { background: #ffebe9; }
+.badge[class$="added"] { background: #dafbe1; }
+.badge[class$="removed"] { background: #ffebe9; }
 .place { color: #59636e; font-size: .85rem; margin-left: .4em; }
 .fields { margin: .25rem 0 0; }
 .fields dt { font-weight: 600; }
@@ -38,18 +38,18 @@ figure img { max-width: 100%; border: 1px solid #d1d9e0; }
 <main>
 <section class="file"><h2>Building Block View › Motor driver — docs/05-building-block-view.adoc:17</h2>
 <p class="counts">1 moved</p>
-<div class="card"><div class="title"><span class="badge moved">moved</span> Building block Motor driver <span class="place">docs/05-building-block-view.adoc:17</span></div><p class="moved">from RoverControl to Telemetry</p></div>
+<div class="card"><div class="title"><span class="badge moved">moved</span> <span class="headline">Moved: Building block Motor driver from RoverControl to Telemetry</span> <span class="place">docs/05-building-block-view.adoc:17</span></div></div>
 </section>
 <section class="file"><h2>Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5</h2>
 <p class="counts">1 added · 1 changed</p>
-<div class="card"><div class="title"><span class="badge changed">changed</span> Decision ADR-07 Stop every motor on any encoder fault <span class="place">docs/09-architecture-decisions.adoc:5</span></div><dl class="fields"><dt>Status</dt><dd><del>proposed</del> <ins>accepted</ins></dd><dt>Text</dt><dd>When one encoder reports a fault, the controller stops every motor <del>at once,</del> <ins>within 200 ms,</ins> because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes <del>an hour.</del> <ins>a day.</ins></dd></dl></div>
-<div class="card"><div class="title"><span class="badge added">added</span> Decision ADR-08 Send telemetry over one radio link <span class="place">docs/09-architecture-decisions.adoc:14</span></div><p class="text">proposed</p></div>
+<div class="card"><div class="title"><span class="badge changed">changed</span> <span class="headline">Changed: Decision ADR-07 Stop every motor on any encoder fault</span> <span class="place">docs/09-architecture-decisions.adoc:5</span></div><dl class="fields"><dt>Status</dt><dd><del>proposed</del> <ins>accepted</ins></dd><dt>Text</dt><dd>When one encoder reports a fault, the controller stops every motor <del>at once,</del> <ins>within 200 ms,</ins> because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes <del>an hour.</del> <ins>a day.</ins></dd></dl></div>
+<div class="card"><div class="title"><span class="badge added">added</span> <span class="headline">Added: Decision ADR-08 Send telemetry over one radio link: proposed</span> <span class="place">docs/09-architecture-decisions.adoc:14</span></div><p class="text">proposed</p></div>
 </section>
 <section class="file"><h2>Glossary › Encoder — docs/12-glossary.adoc:7</h2>
 <p class="counts">1 added · 1 changed · 1 removed</p>
-<div class="card"><div class="title"><span class="badge changed">changed</span> Glossary term Encoder <span class="place">docs/12-glossary.adoc:7</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel and its direction.</ins></dd></dl></div>
-<details class="card"><summary><span class="badge removed">removed</span> Glossary term Ramp <span class="place">:8</span></summary><p class="text">The slope the rover leaves the lander by.</p></details>
-<div class="card"><div class="title"><span class="badge added">added</span> Glossary term Ground station <span class="place">docs/12-glossary.adoc:9</span></div><p class="text">Receives the telemetry on Earth.</p></div>
+<div class="card"><div class="title"><span class="badge changed">changed</span> <span class="headline">Changed: Glossary term Encoder</span> <span class="place">docs/12-glossary.adoc:7</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel and its direction.</ins></dd></dl></div>
+<details class="card"><summary><span class="badge removed">removed</span> <span class="headline">Removed: Glossary term Ramp</span> <span class="place">:8</span></summary><p class="text">The slope the rover leaves the lander by.</p></details>
+<div class="card"><div class="title"><span class="badge added">added</span> <span class="headline">Added: Glossary term Ground station: Receives the telemetry on Earth.</span> <span class="place">docs/12-glossary.adoc:9</span></div><p class="text">Receives the telemetry on Earth.</p></div>
 </section>
 </main>
 </body>

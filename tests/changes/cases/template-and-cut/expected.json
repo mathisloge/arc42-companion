@@ -3,6 +3,8 @@
     {
       "file": "docs/08-concepts.adoc",
       "header": "Cross-cutting Concepts — docs/08-concepts.adoc:2",
+      "counts_line": "section text changed",
+      "change_lines": 4,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -20,30 +22,57 @@
       "items": [
         {
           "kind": "section_text",
-          "line": 2,
-          "children": [],
+          "headline": "Section text: Cross-cutting Concepts",
+          "badge": "section text",
+          "place": {
+            "line": 2,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Cross-cutting Concepts",
           "units": [
             {
               "kind": "template",
-              "line": 7,
-              "paragraphs": 2
+              "headline": "Removed: template text (2 paragraphs)",
+              "badge": "template text removed",
+              "place": {
+                "line": 7,
+                "side": "old"
+              },
+              "collapsed": true,
+              "paragraphs": [
+                ".Content This section describes overall, principal regulations and solution ideas that are relevant in multiple parts of your system.",
+                ".Motivation Concepts form the basis for conceptual integrity of the architecture."
+              ]
             }
-          ]
+          ],
+          "children": []
         },
         {
           "kind": "section_text",
-          "line": 6,
-          "children": [],
+          "headline": "Section text: Security",
+          "badge": "section text",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Security",
           "units": [
             {
               "kind": "changed",
+              "headline": "Changed: Every command is checked. → Every command the ground station sends is signed with the mission key, and the rover rejects any command whose signature does not verify.",
+              "badge": "changed",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "Every command is checked.",
-              "new": "Every command the ground station sends is signed with the mission key, and the rover rejects any command whose signature does not verify.",
-              "line": 6
+              "new": "Every command the ground station sends is signed with the mission key, and the rover rejects any command whose signature does not verify."
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
@@ -51,6 +80,8 @@
     {
       "file": "docs/12-glossary.adoc",
       "header": "Glossary › Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board — docs/12-glossary.adoc:8",
+      "counts_line": "1 added",
+      "change_lines": 1,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -68,12 +99,18 @@
       "items": [
         {
           "kind": "added",
-          "line": 8,
-          "children": [],
+          "headline": "Added: Glossary term Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board: Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the hazard cameras detect it.",
+          "badge": "added",
+          "place": {
+            "line": 8,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Glossary term",
           "name": "Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board",
           "text": "Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the hazard cameras detect it.",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []

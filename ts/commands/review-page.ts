@@ -1,41 +1,30 @@
 /**
  * The Review page of `changes --open` outside VS Code (tool-package.md, *The Review page*):
- * one self-contained HTML file built from the grouped model with strings. Inline CSS, no
- * script (each collapsed part is a `<details>` element, which opens without one), no form,
- * no external URL and no HTML comment; every text from a page is escaped, and no cut rule
- * applies. A changed diagram's SVGs are inlined as `data:` URLs, so their styles and ids
- * stay apart from the page's. Internal to `changes.ts`.
+ * one self-contained HTML file that lays out the said model (`said.ts`) with strings. Inline
+ * CSS, no script (each collapsed part is a `<details>` element, which opens without one), no
+ * form, no external URL and no HTML comment; every text from a page is escaped, and no cut
+ * rule applies. One card per item in the said model's order, its children inside it. A
+ * changed diagram's SVGs are inlined as `data:` URLs, so their styles and ids stay apart from
+ * the page's. Internal to `changes.ts`.
  */
-import type { EntryChange, Item, Reworded, Segment, TextUnit } from "../domain/index.js";
+import type { Segment } from "../domain/index.js";
 import type { DiagramPreview } from "./d2-preview.js";
+import {
+  NO_CHANGE,
+  REWORDED,
+  whole,
+  type Line,
+  type Place,
+  type SaidFile,
+  type SaidItem,
+  type SaidUnit,
+} from "./said.js";
 
-/** One file of the write as the page shows it. */
-interface ReviewFile {
-  /** Relative to the working directory, POSIX. */
-  readonly shown: string;
-  /** The place line of its first change; null when it did not change. */
-  readonly header: string | null;
-  /** The counts line, as the chat text prints it. */
-  readonly counts: string;
-  readonly items: readonly Item[];
-  /** Old text of a restructure found nowhere on the new side. */
-  readonly reworded: readonly Reworded[];
-}
-
-/** A changed diagram of a file, with its sketches' SVG texts where it was rendered. */
-interface ReviewDiagram {
-  readonly shown: string;
-  readonly preview: DiagramPreview;
-  readonly after: string | null;
-  readonly before: string | null;
-}
-
-/** `n thing`, or `n things` for any other number than one; the chat text's too. */
-export const counted = (n: number, one: string, more: string): string =>
-  `${n} ${n === 1 ? one : more}`;
-
-/** What a removed or reworded unit opens with in every view: `<old id>: `, or nothing. */
-export const rewordedPrefix = ({ id }: Reworded): string => (id === null ? "" : `${id}: `);
+/** The SVG texts of each rendered diagram's after and before, null where there is none. */
+export type Svgs = ReadonlyMap<
+  DiagramPreview,
+  { readonly after: string | null; readonly before: string | null }
+>;
 
 const ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
@@ -58,8 +47,8 @@ h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
 .card .card { margin-left: 1rem; }
 summary { cursor: pointer; }
 .badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
-.badge.added { background: #dafbe1; }
-.badge.removed { background: #ffebe9; }
+.badge[class$="added"] { background: #dafbe1; }
+.badge[class$="removed"] { background: #ffebe9; }
 .place { color: #59636e; font-size: .85rem; margin-left: .4em; }
 .fields { margin: .25rem 0 0; }
 .fields dt { font-weight: 600; }
@@ -84,12 +73,16 @@ function segmentsHtml(segments: readonly Segment[]): string {
     .join(" ");
 }
 
-/** The place of an item: `<path>:<line>`, or `:<line>` on the old side. */
-const placeHtml = (old: boolean, line: number, shown: string): string =>
-  `<span class="place">${html(`${old ? "" : shown}:${line}`)}</span>`;
+/** A place: `<path>:<line>`, or `:<line>` on the old side. */
+const placeHtml = ({ line, side }: Place, shown: string): string =>
+  `<span class="place">${html(`${side === "old" ? "" : shown}:${line}`)}</span>`;
 
-const badge = (text: string, kind = text): string =>
-  `<span class="badge ${html(kind.replaceAll(" ", "-"))}">${html(text)}</span>`;
+/** A badge, its class its words joined by `-` (`section-added`). */
+const badgeHtml = (badge: string): string =>
+  `<span class="badge ${html(badge.replaceAll(" ", "-"))}">${html(badge)}</span>`;
+
+const headlineHtml = (headline: Line): string =>
+  `<span class="headline">${html(whole(headline))}</span>`;
 
 /** A card: open, or collapsed behind its title line. */
 function card(title: string, body: readonly string[], collapsed: boolean): string {
@@ -98,140 +91,13 @@ function card(title: string, body: readonly string[], collapsed: boolean): strin
   return `<div class="card"><div class="title">${title}</div>${body.join("")}</div>`;
 }
 
-/**
- * An Entry's card: its kind of change, `was` its old id, a restructure's old line, its place,
- * fields and children.
- */
-function entryCard(item: EntryChange, shown: string): string {
-  const label =
-    item.entryKind === null ? html(item.name) : `${html(item.entryKind)} ${html(item.name)}`;
-  const title = [
-    badge(item.kind),
-    ...(item.was === null ? [] : [badge(`was ${item.was}`, "was")]),
-    label,
-    ...(item.from === null ? [] : [`<span class="place">from :${item.from}</span>`]),
-    placeHtml(item.old, item.line, shown),
-  ].join(" ");
-  const body = [
-    ...(item.text === null ? [] : [`<p class="text">${html(item.text)}</p>`]),
-    ...(item.fromSection === null
-      ? []
-      : [`<p class="moved">from ${html(item.fromSection)} to ${html(item.toSection ?? "")}</p>`]),
-    ...(item.fields.length === 0
-      ? []
-      : [
-          `<dl class="fields">${item.fields
-            .map(
-              ({ field, segments }) => `<dt>${html(field)}</dt><dd>${segmentsHtml(segments)}</dd>`,
-            )
-            .join("")}</dl>`,
-        ]),
-    ...item.children.map((child) => itemHtml(child, shown)),
-  ];
-  return card(title, body, item.kind === "removed");
-}
-
-/** A unit of section text; removed and template text collapsed. */
-function unitHtml(unit: TextUnit, shown: string): string {
-  const place = placeHtml(unit.old, unit.line, shown);
-  switch (unit.kind) {
-    case "changed":
-      return `<li>${badge("changed")}${place}<div><del>${html(unit.before ?? "")}</del></div><div><ins>${html(unit.after ?? "")}</ins></div></li>`;
-    case "added":
-      return `<li>${badge("added")}${place}<div><ins>${html(unit.text ?? "")}</ins></div></li>`;
-    case "removed":
-      return `<li><details><summary>${badge("removed")}${place}</summary><del>${html(unit.text ?? "")}</del></details></li>`;
-    case "template": {
-      const paragraphs = counted(unit.paragraphs ?? 0, "paragraph", "paragraphs");
-      return `<li><details><summary>${badge("removed", "removed")} template text (${paragraphs})${place}</summary></details></li>`;
-    }
-    default:
-      return unit.kind satisfies never;
-  }
-}
-
-function sectionTextCard(item: Extract<Item, { kind: "section_text" }>, shown: string): string {
-  const title = `${badge("section text")} ${html(item.title)} ${placeHtml(item.old, item.line, shown)}`;
-  const units = item.units.map((unit) => unitHtml(unit, shown)).join("");
-  return card(title, [`<ul class="units">${units}</ul>`], false);
-}
-
-/** Any item as its card. */
-function itemHtml(item: Item, shown: string): string {
-  const place = placeHtml(item.old, item.line, shown);
-  switch (item.kind) {
-    case "section_added":
-      return card(`${badge("section added", "added")} ${html(item.title)} ${place}`, [], false);
-    case "section_removed": {
-      const lines = `${item.lines ?? 0} lines`;
-      return card(
-        `${badge("section removed", "removed")} ${html(item.title)} (${lines}) ${place}`,
-        [],
-        false,
-      );
-    }
-    case "section_moved": {
-      const moved = `from ${html(item.fromSection ?? "")} to ${html(item.toSection ?? "")}`;
-      return card(
-        `${badge("section moved")} ${html(item.title)} ${place}`,
-        [`<p class="moved">${moved}</p>`],
-        false,
-      );
-    }
-    case "section_text":
-      return sectionTextCard(item, shown);
-    case "diagram":
-      return card(`${html(item.text)} ${place}`, [], false);
-    case "file":
-      return card(`${badge(item.change)} file ${html(item.name)} ${place}`, [], false);
-    case "added":
-    case "removed":
-    case "changed":
-    case "renamed":
-    case "moved":
-    case "restructured":
-      return entryCard(item, shown);
-    default:
-      return item satisfies never;
-  }
-}
-
-/** The Removed or reworded block, never collapsed: each old unit found nowhere, `<old id>: ` first. */
-function rewordedHtml(reworded: readonly Reworded[]): string {
-  const units = reworded
-    .map(
-      (unit) =>
-        `<li>${html(rewordedPrefix(unit))}<del>${html(unit.text)}</del>${placeHtml(true, unit.line, "")}</li>`,
-    )
-    .join("");
-  return `<div class="card reworded"><h3>Removed or reworded</h3><ul class="units">${units}</ul></div>`;
-}
-
-/**
- * A file's part: its place header, its counts, its Entry cards, its section-text cards, then
- * its Removed or reworded block.
- */
-function fileHtml({ shown, header, counts, items, reworded }: ReviewFile): string {
-  if (header === null)
-    return `<section class="file"><h2>No change. · ${html(shown)}</h2></section>`;
-  const entries = items.filter(({ kind }) => kind !== "section_text");
-  const texts = items.filter(({ kind }) => kind === "section_text");
-  return [
-    `<section class="file"><h2>${html(header)}</h2>`,
-    ...(counts === "" ? [] : [`<p class="counts">${html(counts)}</p>`]),
-    ...[...entries, ...texts].map((item) => itemHtml(item, shown)),
-    ...(reworded.length === 0 ? [] : [rewordedHtml(reworded)]),
-    "</section>",
-  ].join("\n");
-}
-
 const svgImage = (svg: string, alt: string): string =>
   `<figure><img alt="${html(alt)}" src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}"><figcaption>${html(alt)}</figcaption></figure>`;
 
-/** A changed diagram, collapsed: its after and before, and its change lines beneath. */
-function diagramHtml({ shown, preview, after, before }: ReviewDiagram): string {
-  const title = `${badge("diagram")} ${html(preview.id)} ${placeHtml(false, preview.line, shown)}`;
-  const body = [
+/** A diagram's preview: its after and before SVG, and its change lines beneath. */
+function previewHtml(preview: DiagramPreview, svgs: Svgs): string[] {
+  const { after = null, before = null } = svgs.get(preview) ?? {};
+  return [
     ...(after === null ? [] : [svgImage(after, `After: ${preview.id}`)]),
     ...(before === null ? [] : [svgImage(before, `Before: ${preview.id}`)]),
     ...(preview.rendered ? [] : [`<p>Not rendered: ${html(preview.reason ?? "")}</p>`]),
@@ -241,14 +107,75 @@ function diagramHtml({ shown, preview, after, before }: ReviewDiagram): string {
           `<ul class="changes">${preview.changes.map((line) => `<li>${html(line)}</li>`).join("")}</ul>`,
         ]),
   ];
-  return card(title, body, true);
+}
+
+/**
+ * A unit of section text: its badge and place, then its headline and a template unit's
+ * paragraphs; a collapsed unit shows only its badge and place until it is opened.
+ */
+function unitHtml(said: SaidUnit, shown: string): string {
+  const title = `${badgeHtml(said.badge)}${placeHtml(said.place, shown)}`;
+  const body = [
+    `<div>${headlineHtml(said.headline)}</div>`,
+    ...(said.unit.paragraphs ?? []).map((text) => `<p><del>${html(text)}</del></p>`),
+  ].join("");
+  return said.collapsed
+    ? `<li><details><summary>${title}</summary>${body}</details></li>`
+    : `<li>${title}${body}</li>`;
+}
+
+/** An item's card: its badge, headline and place, then what it holds, then its children. */
+function itemHtml(said: SaidItem, shown: string, svgs: Svgs): string {
+  const { item } = said;
+  const title = [badgeHtml(said.badge), headlineHtml(said.headline), placeHtml(said.place, shown)];
+  const text = "text" in item && item.text !== null ? item.text : null;
+  const body = [
+    ...(text === null ? [] : [`<p class="text">${html(text)}</p>`]),
+    ...(said.fields.length === 0
+      ? []
+      : [
+          `<dl class="fields">${said.fields
+            .map(
+              ({ field, segments }) => `<dt>${html(field)}</dt><dd>${segmentsHtml(segments)}</dd>`,
+            )
+            .join("")}</dl>`,
+        ]),
+    ...(said.units.length === 0
+      ? []
+      : [`<ul class="units">${said.units.map((unit) => unitHtml(unit, shown)).join("")}</ul>`]),
+    ...(said.preview === null ? [] : previewHtml(said.preview, svgs)),
+    ...said.children.map((child) => itemHtml(child, shown, svgs)),
+  ];
+  return card(title.join(" "), body, said.collapsed);
+}
+
+/** The Removed or reworded block, never collapsed. */
+function rewordedHtml({ shown, reworded }: SaidFile): string {
+  const units = reworded
+    .map(
+      ({ headline, place }) =>
+        `<li><del>${html(whole(headline))}</del>${placeHtml(place, shown)}</li>`,
+    )
+    .join("");
+  return `<div class="card reworded"><h3>${REWORDED}</h3><ul class="units">${units}</ul></div>`;
+}
+
+/** A file's part: its header, its counts line, its cards, then its Removed or reworded block. */
+function fileHtml(file: SaidFile, svgs: Svgs): string {
+  const { shown, header, countsLine, items, reworded } = file;
+  if (header === null)
+    return `<section class="file"><h2>${NO_CHANGE} · ${html(shown)}</h2></section>`;
+  return [
+    `<section class="file"><h2>${html(header)}</h2>`,
+    ...(countsLine === null ? [] : [`<p class="counts">${html(countsLine)}</p>`]),
+    ...items.map((item) => itemHtml(item, shown, svgs)),
+    ...(reworded.length === 0 ? [] : [rewordedHtml(file)]),
+    "</section>",
+  ].join("\n");
 }
 
 /** The Review page of one write. */
-export function reviewPage(
-  files: readonly ReviewFile[],
-  diagrams: readonly ReviewDiagram[],
-): string {
+export function reviewPage(files: readonly SaidFile[], svgs: Svgs): string {
   const changed = files.flatMap(({ header }) => (header === null ? [] : [header]));
   return [
     "<!DOCTYPE html>",
@@ -266,14 +193,7 @@ export function reviewPage(
     '<p class="answer">Answer yes or no in the chat.</p>',
     "</header>",
     "<main>",
-    ...files.map(fileHtml),
-    ...(diagrams.length === 0
-      ? []
-      : [
-          '<section class="diagrams"><h2>Diagrams</h2>',
-          ...diagrams.map(diagramHtml),
-          "</section>",
-        ]),
+    ...files.map((file) => fileHtml(file, svgs)),
     "</main>",
     "</body>",
     "</html>",

@@ -3,6 +3,8 @@
     {
       "file": "docs/05-building-block-view.md",
       "header": "Building Block View › Drive unit — docs/05-building-block-view.md:20",
+      "counts_line": "1 renamed",
+      "change_lines": 2,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -20,8 +22,13 @@
       "items": [
         {
           "kind": "renamed",
-          "line": 20,
-          "children": [],
+          "headline": "Renamed: Building block Drive unit (was bb-motor-driver) from RoverControl to Telemetry",
+          "badge": "renamed",
+          "place": {
+            "line": 20,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Building block",
           "name": "Drive unit",
           "was": "bb-motor-driver",
@@ -30,7 +37,10 @@
           "fields": [
             {
               "field": "Heading",
-              "line": 20,
+              "place": {
+                "line": 20,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "del",
@@ -42,7 +52,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
@@ -50,6 +61,8 @@
     {
       "file": "docs/12-glossary.md",
       "header": "Glossary › Ramp — docs/12-glossary.md:7",
+      "counts_line": "1 added · 1 removed",
+      "change_lines": 2,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -67,21 +80,33 @@
       "items": [
         {
           "kind": "removed",
-          "line": 7,
-          "children": [],
+          "headline": "Removed: Glossary term Ramp",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
-          "fields": []
+          "fields": [],
+          "children": []
         },
         {
           "kind": "added",
-          "line": 7,
-          "children": [],
+          "headline": "Added: Glossary term Ramp: The slope the rover leaves the lander by.",
+          "badge": "added",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []

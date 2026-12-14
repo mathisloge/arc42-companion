@@ -33,6 +33,10 @@ const PANE_SURFACES = ["vscode", "desktop", "mobile"] as const;
 
 const [CONTEXT = "", BLOCKS = "", GLOSSARY = ""] = FILES;
 const CHANGE_LINE = "+ Treasurer → Mail service: send receipts";
+/** A place on the old side. */
+const old = (line: number) => ({ line, side: "old" });
+/** The button that opens the changed diagram's card. */
+const DIAGRAM_TOGGLE = `show:${CONTEXT}:diagram:15`;
 
 type Engine = {
   argvs: string[][];
@@ -257,11 +261,30 @@ test("removed and template text start collapsed; Removed or reworded is always o
   const report = reportWith((parsed) => {
     const file = parsed.files[1] as { items: { kind: string; units?: unknown[] }[] };
     file.items[0]?.units?.push(
-      { kind: "removed", text: "A paragraph the write took out.", line: 50 },
-      { kind: "template", line: 52, paragraphs: 2 },
+      {
+        kind: "removed",
+        headline: "Removed: A paragraph the write took out.",
+        badge: "removed",
+        place: old(50),
+        collapsed: true,
+        text: "A paragraph the write took out.",
+      },
+      {
+        kind: "template",
+        headline: "Removed: template text (2 paragraphs)",
+        badge: "template text removed",
+        place: old(52),
+        collapsed: true,
+        paragraphs: ["Content: what this section holds.", "Motivation: why it matters."],
+      },
     );
     (parsed.files[1] as { reworded: unknown[] }).reworded = [
-      { text: "Booking owns the schedule.", line: 53 },
+      {
+        id: null,
+        text: "Booking owns the schedule.",
+        headline: "Booking owns the schedule.",
+        place: old(53),
+      },
     ];
   });
   engine(on, { report });
@@ -274,10 +297,15 @@ test("removed and template text start collapsed; Removed or reworded is always o
   expect(await shown()).toContain("Booking owns the schedule.");
   expect(await shown()).not.toContain("A paragraph the write took out.");
   expect(await shown()).not.toContain("2 paragraphs");
+  expect(await shown()).toContain("template text removed");
   await ui.press({ key: `show:${BLOCKS}:section_text:47:removed:50` });
   await ui.press({ key: `show:${BLOCKS}:section_text:47:template:52` });
   expect(await shown()).toContain("A paragraph the write took out.");
   expect(await shown()).toContain("template text (2 paragraphs)");
+  expect(await shown()).toContain("Motivation: why it matters.");
+  // Old-side places are plain text, never a link into the file as it is now.
+  const links = (await ui.findAll({ type: "Markdown" })).map((found) => String(found.props.text));
+  expect(links.filter((link) => /:(?:50|52|53)\]/u.test(link))).toEqual([]);
   await ui.unmount();
 });
 
@@ -288,17 +316,45 @@ test("a diagram starts collapsed, then shows After before Before at one scale", 
   for (const surface of PANE_SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
     expect(await ui.findAll({ type: "Svg" })).toEqual([]);
-    await ui.press({ key: "show:diagram:context-court-booking" });
+    await ui.press({ key: DIAGRAM_TOGGLE });
     const svgs = await ui.findAll({ type: "Svg" });
 
     expect(svgs.map((svg) => String(svg.props.source).includes("738"))).toEqual([true, false]);
     // One scale: the wider (After, 738) at the fixed width, Before by the same factor.
     expect(svgs.map((svg) => svg.props.width)).toEqual([640, Math.round((631 * 640) / 738)]);
     expect(svgs.map((svg) => svg.props.alt)).toEqual([CHANGE_LINE, CHANGE_LINE]);
-    await ui.press({ key: "show:diagram:context-court-booking" });
+    await ui.press({ key: DIAGRAM_TOGGLE });
     expect(await ui.findAll({ type: "Svg" })).toEqual([]);
     await ui.unmount();
   }
+});
+
+test("a removed diagram shows the JSON's headline and its old place, never a link", async ($, on) => {
+  const report = reportWith((parsed) => {
+    const [item] = (parsed.files[0] as { items: Record<string, unknown>[] }).items;
+    if (item === undefined) throw new Error("the fixture has no diagram item");
+    Object.assign(item, {
+      headline: "Diagram context-court-booking: 0 edges added, 3 removed",
+      badge: "diagram removed",
+      place: { line: 15, side: "old" },
+      change: "removed",
+      edges_added: 0,
+      edges_removed: 3,
+    });
+    delete item.preview;
+  });
+  engine(on, { report });
+  await review($);
+
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const card = await ui.find({ key: `${CONTEXT}:diagram:15` });
+
+  expect(textOf(card)).toContain("diagram removed");
+  expect(textOf(card)).toContain("Diagram context-court-booking: 0 edges added, 3 removed");
+  expect(textOf(card)).toContain(":15");
+  const links = (await ui.findAll({ type: "Markdown" })).map((found) => String(found.props.text));
+  expect(links.filter((link) => link.includes(`${CONTEXT}:15`))).toEqual([]);
+  await ui.unmount();
 });
 
 test("a diagram the CLI could not render shows its change lines", async ($, on) => {
@@ -309,7 +365,7 @@ test("a diagram the CLI could not render shows its change lines", async ($, on) 
   await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await ui.press({ key: "show:diagram:context-court-booking" });
+  await ui.press({ key: DIAGRAM_TOGGLE });
 
   expect(await ui.findAll({ type: "Svg" })).toEqual([]);
   expect(
@@ -323,7 +379,7 @@ test("without image support the diagram shows its change lines as alt text", asy
   await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await ui.press({ key: "show:diagram:context-court-booking" });
+  await ui.press({ key: DIAGRAM_TOGGLE });
   const alts = await ui.findAll({ type: "Text", text: CHANGE_LINE });
 
   expect(await ui.findAll({ type: "Svg" })).toEqual([]);

@@ -3,6 +3,8 @@
     {
       "file": "docs/08-concepts.md",
       "header": "Cross-cutting Concepts › Security — docs/08-concepts.md:6",
+      "counts_line": "1 section added · 1 section removed · 1 section moved · section text changed",
+      "change_lines": 8,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -20,57 +22,105 @@
       "items": [
         {
           "kind": "section_text",
-          "line": 6,
-          "children": [],
+          "headline": "Section text: Security",
+          "badge": "section text",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Security",
           "units": [
             {
               "kind": "changed",
+              "headline": "Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten.",
+              "badge": "changed",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "Security is important. We follow security best practices.",
-              "new": "Security is important. We follow the OWASP top ten.",
-              "line": 6
+              "new": "Security is important. We follow the OWASP top ten."
             },
             {
               "kind": "changed",
+              "headline": "Changed: Updates | Applied monthly. → Updates | Applied every week.",
+              "badge": "changed",
+              "place": {
+                "line": 11,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "Updates | Applied monthly.",
-              "new": "Updates | Applied every week.",
-              "line": 11
+              "new": "Updates | Applied every week."
             }
-          ]
+          ],
+          "children": []
         },
         {
           "kind": "section_removed",
-          "line": 13,
-          "children": [],
+          "headline": "Removed: section Logging (3 lines)",
+          "badge": "section removed",
+          "place": {
+            "line": 13,
+            "side": "old"
+          },
+          "collapsed": false,
           "title": "Logging",
-          "lines": 3
+          "lines": 3,
+          "children": []
         },
         {
           "kind": "section_moved",
-          "line": 17,
-          "children": [],
+          "headline": "Moved: section Persistence from Cross-cutting Concepts to Cross-cutting Concepts",
+          "badge": "section moved",
+          "place": {
+            "line": 17,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Persistence",
           "from_section": "Cross-cutting Concepts",
-          "to_section": "Cross-cutting Concepts"
+          "to_section": "Cross-cutting Concepts",
+          "children": []
         },
         {
           "kind": "section_added",
-          "line": 21,
-          "children": [],
-          "title": "Retries"
+          "headline": "Added: section Retries",
+          "badge": "section added",
+          "place": {
+            "line": 21,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Retries",
+          "children": []
         },
         {
           "kind": "section_text",
-          "line": 23,
-          "children": [],
+          "headline": "Section text: Retries",
+          "badge": "section text",
+          "place": {
+            "line": 23,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Retries",
           "units": [
             {
               "kind": "added",
-              "text": "Every call to the ground station is retried twice.",
-              "line": 23
+              "headline": "Added: Every call to the ground station is retried twice.",
+              "badge": "added",
+              "place": {
+                "line": 23,
+                "side": "new"
+              },
+              "collapsed": false,
+              "text": "Every call to the ground station is retried twice."
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []

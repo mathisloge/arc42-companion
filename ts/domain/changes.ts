@@ -7,9 +7,10 @@
  * grouped by section. A chapter not in plugin form on the new side is read line by line on
  * both sides, as section text. A restructure (the old side not in plugin form, the new side in
  * it) matches the old side's paragraphs and table cells, whole words in order, against the new
- * Entries; old text found nowhere is removed or reworded. Every name and value is its text without markup. A D2 diagram is named and matched as
- * `diagrams` names it (`diagramKey`, `matchBefore`). The model is data only: `commands`
- * renders it.
+ * Entries; old text found nowhere is removed or reworded. Every name and value is its text
+ * without markup. A D2 diagram is named and matched as `diagrams` names it (`diagramKey`,
+ * `matchBefore`). The model says what changed, never how: `commands` words it (the said
+ * model) and lays it out.
  */
 import path from "node:path";
 
@@ -94,8 +95,8 @@ export interface TextUnit extends Placed {
   readonly text: string | null;
   readonly before: string | null;
   readonly after: string | null;
-  /** The template text's paragraphs. */
-  readonly paragraphs: number | null;
+  /** The template text's removed paragraphs, each as its text without markup. */
+  readonly paragraphs: readonly string[] | null;
 }
 
 export interface SectionTextItem extends Placed {
@@ -107,11 +108,11 @@ export interface SectionTextItem extends Placed {
 export interface DiagramItem extends Placed {
   readonly kind: "diagram";
   readonly key: string;
+  /** Added (no before), removed (no after) or changed. */
+  readonly change: "added" | "removed" | "changed";
   /** The edges added and removed, as `d2 preview` counts them; null where D2 read it not. */
   readonly edgesAdded: number | null;
   readonly edgesRemoved: number | null;
-  /** Its line, `Diagram <key>: …`, as `withEdgeCounts` builds it. */
-  readonly text: string;
   readonly before: Diagram | null;
   readonly after: Diagram | null;
 }
@@ -179,28 +180,6 @@ export function countsOf(items: readonly Item[], reworded = 0): Counts {
     sectionsMoved: count("section_moved"),
     diagramsChanged: count("diagram"),
     sectionTextChanged: count("section_text") > 0,
-  };
-}
-
-/**
- * A changed diagram with its edges added and removed, as `d2 preview` counts them, and its
- * line: `Diagram <key>: <n> edges added, <m> removed`, or `Diagram <key>: changed` where
- * they are not counted (`counts` null). The one builder of that line.
- */
-export function withEdgeCounts(
-  item: Omit<DiagramItem, "edgesAdded" | "edgesRemoved" | "text">,
-  counts: { readonly added: number; readonly removed: number } | null,
-): DiagramItem {
-  if (counts === null) {
-    return { ...item, edgesAdded: null, edgesRemoved: null, text: `Diagram ${item.key}: changed` };
-  }
-  const { added, removed } = counts;
-  const edges = `${added} ${added === 1 ? "edge" : "edges"} added, ${removed} removed`;
-  return {
-    ...item,
-    edgesAdded: added,
-    edgesRemoved: removed,
-    text: `Diagram ${item.key}: ${edges}`,
   };
 }
 
@@ -779,7 +758,10 @@ const diagram = (
   key: string,
   placed: Placed,
   pair: { before: Diagram | null; after: Diagram | null },
-): DiagramItem => withEdgeCounts({ kind: "diagram", ...placed, key, ...pair }, null);
+): DiagramItem => {
+  const change = pair.before === null ? "added" : pair.after === null ? "removed" : "changed";
+  return { kind: "diagram", ...placed, key, change, edgesAdded: null, edgesRemoved: null, ...pair };
+};
 
 const byOrder = <T extends Placed & { readonly kind: Item["kind"] }>(a: T, b: T): number =>
   a.order - b.order || RANK[a.kind] - RANK[b.kind];
@@ -1099,7 +1081,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
       text: null,
       before: null,
       after: null,
-      paragraphs: removed.length,
+      paragraphs: removed.map(({ text }) => text),
     };
     units.set(section, [...(units.get(section) ?? []), unit]);
   }

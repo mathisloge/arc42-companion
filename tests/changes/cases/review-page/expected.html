@@ -14,8 +14,8 @@ h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
 .card .card { margin-left: 1rem; }
 summary { cursor: pointer; }
 .badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
-.badge.added { background: #dafbe1; }
-.badge.removed { background: #ffebe9; }
+.badge[class$="added"] { background: #dafbe1; }
+.badge[class$="removed"] { background: #ffebe9; }
 .place { color: #59636e; font-size: .85rem; margin-left: .4em; }
 .fields { margin: .25rem 0 0; }
 .fields dt { font-weight: 600; }
@@ -38,20 +38,17 @@ figure img { max-width: 100%; border: 1px solid #d1d9e0; }
 <main>
 <section class="file"><h2>Glossary › Encoder — docs/12-glossary.md:6</h2>
 <p class="counts">1 added · 1 changed · 1 removed</p>
-<div class="card"><div class="title"><span class="badge changed">changed</span> Glossary term Encoder <span class="place">docs/12-glossary.md:6</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel &amp; its &quot;direction&quot;.</ins></dd></dl></div>
-<details class="card"><summary><span class="badge removed">removed</span> Glossary term Ramp <span class="place">:7</span></summary><p class="text">The slope the rover leaves the lander by.</p></details>
-<div class="card"><div class="title"><span class="badge added">added</span> Glossary term &lt;script&gt; tag <span class="place">docs/12-glossary.md:7</span></div><p class="text">What the page never runs: &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;.</p></div>
+<div class="card"><div class="title"><span class="badge changed">changed</span> <span class="headline">Changed: Glossary term Encoder</span> <span class="place">docs/12-glossary.md:6</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel &amp; its &quot;direction&quot;.</ins></dd></dl></div>
+<details class="card"><summary><span class="badge removed">removed</span> <span class="headline">Removed: Glossary term Ramp</span> <span class="place">:7</span></summary><p class="text">The slope the rover leaves the lander by.</p></details>
+<div class="card"><div class="title"><span class="badge added">added</span> <span class="headline">Added: Glossary term &lt;script&gt; tag: What the page never runs: &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;.</span> <span class="place">docs/12-glossary.md:7</span></div><p class="text">What the page never runs: &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;.</p></div>
 </section>
 <section class="file"><h2>Cross-cutting Concepts › Security — docs/08-concepts.md:6</h2>
 <p class="counts">section text changed</p>
-<div class="card"><div class="title"><span class="badge section-text">section text</span> Security <span class="place">docs/08-concepts.md:6</span></div><ul class="units"><li><details><summary><span class="badge removed">removed</span><span class="place">:8</span></summary><del>The old key is kept for a week.</del></details></li><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:6</span><div><del>Every command is checked.</del></div><div><ins>Every command is checked if its size is &lt; 4 KiB &amp; signed.</ins></div></li></ul></div>
+<div class="card"><div class="title"><span class="badge section-text">section text</span> <span class="headline">Section text: Security</span> <span class="place">docs/08-concepts.md:6</span></div><ul class="units"><li><details><summary><span class="badge removed">removed</span><span class="place">:8</span></summary><div><span class="headline">Removed: The old key is kept for a week.</span></div></details></li><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:6</span><div><span class="headline">Changed: Every command is checked. → Every command is checked if its size is &lt; 4 KiB &amp; signed.</span></div></li></ul></div>
 </section>
 <section class="file"><h2>Context and Scope — docs/03-context-and-scope.md:4</h2>
 <p class="counts">1 diagram changed</p>
-<div class="card"><div class="title">Diagram 03-context-and-scope-1: 1 edge added, 1 removed <span class="place">docs/03-context-and-scope.md:4</span></div></div>
-</section>
-<section class="diagrams"><h2>Diagrams</h2>
-<details class="card"><summary><span class="badge diagram">diagram</span> 03-context-and-scope-1 <span class="place">docs/03-context-and-scope.md:4</span></summary><figure><img alt="After: 03-context-and-scope-1" src="data:image/svg+xml;base64,…"><figcaption>After: 03-context-and-scope-1</figcaption></figure><figure><img alt="Before: 03-context-and-scope-1" src="data:image/svg+xml;base64,…"><figcaption>Before: 03-context-and-scope-1</figcaption></figure><ul class="changes"><li>+ Rover → Lander: status</li><li>- Lander → Rover: power</li></ul></details>
+<details class="card"><summary><span class="badge diagram-changed">diagram changed</span> <span class="headline">Diagram 03-context-and-scope-1: 1 edge added, 1 removed</span> <span class="place">docs/03-context-and-scope.md:4</span></summary><figure><img alt="After: 03-context-and-scope-1" src="data:image/svg+xml;base64,…"><figcaption>After: 03-context-and-scope-1</figcaption></figure><figure><img alt="Before: 03-context-and-scope-1" src="data:image/svg+xml;base64,…"><figcaption>Before: 03-context-and-scope-1</figcaption></figure><ul class="changes"><li>+ Rover → Lander: status</li><li>- Lander → Rover: power</li></ul></details>
 </section>
 </main>
 </body>

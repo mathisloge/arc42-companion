@@ -3,6 +3,8 @@
     {
       "file": "docs/12-glossary.md",
       "header": "Glossary › Encoder — docs/12-glossary.md:6",
+      "counts_line": "1 added · 1 changed · 1 removed",
+      "change_lines": 4,
       "counts": {
         "added": 1,
         "changed": 1,
@@ -20,14 +22,22 @@
       "items": [
         {
           "kind": "changed",
-          "line": 6,
-          "children": [],
+          "headline": "Changed: Glossary term Encoder",
+          "badge": "changed",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Glossary term",
           "name": "Encoder",
           "fields": [
             {
               "field": "Definition",
-              "line": 6,
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
               "segments": [
                 {
                   "op": "same",
@@ -43,25 +53,38 @@
                 }
               ]
             }
-          ]
+          ],
+          "children": []
         },
         {
           "kind": "removed",
-          "line": 7,
-          "children": [],
+          "headline": "Removed: Glossary term Ramp",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
-          "fields": []
+          "fields": [],
+          "children": []
         },
         {
           "kind": "added",
-          "line": 7,
-          "children": [],
+          "headline": "Added: Glossary term <script> tag: What the page never runs: <script>alert('x')</script>.",
+          "badge": "added",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
           "entry_kind": "Glossary term",
           "name": "<script> tag",
           "text": "What the page never runs: <script>alert('x')</script>.",
-          "fields": []
+          "fields": [],
+          "children": []
         }
       ],
       "reworded": []
@@ -69,6 +92,8 @@
     {
       "file": "docs/08-concepts.md",
       "header": "Cross-cutting Concepts › Security — docs/08-concepts.md:6",
+      "counts_line": "section text changed",
+      "change_lines": 3,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -86,22 +111,40 @@
       "items": [
         {
           "kind": "section_text",
-          "line": 6,
-          "children": [],
+          "headline": "Section text: Security",
+          "badge": "section text",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Security",
           "units": [
             {
               "kind": "removed",
-              "text": "The old key is kept for a week.",
-              "line": 8
+              "headline": "Removed: The old key is kept for a week.",
+              "badge": "removed",
+              "place": {
+                "line": 8,
+                "side": "old"
+              },
+              "collapsed": true,
+              "text": "The old key is kept for a week."
             },
             {
               "kind": "changed",
+              "headline": "Changed: Every command is checked. → Every command is checked if its size is < 4 KiB & signed.",
+              "badge": "changed",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "Every command is checked.",
-              "new": "Every command is checked if its size is < 4 KiB & signed.",
-              "line": 6
+              "new": "Every command is checked if its size is < 4 KiB & signed."
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
@@ -109,6 +152,8 @@
     {
       "file": "docs/03-context-and-scope.md",
       "header": "Context and Scope — docs/03-context-and-scope.md:4",
+      "counts_line": "1 diagram changed",
+      "change_lines": 1,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -126,11 +171,18 @@
       "items": [
         {
           "kind": "diagram",
-          "line": 4,
-          "children": [],
+          "headline": "Diagram 03-context-and-scope-1: 1 edge added, 1 removed",
+          "badge": "diagram changed",
+          "place": {
+            "line": 4,
+            "side": "new"
+          },
+          "collapsed": true,
           "key": "03-context-and-scope-1",
+          "change": "changed",
           "edges_added": 1,
-          "edges_removed": 1
+          "edges_removed": 1,
+          "children": []
         }
       ],
       "reworded": []

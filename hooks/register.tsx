@@ -3,12 +3,13 @@
  * skill depends on. A skill calls its `review_write` tool with the paths of one write's files
  * during a git Write review. In the terminal the tool opens nothing and returns at once. On
  * every other surface the mod runs one `changes <file>… --json --preview` through the run
- * command and opens a pane beside the chat that draws the grouped Change summary: the files
- * and their counts lines, the Yes and No buttons, one card per Entry with its child Entries
- * inside, section-text cards, the Removed or reworded block, then each changed diagram After,
- * then Before, at one scale. A removed Entry's content, removed and template text and the diagrams start
- * collapsed. Yes runs `git add`, No runs `git restore` and deletes new files; both start the
- * next turn.
+ * command and opens a pane beside the chat that lays out the said model of its JSON: the files
+ * and their counts lines, the Yes and No buttons, then per file its header, one card per item
+ * in the JSON's order (badge, headline and place, then its text, fields, units and a
+ * diagram's After and Before at one scale), children inside, and the Removed or reworded
+ * block. What the JSON marks collapsed starts collapsed. The mod derives nothing: no counts
+ * line, badge, headline, side of a place or order of its own. Yes runs `git add`, No runs
+ * `git restore` and deletes new files; both start the next turn.
  */
 import type { EngineInterface, Register } from "claude-code";
 
@@ -22,58 +23,45 @@ const WIDE = 640;
 /** The most characters an `Svg` element takes. */
 const SVG_LIMIT = 131072;
 
-/** One changed diagram: its change lines, and its After and Before SVG (null when none). */
-type Diagram = { id: string; changes: string[]; after: string | null; before: string | null };
+/** A line and its side: `new` is a line of the file now, `old` one of its earlier version. */
+type Place = { line: number; side: string };
+
+/** What every item and unit of the said model says (tool-package.md, *The said model*). */
+type Said = { headline: string; badge: string; place: Place; collapsed: boolean };
 
 /** One word segment of a changed field. */
 type Segment = { op: string; text: string };
 
 /** One changed field of an Entry. */
-type Field = { field: string; line: number; segments: Segment[] };
+type Field = { field: string; place: Place; segments: Segment[] };
 
 /** One unit of section text, or its removed template text. */
-type Unit = {
-  kind: string;
-  line: number;
-  text?: string;
-  old?: string;
-  new?: string;
-  paragraphs?: number;
-};
+type Unit = Said & { kind: string; paragraphs?: string[] };
 
-/** One item of the grouped Change summary, as `changes --json` writes it. */
-type Item = {
+/** A changed diagram's sketches, paths relative to the cwd, and its change lines. */
+type Preview = { svg_before: string | null; svg_after: string | null; changes: string[] };
+
+/** One item of the said model, as `changes --json` writes it. */
+type Item = Said & {
   kind: string;
-  line: number;
   children: Item[];
-  entry_kind?: string | null;
-  name?: string;
   text?: string;
-  was?: string;
-  from?: number;
-  from_section?: string;
-  to_section?: string;
   fields?: Field[];
-  title?: string;
-  lines?: number;
   units?: Unit[];
-  key?: string;
-  edges_added?: number | null;
-  edges_removed?: number | null;
-  change?: string;
+  preview?: Preview;
 };
 
-/** One file's block of the Change summary. */
+/** One file's block of the said model. */
 type FileBlock = {
   file: string;
   header: string | null;
-  counts: Record<string, number | boolean>;
+  counts_line: string | null;
   items: Item[];
-  reworded: { text: string; line: number }[];
+  reworded: { headline: string; place: Place }[];
 };
 
-/** The write under review: its files, its Change summary per file, its changed diagrams. */
-type Review = { files: string[]; cwd: string; blocks: FileBlock[]; diagrams: Diagram[] };
+/** The write under review: its files, its said model per file, its diagrams' SVG texts. */
+type Review = { files: string[]; cwd: string; blocks: FileBlock[]; svgs: Map<string, string> };
 
 let review: Review | undefined;
 /** The keys of the collapsed parts the user opened. */
@@ -108,22 +96,8 @@ async function runCommandOf($: EngineInterface): Promise<string[] | undefined> {
   return undefined;
 }
 
-/** A changed diagram as `changes --json --preview` reports it; paths relative to the cwd. */
-type ReportedDiagram = {
-  id: string;
-  line: number;
-  png: string | null;
-  svg_before: string | null;
-  svg_after: string | null;
-  changes: string[];
-  rendered: boolean;
-};
-
 /** What `changes <file>… --json --preview` prints (tool-package.md, `--json`). */
-type ChangesReport = {
-  files: (FileBlock & { diagrams: ReportedDiagram[] })[];
-  exit_code: number;
-};
+type ChangesReport = { files: FileBlock[]; exit_code: number };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -131,41 +105,49 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isPath = (value: unknown): value is string | null =>
   value === null || typeof value === "string";
 
-function isReportedDiagram(value: unknown): value is ReportedDiagram {
+const isPlace = (value: unknown): value is Place =>
+  isRecord(value) && typeof value.line === "number" && typeof value.side === "string";
+
+const isSaid = (value: unknown): value is Said =>
+  isRecord(value) &&
+  typeof value.headline === "string" &&
+  typeof value.badge === "string" &&
+  isPlace(value.place) &&
+  typeof value.collapsed === "boolean";
+
+function isPreview(value: unknown): value is Preview {
   return (
     isRecord(value) &&
-    typeof value.id === "string" &&
-    typeof value.line === "number" &&
-    isPath(value.png) &&
     isPath(value.svg_before) &&
     isPath(value.svg_after) &&
     Array.isArray(value.changes) &&
-    value.changes.every((change) => typeof change === "string") &&
-    typeof value.rendered === "boolean"
+    value.changes.every((change) => typeof change === "string")
   );
 }
 
 function isItem(value: unknown): value is Item {
   return (
-    isRecord(value) &&
+    isSaid(value) &&
     typeof value.kind === "string" &&
-    typeof value.line === "number" &&
     Array.isArray(value.children) &&
-    value.children.every(isItem)
+    value.children.every(isItem) &&
+    (value.units === undefined || (Array.isArray(value.units) && value.units.every(isSaid))) &&
+    (value.preview === undefined || isPreview(value.preview))
   );
 }
 
-function isFileBlock(value: unknown): value is ChangesReport["files"][number] {
+function isFileBlock(value: unknown): value is FileBlock {
   return (
     isRecord(value) &&
     typeof value.file === "string" &&
     isPath(value.header) &&
-    isRecord(value.counts) &&
+    isPath(value.counts_line) &&
     Array.isArray(value.items) &&
     value.items.every(isItem) &&
     Array.isArray(value.reworded) &&
-    Array.isArray(value.diagrams) &&
-    value.diagrams.every(isReportedDiagram)
+    value.reworded.every(
+      (unit) => isRecord(unit) && typeof unit.headline === "string" && isPlace(unit.place),
+    )
   );
 }
 
@@ -183,26 +165,28 @@ function reportOf(stdout: string): ChangesReport | undefined {
 }
 
 /** The SVG document of a file, from its `<svg` on; null when it is missing. */
-async function svgOf($: EngineInterface, file: string | null): Promise<string | null> {
-  if (file === null) return null;
+async function svgOf($: EngineInterface, file: string): Promise<string | null> {
   const text = await $.fs.read(file).catch(() => null);
   if (typeof text !== "string") return null;
   const start = text.indexOf("<svg");
   return start === -1 ? null : text.slice(start);
 }
 
-/** The changed diagrams of the write, each with its SVGs read. */
-async function diagramsOf($: EngineInterface, report: ChangesReport): Promise<Diagram[]> {
-  const diagrams: Diagram[] = [];
-  for (const entry of report.files.flatMap((file) => file.diagrams)) {
-    diagrams.push({
-      id: entry.id,
-      changes: entry.changes,
-      after: await svgOf($, entry.svg_after),
-      before: await svgOf($, entry.svg_before),
-    });
+/** The previews of items, their children's included, in order. */
+const previewsOf = (items: Item[]): Preview[] =>
+  items.flatMap((item) => [...(item.preview ? [item.preview] : []), ...previewsOf(item.children)]);
+
+/** The SVG texts of every preview of the write, by path. */
+async function svgsOf($: EngineInterface, report: ChangesReport): Promise<Map<string, string>> {
+  const svgs = new Map<string, string>();
+  for (const preview of previewsOf(report.files.flatMap((file) => file.items))) {
+    for (const file of [preview.svg_after, preview.svg_before]) {
+      if (file === null || svgs.has(file)) continue;
+      const svg = await svgOf($, file);
+      if (svg !== null) svgs.set(file, svg);
+    }
   }
-  return diagrams;
+  return svgs;
 }
 
 /** The width an SVG document gives in its `viewBox` or `width`, in its own units. */
@@ -212,34 +196,8 @@ function widthOf(svg: string): number {
   return Number.isFinite(width) && width > 0 ? width : WIDE;
 }
 
-/** The counts line of a file, as the text output prints it (tool-package.md, Text output). */
-function countsLine(counts: Record<string, number | boolean>): string {
-  const parts: string[] = [];
-  const count = (key: string, one: string, many = one): void => {
-    const n = counts[key];
-    if (typeof n === "number" && n > 0) parts.push(`${n} ${n === 1 ? one : many}`);
-  };
-  for (const kind of ["added", "changed", "renamed", "moved", "removed", "restructured"]) {
-    count(kind, kind);
-  }
-  count("reworded", "reworded");
-  count("sections_added", "section added", "sections added");
-  count("sections_removed", "section removed", "sections removed");
-  count("sections_moved", "section moved", "sections moved");
-  count("diagrams_changed", "diagram changed", "diagrams changed");
-  if (counts.section_text_changed === true) parts.push("section text changed");
-  return parts.join(" · ");
-}
-
 /** Escapes the characters Markdown reads as markup in a link's text. */
 const escaped = (text: string): string => text.replaceAll(/[\\[\]*_`<>]/gu, (c) => `\\${c}`);
-
-/** A kind of change as a badge says it: `section_added` as `Added`. */
-const kindLabel = (kind: string): string =>
-  kind.replace(/^section_/u, "").replace(/^./u, (c) => c.toUpperCase());
-
-/** The kinds of change whose item lives on the old side, whose line is never a link. */
-const OLD_SIDE = new Set(["removed", "section_removed"]);
 
 /** Close the review: forget it, close the pane, and start the next turn with `text`. */
 async function settle($: EngineInterface, text: string): Promise<void> {
@@ -321,7 +279,7 @@ export const register: Register = (on) => {
       files,
       cwd: await $.session.cwd(),
       blocks: report.files,
-      diagrams: await diagramsOf($, report),
+      svgs: await svgsOf($, report),
     };
     opened.clear();
     await $.ui.open({ id: PANE, title: TITLE });
@@ -347,26 +305,26 @@ export const register: Register = (on) => {
     if (shown === undefined) return <Text dimColor>No write to review.</Text>;
 
     /** A collapsed part's button: it opens or closes the part keyed `key`. */
-    const toggle = (key: string, label: string) => (
+    const toggle = (key: string) => (
       <Button
         key={`show:${key}`}
-        label={`${opened.has(key) ? "Hide" : "Show"} ${label}`}
+        label={opened.has(key) ? "Hide" : "Show"}
         onPress={() => {
           if (!opened.delete(key)) opened.add(key);
           $.ui.invalidate("ui.render");
         }}
       />
     );
-    /** A place: a link on the new side; on the old side `:<line>`, never a link. */
-    const place = (file: string, line: number, old: boolean) =>
-      old ? (
-        <Text dimColor>{`:${line}`}</Text>
-      ) : (
+    /** A place: a link on the new side; on the old side plain text, never a link. */
+    const place = (file: string, { line, side }: Place) =>
+      side === "new" ? (
         <Markdown
           text={`[${escaped(`${file}:${line}`)}](${encodeURI(`file://${shown.cwd}/${file}`)}#L${line})`}
         />
+      ) : (
+        <Text dimColor>{`:${line}`}</Text>
       );
-    /** A kind of change, or an old id, as a badge. */
+    /** A badge as the said model gives it. */
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- its JSX tags are this surface's elements from `$.ui.resolve`
     const badge = (label: string) => (
       <Text bold inverse>
@@ -393,117 +351,6 @@ export const register: Register = (on) => {
       </Text>
     );
 
-    const unitOf = (file: string, cardKey: string, unit: Unit) => {
-      const key = `${cardKey}:${unit.kind}:${unit.line}`;
-      if (unit.kind === "removed" || unit.kind === "template") {
-        const what = unit.kind === "removed" ? "removed text" : "removed template text";
-        return (
-          <Box key={key} flexDirection="column">
-            {toggle(key, what)}
-            {opened.has(key) ? (
-              <Text>
-                Removed:{" "}
-                {unit.kind === "removed"
-                  ? (unit.text ?? "")
-                  : `template text (${unit.paragraphs ?? 0} ${unit.paragraphs === 1 ? "paragraph" : "paragraphs"})`}
-              </Text>
-            ) : null}
-            {opened.has(key) ? place(file, unit.line, true) : null}
-          </Box>
-        );
-      }
-      return (
-        <Box key={key} flexDirection="column">
-          {unit.kind === "changed" ? (
-            <Text>
-              Changed:{" "}
-              <Text backgroundColor="diffRemovedWord" strikethrough>
-                {unit.old ?? ""}
-              </Text>
-              {" → "}
-              <Text backgroundColor="diffAddedWord">{unit.new ?? ""}</Text>
-            </Text>
-          ) : (
-            <Text>
-              Added: <Text backgroundColor="diffAddedWord">{unit.text ?? ""}</Text>
-            </Text>
-          )}
-          {place(file, unit.line, false)}
-        </Box>
-      );
-    };
-
-    /** One item's card, its child items' cards inside it. */
-    const card = (file: string, item: Item): unknown => {
-      const key = `${file}:${item.kind}:${item.line}`;
-      const old = OLD_SIDE.has(item.kind);
-      const head: unknown[] = [];
-      const body: unknown[] = [];
-      switch (item.kind) {
-        case "section_text":
-          head.push(<Text bold>Section text: {item.title ?? ""}</Text>);
-          body.push(...(item.units ?? []).map((unit) => unitOf(file, key, unit)));
-          break;
-        case "section_added":
-        case "section_removed":
-        case "section_moved":
-          head.push(badge(kindLabel(item.kind)), <Text bold> section {item.title ?? ""}</Text>);
-          if (item.lines !== undefined) body.push(<Text dimColor>{`${item.lines} lines`}</Text>);
-          if (item.from_section !== undefined) {
-            body.push(
-              <Text>
-                from {item.from_section} to {item.to_section ?? ""}
-              </Text>,
-            );
-          }
-          break;
-        case "diagram":
-          head.push(
-            <Text bold>
-              Diagram {item.key ?? ""}:{" "}
-              {item.edges_added === null || item.edges_added === undefined
-                ? "changed"
-                : `${item.edges_added} ${item.edges_added === 1 ? "edge" : "edges"} added, ${item.edges_removed ?? 0} removed`}
-            </Text>,
-          );
-          break;
-        case "file":
-          head.push(
-            badge(kindLabel(item.change ?? "changed")),
-            <Text bold> file {item.name ?? ""}</Text>,
-          );
-          break;
-        default: {
-          // An Entry: added, removed, changed, renamed, moved or restructured.
-          head.push(badge(kindLabel(item.kind)));
-          if (item.was !== undefined) head.push(<Text> </Text>, badge(`was ${item.was}`));
-          body.push(<Text bold>{[item.entry_kind, item.name].filter(Boolean).join(" ")}</Text>);
-          if (item.from !== undefined) body.push(<Text>{`from :${item.from}`}</Text>);
-          if (item.from_section !== undefined) {
-            body.push(
-              <Text>
-                from {item.from_section} to {item.to_section ?? ""}
-              </Text>,
-            );
-          }
-          // A removed Entry shows its badge, name and place; its content opens with a button.
-          if (item.kind === "removed") body.push(toggle(key, "removed Entry"));
-          if (item.kind !== "removed" || opened.has(key)) {
-            if (item.text !== undefined) body.push(<Text>{item.text}</Text>);
-            body.push(...(item.fields ?? []).map(segments));
-          }
-        }
-      }
-      return (
-        <Box key={key} flexDirection="column" borderStyle="round" paddingX={1}>
-          <Box flexDirection="row">{head}</Box>
-          {body}
-          {place(file, item.line, old)}
-          {item.children.map((child) => card(file, child))}
-        </Box>
-      );
-    };
-
     const picture = (label: string, svg: string | null, width: number, alt: string) =>
       svg === null ? null : (
         <Box flexDirection="column">
@@ -516,14 +363,63 @@ export const register: Register = (on) => {
         </Box>
       );
 
+    /** A diagram's preview: After, then Before, at one scale; its change lines where neither draws. */
+    const preview = (sketch: Preview) => {
+      const alt = sketch.changes.join("\n");
+      const [after, before] = [sketch.svg_after, sketch.svg_before].map((file) =>
+        file === null ? null : (shown.svgs.get(file) ?? null),
+      );
+      if (after === null && before === null) return <Text dimColor>{alt}</Text>;
+      const widths = [after, before].map((svg) => (svg === null ? 0 : widthOf(svg)));
+      const scale = WIDE / Math.max(...widths, 1);
+      return [
+        picture("After", after ?? null, Math.round((widths[0] ?? 0) * scale), alt),
+        picture("Before", before ?? null, Math.round((widths[1] ?? 0) * scale), alt),
+      ];
+    };
+
+    /** A unit: its badge and place, then its headline and paragraphs, behind a button if collapsed. */
+    const unitOf = (file: string, cardKey: string, unit: Unit) => {
+      const key = `${cardKey}:${unit.kind}:${unit.place.line}`;
+      const open = !unit.collapsed || opened.has(key);
+      return (
+        <Box key={key} flexDirection="column">
+          <Box flexDirection="row">{badge(unit.badge)}</Box>
+          {place(file, unit.place)}
+          {unit.collapsed ? toggle(key) : null}
+          {open ? <Text>{unit.headline}</Text> : null}
+          {open ? (unit.paragraphs ?? []).map((text) => <Text dimColor>{text}</Text>) : null}
+        </Box>
+      );
+    };
+
+    /** One item's card: badge, headline and place, then the rest, its children's cards inside. */
+    const card = (file: string, item: Item): unknown => {
+      const key = `${file}:${item.kind}:${item.place.line}`;
+      const open = !item.collapsed || opened.has(key);
+      return (
+        <Box key={key} flexDirection="column" borderStyle="round" paddingX={1}>
+          <Box flexDirection="row">
+            {badge(item.badge)}
+            <Text bold> {item.headline}</Text>
+          </Box>
+          {place(file, item.place)}
+          {item.collapsed ? toggle(key) : null}
+          {open && item.text !== undefined ? <Text>{item.text}</Text> : null}
+          {open ? (item.fields ?? []).map(segments) : null}
+          {open ? (item.units ?? []).map((unit) => unitOf(file, key, unit)) : null}
+          {open && item.preview !== undefined ? preview(item.preview) : null}
+          {open ? item.children.map((child) => card(file, child)) : null}
+        </Box>
+      );
+    };
+
     return (
       <Box flexDirection="column">
         {shown.blocks.map((block) => (
           <Box flexDirection="column">
             <Text bold>{block.file}</Text>
-            <Text dimColor>
-              {block.items.length === 0 ? "No change." : countsLine(block.counts)}
-            </Text>
+            {block.counts_line === null ? null : <Text dimColor>{block.counts_line}</Text>}
           </Box>
         ))}
         <Box flexDirection="row">
@@ -531,17 +427,17 @@ export const register: Register = (on) => {
           <Button key="no" label="No, undo it" onPress={() => undo($, shown.files)} />
         </Box>
         {shown.blocks.map((block) =>
-          block.items.length === 0 && block.reworded.length === 0 ? null : (
+          block.header === null ? null : (
             <Box flexDirection="column">
-              {block.header === null ? null : <Text bold>{block.header}</Text>}
+              <Text bold>{block.header}</Text>
               {block.items.map((item) => card(block.file, item))}
               {block.reworded.length === 0 ? null : (
                 <Box flexDirection="column" borderStyle="round" paddingX={1}>
                   <Text bold>Removed or reworded</Text>
                   {block.reworded.map((unit) => (
                     <Box flexDirection="column">
-                      <Text>{unit.text}</Text>
-                      {place(block.file, unit.line, true)}
+                      <Text>{unit.headline}</Text>
+                      {place(block.file, unit.place)}
                     </Box>
                   ))}
                 </Box>
@@ -549,27 +445,6 @@ export const register: Register = (on) => {
             </Box>
           ),
         )}
-        {shown.diagrams.map((diagram) => {
-          const key = `diagram:${diagram.id}`;
-          const alt = diagram.changes.join("\n");
-          const widths = [diagram.after, diagram.before].map((svg) =>
-            svg === null ? 0 : widthOf(svg),
-          );
-          const scale = WIDE / Math.max(...widths, 1);
-          return (
-            <Box flexDirection="column">
-              {toggle(key, `diagram ${diagram.id}`)}
-              {!opened.has(key) ? null : diagram.after === null && diagram.before === null ? (
-                <Text dimColor>{alt}</Text>
-              ) : (
-                [
-                  picture("After", diagram.after, Math.round((widths[0] ?? 0) * scale), alt),
-                  picture("Before", diagram.before, Math.round((widths[1] ?? 0) * scale), alt),
-                ]
-              )}
-            </Box>
-          );
-        })}
       </Box>
     );
   });

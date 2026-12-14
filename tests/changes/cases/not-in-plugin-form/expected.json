@@ -3,6 +3,8 @@
     {
       "file": "docs/10-quality-requirements.md",
       "header": "Quality Requirements › QS2 — docs/10-quality-requirements.md:7",
+      "counts_line": "section text changed",
+      "change_lines": 2,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -20,17 +22,29 @@
       "items": [
         {
           "kind": "section_text",
-          "line": 7,
-          "children": [],
+          "headline": "Section text: Quality Requirements",
+          "badge": "section text",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Quality Requirements",
           "units": [
             {
               "kind": "changed",
+              "headline": "Changed: QS2 | Telemetry reaches the ground station in time | agreed → QS2 | Telemetry reaches the ground station within 2 s | proposed",
+              "badge": "changed",
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "QS2 | Telemetry reaches the ground station in time | agreed",
-              "new": "QS2 | Telemetry reaches the ground station within 2 s | proposed",
-              "line": 7
+              "new": "QS2 | Telemetry reaches the ground station within 2 s | proposed"
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []
@@ -38,6 +52,8 @@
     {
       "file": "docs/12-glossary.md",
       "header": "Glossary — docs/12-glossary.md:4",
+      "counts_line": "section text changed",
+      "change_lines": 3,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -55,23 +71,41 @@
       "items": [
         {
           "kind": "section_text",
-          "line": 4,
-          "children": [],
+          "headline": "Section text: Glossary",
+          "badge": "section text",
+          "place": {
+            "line": 4,
+            "side": "new"
+          },
+          "collapsed": false,
           "title": "Glossary",
           "units": [
             {
               "kind": "changed",
+              "headline": "Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel.",
+              "badge": "changed",
+              "place": {
+                "line": 4,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "Encoder | Counts the turns of one wheel.",
-              "new": "Encoder: Counts the turns of one wheel.",
-              "line": 4
+              "new": "Encoder: Counts the turns of one wheel."
             },
             {
               "kind": "changed",
+              "headline": "Changed: Ramp | The slope the rover leaves the lander by. → Ramp: The slope the rover leaves the lander by.",
+              "badge": "changed",
+              "place": {
+                "line": 5,
+                "side": "new"
+              },
+              "collapsed": false,
               "old": "Ramp | The slope the rover leaves the lander by.",
-              "new": "Ramp: The slope the rover leaves the lander by.",
-              "line": 5
+              "new": "Ramp: The slope the rover leaves the lander by."
             }
-          ]
+          ],
+          "children": []
         }
       ],
       "reworded": []

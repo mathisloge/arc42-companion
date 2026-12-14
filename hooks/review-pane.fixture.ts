@@ -88,23 +88,6 @@ export const CHANGES =
   "- Changed: Glossary term Slot · docs/arc42/12-glossary.md:8\n" +
   "  - Definition: … bookable period of 60 minutes on one … → … bookable period of 45 minutes on one …\n";
 
-/** The counts of a file, zero but for `nonZero`. */
-const counts = (nonZero: Record<string, number | boolean>) => ({
-  added: 0,
-  changed: 0,
-  renamed: 0,
-  moved: 0,
-  removed: 0,
-  restructured: 0,
-  reworded: 0,
-  sections_added: 0,
-  sections_removed: 0,
-  sections_moved: 0,
-  diagrams_changed: 0,
-  section_text_changed: false,
-  ...nonZero,
-});
-
 /** What `changes <FILES> --json --preview` prints: the one call the mod makes. */
 export const REPORT = `${JSON.stringify(
   {
@@ -112,69 +95,113 @@ export const REPORT = `${JSON.stringify(
       {
         file: "docs/arc42/03-context-and-scope.md",
         header: "Context and Scope — docs/arc42/03-context-and-scope.md:15",
-        counts: counts({ diagrams_changed: 1 }),
+        counts_line: "1 diagram changed",
+        change_lines: 1,
+        counts: {
+          added: 0,
+          changed: 0,
+          renamed: 0,
+          moved: 0,
+          removed: 0,
+          restructured: 0,
+          reworded: 0,
+          sections_added: 0,
+          sections_removed: 0,
+          sections_moved: 0,
+          diagrams_changed: 1,
+          section_text_changed: false,
+        },
         items: [
           {
             kind: "diagram",
-            line: 15,
-            children: [],
+            headline: "Diagram context-court-booking: 1 edge added, 0 removed",
+            badge: "diagram changed",
+            place: {
+              line: 15,
+              side: "new",
+            },
+            collapsed: true,
             key: "context-court-booking",
+            change: "changed",
             edges_added: 1,
             edges_removed: 0,
+            preview: {
+              png: ".arc42/sketch/context-court-booking.after.png",
+              svg_before: ".arc42/sketch/context-court-booking.before.svg",
+              svg_after: ".arc42/sketch/context-court-booking.after.svg",
+              changes: ["+ Treasurer → Mail service: send receipts"],
+              rendered: true,
+            },
+            children: [],
           },
         ],
         reworded: [],
-        diagrams: [
-          {
-            id: "context-court-booking",
-            line: 15,
-            png: ".arc42/sketch/context-court-booking.after.png",
-            svg_before: ".arc42/sketch/context-court-booking.before.svg",
-            svg_after: ".arc42/sketch/context-court-booking.after.svg",
-            changes: ["+ Treasurer → Mail service: send receipts"],
-            rendered: true,
-          },
-        ],
       },
       {
         file: "docs/arc42/05-building-block-view.md",
         header: "Building Block View — docs/arc42/05-building-block-view.md:47",
-        counts: counts({ added: 1, changed: 1, section_text_changed: true }),
+        counts_line: "1 added · 1 changed · section text changed",
+        change_lines: 5,
+        counts: {
+          added: 1,
+          changed: 1,
+          renamed: 0,
+          moved: 0,
+          removed: 0,
+          restructured: 0,
+          reworded: 0,
+          sections_added: 0,
+          sections_removed: 0,
+          sections_moved: 0,
+          diagrams_changed: 0,
+          section_text_changed: true,
+        },
         items: [
           {
             kind: "section_text",
-            line: 47,
-            children: [],
+            headline: "Section text: Building Block View",
+            badge: "section text",
+            place: {
+              line: 47,
+              side: "new",
+            },
+            collapsed: false,
             title: "Building Block View",
             units: [
               {
                 kind: "changed",
+                headline:
+                  "Changed: Why this split. Booking is cut off from Payment so that a slot is secured in the database before any card is charged, which is how ADR-03 keeps Booking correctness. Notification and Administration are separate because neither may slow down or block a booking. → Why this split. Booking is cut off from Payment so that a slot is secured in the database before any card is charged, which is how ADR-03 keeps Booking correctness. Notification and Administration are separate because neither may block a booking.",
+                badge: "changed",
+                place: {
+                  line: 47,
+                  side: "new",
+                },
+                collapsed: false,
                 old: "Why this split. Booking is cut off from Payment so that a slot is secured in the database before any card is charged, which is how ADR-03 keeps Booking correctness. Notification and Administration are separate because neither may slow down or block a booking.",
                 new: "Why this split. Booking is cut off from Payment so that a slot is secured in the database before any card is charged, which is how ADR-03 keeps Booking correctness. Notification and Administration are separate because neither may block a booking.",
-                line: 47,
               },
             ],
+            children: [],
           },
           {
             kind: "changed",
-            line: 58,
-            children: [
-              {
-                kind: "added",
-                line: 66,
-                children: [],
-                entry_kind: "Building block",
-                name: "Slot lock",
-                text: "Holds a slot for one member while the card is charged.",
-                fields: [],
-              },
-            ],
+            headline: "Changed: Building block Booking",
+            badge: "changed",
+            place: {
+              line: 58,
+              side: "new",
+            },
+            collapsed: false,
             entry_kind: "Building block",
             name: "Booking",
             fields: [
               {
                 field: "Responsibility",
-                line: 62,
+                place: {
+                  line: 62,
+                  side: "new",
+                },
                 segments: [
                   {
                     op: "same",
@@ -195,27 +222,67 @@ export const REPORT = `${JSON.stringify(
                 ],
               },
             ],
+            children: [
+              {
+                kind: "added",
+                headline:
+                  "Added: Building block Slot lock: Holds a slot for one member while the card is charged.",
+                badge: "added",
+                place: {
+                  line: 66,
+                  side: "new",
+                },
+                collapsed: false,
+                entry_kind: "Building block",
+                name: "Slot lock",
+                text: "Holds a slot for one member while the card is charged.",
+                fields: [],
+                children: [],
+              },
+            ],
           },
         ],
         reworded: [],
-        diagrams: [],
       },
       {
         file: "docs/arc42/12-glossary.md",
         header: "Glossary › Playing court — docs/arc42/12-glossary.md:7",
-        counts: counts({ changed: 1, renamed: 1, removed: 1 }),
+        counts_line: "1 changed · 1 renamed · 1 removed",
+        change_lines: 5,
+        counts: {
+          added: 0,
+          changed: 1,
+          renamed: 1,
+          moved: 0,
+          removed: 1,
+          restructured: 0,
+          reworded: 0,
+          sections_added: 0,
+          sections_removed: 0,
+          sections_moved: 0,
+          diagrams_changed: 0,
+          section_text_changed: false,
+        },
         items: [
           {
             kind: "renamed",
-            line: 7,
-            children: [],
+            headline: "Renamed: Glossary term Playing court (was term-court)",
+            badge: "renamed",
+            place: {
+              line: 7,
+              side: "new",
+            },
+            collapsed: false,
             entry_kind: "Glossary term",
             name: "Playing court",
             was: "term-court",
             fields: [
               {
                 field: "Term",
-                line: 7,
+                place: {
+                  line: 7,
+                  side: "new",
+                },
                 segments: [
                   {
                     op: "del",
@@ -228,26 +295,41 @@ export const REPORT = `${JSON.stringify(
                 ],
               },
             ],
+            children: [],
           },
           {
             kind: "removed",
-            line: 8,
-            children: [],
+            headline: "Removed: Glossary term Schedule",
+            badge: "removed",
+            place: {
+              line: 8,
+              side: "old",
+            },
+            collapsed: true,
             entry_kind: "Glossary term",
             name: "Schedule",
             text: "The page that shows every court and its free and taken slots for one day.",
             fields: [],
+            children: [],
           },
           {
             kind: "changed",
-            line: 8,
-            children: [],
+            headline: "Changed: Glossary term Slot",
+            badge: "changed",
+            place: {
+              line: 8,
+              side: "new",
+            },
+            collapsed: false,
             entry_kind: "Glossary term",
             name: "Slot",
             fields: [
               {
                 field: "Definition",
-                line: 8,
+                place: {
+                  line: 8,
+                  side: "new",
+                },
                 segments: [
                   {
                     op: "same",
@@ -268,10 +350,10 @@ export const REPORT = `${JSON.stringify(
                 ],
               },
             ],
+            children: [],
           },
         ],
         reworded: [],
-        diagrams: [],
       },
     ],
     summary: CHANGES,
