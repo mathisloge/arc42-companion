@@ -199,6 +199,7 @@ Ids are stable and never reused, also after the item is withdrawn, demoted or su
 | A goal's section in chapter 10 | — | `scenarios-qg-01` | chapter 10 |
 | A goal's fitness functions | — | `fitness-functions-qg-01` | chapter 10 |
 | Quality scenario | `QS-<n>`, local to its unit | `qs-01` | chapter 10 |
+| Architecture constraint | `CON-<n>`, numbered across all categories | `con-01` | chapter 2 |
 | ADR | `ADR-<n>` by default; an adopted chapter 9 keeps its own `<PREFIX>-<n>` (for example `SYS-014`) | the id in lower case: `adr-01`, `sys-014` | chapter 9 |
 | Approach | `SA-<n>` | `sa-01` | chapter 4 |
 | Communication partner | the element key | `cp-<key>` | chapter 3 |
@@ -210,6 +211,31 @@ Ids are stable and never reused, also after the item is withdrawn, demoted or su
 | Risk item (risk or debt) | `RISK-<n>` | `risk-01` | chapter 11 |
 | Glossary term | the term | `term-<kebab-case term>` | chapter 12 |
 | Diagram | kebab-case diagram id, unique in its unit; a View diagram's id is `<view>-<key>`: `context-<subject key>`, `context-technical-<subject key>`, `level-1-<subject key>`, `whitebox-<block key>`, `runtime-<short name>`, `deployment-<subject key>` or `deployment-<environment key>` | (rendered file name) | the diagram block |
+
+**Entry kinds.** Every kind of Entry, with what the tool reads it by. The tool declares this table once, and every reader, form, check and the Change summary ask it.
+
+| Entry kind | Anchor prefix | Numbered id | Chapter | Written as | Block role |
+|---|---|---|---|---|---|
+| Stakeholder | `sh-` | — | 1.3 | a row of the stakeholders table | — |
+| Quality goal | `qg-` | `QG-<n>` | 1.2, 10 | a goal block; a row of the 1.2 goal overview; a further goal in 10 | `goal` |
+| Architecture constraint | `con-` | `CON-<n>` | 2 | a row of a category table, with its detail block | `constraint` |
+| Communication partner | `cp-` | — | 3 | a row of the communication partners table | — |
+| Interface | `if-` | — | 3, 5 | a row of the level-1 interfaces table | — |
+| Approach | `sa-` | `SA-<n>` | 4 | a block | `approach` |
+| Building block | `bb-` | — | 5 | a block, at any level | `block` |
+| Runtime scenario | `rs-` | `RS-<n>` | 6 | a block | `runtime` |
+| Deployment node | `node-` | — | 7 | a row of the deployment nodes table | — |
+| Concept | `concept-` | — | 8 | a block | `concept` |
+| Decision | `adr-`, or the prefix of an adopted ADR id | `ADR-<n>`, or an adopted `<PREFIX>-<n>` | 9 | a block or an ADR page | `adr` |
+| Quality scenario | `qs-` | `QS-<n>` | 10 | a block | `scenario` |
+| Risk item | `risk-` | `RISK-<n>` | 11 | a block | `risk` |
+| Glossary term | `term-` | — | 12 | a row of the terms table | — |
+
+- **Kind of an anchor.** An anchor names the kind whose prefix opens it. The prefix is matched without case, as an id's prefix is (*Numbers* below), so the alias `QG-01` and the fixed `qg-01` name the same kind. An adopted ADR prefix (`sys-014`) names a Decision only in chapter 9. `section-` opens no Entry.
+- **Kind of an anchorless Entry.** A table row without an anchor takes the kind of the table form that holds it, else the one kind of its chapter. A column header never names a kind.
+- **Group anchor.** A heading anchored `scenarios-<goal anchor>` groups the Entries of the goal with that anchor (`scenarios-qg-01` belongs to `qg-01`). Every reader ties a group to its goal by this anchor, never by the heading's title.
+- **Block role.** The `arc42-<kind>` role of an Entry written as a block ([section 13](#13-presentation)). An Entry written as a row has a table kind instead.
+- **Name.** The Entry kind as the Change summary names it, English in every unit language in v1.
 
 **Element keys.** The View chapters (3, 5, 6, 7) share one key space per unit: a key names one element, whatever its kind, and the same element has the same key in every view and diagram ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2)). The anchor is the kind's prefix plus the key: the key `payment` is `bb-payment` as a block and appears as `payment` in every diagram. Re-parenting a block keeps its key and anchor. A Shared element keeps its key in every unit that shows it ([section 7](#shared-elements)).
 
@@ -1026,7 +1052,7 @@ Chip fields: ADR *Status*; quality scenario *Kind*, *State* and *Headline* ([ski
 
 **Markdown** carries no presentation markup: no `<span class>`, no attribute lists, because no class syntax is portable across the forges and generators. On a `styled` site, `arc42-entries.js` derives the same classes:
 
-- from the prefix of any of a heading's anchors, an Entry's kind (`qg-` yields `goal`);
+- from the prefix of an Entry's anchor (any of a heading's anchors, or a constraint detail block's anchor), its block role by the *Entry kinds* table ([section 6](#6-ids)): `qg-` yields `goal`, `con-` yields `constraint`;
 - from the field Label and the literal value, its chips;
 - from a table's header row, when its Labels match a strict table's header Labels (compared in lower case, with the script's per-language Label lists), `arc42-table arc42-<kind>`;
 - in a field row labelled Q42, `arc42-tag` on each code span starting with `#`.
