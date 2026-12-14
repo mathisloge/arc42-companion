@@ -26,7 +26,7 @@ import {
   type DocumentationUnit,
 } from "../workspace/index.js";
 import { goalBlock, idHeadings, leadingNumber, type GoalBlock } from "./goal-blocks.js";
-import { ID, numberIn } from "./ids.js";
+import { ENTRY, idOf, numberIn } from "../entries/index.js";
 import { chapter } from "./chapters.js";
 import {
   formColumns,
@@ -203,13 +203,13 @@ function definitionsOf(
 }
 
 function overviewRow(row: RowOf<typeof OVERVIEW_TABLE>): OverviewRow | null {
-  const goal = ID.goal.title.exec(plainText(row.cell("goal")));
+  const goal = ENTRY.goal.id.title.exec(plainText(row.cell("goal")));
   if (goal === null) return null;
   const headlineMeasure = row.cell("measure");
   const colon = headlineMeasure.lastIndexOf(": ");
   return {
     line: row.line,
-    id: `QG-${goal[1] ?? ""}`,
+    id: idOf(ENTRY.goal.id, goal[1] ?? ""),
     number: Number(goal[1]),
     name: goal[2] ?? "",
     rank: leadingNumber(row.cell("rank")),
@@ -220,12 +220,12 @@ function overviewRow(row: RowOf<typeof OVERVIEW_TABLE>): OverviewRow | null {
 }
 
 function pairRow(row: RowOf<typeof PAIR_TABLE>): PairRow {
-  const named = plainText(row.cell("pair")).matchAll(ID.goal.citedAll);
+  const named = plainText(row.cell("pair")).matchAll(ENTRY.goal.id.citedAll);
   const winnerText = plainText(row.cell("winner"));
   return {
     line: row.line,
     pair: [...named].map((id) => Number(id[1])),
-    winner: numberIn(ID.goal, winnerText),
+    winner: numberIn(ENTRY.goal.id, winnerText),
     winnerText,
     guarantee: row.cell("guarantee"),
   };
@@ -233,12 +233,12 @@ function pairRow(row: RowOf<typeof PAIR_TABLE>): PairRow {
 
 function helpsMeetRow(row: RowOf<typeof HELPS_TABLE>): HelpsMeet | null {
   const text = plainText(row.cell("goal"));
-  const number = numberIn(ID.goal, text);
+  const number = numberIn(ENTRY.goal.id, text);
   if (number === null) return null;
-  const written = ID.goal.cited.exec(text);
+  const written = ENTRY.goal.id.cited.exec(text);
   return {
     line: row.line,
-    id: `QG-${written?.[1] ?? ""}`,
+    id: idOf(ENTRY.goal.id, written?.[1] ?? ""),
     number,
     how: row.cell("how"),
   };
@@ -317,7 +317,7 @@ function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdraw
   return page.prose.flatMap((number): Withdrawn[] => {
     const item =
       list.line < number && number < end ? listItemText(page.lines[number - 1] ?? "") : null;
-    const goal = item === null ? null : ID.goal.title.exec(plainText(item));
+    const goal = item === null ? null : ENTRY.goal.id.title.exec(plainText(item));
     if (goal === null) return [];
     const [name = "", ...rest] = (goal[2] ?? "").split(":");
     const afterName = rest.join(":").trim();
@@ -326,13 +326,13 @@ function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdraw
     const found = replaced.exec(reason);
     if (found !== null) {
       reason = reason.slice(0, found.index).replace(/[. ]+$/u, "");
-      const successor = numberIn(ID.goal, found[1] ?? "");
-      replacedBy = successor === null ? null : `QG-${successor}`;
+      const successor = numberIn(ENTRY.goal.id, found[1] ?? "");
+      replacedBy = successor === null ? null : idOf(ENTRY.goal.id, successor);
     }
     return [
       {
         line: number,
-        id: `QG-${goal[1] ?? ""}`,
+        id: idOf(ENTRY.goal.id, goal[1] ?? ""),
         number: Number(goal[1]),
         name: name.trim().replace(/^`+|`+$/gu, ""),
         reason,
@@ -384,7 +384,7 @@ function read(unit: DocumentationUnit): QualityGoals {
       helpsMeet.push(...formRows(table, helps).flatMap((row) => helpsMeetRow(row) ?? []));
     }
   }
-  const blocks = idHeadings(located, ID.goal.title).map(({ line, match }) =>
+  const blocks = idHeadings(located, ENTRY.goal.id.title).map(({ line, match }) =>
     goalBlock(page, unit, line, match, match[2] ?? ""),
   );
   const ranked = rankedGoals(rows, blocks);

@@ -13,7 +13,7 @@ import {
   type Page,
 } from "../workspace/index.js";
 import { formFields, GOAL_BLOCK_FIELDS, type FieldOf } from "./forms.js";
-import { ID } from "./ids.js";
+import { ENTRY, idOf } from "../entries/index.js";
 import { headingsBelow, listedIds, type Field } from "./readers.js";
 
 const TAG = /#[\p{L}\p{N}_-]+/gu;
@@ -31,7 +31,7 @@ export function leadingNumber(text: string): number | null {
 export function goalsIn(field: Field | undefined): { id: string; number: number }[] {
   if (field === undefined) return [];
   const found = new Map<number, string>();
-  for (const [id, number] of plainText(field.value).matchAll(ID.goal.citedAll)) {
+  for (const [id, number] of plainText(field.value).matchAll(ENTRY.goal.id.citedAll)) {
     const written = id.replace(/`/gu, "").toUpperCase();
     if (!found.has(Number(number))) found.set(Number(number), written);
   }
@@ -92,7 +92,7 @@ export function goalBlock(
   const fields = goalFields(page, line, unit);
   return {
     line,
-    id: `QG-${match[1] ?? ""}`,
+    id: idOf(ENTRY.goal.id, match[1] ?? ""),
     number: Number(match[1]),
     name,
     fields,

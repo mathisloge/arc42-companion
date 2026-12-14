@@ -77,8 +77,6 @@ export type { ChapterSection } from "./chapters.js";
 export type { DiagramStyle } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
 export { gitFetcher, type Fetcher };
-export { LEVEL_1_ENTRY } from "./chapters.js";
-export { ADR_ID } from "./adr-pages.js";
 export type {
   AdrPage,
   AdrTemplateFile,

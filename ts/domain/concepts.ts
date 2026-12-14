@@ -10,7 +10,7 @@ import { linksIn, plainText, type Page } from "../document/index.js";
 import { sectionAt, type DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
-import { BLOCK_ANCHOR, CONCEPT_ANCHOR } from "./entry-anchors.js";
+import { ENTRY, entryKindOf } from "../entries/index.js";
 import { landingOf } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { headingsBelow, labelForm, textOf } from "./readers.js";
@@ -67,7 +67,7 @@ function read(unit: DocumentationUnit): Concepts | null {
   const wholeSystem = labelForm(unit.labels.text("concept.whole-system"));
   const drawn = diagrams(unit).drawn.filter(({ diagram }) => diagram.page === pageName);
   const concepts = headingsBelow(located).flatMap((heading): Concept[] => {
-    const anchors = heading.anchors.filter((id) => CONCEPT_ANCHOR.test(id));
+    const anchors = heading.anchors.filter((id) => entryKindOf(id) === ENTRY.concept);
     if (anchors.length === 0) return [];
     const end = sectionAt(page, heading.line).end;
     const fieldLine = page.content.find(
@@ -121,7 +121,7 @@ function entriesOf(
     entries.push({
       text:
         textOf(link.label) || textOf(plainText(value.slice(link.start, link.end))) || link.target,
-      block: anchor !== null && BLOCK_ANCHOR.test(anchor) ? anchor : null,
+      block: anchor !== null && entryKindOf(anchor) === ENTRY.block ? anchor : null,
       wholeSystem: false,
     });
     at = link.end;

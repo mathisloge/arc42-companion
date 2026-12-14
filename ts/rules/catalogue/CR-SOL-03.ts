@@ -21,7 +21,7 @@ export default defineRule({
     const listed = new Set(qualityGoals(unit).helpsMeet.map(({ number }) => number));
     return found.approaches.flatMap(({ id, serves, servesIds }) =>
       servesIds
-        .filter((served) => served.kind === "QG" && !listed.has(served.number))
+        .filter((served) => served.kind === "goal" && !listed.has(served.number))
         .map((served) =>
           finding(`${id} serves ${served.id}, which the subsystem's 1.2 does not list`, {
             file: found.file,

@@ -3,21 +3,12 @@
  * those of documentation-structure.md section 13; any other `arc42-` role in an AsciiDoc page
  * has no style. One Finding per role and line.
  */
-import { presentation } from "../../domain/index.js";
+import { ENTRY_KINDS, presentation } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 
-// The same kinds as `KINDS` and `TABLES` in `shared/companion/arc42-entries.js`: change both together.
-const ENTRY_KINDS = [
-  "goal",
-  "constraint",
-  "approach",
-  "block",
-  "runtime",
-  "concept",
-  "adr",
-  "risk",
-  "scenario",
-];
+/** The block roles of the Entry kinds written as a block. */
+const BLOCK_ROLES = ENTRY_KINDS.flatMap(({ role }) => (role === null ? [] : [role]));
+// The same kinds as `TABLES` in `shared/companion/arc42-entries.js`: change both together.
 const TABLE_KINDS = [
   "goal",
   "tradeoff",
@@ -40,7 +31,7 @@ const KNOWN = new Set(
     "fieldline",
     "table",
     "tag",
-    ...ENTRY_KINDS,
+    ...BLOCK_ROLES,
     ...TABLE_KINDS,
     ...CHIP_FIELDS,
   ].map((name) => `arc42-${name}`),

@@ -22,7 +22,7 @@ import { parse } from "yaml";
 
 import { STYLE_FILE } from "../../diagrams/index.js";
 import { FORMATS, sectionAt, type Page, type PageLink } from "../../document/index.js";
-import { LEVEL_1_ENTRY } from "../chapters.js";
+import { ENTRY, entryKindOf } from "../../entries/index.js";
 import { followedStyle, readStyle, relativeInclude, type DiagramStyle } from "../diagram-style.js";
 import { nearestMkdocs } from "../entry-stylesheet.js";
 import {
@@ -155,7 +155,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
         : null;
     }
     const entry = sectionAt(page, link.line).anchor ?? "";
-    if (record.mode === "system" && entry.startsWith(LEVEL_1_ENTRY)) {
+    if (record.mode === "system" && entryKindOf(entry) === ENTRY.block) {
       return { locator: { kind: "pointer", repo, branch, path: "" }, page: file };
     }
     return null;

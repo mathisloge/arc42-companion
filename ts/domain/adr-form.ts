@@ -5,18 +5,11 @@
  * the ADRs from them.
  */
 import { plainText } from "../document/index.js";
-import {
-  ADR_ID,
-  sectionAt,
-  type AdrPage,
-  type DocumentationUnit,
-  type Page,
-} from "../workspace/index.js";
+import { sectionAt, type AdrPage, type DocumentationUnit, type Page } from "../workspace/index.js";
+import { adrId } from "../entries/index.js";
 import { perUnit } from "./memo.js";
 import { ADR_FIELDS, formFields } from "./forms.js";
 import type { Field } from "./readers.js";
-
-export { ADR_ID };
 
 /** The fields of one ADR, each null when the ADR does not write it. */
 export interface AdrFields {
@@ -62,7 +55,7 @@ export interface AdrPageReading {
 function readPage(unit: DocumentationUnit, adrPage: AdrPage): AdrPageReading {
   const title = adrPage.page.headings[0] ?? null;
   const line = title?.line ?? 1;
-  const id = title === null ? null : ADR_ID.exec(plainText(title.text));
+  const id = title === null ? null : adrId(plainText(title.text));
   const fields = title === null ? null : adrFieldsAt(unit, adrPage.page, line);
   const problem =
     id === null

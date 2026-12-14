@@ -17,7 +17,7 @@ import { contains, sectionAt, type DocumentationUnit } from "../workspace/index.
 import { chapter } from "./chapters.js";
 import { idsIn, type AdrId } from "./decisions.js";
 import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formColumns, formFields, formRows } from "./forms.js";
-import { ID } from "./ids.js";
+import { ENTRY, idOf } from "../entries/index.js";
 import { perUnit } from "./memo.js";
 import { systemOf } from "./system.js";
 import { headerLine, headingsBelow, rowLine, says, textOf, type Field } from "./readers.js";
@@ -25,7 +25,8 @@ import { headerLine, headingsBelow, rowLine, says, textOf, type Field } from "./
 /** `CON-02` anywhere in a text: group 1 is the number, group 2 the text after it. */
 /** The first word of an Imposed by cell; it stays English in every language. */
 const IMPOSITION = /^(fixed|negotiable)(?![\p{L}\p{N}])/iu;
-const GOAL_PREFIX = "QG";
+/** How an ADR-id key of a Shapes cell opens when it names a goal: `QG-`. */
+const GOAL_KEY = idOf(ENTRY.goal.id, "");
 
 const CATEGORIES = [
   ["technical", "constraints.technical"],
@@ -85,10 +86,14 @@ export interface Constraints {
 /** The CON id at the start of a text read as plain text, and the text after it. */
 function conId(text: string): { id: string; number: number; rest: string } | null {
   const plain = plainText(text);
-  const match = ID.constraint.cited.exec(plain);
+  const match = ENTRY.constraint.id.cited.exec(plain);
   if (match === null) return null;
   const rest = plain.slice(match.index + match[0].length);
-  return { id: `CON-${match[1] ?? ""}`, number: Number(match[1]), rest: textOf(rest) };
+  return {
+    id: idOf(ENTRY.constraint.id, match[1] ?? ""),
+    number: Number(match[1]),
+    rest: textOf(rest),
+  };
 }
 
 function read(unit: DocumentationUnit): Constraints | null {
@@ -134,10 +139,13 @@ function read(unit: DocumentationUnit): Constraints | null {
           line,
           imposedBy,
           imposition: word === "fixed" || word === "negotiable" ? word : null,
-          adrs: shapes.filter(({ key }) => !key.startsWith(`${GOAL_PREFIX}-`)),
+          adrs: shapes.filter(({ key }) => !key.startsWith(GOAL_KEY)),
           goals: shapes
-            .filter(({ key }) => key.startsWith(`${GOAL_PREFIX}-`))
-            .map(({ id: goal, key }) => ({ id: goal.toUpperCase(), number: Number(key.slice(3)) })),
+            .filter(({ key }) => key.startsWith(GOAL_KEY))
+            .map(({ id: goal, key }) => ({
+              id: goal.toUpperCase(),
+              number: Number(key.slice(GOAL_KEY.length)),
+            })),
         },
         block: null,
         group: headingOf(line)?.line ?? 0,
@@ -148,7 +156,7 @@ function read(unit: DocumentationUnit): Constraints | null {
   const anchors = page.anchors
     .filter(
       ({ id, line }) =>
-        ID.constraint.anchor.test(id) &&
+        ENTRY.constraint.id.anchor.test(id) &&
         contains(section, line) &&
         !inLifted(line) &&
         !tableLines.has(line),

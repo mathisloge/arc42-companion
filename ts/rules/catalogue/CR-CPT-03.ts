@@ -7,10 +7,10 @@
  * and decides nothing while chapter 12 is not in plugin form. A label that is no term of the
  * subsystem is not decided while its System documentation is out of reach (CR-LNK-08).
  */
-import { chapter, concepts, glossary, systemOf } from "../../domain/index.js";
+import { anchorOf, chapter, concepts, ENTRY, glossary, systemOf } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
-const DOMAIN_MODEL = "concept-domain-model";
+const DOMAIN_MODEL = anchorOf(ENTRY.concept, "domain-model");
 
 /** A label's first line as glossary terms are compared. */
 function termKey(label: string): string {

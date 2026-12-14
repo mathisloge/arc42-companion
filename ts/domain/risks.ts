@@ -13,7 +13,7 @@ import { linksIn } from "../document/index.js";
 import { sectionAt, type DocumentationUnit, type Page } from "../workspace/index.js";
 import { decisions, idsIn } from "./decisions.js";
 import { idHeadings } from "./goal-blocks.js";
-import { anchorNumber, ID, type IdKind } from "./ids.js";
+import { anchorNumber, ENTRY, idOf, type IdKind } from "../entries/index.js";
 import { anchorOf, landingOf, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { formFields, RISK_FIELDS, type FieldOf } from "./forms.js";
@@ -107,20 +107,20 @@ function read(unit: DocumentationUnit): Risks | null {
   const located = unit.chapter("11");
   if (located === null) return null;
   const { page, pageName } = located;
-  const items = idHeadings(located, ID.risk.title).map(({ line, match }): RiskItem => {
+  const items = idHeadings(located, ENTRY.risk.id.title).map(({ line, match }): RiskItem => {
     const fields = formFields(page, line + 1, sectionAt(page, line).end, RISK_FIELDS, unit.labels);
     const anchors = linkedAnchors(page, line);
     return {
       line,
-      id: `RISK-${match[1] ?? ""}`,
+      id: idOf(ENTRY.risk.id, match[1] ?? ""),
       number: Number(match[1]),
       fields,
       kind: valueOf(fields.kind),
       priority: valueOf(fields.priority),
       status: valueOf(fields.status),
       sources: sourceLinks(unit, page, pageName, fields.source),
-      linkedGoals: numbersOf(ID.goal, anchors),
-      linkedScenarios: numbersOf(ID.scenario, anchors),
+      linkedGoals: numbersOf(ENTRY.goal.id, anchors),
+      linkedScenarios: numbersOf(ENTRY.scenario.id, anchors),
     };
   });
   return { file: pageName, items };

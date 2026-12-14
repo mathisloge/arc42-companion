@@ -1,0 +1,206 @@
+/**
+ * The Entry kinds, declared once (documentation-structure.md section 6, *Entry kinds*): per
+ * kind its anchor prefix, name, chapters, numbered id form and block role, and the matchers
+ * every module reads an anchor or an id through, so no two modules can disagree on what names
+ * an Entry. Pure data and matchers over strings: no page, unit, form or Label; a chapter only
+ * as its key.
+ *
+ * A numbered id stands on its own: no letter, digit, `_` or `-` directly before or after it,
+ * backticks around it allowed. A prefix, of an id or an anchor, is matched without case; the
+ * fixed anchor is the lower-case form (`qg-01`).
+ */
+
+/** A backtick, which may stand around an id. */
+const TICK = "`";
+/** No letter, digit, `_` or `-` directly before an id. */
+const BEFORE = String.raw`(?<![\p{L}\p{N}_-])`;
+/** No letter, digit, `_` or `-` directly after an id. */
+const AFTER = String.raw`(?![\p{L}\p{N}_-])`;
+
+/** A numbered id form, such as `QG-<n>`. */
+export interface IdKind<Prefix extends string = string> {
+  /** The prefix as the forms write it: `QG`. */
+  readonly prefix: Prefix;
+  /** A title or cell that opens with the id: group 1 is the number, group 2 the rest. */
+  readonly title: RegExp;
+  /** The id cited anywhere in a text, with or without backticks: group 1 is the number. */
+  readonly cited: RegExp;
+  /** Every cited id of a text, for `matchAll`: group 1 is the number. */
+  readonly citedAll: RegExp;
+  /** Its fixed anchor, `qg-<n>`: group 1 is the number. */
+  readonly anchor: RegExp;
+}
+
+/** The id itself, between optional backticks: group 1 is the number. */
+function written(prefix: string): string {
+  return `${TICK}?${prefix}-(\\d+)${TICK}?${AFTER}`;
+}
+
+function idKind<const Prefix extends string>(prefix: Prefix): IdKind<Prefix> {
+  const cited = `${BEFORE}${written(prefix)}`;
+  return {
+    prefix,
+    title: new RegExp(String.raw`^${written(prefix)}\s*(.*?)\s*$`, "iu"),
+    cited: new RegExp(cited, "iu"),
+    citedAll: new RegExp(cited, "giu"),
+    anchor: new RegExp(String.raw`^${prefix.toLowerCase()}-(\d+)$`, "u"),
+  };
+}
+
+/** One kind of Entry: a row of the *Entry kinds* table. */
+export interface EntryKind<Id extends IdKind | null = IdKind | null> {
+  /** Its anchor prefix without the hyphen, lower case: `qg`. */
+  readonly prefix: string;
+  /** The Entry kind as the Change summary names it: `Quality goal`. */
+  readonly name: string;
+  /** The keys of the chapters that hold it. */
+  readonly chapters: readonly string[];
+  /** Its numbered id form; null for a kind whose id is a key, slug or term. */
+  readonly id: Id;
+  /** Its block role, `arc42-<role>`; null for a kind written as a row. */
+  readonly role: string | null;
+}
+
+function kind<const Id extends IdKind | null>(
+  prefix: string,
+  name: string,
+  chapters: readonly string[],
+  id: Id,
+  role: string | null,
+): EntryKind<Id> {
+  return { prefix, name, chapters, id, role };
+}
+
+/** The Entry kinds, by the Entry they name, in the order of the spec's table. */
+export const ENTRY = {
+  stakeholder: kind("sh", "Stakeholder", ["1.3"], null, null),
+  goal: kind("qg", "Quality goal", ["1.2", "10"], idKind("QG"), "goal"),
+  constraint: kind("con", "Architecture constraint", ["2"], idKind("CON"), "constraint"),
+  partner: kind("cp", "Communication partner", ["3"], null, null),
+  interface: kind("if", "Interface", ["3", "5"], null, null),
+  approach: kind("sa", "Approach", ["4"], idKind("SA"), "approach"),
+  block: kind("bb", "Building block", ["5"], null, "block"),
+  runtime: kind("rs", "Runtime scenario", ["6"], idKind("RS"), "runtime"),
+  node: kind("node", "Deployment node", ["7"], null, null),
+  concept: kind("concept", "Concept", ["8"], null, "concept"),
+  decision: kind("adr", "Decision", ["9"], idKind("ADR"), "adr"),
+  scenario: kind("qs", "Quality scenario", ["10"], idKind("QS"), "scenario"),
+  risk: kind("risk", "Risk item", ["11"], idKind("RISK"), "risk"),
+  term: kind("term", "Glossary term", ["12"], null, null),
+} as const;
+
+/** The Entry kinds, in the order of the spec's table. */
+export const ENTRY_KINDS: readonly EntryKind[] = Object.values(ENTRY);
+
+/** The prefix reserved for chapters and sections; it opens no Entry. */
+export const SECTION_PREFIX = "section";
+
+/** The chapter whose adopted ADR ids name a Decision by their own prefix (`sys-014`). */
+const DECISIONS_CHAPTER = "9";
+
+/** An anchor that is a numbered id in lower or upper case: `sys-014`. */
+const NUMBERED_ANCHOR = /^\p{L}[\p{L}\p{N}]*-\d+$/u;
+
+/**
+ * The kind an anchor names: the kind whose prefix opens it, matched without case (`QG-01` and
+ * `qg-01` name a Quality goal). In chapter 9, any other numbered anchor that no kind and no
+ * section opens names a Decision (an adopted ADR id, `sys-014`). Null for any other anchor.
+ */
+export function entryKindOf(anchor: string, chapter: string | null = null): EntryKind | null {
+  const lower = anchor.toLowerCase();
+  const found = ENTRY_KINDS.find(({ prefix }) => lower.startsWith(`${prefix}-`));
+  if (found !== undefined) return found;
+  const adopted =
+    chapter === DECISIONS_CHAPTER &&
+    NUMBERED_ANCHOR.test(anchor) &&
+    !lower.startsWith(`${SECTION_PREFIX}-`);
+  return adopted ? ENTRY.decision : null;
+}
+
+/** The kind's key of an anchor (`payment` for `bb-payment`); null when another kind opens it. */
+export function keyOf(of: EntryKind, anchor: string): string | null {
+  return entryKindOf(anchor) === of ? anchor.slice(of.prefix.length + 1) || null : null;
+}
+
+/** The fixed anchor of a kind's key: `bb-payment`. */
+export function anchorOf(of: EntryKind, key: string): string {
+  return `${of.prefix}-${key}`;
+}
+
+/** The id of a numbered kind as the forms write it: `QG-01` for the digits `01`. */
+export function idOf(of: IdKind, digits: string | number): string {
+  return `${of.prefix}-${String(digits)}`;
+}
+
+/** The one kind of a chapter; null for a chapter that holds none or several. */
+export function entryKindIn(chapter: string): EntryKind | null {
+  const held = ENTRY_KINDS.filter(({ chapters }) => chapters.includes(chapter));
+  return held.length === 1 ? (held[0] ?? null) : null;
+}
+
+/** A group's anchor: `scenarios-<goal anchor>`. */
+const GROUP = /^scenarios-(.+)$/iu;
+
+/**
+ * The goal anchor a group anchor belongs to (`scenarios-qg-01` belongs to `qg-01`); null for
+ * an anchor that is no group's.
+ */
+export function groupOf(anchor: string): string | null {
+  const goal = GROUP.exec(anchor)?.[1];
+  return goal !== undefined && entryKindOf(goal) === ENTRY.goal ? goal : null;
+}
+
+/**
+ * An ADR id, `<PREFIX>-<digits>` with any prefix (`ADR-07`, `SYS-014`): group 1 is the
+ * prefix, group 2 the digits. Compared as prefix and number without case.
+ */
+export const ADR_ID = /(?<![\p{L}\p{N}_-])(\p{L}[\p{L}\p{N}]*)-(\d+)(?![\p{L}\p{N}_-])/u;
+
+/** Every ADR id of a text, for `matchAll`. */
+export const ADR_IDS = new RegExp(ADR_ID.source, "gu");
+
+/** The first ADR id of a text; null when it holds none. */
+export function adrId(text: string): RegExpExecArray | null {
+  return ADR_ID.exec(text);
+}
+
+/** An id as an anchoring reason writes it: a prefix in upper case, a hyphen and a number. */
+const ANY_ID = /(?<![\p{L}\p{N}_-])[A-Z][A-Z0-9]*-\d+(?![\p{L}\p{N}_])/u;
+
+/** Whether a text names an id of any kind (`CON-02`, `QG-01`, `ADR-03`, `SYS-014`). */
+export function namesId(text: string): boolean {
+  return ANY_ID.test(text);
+}
+
+/**
+ * An id token of a restructure: a capital letter, more letters, an optional hyphen and a
+ * number with optional `.` or `-` parts, with an optional trailing colon (`QS02`, `QG-01`,
+ * `QR-1.2:`). Looser than an id form, because an adopted page numbers its own way.
+ */
+const ID_TOKEN = /^(\p{Lu}\p{L}*-?\d+(?:[.-]\d+)*):?$/u;
+
+/** The id a word is as an id token, without its colon; null when it is none. */
+export function idToken(word: string): string | null {
+  return ID_TOKEN.exec(word)?.[1] ?? null;
+}
+
+/** A slug key: lower-case words joined by hyphens. */
+const SLUG_KEY = "[a-z0-9]+(?:-[a-z0-9]+)*";
+
+/** The keys of a kind's anchors a text names anywhere (`operator` for `sh-operator`), in order. */
+export function anchorKeysIn(of: EntryKind, text: string): string[] {
+  const anchors = new RegExp(`${BEFORE}${of.prefix}-(${SLUG_KEY})`, "gu");
+  return [...text.matchAll(anchors)].map((match) => match[1] ?? "");
+}
+
+/** The number of the first id of `kind` a text cites; null when it cites none. */
+export function numberIn(of: IdKind, text: string): number | null {
+  const found = of.cited.exec(text);
+  return found === null ? null : Number(found[1]);
+}
+
+/** The number of a fixed anchor of `kind`; null for any other anchor. */
+export function anchorNumber(of: IdKind, anchor: string): number | null {
+  const found = of.anchor.exec(anchor);
+  return found === null ? null : Number(found[1]);
+}

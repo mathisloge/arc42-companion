@@ -4,6 +4,8 @@
  * facts about stakeholders, Labels, forms, conventions or diagrams and never Markdown or
  * AsciiDoc.
  */
+/** The Entry kinds, passed on to the rules, which import only `rules` and `domain`. */
+export { anchorOf, ENTRY, ENTRY_KINDS, entryKindOf, namesId } from "../entries/index.js";
 export { adrTemplate } from "./adr-template.js";
 export { approaches } from "./approaches.js";
 export { bridge } from "./bridge.js";
@@ -64,6 +66,7 @@ export {
   ownElements,
   sharedName,
   sharedShapes,
+  type SharedKind,
 } from "./shared-elements.js";
 export { stakeholders } from "./stakeholders.js";
 export { firstDifference, isSlug, likelyTypoOf } from "./text.js";

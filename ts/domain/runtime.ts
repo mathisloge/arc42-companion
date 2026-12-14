@@ -11,7 +11,7 @@
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams } from "./diagrams.js";
-import { ID } from "./ids.js";
+import { ENTRY, idOf } from "../entries/index.js";
 import { formFields, RUNTIME_FIELDS } from "./forms.js";
 import { perUnit } from "./memo.js";
 import { headingsBelow, type Field } from "./readers.js";
@@ -50,11 +50,11 @@ interface RuntimeView {
 
 /** The scenario id a heading names; null when it is no runtime scenario. */
 function scenarioId(text: string, anchors: readonly string[]): string | null {
-  const written = ID.runtime.title.exec(text.trim())?.[1];
-  if (written !== undefined) return `RS-${written}`;
+  const written = ENTRY.runtime.id.title.exec(text.trim())?.[1];
+  if (written !== undefined) return idOf(ENTRY.runtime.id, written);
   for (const anchor of anchors) {
-    const digits = ID.runtime.anchor.exec(anchor)?.[1];
-    if (digits !== undefined) return `RS-${digits}`;
+    const digits = ENTRY.runtime.id.anchor.exec(anchor)?.[1];
+    if (digits !== undefined) return idOf(ENTRY.runtime.id, digits);
   }
   return null;
 }
