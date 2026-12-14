@@ -132,9 +132,15 @@ export const REPORT = `${JSON.stringify(
               changes: ["+ Treasurer → Mail service: send receipts"],
               rendered: true,
             },
+            captions: {
+              after: "After: context-court-booking",
+              before: "Before: context-court-booking",
+              not_rendered: null,
+            },
             children: [],
           },
         ],
+        reworded_title: null,
         reworded: [],
       },
       {
@@ -242,6 +248,7 @@ export const REPORT = `${JSON.stringify(
             ],
           },
         ],
+        reworded_title: null,
         reworded: [],
       },
       {
@@ -353,10 +360,17 @@ export const REPORT = `${JSON.stringify(
             children: [],
           },
         ],
+        reworded_title: null,
         reworded: [],
       },
     ],
-    summary: CHANGES,
+    // With `--preview`, a diagram's line is followed by the details `d2 preview` prints.
+    summary: CHANGES.replace(
+      "docs/arc42/03-context-and-scope.md:15\n\n",
+      "docs/arc42/03-context-and-scope.md:15\n" +
+        "  .arc42/sketch/context-court-booking.after.png\n" +
+        "  + Treasurer → Mail service: send receipts\n\n",
+    ),
     exit_code: 0,
   },
   null,

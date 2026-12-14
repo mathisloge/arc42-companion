@@ -30,7 +30,7 @@ export { FORMAT_NAMES, pageMarkup } from "./markup.js";
 export { placeLine, type PageAt } from "./place.js";
 export {
   changesOf,
-  countsOf,
+  fileChangesOf,
   type Counts,
   type DiagramItem,
   type EntryChange,

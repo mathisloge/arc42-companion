@@ -37,13 +37,14 @@
           "children": []
         }
       ],
+      "reworded_title": null,
       "reworded": []
     },
     {
       "file": "docs/09-architecture-decisions.adoc",
       "header": "Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5",
       "counts_line": "1 added · 1 changed",
-      "change_lines": 5,
+      "change_lines": 6,
       "counts": {
         "added": 1,
         "changed": 1,
@@ -120,6 +121,19 @@
                   "text": "a day."
                 }
               ]
+            },
+            {
+              "field": "Consequences",
+              "place": {
+                "line": 15,
+                "side": "old"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The rover waits for an operator to restart it."
+                }
+              ]
             }
           ],
           "children": []
@@ -140,6 +154,7 @@
           "children": []
         }
       ],
+      "reworded_title": null,
       "reworded": []
     },
     {
@@ -229,9 +244,10 @@
           "children": []
         }
       ],
+      "reworded_title": null,
       "reworded": []
     }
   ],
-  "summary": "Building Block View › Motor driver — docs/05-building-block-view.adoc:17\n1 moved\n- Moved: Building block Motor driver from RoverControl to Telemetry · docs/05-building-block-view.adoc:17\n\nArchitecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5\n1 added · 1 changed\n- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5\n  - Status: proposed → accepted\n  - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …\n  - Text: … the recovery takes an hour. → … the recovery takes a day.\n- Added: Decision ADR-08 Send telemetry over one radio link: proposed · docs/09-architecture-decisions.adoc:14\n\nGlossary › Encoder — docs/12-glossary.adoc:7\n1 added · 1 changed · 1 removed\n- Changed: Glossary term Encoder · docs/12-glossary.adoc:7\n  - Definition: … turns of one wheel. → … turns of one wheel and its direction.\n- Removed: Glossary term Ramp · :8\n- Added: Glossary term Ground station: Receives the telemetry on Earth. · docs/12-glossary.adoc:9\n",
+  "summary": "Building Block View › Motor driver — docs/05-building-block-view.adoc:17\n1 moved\n- Moved: Building block Motor driver from RoverControl to Telemetry · docs/05-building-block-view.adoc:17\n\nArchitecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5\n1 added · 1 changed\n- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5\n  - Status: proposed → accepted\n  - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …\n  - Text: … the recovery takes an hour. → … the recovery takes a day.\n  - Consequences: The rover waits for an operator to restart it. → —\n- Added: Decision ADR-08 Send telemetry over one radio link: proposed · docs/09-architecture-decisions.adoc:14\n\nGlossary › Encoder — docs/12-glossary.adoc:7\n1 added · 1 changed · 1 removed\n- Changed: Glossary term Encoder · docs/12-glossary.adoc:7\n  - Definition: … turns of one wheel. → … turns of one wheel and its direction.\n- Removed: Glossary term Ramp · :8\n- Added: Glossary term Ground station: Receives the telemetry on Earth. · docs/12-glossary.adoc:9\n",
   "exit_code": 0
 }

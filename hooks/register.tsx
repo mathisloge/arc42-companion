@@ -6,10 +6,11 @@
  * command and opens a pane beside the chat that lays out the said model of its JSON: the files
  * and their counts lines, the Yes and No buttons, then per file its header, one card per item
  * in the JSON's order (badge, headline and place, then its text, fields, units and a
- * diagram's After and Before at one scale), children inside, and the Removed or reworded
- * block. What the JSON marks collapsed starts collapsed. The mod derives nothing: no counts
- * line, badge, headline, side of a place or order of its own. Yes runs `git add`, No runs
- * `git restore` and deletes new files; both start the next turn.
+ * diagram's sketches under their captions at one scale), children inside, and the Removed or
+ * reworded block under its title. What the JSON marks collapsed starts collapsed. The mod
+ * derives nothing: no counts line, badge, headline, block title, caption, side of a place or
+ * order of its own. Yes runs `git add`, No runs `git restore` and deletes new files; both
+ * start the next turn.
  */
 import type { EngineInterface, Register } from "claude-code";
 
@@ -41,6 +42,9 @@ type Unit = Said & { kind: string; paragraphs?: string[] };
 /** A changed diagram's sketches, paths relative to the cwd, and its change lines. */
 type Preview = { svg_before: string | null; svg_after: string | null; changes: string[] };
 
+/** A diagram preview's words: its two sketches' titles, and why it was not rendered. */
+type Captions = { after: string; before: string; not_rendered: string | null };
+
 /** One item of the said model, as `changes --json` writes it. */
 type Item = Said & {
   kind: string;
@@ -49,6 +53,7 @@ type Item = Said & {
   fields?: Field[];
   units?: Unit[];
   preview?: Preview;
+  captions?: Captions;
 };
 
 /** One file's block of the said model. */
@@ -57,6 +62,7 @@ type FileBlock = {
   header: string | null;
   counts_line: string | null;
   items: Item[];
+  reworded_title: string | null;
   reworded: { headline: string; place: Place }[];
 };
 
@@ -115,6 +121,12 @@ const isSaid = (value: unknown): value is Said =>
   isPlace(value.place) &&
   typeof value.collapsed === "boolean";
 
+const isCaptions = (value: unknown): value is Captions =>
+  isRecord(value) &&
+  typeof value.after === "string" &&
+  typeof value.before === "string" &&
+  isPath(value.not_rendered);
+
 function isPreview(value: unknown): value is Preview {
   return (
     isRecord(value) &&
@@ -132,7 +144,8 @@ function isItem(value: unknown): value is Item {
     Array.isArray(value.children) &&
     value.children.every(isItem) &&
     (value.units === undefined || (Array.isArray(value.units) && value.units.every(isSaid))) &&
-    (value.preview === undefined || isPreview(value.preview))
+    (value.preview === undefined || isPreview(value.preview)) &&
+    (value.captions === undefined || isCaptions(value.captions))
   );
 }
 
@@ -142,6 +155,7 @@ function isFileBlock(value: unknown): value is FileBlock {
     typeof value.file === "string" &&
     isPath(value.header) &&
     isPath(value.counts_line) &&
+    isPath(value.reworded_title) &&
     Array.isArray(value.items) &&
     value.items.every(isItem) &&
     Array.isArray(value.reworded) &&
@@ -364,17 +378,21 @@ export const register: Register = (on) => {
       );
 
     /** A diagram's preview: After, then Before, at one scale; its change lines where neither draws. */
-    const preview = (sketch: Preview) => {
+    const preview = (sketch: Preview, captions: Captions) => {
       const alt = sketch.changes.join("\n");
       const [after, before] = [sketch.svg_after, sketch.svg_before].map((file) =>
         file === null ? null : (shown.svgs.get(file) ?? null),
       );
-      if (after === null && before === null) return <Text dimColor>{alt}</Text>;
+      if (after === null && before === null)
+        return [
+          captions.not_rendered === null ? null : <Text>{captions.not_rendered}</Text>,
+          <Text dimColor>{alt}</Text>,
+        ];
       const widths = [after, before].map((svg) => (svg === null ? 0 : widthOf(svg)));
       const scale = WIDE / Math.max(...widths, 1);
       return [
-        picture("After", after ?? null, Math.round((widths[0] ?? 0) * scale), alt),
-        picture("Before", before ?? null, Math.round((widths[1] ?? 0) * scale), alt),
+        picture(captions.after, after ?? null, Math.round((widths[0] ?? 0) * scale), alt),
+        picture(captions.before, before ?? null, Math.round((widths[1] ?? 0) * scale), alt),
       ];
     };
 
@@ -408,7 +426,9 @@ export const register: Register = (on) => {
           {open && item.text !== undefined ? <Text>{item.text}</Text> : null}
           {open ? (item.fields ?? []).map(segments) : null}
           {open ? (item.units ?? []).map((unit) => unitOf(file, key, unit)) : null}
-          {open && item.preview !== undefined ? preview(item.preview) : null}
+          {open && item.preview !== undefined && item.captions !== undefined
+            ? preview(item.preview, item.captions)
+            : null}
           {open ? item.children.map((child) => card(file, child)) : null}
         </Box>
       );
@@ -431,9 +451,9 @@ export const register: Register = (on) => {
             <Box flexDirection="column">
               <Text bold>{block.header}</Text>
               {block.items.map((item) => card(block.file, item))}
-              {block.reworded.length === 0 ? null : (
+              {block.reworded_title === null ? null : (
                 <Box flexDirection="column" borderStyle="round" paddingX={1}>
-                  <Text bold>Removed or reworded</Text>
+                  <Text bold>{block.reworded_title}</Text>
                   {block.reworded.map((unit) => (
                     <Box flexDirection="column">
                       <Text>{unit.headline}</Text>

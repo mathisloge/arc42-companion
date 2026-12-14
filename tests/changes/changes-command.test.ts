@@ -349,6 +349,7 @@ describe("--json", () => {
               children: [],
             },
           ],
+          reworded_title: null,
           reworded: [],
         },
       ],
@@ -405,11 +406,19 @@ async function changeDiagram(last = 'rover -> lander: "status"'): Promise<void> 
 const noD2 = (): Promise<never> => Promise.reject(new Error("no wasm"));
 
 describe("--preview", () => {
-  it("prints the same text and renders the before and after of each changed diagram", async () => {
+  it("prints each diagram's line followed by the details from d2 preview, and renders its before and after", async () => {
     await changeDiagram();
     const plain = await changes(CONTEXT);
+    const diagramLine = `- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${CONTEXT}:6\n`;
+    const details = [".arc42/sketch/03-context-and-scope-1.after.png", ...LINES]
+      .map((detail) => `  ${detail}\n`)
+      .join("");
 
-    expect(await changes(CONTEXT, "--preview")).toEqual(plain);
+    expect(plain.out).toContain(diagramLine);
+    expect(await changes(CONTEXT, "--preview")).toMatchObject({
+      code: 0,
+      out: plain.out.replace(diagramLine, `${diagramLine}${details}`),
+    });
     expect(await readFile(sketch("03-context-and-scope-1.before.svg"), "utf8")).toContain("power");
     expect(await readFile(sketch("03-context-and-scope-1.after.svg"), "utf8")).toContain("status");
     expect(existsSync(sketch("03-context-and-scope-1.after.png"))).toBe(true);
@@ -419,7 +428,7 @@ describe("--preview", () => {
     await changeDiagram();
     await write();
     const glossary = "docs/markdown/12-glossary.md";
-    const text = (await changes(CONTEXT, glossary)).out;
+    const text = (await changes(CONTEXT, glossary, "--preview")).out;
     const { code, out } = await changes(CONTEXT, glossary, "--json", "--preview");
 
     expect(code).toBe(0);
@@ -528,7 +537,8 @@ describe("--open for a large write", () => {
     const io = { ...testIo(staged.work), editor, browser };
 
     expect(await run(["changes", CONTEXT, "--open"], io)).toBe(0);
-    expect(io.out()).toBe((await changes(CONTEXT)).out);
+    // It renders the diagrams, so their details follow their lines, as with --preview.
+    expect(io.out()).toBe((await changes(CONTEXT, "--preview")).out);
     expect(editor.calls[0]?.[0]).toBe("--diff");
     expect(browser.calls).toEqual([]);
     expect(await reviewPages()).toEqual([]);

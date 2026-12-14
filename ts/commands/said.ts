@@ -16,7 +16,7 @@ import type {
   Segment,
   TextUnit,
 } from "../domain/index.js";
-import type { DiagramPreview } from "./d2-preview.js";
+import { previewDetails, type DiagramPreview } from "./d2-preview.js";
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -66,7 +66,19 @@ export interface SaidItem extends Said {
   readonly units: readonly SaidUnit[];
   /** A diagram's preview, where it was rendered; null otherwise. */
   readonly preview: DiagramPreview | null;
+  /** A diagram's words for its preview, where it has one; null otherwise. */
+  readonly captions: Captions | null;
+  /** The details `d2 preview` prints below a diagram's header; empty without a preview. */
+  readonly details: readonly string[];
   readonly children: readonly SaidItem[];
+}
+
+/** A diagram preview's words: the titles of its two sketches, and why it was not rendered. */
+export interface Captions {
+  readonly after: string;
+  readonly before: string;
+  /** Null when it was rendered. */
+  readonly notRendered: string | null;
 }
 
 export interface SaidReworded {
@@ -86,13 +98,15 @@ export interface SaidFile {
   readonly changeLines: number;
   readonly counts: Counts;
   readonly items: readonly SaidItem[];
+  /** The title of its Removed or reworded block; null when it has no such unit. */
+  readonly rewordedTitle: string | null;
   readonly reworded: readonly SaidReworded[];
 }
 
 /** What a file or a write with no change says. */
 export const NO_CHANGE = "No change.";
 /** The title of the block of old text found nowhere. */
-export const REWORDED = "Removed or reworded";
+const REWORDED = "Removed or reworded";
 /** What opens the line naming the Review page. */
 export const REVIEW_PAGE = "Review page:";
 
@@ -102,6 +116,16 @@ const LARGE_WRITE_LINES = 10;
 const CONTEXT = 3;
 /** The text of an empty value. */
 const NONE = "—";
+
+/** The fixed opening word of each kind of change, written once. */
+const VERB = {
+  added: "Added",
+  removed: "Removed",
+  changed: "Changed",
+  renamed: "Renamed",
+  moved: "Moved",
+  restructured: "Restructured",
+} as const;
 
 /** `n thing`, or `n things` for any other number than one. */
 const counted = (n: number, one: string, more: string): string => `${n} ${n === 1 ? one : more}`;
@@ -177,25 +201,30 @@ function runLines(field: string, segments: readonly Segment[], restructured: boo
 function entryHeadline(item: EntryChange): Line {
   const label = item.entryKind === null ? item.name : `${item.entryKind} ${item.name}`;
   const moved = item.fromSection === null ? "" : ` from ${item.fromSection} to ${item.toSection}`;
+  const opening = `${VERB[item.kind]}: ${label}`;
   switch (item.kind) {
     case "added":
-      return [`Added: ${label}`, ...(item.text === null ? [] : [": ", { text: item.text }])];
+      return [opening, ...(item.text === null ? [] : [": ", { text: item.text }])];
     case "removed":
-      return [`Removed: ${label}`];
     case "changed":
-      return [`Changed: ${label}`];
+      return [opening];
     case "renamed":
-      return [`Renamed: ${label} (was ${item.was})${moved}`];
+      return [`${opening} (was ${item.was})${moved}`];
     case "restructured":
-      return [
-        `Restructured: ${label} from :${item.from}${item.was === null ? "" : ` (was ${item.was})`}`,
-      ];
+      return [`${opening} from :${item.from}${item.was === null ? "" : ` (was ${item.was})`}`];
     case "moved":
-      return [`Moved: ${label}${moved}`];
+      return [`${opening}${moved}`];
     default:
       return item.kind satisfies never;
   }
 }
+
+/** A diagram preview's captions. */
+const captionsOf = ({ id, rendered, reason }: DiagramPreview): Captions => ({
+  after: `After: ${id}`,
+  before: `Before: ${id}`,
+  notRendered: rendered ? null : `Not rendered: ${reason ?? ""}`,
+});
 
 /** A diagram item's headline. */
 function diagramHeadline({ key, edgesAdded, edgesRemoved }: DiagramItem): Line {
@@ -209,7 +238,7 @@ function saidUnit(unit: TextUnit): SaidUnit {
   switch (unit.kind) {
     case "changed": {
       const headline = [
-        "Changed: ",
+        `${VERB.changed}: `,
         { text: unit.before ?? "" },
         " → ",
         { text: unit.after ?? "" },
@@ -219,7 +248,7 @@ function saidUnit(unit: TextUnit): SaidUnit {
     case "added":
       return {
         unit,
-        headline: ["Added: ", { text: unit.text ?? "" }],
+        headline: [`${VERB.added}: `, { text: unit.text ?? "" }],
         badge: "added",
         place,
         collapsed: false,
@@ -227,14 +256,14 @@ function saidUnit(unit: TextUnit): SaidUnit {
     case "removed":
       return {
         unit,
-        headline: ["Removed: ", { text: unit.text ?? "" }],
+        headline: [`${VERB.removed}: `, { text: unit.text ?? "" }],
         badge: "removed",
         place,
         collapsed: true,
       };
     case "template": {
       const paragraphs = counted(unit.paragraphs?.length ?? 0, "paragraph", "paragraphs");
-      const headline = [`Removed: template text (${paragraphs})`];
+      const headline = [`${VERB.removed}: template text (${paragraphs})`];
       return { unit, headline, badge: "template text removed", place, collapsed: true };
     }
     default:
@@ -243,9 +272,23 @@ function saidUnit(unit: TextUnit): SaidUnit {
 }
 
 /** An item, its children and units said; `previews` holds the rendered diagrams. */
-function saidItem(item: Item, previews: ReadonlyMap<Item, DiagramPreview>): SaidItem {
+function saidItem(
+  item: Item,
+  previews: ReadonlyMap<Item, DiagramPreview>,
+  shown: string,
+): SaidItem {
   const place = placeOf(item);
-  const plain = { item, place, fields: [], runs: [], units: [], preview: null, children: [] };
+  const plain = {
+    item,
+    place,
+    fields: [],
+    runs: [],
+    units: [],
+    preview: null,
+    captions: null,
+    details: [],
+    children: [],
+  };
   switch (item.kind) {
     case "added":
     case "removed":
@@ -259,33 +302,37 @@ function saidItem(item: Item, previews: ReadonlyMap<Item, DiagramPreview>): Said
         headline: entryHeadline(item),
         badge: item.kind,
         collapsed: item.kind === "removed",
-        fields: item.fields.map(({ field, line, segments }) => ({
+        fields: item.fields.map(({ field, line, old, segments }) => ({
           field,
-          place: { line, side: "new" },
+          place: placeOf({ line, old }),
           segments,
         })),
         runs: item.fields.flatMap(({ field, segments }) => runLines(field, segments, restructured)),
-        children: item.children.map((child) => saidItem(child, previews)),
+        children: item.children.map((child) => saidItem(child, previews, shown)),
       };
     }
     case "section_added":
       return {
         ...plain,
-        headline: [`Added: section ${item.title}`],
+        headline: [`${VERB.added}: section ${item.title}`],
         badge: "section added",
         collapsed: false,
       };
     case "section_removed":
       return {
         ...plain,
-        headline: [`Removed: section ${item.title} (${counted(item.lines ?? 0, "line", "lines")})`],
+        headline: [
+          `${VERB.removed}: section ${item.title} (${counted(item.lines ?? 0, "line", "lines")})`,
+        ],
         badge: "section removed",
         collapsed: false,
       };
     case "section_moved":
       return {
         ...plain,
-        headline: [`Moved: section ${item.title} from ${item.fromSection} to ${item.toSection}`],
+        headline: [
+          `${VERB.moved}: section ${item.title} from ${item.fromSection} to ${item.toSection}`,
+        ],
         badge: "section moved",
         collapsed: false,
       };
@@ -297,19 +344,22 @@ function saidItem(item: Item, previews: ReadonlyMap<Item, DiagramPreview>): Said
         collapsed: false,
         units: item.units.map(saidUnit),
       };
-    case "diagram":
+    case "diagram": {
+      const preview = previews.get(item) ?? null;
       return {
         ...plain,
         headline: diagramHeadline(item),
         badge: `diagram ${item.change}`,
         collapsed: true,
-        preview: previews.get(item) ?? null,
+        preview,
+        captions: preview === null ? null : captionsOf(preview),
+        details: preview === null ? [] : previewDetails(shown, preview),
       };
+    }
     case "file": {
-      const verb = { added: "Added", removed: "Removed", changed: "Changed" }[item.change];
       return {
         ...plain,
-        headline: [`${verb}: file ${item.name}`],
+        headline: [`${VERB[item.change]}: file ${item.name}`],
         badge: `file ${item.change}`,
         collapsed: false,
       };
@@ -334,7 +384,7 @@ export function saidFile(
   header: (line: number) => string,
   previews: ReadonlyMap<Item, DiagramPreview> = new Map(),
 ): SaidFile {
-  const items = summary.items.map((item) => saidItem(item, previews));
+  const items = summary.items.map((item) => saidItem(item, previews, shown));
   const reworded = summary.reworded.map((unit) => ({
     reworded: unit,
     headline: [...(unit.id === null ? [] : [`${unit.id}: `]), { text: unit.text }],
@@ -348,6 +398,7 @@ export function saidFile(
     changeLines: items.reduce((n, item) => n + linesOf(item), 0) + reworded.length,
     counts: summary.counts,
     items,
+    rewordedTitle: reworded.length === 0 ? null : REWORDED,
     reworded,
   };
 }

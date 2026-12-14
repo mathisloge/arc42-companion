@@ -11,8 +11,8 @@ import type { Segment } from "../domain/index.js";
 import type { DiagramPreview } from "./d2-preview.js";
 import {
   NO_CHANGE,
-  REWORDED,
   whole,
+  type Captions,
   type Line,
   type Place,
   type SaidFile,
@@ -94,13 +94,13 @@ function card(title: string, body: readonly string[], collapsed: boolean): strin
 const svgImage = (svg: string, alt: string): string =>
   `<figure><img alt="${html(alt)}" src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}"><figcaption>${html(alt)}</figcaption></figure>`;
 
-/** A diagram's preview: its after and before SVG, and its change lines beneath. */
-function previewHtml(preview: DiagramPreview, svgs: Svgs): string[] {
+/** A diagram's preview: its after and before SVG under their captions, and its change lines beneath. */
+function previewHtml(preview: DiagramPreview, captions: Captions, svgs: Svgs): string[] {
   const { after = null, before = null } = svgs.get(preview) ?? {};
   return [
-    ...(after === null ? [] : [svgImage(after, `After: ${preview.id}`)]),
-    ...(before === null ? [] : [svgImage(before, `Before: ${preview.id}`)]),
-    ...(preview.rendered ? [] : [`<p>Not rendered: ${html(preview.reason ?? "")}</p>`]),
+    ...(after === null ? [] : [svgImage(after, captions.after)]),
+    ...(before === null ? [] : [svgImage(before, captions.before)]),
+    ...(captions.notRendered === null ? [] : [`<p>${html(captions.notRendered)}</p>`]),
     ...(preview.changes.length === 0
       ? []
       : [
@@ -143,33 +143,35 @@ function itemHtml(said: SaidItem, shown: string, svgs: Svgs): string {
     ...(said.units.length === 0
       ? []
       : [`<ul class="units">${said.units.map((unit) => unitHtml(unit, shown)).join("")}</ul>`]),
-    ...(said.preview === null ? [] : previewHtml(said.preview, svgs)),
+    ...(said.preview === null || said.captions === null
+      ? []
+      : previewHtml(said.preview, said.captions, svgs)),
     ...said.children.map((child) => itemHtml(child, shown, svgs)),
   ];
   return card(title.join(" "), body, said.collapsed);
 }
 
 /** The Removed or reworded block, never collapsed. */
-function rewordedHtml({ shown, reworded }: SaidFile): string {
+function rewordedHtml(title: string, { shown, reworded }: SaidFile): string {
   const units = reworded
     .map(
       ({ headline, place }) =>
         `<li><del>${html(whole(headline))}</del>${placeHtml(place, shown)}</li>`,
     )
     .join("");
-  return `<div class="card reworded"><h3>${REWORDED}</h3><ul class="units">${units}</ul></div>`;
+  return `<div class="card reworded"><h3>${html(title)}</h3><ul class="units">${units}</ul></div>`;
 }
 
 /** A file's part: its header, its counts line, its cards, then its Removed or reworded block. */
 function fileHtml(file: SaidFile, svgs: Svgs): string {
-  const { shown, header, countsLine, items, reworded } = file;
+  const { shown, header, countsLine, items, rewordedTitle } = file;
   if (header === null)
     return `<section class="file"><h2>${NO_CHANGE} · ${html(shown)}</h2></section>`;
   return [
     `<section class="file"><h2>${html(header)}</h2>`,
     ...(countsLine === null ? [] : [`<p class="counts">${html(countsLine)}</p>`]),
     ...items.map((item) => itemHtml(item, shown, svgs)),
-    ...(reworded.length === 0 ? [] : [rewordedHtml(file)]),
+    ...(rewordedTitle === null ? [] : [rewordedHtml(rewordedTitle, file)]),
     "</section>",
   ].join("\n");
 }

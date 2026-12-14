@@ -278,6 +278,7 @@ test("removed and template text start collapsed; Removed or reworded is always o
         paragraphs: ["Content: what this section holds.", "Motivation: why it matters."],
       },
     );
+    (parsed.files[1] as { reworded_title: string }).reworded_title = "Removed or reworded";
     (parsed.files[1] as { reworded: unknown[] }).reworded = [
       {
         id: null,
@@ -319,6 +320,9 @@ test("a diagram starts collapsed, then shows After before Before at one scale", 
     await ui.press({ key: DIAGRAM_TOGGLE });
     const svgs = await ui.findAll({ type: "Svg" });
 
+    // The sketches carry the captions the JSON gives them.
+    expect(textOf(await ui.drawn())).toContain("After: context-court-booking");
+    expect(textOf(await ui.drawn())).toContain("Before: context-court-booking");
     expect(svgs.map((svg) => String(svg.props.source).includes("738"))).toEqual([true, false]);
     // One scale: the wider (After, 738) at the fixed width, Before by the same factor.
     expect(svgs.map((svg) => svg.props.width)).toEqual([640, Math.round((631 * 640) / 738)]);
@@ -342,6 +346,7 @@ test("a removed diagram shows the JSON's headline and its old place, never a lin
       edges_removed: 3,
     });
     delete item.preview;
+    delete item.captions;
   });
   engine(on, { report });
   await review($);
@@ -357,10 +362,12 @@ test("a removed diagram shows the JSON's headline and its old place, never a lin
   await ui.unmount();
 });
 
-test("a diagram the CLI could not render shows its change lines", async ($, on) => {
+test("a diagram the CLI could not render shows the JSON's reason and its change lines", async ($, on) => {
   const unrendered = REPORT.replaceAll(/"(?:svg_before|svg_after|png)": "[^"]*"/gu, (found) =>
     found.replace(/"[^"]*"$/u, "null"),
-  ).replace('"rendered": true', '"rendered": false');
+  )
+    .replace('"rendered": true', '"rendered": false')
+    .replace('"not_rendered": null', '"not_rendered": "Not rendered: it includes other files"');
   engine(on, { report: unrendered });
   await review($);
 
@@ -368,6 +375,9 @@ test("a diagram the CLI could not render shows its change lines", async ($, on) 
   await ui.press({ key: DIAGRAM_TOGGLE });
 
   expect(await ui.findAll({ type: "Svg" })).toEqual([]);
+  expect(
+    (await ui.findAll({ type: "Text", text: "Not rendered: it includes other files" })).length,
+  ).toBe(1);
   expect(
     (await ui.findAll({ type: "Text", text: CHANGE_LINE })).map((found) => found.text),
   ).toEqual([CHANGE_LINE]);

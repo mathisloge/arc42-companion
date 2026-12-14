@@ -47,7 +47,9 @@ export interface Segment {
 /** A changed field of an Entry: its words as segments. */
 export interface FieldChange {
   readonly field: string;
+  /** Its line: on the new side, or on the old side (`old`) for a field the new side no longer has. */
   readonly line: number;
+  readonly old: boolean;
   readonly segments: readonly Segment[];
 }
 
@@ -169,8 +171,25 @@ export interface FileSummary {
   readonly counts: Counts;
 }
 
+/**
+ * The Change summary of a file that is no page, named `name`, from its text `before` to its
+ * text `after` (null where it was not there or is gone): one item, whether it was added,
+ * removed or changed; none when the texts are equal.
+ */
+export function fileChangesOf(
+  name: string,
+  before: string | null,
+  after: string | null,
+): FileSummary {
+  if (before === after) return { items: [], reworded: [], counts: countsOf([]) };
+  const change = before === null ? "added" : after === null ? "removed" : "changed";
+  const old = change === "removed";
+  const items: Item[] = [{ kind: "file", change, name, line: 1, old, order: 1 }];
+  return { items, reworded: [], counts: countsOf(items) };
+}
+
 /** The counts of a file's items and of its old units found nowhere. */
-export function countsOf(items: readonly Item[], reworded = 0): Counts {
+function countsOf(items: readonly Item[], reworded = 0): Counts {
   const all: Item[] = [];
   const visit = (item: Item): void => {
     all.push(item);
@@ -717,19 +736,23 @@ function textOf(entry: Entry): string | null {
 function changedFields(was: Entry, now: Entry): FieldChange[] {
   const changed: FieldChange[] = [];
   if (!now.row && was.name !== now.name) {
-    changed.push({ field: TITLE, line: now.line, segments: segmentsOf(was.name, now.name) });
+    const segments = segmentsOf(was.name, now.name);
+    changed.push({ field: TITLE, line: now.line, old: false, segments });
   }
   const names = [
     ...now.fields.keys(),
     ...[...was.fields.keys()].filter((name) => !now.fields.has(name)),
   ];
   for (const name of names) {
-    const a = was.fields.get(name)?.value ?? "";
+    const earlier = was.fields.get(name);
+    const a = earlier?.value ?? "";
     const b = now.fields.get(name);
     if (a === (b?.value ?? "")) continue;
     changed.push({
       field: name,
-      line: b?.line ?? now.line,
+      // A field the new side no longer has is placed on the old side, where it was.
+      line: b?.line ?? earlier?.line ?? now.line,
+      old: b === undefined && earlier !== undefined,
       segments: segmentsOf(a, b?.value ?? ""),
     });
   }
@@ -839,7 +862,7 @@ function restructure(
         if (last?.op === op) segments[segments.length - 1] = { op, text: `${last.text} ${word}` };
         else segments.push({ op: op === "add" ? "add" : "same", text: word });
       }
-      fields.push({ field: name, line, segments });
+      fields.push({ field: name, line, old: false, segments });
     }
     taken.set(entry, { from: unit.line, was: unit.id, fields });
   }

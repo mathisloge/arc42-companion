@@ -8,6 +8,7 @@ Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs
   - Status: proposed → accepted
   - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …
   - Text: … the recovery takes an hour. → … the recovery takes a day.
+  - Consequences: The rover waits for an operator to restart it. → —
 - Added: Decision ADR-08 Send telemetry over one radio link: proposed · docs/09-architecture-decisions.adoc:14
 
 Glossary › Encoder — docs/12-glossary.adoc:7

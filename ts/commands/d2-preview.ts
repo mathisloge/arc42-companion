@@ -82,13 +82,23 @@ async function targetOf(
 const reasonOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+/**
+ * The details `d2 preview` prints below a diagram's header, for the page shown as `name`: D2's
+ * problems, the PNG's path, the change lines, and why it was not rendered.
+ */
+export function previewDetails(name: string, preview: DiagramPreview): string[] {
+  return [
+    ...(preview.problems ?? []).map(({ line, message }) => `${name}:${line}  d2: ${message}`),
+    ...(preview.png === null ? [] : [preview.png]),
+    ...preview.changes,
+    ...(preview.reason === undefined ? [] : [`preview: not rendered (${preview.reason})`]),
+  ];
+}
+
 function asText(name: string, previews: readonly DiagramPreview[]): string {
   const lines = previews.flatMap((preview) => [
     `${name}:${preview.line}  ${preview.id}`,
-    ...(preview.problems ?? []).map(({ line, message }) => `  ${name}:${line}  d2: ${message}`),
-    ...(preview.png === null ? [] : [`  ${preview.png}`]),
-    ...preview.changes.map((change) => `  ${change}`),
-    ...(preview.reason === undefined ? [] : [`  preview: not rendered (${preview.reason})`]),
+    ...previewDetails(name, preview).map((detail) => `  ${detail}`),
   ]);
   return `${lines.join("\n")}\n`;
 }

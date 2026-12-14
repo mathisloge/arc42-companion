@@ -18,7 +18,7 @@ import path from "node:path";
 import { edgeCounts, type D2 } from "../diagrams/index.js";
 import {
   changesOf,
-  countsOf,
+  fileChangesOf,
   placeLine,
   type Counts,
   type DiagramItem,
@@ -35,7 +35,6 @@ import {
   isLarge,
   NO_CHANGE,
   REVIEW_PAGE,
-  REWORDED,
   saidFile,
   whole,
   type Line,
@@ -123,16 +122,6 @@ async function withEdges(
   return counts === null
     ? item
     : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
-}
-
-/** The summary of a file that is no page: one item, whether it was added, removed or changed. */
-function fileSummary({ before, after, file }: Compared): FileSummary {
-  if (before === after) return { items: [], reworded: [], counts: countsOf([]) };
-  const change = before === null ? "added" : after === null ? "removed" : "changed";
-  const name = path.basename(file);
-  const old = change === "removed";
-  const items: Item[] = [{ kind: "file", change, name, line: 1, old, order: 1 }];
-  return { items, reworded: [], counts: countsOf(items) };
 }
 
 /**
@@ -228,10 +217,12 @@ const placeText = ({ line, side }: Place, shown: string): string =>
 /** Lines indented one level of a GFM list deeper. */
 const indent = (lines: readonly string[]): string[] => lines.map((text) => `  ${text}`);
 
-/** An item's list lines: its headline and place, its runs, its units, its children. */
+/** An item's list lines: its headline and place, its details, runs, units and children. */
 function itemLines(said: SaidItem, shown: string): string[] {
   return [
     `- ${cutLine(said.headline)} · ${placeText(said.place, shown)}`,
+    // A diagram's details, as `d2 preview` prints them below its header.
+    ...indent(said.details),
     ...indent(said.runs.map((run) => `- ${cutLine(run)}`)),
     ...indent(
       said.units.map((unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`),
@@ -242,7 +233,7 @@ function itemLines(said: SaidItem, shown: string): string[] {
 
 function asText(files: readonly SaidFile[]): string {
   if (files.every(({ header }) => header === null)) return `${NO_CHANGE}\n`;
-  const texts = files.map(({ shown, header, countsLine, items, reworded }) => {
+  const texts = files.map(({ shown, header, countsLine, items, rewordedTitle, reworded }) => {
     if (header === null) return `${NO_CHANGE} · ${shown}`;
     const units = reworded.map(
       (unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`,
@@ -251,7 +242,7 @@ function asText(files: readonly SaidFile[]): string {
       header,
       ...(countsLine === null ? [] : [countsLine]),
       ...items.flatMap((item) => itemLines(item, shown)),
-      ...(units.length === 0 ? [] : [REWORDED, ...units]),
+      ...(rewordedTitle === null ? [] : [rewordedTitle, ...units]),
     ].join("\n");
   });
   return `${texts.join("\n\n")}\n`;
@@ -339,6 +330,15 @@ function itemJson(said: SaidItem): Record<string, unknown> {
         edges_added: item.edgesAdded,
         edges_removed: item.edgesRemoved,
         ...(said.preview === null ? {} : { preview: previewJson(said.preview) }),
+        ...(said.captions === null
+          ? {}
+          : {
+              captions: {
+                after: said.captions.after,
+                before: said.captions.before,
+                not_rendered: said.captions.notRendered,
+              },
+            }),
         children,
       };
     case "file":
@@ -370,6 +370,7 @@ const fileJson = (said: SaidFile) => ({
   change_lines: said.changeLines,
   counts: countsJson(said.counts),
   items: said.items.map(itemJson),
+  reworded_title: said.rewordedTitle,
   reworded: said.reworded.map(({ reworded, headline, place }) => ({
     id: reworded.id,
     text: reworded.text,
@@ -437,7 +438,7 @@ export async function changes(
       const now = await placeIn(later, item.file, item.after);
       let summary: FileSummary;
       if (old.page === null && now.page === null) {
-        summary = fileSummary(item);
+        summary = fileChangesOf(path.basename(item.file), item.before, item.after);
       } else {
         const changed = changesOf(old, now);
         const items: Item[] = [];
