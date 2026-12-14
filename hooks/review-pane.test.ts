@@ -1,17 +1,18 @@
 /**
- * The review-pane mod (ADR 0026), through `claude plugin test`: offline, no model. The hooks
- * here stand for the engine. They answer the mod's CLI calls with what the built CLI prints
- * for the fixture's write (`review-pane.fixture.ts`, held to the CLI by
+ * The review-pane mod (ADR 0026, ADR 0027), through `claude plugin test`: offline, no model.
+ * The hooks here stand for the engine. They answer the mod's CLI calls with what the built CLI
+ * prints for the fixture's write (`review-pane.fixture.ts`, held to the CLI by
  * `tests/hooks/review-pane-fixture.test.ts`) and record the git calls, removals and prompts.
  */
 import type { On } from "claude-code";
 import { expect, test, type Engine as TestEngine } from "claude-code/testing";
 
-import { CHANGES, FILES, REPORT } from "./review-pane.fixture";
+import { FILES, REPORT } from "./review-pane.fixture";
 
 const PLUGIN = "arc42-companion";
 const TOOL = `mcp__${PLUGIN}__review_write`;
 const VERSION = "0.1.0-dev.40";
+const CWD = "/repo";
 
 const PANE = {
   plugin: PLUGIN,
@@ -27,7 +28,11 @@ const PANE = {
   },
 } as const;
 
-const SURFACES = ["terminal", "desktop", "vscode", "mobile"] as const;
+/** The surfaces that draw the pane. */
+const PANE_SURFACES = ["vscode", "desktop", "mobile"] as const;
+
+const [CONTEXT = "", BLOCKS = "", GLOSSARY = ""] = FILES;
+const CHANGE_LINE = "+ Treasurer → Mail service: send receipts";
 
 type Engine = {
   argvs: string[][];
@@ -42,13 +47,19 @@ const ran = (stdout: string, exitCode = 0) => ({
 });
 
 /**
- * Hooks that stand for the engine: the CLI on `npx` at the plugin's version, a git that
- * tracks `tracked`, two SVG files of the diagram, and records of what the mod did; `changes
- * --json --preview` prints `report`.
+ * Hooks that stand for the engine: a session drawn on `surfaces`, the CLI on `npx` at the
+ * plugin's version, a git that tracks `tracked`, two SVG files of the diagram, and records of
+ * what the mod did; `changes --json --preview` prints `report`.
  */
-function engine(on: On, tracked: readonly string[] = FILES, report = REPORT): Engine {
+function engine(
+  on: On,
+  options: { tracked?: readonly string[]; report?: string; surfaces?: readonly string[] } = {},
+): Engine {
+  const { tracked = FILES, report = REPORT, surfaces = ["vscode"] } = options;
   const seen: Engine = { argvs: [], removed: [], prompts: [], opened: [] };
   on("session.start", (_, e) => ({ cwd: e.cwd }));
+  on("session.cwd", () => ({ value: CWD }));
+  on("session.surfaces", () => ({ value: surfaces }));
   on("tool.register", (_, e) => ({ value: { tool: `mcp__${PLUGIN}__${e.name}` } }));
   on("ui.open", (_, e) => {
     seen.opened.push(e.id);
@@ -90,59 +101,197 @@ function engine(on: On, tracked: readonly string[] = FILES, report = REPORT): En
   return seen;
 }
 
-async function review($: TestEngine, paths: readonly string[]) {
-  await $.session.start({ cwd: "/repo", surface: "desktop", isInteractive: true });
-  return $.tool.call({ tool: TOOL, paths: [...paths] });
+async function review($: TestEngine, surface: string = "vscode") {
+  await $.session.start({ cwd: CWD, surface, isInteractive: true });
+  return $.tool.call({ tool: TOOL, paths: [...FILES] });
 }
 
-test("review_write runs one `changes --json --preview` and opens a pane with its summary", async ($, on) => {
+/** The report with `change` applied to its parsed JSON. */
+function reportWith(change: (report: { files: Record<string, unknown>[] }) => void): string {
+  const report = JSON.parse(REPORT) as { files: Record<string, unknown>[] };
+  change(report);
+  return `${JSON.stringify(report, null, 2)}\n`;
+}
+
+/** Every string a found element's children hold, nested elements included, in order. */
+function textOf(node: unknown): string {
+  if (typeof node === "string") return node;
+  if (typeof node !== "object" || node === null) return "";
+  const { children } = node as { children?: unknown };
+  return Array.isArray(children) ? children.map(textOf).join("") : "";
+}
+
+test("in the terminal review_write opens no pane, runs nothing and returns at once", async ($, on) => {
+  const seen = engine(on, { surfaces: ["terminal"] });
+
+  const answer = await review($, "terminal");
+
+  expect(JSON.stringify(answer)).toContain(
+    "No review pane in the terminal: take the answer in chat.",
+  );
+  expect(seen.argvs).toEqual([]);
+  expect(seen.opened).toEqual([]);
+});
+
+test("review_write runs one `changes --json --preview` and opens the pane", async ($, on) => {
   const seen = engine(on);
 
-  await review($, FILES);
+  await review($);
 
   const cli = seen.argvs.filter((argv) => argv[0] === "npx" && argv[3] !== "--version");
   expect(cli).toEqual([
     ["npx", "--yes", `arc42-companion@${VERSION}`, "changes", ...FILES, "--json", "--preview"],
   ]);
   expect(seen.opened).toEqual(["review-write"]);
-  for (const surface of SURFACES) {
+});
+
+test("the files and their counts lines sit on top, then Yes and No, then the cards", async ($, on) => {
+  engine(on);
+  await review($);
+
+  for (const surface of PANE_SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
-    expect((await ui.find({ type: "Text", text: "Glossary term Slot" }))?.text).toBe(
-      CHANGES.trimEnd(),
-    );
+    const all = await ui.findAll({});
+    const at = (query: (found: (typeof all)[number]) => boolean) => all.findIndex(query);
+    const texts = all.filter((found) => found.type === "Text").map((found) => found.text);
+    const counts = at((found) => found.type === "Text" && found.text === "1 diagram changed");
+    const yes = at((found) => found.key === "yes");
+    const no = at((found) => found.key === "no");
+    const card = at((found) => found.key === `${GLOSSARY}:changed:8`);
+
+    expect(texts).toContain(CONTEXT);
+    expect(texts).toContain("1 added · 1 changed · section text changed");
+    expect(texts).toContain("1 changed · 1 renamed · 1 removed");
+    expect(all[yes]?.text).toBe("Yes, stage it");
+    expect(all[no]?.text).toBe("No, undo it");
+    expect(counts).toBeGreaterThan(-1);
+    expect(counts).toBeLessThan(yes);
+    expect(yes).toBeLessThan(no);
+    expect(no).toBeLessThan(card);
     await ui.unmount();
   }
 });
 
-test("the buttons sit on top, then the summary, then the diagram After before Before", async ($, on) => {
+test("each Entry is a card with its badge, its place once as a link and its child cards", async ($, on) => {
   engine(on);
-  await review($, FILES);
+  await review($);
 
-  for (const surface of ["desktop", "vscode", "mobile"] as const) {
-    const ui = await $.ui.mount({ ...PANE, surface });
-    const all = await ui.findAll({});
-    const at = (query: (found: (typeof all)[number]) => boolean) => all.findIndex(query);
-    const yes = at((found) => found.key === "yes");
-    const no = at((found) => found.key === "no");
-    const summary = at((found) => found.type === "Text" && found.text === CHANGES.trimEnd());
-    const svgs = all.filter((found) => found.type === "Svg");
-    const after = at((found) => found.type === "Svg" && String(found.props.source).includes("738"));
-    const before = at(
-      (found) => found.type === "Svg" && String(found.props.source).includes("631"),
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const booking = await ui.find({ key: `${BLOCKS}:changed:58` });
+  const lock = await ui.find({ key: `${BLOCKS}:added:66` });
+  const renamed = await ui.find({ key: `${GLOSSARY}:renamed:7` });
+
+  expect(booking?.props.borderStyle).toBeDefined();
+  expect(textOf(booking)).toContain("Changed");
+  expect(textOf(booking)).toContain("Building block Booking");
+  // The child Entry's card sits inside its parent's card.
+  expect(textOf(booking)).toContain("Building block Slot lock");
+  expect(textOf(lock)).toContain("Added");
+  expect(textOf(lock)).toContain("Holds a slot for one member while the card is charged.");
+  expect(textOf(renamed)).toContain("Renamed");
+  expect(textOf(renamed)).toContain("was term-court");
+  expect(textOf(renamed)).toContain("Glossary term Playing court");
+
+  const links = (await ui.findAll({ type: "Markdown" })).map((found) => found.props.text);
+  expect(links).toContain(`[${BLOCKS}:58](file://${CWD}/${BLOCKS}#L58)`);
+  expect(links.filter((link) => String(link).includes(`${BLOCKS}:58]`))).toHaveLength(1);
+  await ui.unmount();
+});
+
+test("a changed field shows its words with the add and del segments highlighted", async ($, on) => {
+  engine(on);
+  await review($);
+
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const slot = await ui.find({ key: `${GLOSSARY}:changed:8` });
+  const texts = await ui.findAll({ type: "Text" });
+  const segment = (text: string) => texts.find((found) => found.text === text);
+
+  expect(textOf(slot)).toContain("Definition: A bookable period of 60 45 minutes on one court.");
+  expect(segment("45")?.props.backgroundColor).toBe("diffAddedWord");
+  expect(segment("60")?.props.backgroundColor).toBe("diffRemovedWord");
+  expect(segment("60")?.props.strikethrough).toBe(true);
+  expect(segment("minutes on one court.")?.props.backgroundColor).toBeUndefined();
+  await ui.unmount();
+});
+
+test("a section-text card shows the old and the new unit", async ($, on) => {
+  engine(on);
+  await review($);
+
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const text = textOf(await ui.find({ key: `${BLOCKS}:section_text:47` }));
+
+  expect(text).toContain("Section text: Building Block View");
+  expect(text).toContain("neither may slow down or block a booking.");
+  expect(text).toContain("neither may block a booking.");
+  await ui.unmount();
+});
+
+test("a removed Entry starts collapsed, its place on the old side never a link", async ($, on) => {
+  engine(on);
+  await review($);
+
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const card = () => ui.find({ key: `${GLOSSARY}:removed:8` });
+
+  expect(textOf(await card())).toContain("Removed");
+  expect(textOf(await card())).not.toContain("Glossary term Schedule");
+  await ui.press({ key: `show:${GLOSSARY}:removed:8` });
+  expect(textOf(await card())).toContain("Glossary term Schedule");
+  expect(textOf(await card())).toContain(":8");
+  expect(
+    (await ui.findAll({ type: "Markdown" })).filter((found) =>
+      String(found.props.text).startsWith("[:8]"),
+    ),
+  ).toEqual([]);
+  await ui.unmount();
+});
+
+test("removed and template text start collapsed; Removed or reworded is always open", async ($, on) => {
+  const report = reportWith((parsed) => {
+    const file = parsed.files[1] as { items: { kind: string; units?: unknown[] }[] };
+    file.items[0]?.units?.push(
+      { kind: "removed", text: "A paragraph the write took out.", line: 50 },
+      { kind: "template", line: 52, paragraphs: 2 },
     );
+    (parsed.files[1] as { reworded: unknown[] }).reworded = [
+      { text: "Booking owns the schedule.", line: 53 },
+    ];
+  });
+  engine(on, { report });
+  await review($);
 
-    expect(all[yes]?.text).toBe("Yes, stage it");
-    expect(all[no]?.text).toBe("No, undo it");
-    expect(yes).toBeLessThan(summary);
-    expect(no).toBeLessThan(summary);
-    expect(summary).toBeLessThan(after);
-    expect(after).toBeLessThan(before);
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const shown = async () => textOf(await ui.drawn());
+
+  expect(await shown()).toContain("Removed or reworded");
+  expect(await shown()).toContain("Booking owns the schedule.");
+  expect(await shown()).not.toContain("A paragraph the write took out.");
+  expect(await shown()).not.toContain("2 paragraphs");
+  await ui.press({ key: `show:${BLOCKS}:section_text:47:removed:50` });
+  await ui.press({ key: `show:${BLOCKS}:section_text:47:template:52` });
+  expect(await shown()).toContain("A paragraph the write took out.");
+  expect(await shown()).toContain("template text (2 paragraphs)");
+  await ui.unmount();
+});
+
+test("a diagram starts collapsed, then shows After before Before at one scale", async ($, on) => {
+  engine(on);
+  await review($);
+
+  for (const surface of PANE_SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface });
+    expect(await ui.findAll({ type: "Svg" })).toEqual([]);
+    await ui.press({ key: "show:diagram:context-court-booking" });
+    const svgs = await ui.findAll({ type: "Svg" });
+
+    expect(svgs.map((svg) => String(svg.props.source).includes("738"))).toEqual([true, false]);
     // One scale: the wider (After, 738) at the fixed width, Before by the same factor.
     expect(svgs.map((svg) => svg.props.width)).toEqual([640, Math.round((631 * 640) / 738)]);
-    expect(svgs.map((svg) => svg.props.alt)).toEqual([
-      "+ Treasurer → Mail service: send receipts",
-      "+ Treasurer → Mail service: send receipts",
-    ]);
+    expect(svgs.map((svg) => svg.props.alt)).toEqual([CHANGE_LINE, CHANGE_LINE]);
+    await ui.press({ key: "show:diagram:context-court-booking" });
+    expect(await ui.findAll({ type: "Svg" })).toEqual([]);
     await ui.unmount();
   }
 });
@@ -151,51 +300,39 @@ test("a diagram the CLI could not render shows its change lines", async ($, on) 
   const unrendered = REPORT.replaceAll(/"(?:svg_before|svg_after|png)": "[^"]*"/gu, (found) =>
     found.replace(/"[^"]*"$/u, "null"),
   ).replace('"rendered": true', '"rendered": false');
-  engine(on, FILES, unrendered);
-  await review($, FILES);
+  engine(on, { report: unrendered });
+  await review($);
 
-  const ui = await $.ui.mount({ ...PANE, surface: "desktop" });
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  await ui.press({ key: "show:diagram:context-court-booking" });
 
   expect(await ui.findAll({ type: "Svg" })).toEqual([]);
   expect(
-    (await ui.findAll({ type: "Text", text: "+ Treasurer → Mail service: send receipts" })).map(
-      (found) => found.text,
-    ),
-  ).toEqual(["+ Treasurer → Mail service: send receipts"]);
+    (await ui.findAll({ type: "Text", text: CHANGE_LINE })).map((found) => found.text),
+  ).toEqual([CHANGE_LINE]);
   await ui.unmount();
 });
 
 test("without image support the diagram shows its change lines as alt text", async ($, on) => {
-  engine(on);
-  await review($, FILES);
+  engine(on, { surfaces: ["terminal", "desktop"] });
+  await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  const alts = await ui.findAll({
-    type: "Text",
-    text: "+ Treasurer → Mail service: send receipts",
-  });
+  await ui.press({ key: "show:diagram:context-court-booking" });
+  const alts = await ui.findAll({ type: "Text", text: CHANGE_LINE });
 
   expect(await ui.findAll({ type: "Svg" })).toEqual([]);
-  expect(alts.map((alt) => alt.text)).toEqual([
-    "+ Treasurer → Mail service: send receipts",
-    "+ Treasurer → Mail service: send receipts",
-  ]);
+  expect(alts.map((alt) => alt.text)).toEqual([CHANGE_LINE, CHANGE_LINE]);
   await ui.unmount();
 });
 
 test("Yes runs `git add` on every file and starts the next turn", async ($, on) => {
   const seen = engine(on);
-  await review($, FILES);
+  await review($);
 
-  for (const surface of SURFACES) {
-    const ui = await $.ui.mount({ ...PANE, surface });
-    if (surface !== "terminal") {
-      await ui.unmount();
-      continue;
-    }
-    await ui.press({ key: "yes" });
-    await ui.unmount();
-  }
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  await ui.press({ key: "yes" });
+  await ui.unmount();
 
   expect(seen.argvs.filter((argv) => argv[0] === "git")).toEqual([["git", "add", "--", ...FILES]]);
   expect(seen.removed).toEqual([]);
@@ -203,19 +340,18 @@ test("Yes runs `git add` on every file and starts the next turn", async ($, on) 
 });
 
 test("No runs `git restore` on tracked files, deletes new ones and asks what to change", async ($, on) => {
-  const [page, added] = FILES;
-  const seen = engine(on, [page ?? ""]);
-  await review($, FILES);
+  const seen = engine(on, { tracked: [CONTEXT, BLOCKS] });
+  await review($);
 
-  const ui = await $.ui.mount({ ...PANE, surface: "desktop" });
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
   await ui.press({ key: "no" });
   await ui.unmount();
 
   expect(seen.argvs.filter((argv) => argv[0] === "git" && argv[1] !== "ls-files")).toEqual([
-    ["git", "restore", "--", page],
+    ["git", "restore", "--", CONTEXT, BLOCKS],
   ]);
   // `$.fs` resolves a relative path against the working directory, as git does.
   expect(seen.removed).toHaveLength(1);
-  expect(seen.removed[0]?.endsWith(`/${added}`)).toBe(true);
+  expect(seen.removed[0]?.endsWith(`/${GLOSSARY}`)).toBe(true);
   expect(seen.prompts).toEqual(["Undone. What should change?"]);
 });
