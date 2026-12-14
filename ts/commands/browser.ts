@@ -8,8 +8,7 @@ import { execFile, spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 
-import { onPath, type Env } from "./editor.js";
-import type { Browser } from "./io.js";
+import { onPath, type Browser, type Env } from "./io.js";
 
 /** Run `program` with `args`, detached, without waiting for it; a failure is ignored. */
 function launch(program: string, args: readonly string[], verbatim = false): Promise<void> {

@@ -6,7 +6,7 @@
  * applies. A changed diagram's SVGs are inlined as `data:` URLs, so their styles and ids
  * stay apart from the page's. Internal to `changes.ts`.
  */
-import type { EntryItem, Item, Reworded, Segment, TextUnit } from "../domain/index.js";
+import type { EntryChange, Item, Reworded, Segment, TextUnit } from "../domain/index.js";
 import type { DiagramPreview } from "./d2-preview.js";
 
 /** One file of the write as the page shows it. */
@@ -29,6 +29,13 @@ interface ReviewDiagram {
   readonly after: string | null;
   readonly before: string | null;
 }
+
+/** `n thing`, or `n things` for any other number than one; the chat text's too. */
+export const counted = (n: number, one: string, more: string): string =>
+  `${n} ${n === 1 ? one : more}`;
+
+/** What a removed or reworded unit opens with in every view: `<old id>: `, or nothing. */
+export const rewordedPrefix = ({ id }: Reworded): string => (id === null ? "" : `${id}: `);
 
 const ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
@@ -95,7 +102,7 @@ function card(title: string, body: readonly string[], collapsed: boolean): strin
  * An Entry's card: its kind of change, `was` its old id, a restructure's old line, its place,
  * fields and children.
  */
-function entryCard(item: EntryItem, shown: string): string {
+function entryCard(item: EntryChange, shown: string): string {
   const label =
     item.entryKind === null ? html(item.name) : `${html(item.entryKind)} ${html(item.name)}`;
   const title = [
@@ -134,11 +141,12 @@ function unitHtml(unit: TextUnit, shown: string): string {
       return `<li>${badge("added")}${place}<div><ins>${html(unit.text ?? "")}</ins></div></li>`;
     case "removed":
       return `<li><details><summary>${badge("removed")}${place}</summary><del>${html(unit.text ?? "")}</del></details></li>`;
-    default: {
-      const n = unit.paragraphs ?? 0;
-      const paragraphs = `${n} ${n === 1 ? "paragraph" : "paragraphs"}`;
+    case "template": {
+      const paragraphs = counted(unit.paragraphs ?? 0, "paragraph", "paragraphs");
       return `<li><details><summary>${badge("removed", "removed")} template text (${paragraphs})${place}</summary></details></li>`;
     }
+    default:
+      return unit.kind satisfies never;
   }
 }
 
@@ -172,18 +180,19 @@ function itemHtml(item: Item, shown: string): string {
     }
     case "section_text":
       return sectionTextCard(item, shown);
-    case "diagram": {
-      const { edgesAdded, edgesRemoved } = item;
-      const edges =
-        edgesAdded === null || edgesRemoved === null
-          ? "changed"
-          : `${edgesAdded} ${edgesAdded === 1 ? "edge" : "edges"} added, ${edgesRemoved} removed`;
-      return card(`${badge("diagram")} ${html(item.key)}: ${edges} ${place}`, [], false);
-    }
+    case "diagram":
+      return card(`${html(item.text)} ${place}`, [], false);
     case "file":
       return card(`${badge(item.change)} file ${html(item.name)} ${place}`, [], false);
-    default:
+    case "added":
+    case "removed":
+    case "changed":
+    case "renamed":
+    case "moved":
+    case "restructured":
       return entryCard(item, shown);
+    default:
+      return item satisfies never;
   }
 }
 
@@ -191,8 +200,8 @@ function itemHtml(item: Item, shown: string): string {
 function rewordedHtml(reworded: readonly Reworded[]): string {
   const units = reworded
     .map(
-      ({ id, text, line }) =>
-        `<li>${id === null ? "" : `${html(id)}: `}<del>${html(text)}</del>${placeHtml(true, line, "")}</li>`,
+      (unit) =>
+        `<li>${html(rewordedPrefix(unit))}<del>${html(unit.text)}</del>${placeHtml(true, unit.line, "")}</li>`,
     )
     .join("");
   return `<div class="card reworded"><h3>Removed or reworded</h3><ul class="units">${units}</ul></div>`;

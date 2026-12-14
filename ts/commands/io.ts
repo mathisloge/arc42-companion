@@ -1,9 +1,11 @@
 /**
  * What every subcommand shares: what it runs against (`Io`), its two kinds of failure, how
- * it opens the workspace and how it writes its output. Internal to `commands`: the CLI
+ * it opens the workspace and how it writes its output, and how the `bin`'s editor and browser
+ * find a program on `PATH`. Internal to `commands`: the CLI
  * reaches it through `index.ts`.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { D2Loader, Rasteriser } from "../diagrams/index.js";
@@ -51,6 +53,21 @@ export interface Editor {
 /** A browser that opens one file without waiting for it; it never fails for the file. */
 export interface Browser {
   open(file: string): Promise<void>;
+}
+
+/** The environment the `bin`'s editor and browser are found in. */
+export type Env = Readonly<Record<string, string | undefined>>;
+
+/** Whether `program` is an executable file in a folder of `PATH`. */
+export async function onPath(program: string, env: Env): Promise<boolean> {
+  for (const folder of (env["PATH"] ?? "").split(path.delimiter).filter(Boolean)) {
+    const found = await access(path.join(folder, program), constants.X_OK).then(
+      () => true,
+      () => false,
+    );
+    if (found) return true;
+  }
+  return false;
 }
 
 /** The workspace folder (tool-package.md, *Repository reads*). */

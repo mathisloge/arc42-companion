@@ -32,7 +32,7 @@ export {
   withEdgeCounts,
   type Counts,
   type DiagramItem,
-  type EntryItem,
+  type EntryChange,
   type FileSummary,
   type Item,
   type Reworded,

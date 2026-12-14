@@ -53,20 +53,17 @@ export function common(
   return pairs;
 }
 
-/** A run of words of a changed field: the same on both sides, added, or deleted. */
-export interface Segment {
-  readonly op: "same" | "add" | "del";
-  readonly text: string;
-}
+/** What a run of words is: the same on both sides, added, or deleted. */
+type Op = "same" | "add" | "del";
 
 /**
  * A field's old and new value as word segments, by the longest common subsequence over
  * their words (separated by whitespace); neighbouring words of one op form one segment.
  */
-export function segmentsOf(old: string, now: string): Segment[] {
+export function segmentsOf(old: string, now: string): { op: Op; text: string }[] {
   const a = old.split(/\s+/u).filter(Boolean);
   const b = now.split(/\s+/u).filter(Boolean);
-  const words: { op: Segment["op"]; word: string }[] = [];
+  const words: { op: Op; word: string }[] = [];
   let i = 0;
   let j = 0;
   const pairs = common(a.length, b.length, (x, y) => a[x] === b[y]);
@@ -77,7 +74,7 @@ export function segmentsOf(old: string, now: string): Segment[] {
     i = mi + 1;
     j = mj + 1;
   }
-  const segments: { op: Segment["op"]; words: string[] }[] = [];
+  const segments: { op: Op; words: string[] }[] = [];
   for (const { op, word } of words) {
     const last = segments.at(-1);
     if (last?.op === op) last.words.push(word);

@@ -26,12 +26,16 @@ import { chapterAt, type DocumentationUnit } from "../workspace/index.js";
 import { chapters, type Availability } from "./chapters.js";
 import { attributesOf, isEntry, readable, rowEnd, type PageAt } from "./place.js";
 import { rowLine } from "./readers.js";
-import { common, lineMap, segmentsOf, span, type Segment } from "./sequences.js";
-
-export type { Segment } from "./sequences.js";
+import { common, lineMap, segmentsOf, span } from "./sequences.js";
 
 // ---------------------------------------------------------------------------------------
 // The model
+
+/** A run of words of a changed field: the same on both sides, added, or deleted. */
+export interface Segment {
+  readonly op: "same" | "add" | "del";
+  readonly text: string;
+}
 
 /** A changed field of an Entry: its words as segments. */
 export interface FieldChange {
@@ -53,7 +57,7 @@ export type EntryChangeKind =
   "added" | "removed" | "changed" | "renamed" | "moved" | "restructured";
 
 /** A changed Entry, with its changed child Entries. */
-export interface EntryItem extends Placed {
+export interface EntryChange extends Placed {
   readonly kind: EntryChangeKind;
   /** `Glossary term`, `Quality goal`, …; null where neither form nor anchor names one. */
   readonly entryKind: string | null;
@@ -106,6 +110,8 @@ export interface DiagramItem extends Placed {
   /** The edges added and removed, as `d2 preview` counts them; null where D2 read it not. */
   readonly edgesAdded: number | null;
   readonly edgesRemoved: number | null;
+  /** Its line, `Diagram <key>: …`, as `withEdgeCounts` builds it. */
+  readonly text: string;
   readonly before: Diagram | null;
   readonly after: Diagram | null;
 }
@@ -117,7 +123,7 @@ export interface FileItem extends Placed {
   readonly name: string;
 }
 
-export type Item = EntryItem | SectionItem | SectionTextItem | DiagramItem | FileItem;
+export type Item = EntryChange | SectionItem | SectionTextItem | DiagramItem | FileItem;
 
 /** One count per kind of change, child Entries included. */
 export interface Counts {
@@ -176,12 +182,26 @@ export function countsOf(items: readonly Item[], reworded = 0): Counts {
   };
 }
 
-/** A changed diagram with its edges added and removed, as `d2 preview` counts them. */
+/**
+ * A changed diagram with its edges added and removed, as `d2 preview` counts them, and its
+ * line: `Diagram <key>: <n> edges added, <m> removed`, or `Diagram <key>: changed` where
+ * they are not counted (`counts` null). The one builder of that line.
+ */
 export function withEdgeCounts(
-  item: DiagramItem,
-  counts: { readonly added: number; readonly removed: number },
+  item: Omit<DiagramItem, "edgesAdded" | "edgesRemoved" | "text">,
+  counts: { readonly added: number; readonly removed: number } | null,
 ): DiagramItem {
-  return { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
+  if (counts === null) {
+    return { ...item, edgesAdded: null, edgesRemoved: null, text: `Diagram ${item.key}: changed` };
+  }
+  const { added, removed } = counts;
+  const edges = `${added} ${added === 1 ? "edge" : "edges"} added, ${removed} removed`;
+  return {
+    ...item,
+    edgesAdded: added,
+    edgesRemoved: removed,
+    text: `Diagram ${item.key}: ${edges}`,
+  };
 }
 
 // ---------------------------------------------------------------------------------------
@@ -759,14 +779,7 @@ const diagram = (
   key: string,
   placed: Placed,
   pair: { before: Diagram | null; after: Diagram | null },
-): DiagramItem => ({
-  kind: "diagram",
-  ...placed,
-  key,
-  edgesAdded: null,
-  edgesRemoved: null,
-  ...pair,
-});
+): DiagramItem => withEdgeCounts({ kind: "diagram", ...placed, key, ...pair }, null);
 
 const byOrder = <T extends Placed & { readonly kind: Item["kind"] }>(a: T, b: T): number =>
   a.order - b.order || RANK[a.kind] - RANK[b.kind];
@@ -952,7 +965,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     return pairedNew.get(was) === node;
   };
 
-  const items = new Map<Entry, EntryItem>();
+  const items = new Map<Entry, EntryChange>();
   const base = (entry: Entry) => ({
     entryKind: entry.kind,
     name: entry.name,
@@ -1005,7 +1018,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   // Each item under the nearest Entry around it that has one, on its own side.
   for (const [entry, item] of items) {
     let owner = entry.owner;
-    let holder: EntryItem | undefined;
+    let holder: EntryChange | undefined;
     while (owner !== null && holder === undefined) {
       holder = items.get(owner) ?? items.get(pairedNew.get(owner) ?? owner);
       owner = owner.owner;

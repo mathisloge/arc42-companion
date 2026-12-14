@@ -22,7 +22,7 @@ import {
   withEdgeCounts,
   type Counts,
   type DiagramItem,
-  type EntryItem,
+  type EntryChange,
   type FileSummary,
   type Item,
   type PageAt,
@@ -33,7 +33,7 @@ import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/
 import { loadEngine } from "./d2.js";
 import { sketch, type DiagramPreview } from "./d2-preview.js";
 import { openFor, UsageError, workspaceFolder, writeJson, type Editor, type Io } from "./io.js";
-import { reviewPage } from "./review-page.js";
+import { counted, reviewPage, rewordedPrefix } from "./review-page.js";
 
 /** One file of the write: its two versions as texts. */
 interface Compared {
@@ -179,9 +179,6 @@ const NONE = "—";
 /** What joins an added Entry's fields; never counted as a word. */
 const JOIN = "·";
 
-/** `n thing`, or `n things` for any other number than one. */
-const counted = (n: number, one: string, more: string): string => `${n} ${n === 1 ? one : more}`;
-
 /**
  * The cut rule: a text longer than 100 characters is cut after the last whole word that ends
  * at or before character 100, followed by `… (<n> words more)`.
@@ -223,8 +220,8 @@ function countsLine(counts: Counts): string {
   ].join(" · ");
 }
 
-/** The words of a text, separated by whitespace. */
-const wordsIn = (text: string): string[] => text.split(" ").filter(Boolean);
+/** The words of a run's text, separated by spaces. */
+const runWords = (text: string): string[] => text.split(" ").filter(Boolean);
 
 /** Lines indented one level of a GFM list deeper. */
 const indent = (lines: readonly string[]): string[] => lines.map((text) => `  ${text}`);
@@ -242,12 +239,12 @@ function runLines(field: string, segments: readonly Segment[], restructured = fa
     let end = index;
     while ((segments[end + 1]?.op ?? "same") !== "same") end += 1;
     const run = segments.slice(index, end + 1);
-    const lead = segments.slice(0, index).flatMap(({ text }) => wordsIn(text));
-    const trail = segments.slice(end + 1).flatMap(({ text }) => wordsIn(text));
+    const lead = segments.slice(0, index).flatMap(({ text }) => runWords(text));
+    const trail = segments.slice(end + 1).flatMap(({ text }) => runWords(text));
     const before = lead.slice(-CONTEXT);
     const after = trail.slice(0, CONTEXT);
     const side = (op: Segment["op"]): string => {
-      const changed = run.filter((part) => part.op === op).flatMap(({ text }) => wordsIn(text));
+      const changed = run.filter((part) => part.op === op).flatMap(({ text }) => runWords(text));
       const text = [...before, ...changed, ...after].join(" ");
       if (text === "") return NONE;
       const open = lead.length > before.length ? "… " : "";
@@ -293,23 +290,19 @@ function itemLines(item: Item, shown: string): string[] {
         line(`Section text: ${item.title}`),
         ...indent(item.units.map((unit) => `- ${unitText(unit, shown)}`)),
       ];
-    case "diagram": {
-      const { key, edgesAdded, edgesRemoved } = item;
-      const edges =
-        edgesAdded === null || edgesRemoved === null
-          ? "changed"
-          : `${counted(edgesAdded, "edge", "edges")} added, ${edgesRemoved} removed`;
-      return [line(`Diagram ${key}: ${edges}`)];
-    }
-    default: {
+    case "diagram":
+      return [line(item.text)];
+    case "file": {
       const verb = { added: "Added", removed: "Removed", changed: "Changed" }[item.change];
       return [line(`${verb}: file ${item.name}`)];
     }
+    default:
+      return item satisfies never;
   }
 }
 
 /** An Entry item's own line, before its place. */
-function entryText(item: EntryItem): string {
+function entryText(item: EntryChange): string {
   const label = item.entryKind === null ? item.name : `${item.entryKind} ${item.name}`;
   const moved = item.fromSection === null ? "" : ` from ${item.fromSection} to ${item.toSection}`;
   switch (item.kind) {
@@ -323,8 +316,10 @@ function entryText(item: EntryItem): string {
       return `Renamed: ${label} (was ${item.was})${moved}`;
     case "restructured":
       return `Restructured: ${label} from :${item.from}${item.was === null ? "" : ` (was ${item.was})`}`;
-    default:
+    case "moved":
       return `Moved: ${label}${moved}`;
+    default:
+      return item.kind satisfies never;
   }
 }
 
@@ -338,10 +333,12 @@ function unitText(unit: TextUnit, shown: string): string {
       return `Added: ${cut(unit.text ?? "")} · ${place}`;
     case "removed":
       return `Removed: ${cut(unit.text ?? "")} · ${place}`;
-    default: {
+    case "template": {
       const paragraphs = counted(unit.paragraphs ?? 0, "paragraph", "paragraphs");
       return `Removed: template text (${paragraphs}) · ${place}`;
     }
+    default:
+      return unit.kind satisfies never;
   }
 }
 
@@ -351,7 +348,7 @@ function asText(blocks: readonly Block[]): string {
     if (header === null) return `No change. · ${shown}`;
     const counts = countsLine(summary.counts);
     const reworded = summary.reworded.map(
-      ({ id, text, line }) => `- ${id === null ? "" : `${id}: `}${cut(text)} · :${line}`,
+      (unit) => `- ${rewordedPrefix(unit)}${cut(unit.text)} · :${unit.line}`,
     );
     return [
       header,
@@ -431,8 +428,10 @@ function itemJson(item: Item): Record<string, unknown> {
         edges_added: item.edgesAdded,
         edges_removed: item.edgesRemoved,
       };
-    default:
+    case "file":
       return { kind, line, children: [], change: item.change, name: item.name };
+    default:
+      return item satisfies never;
   }
 }
 
@@ -588,7 +587,7 @@ export async function changes(
       counts: countsJson(summary.counts),
       items: summary.items.map(itemJson),
       reworded: summary.reworded.map((unit) => ({
-        text: unit.id === null ? unit.text : `${unit.id}: ${unit.text}`,
+        text: `${rewordedPrefix(unit)}${unit.text}`,
         line: unit.line,
       })),
       ...(options.preview || page ? { diagrams } : {}),
