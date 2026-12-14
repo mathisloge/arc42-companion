@@ -1,0 +1,3 @@
+Cross-cutting Concepts › Power — docs/08-concepts.md:4
+1 section removed
+- Removed: section Logging (4 lines) · :4

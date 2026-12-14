@@ -1,7 +1,8 @@
 /**
  * The place of a line in a page (ADR 0026): the page's title, the innermost section heading
  * holding the line and, inside an Entry, the Entry's name, each as its text without markup.
- * `placeLine` is the one place line: `place` prints it, and a Change summary header is it.
+ * `placeLine` is the one place line: `place` prints it, and a Change summary header is it. It
+ * is a lookup in the page's decorated outline.
  */
 import path from "node:path";
 
@@ -10,16 +11,10 @@ import {
   withAttributeValues,
   withoutPresentation,
   withoutWrappers,
-  type Heading,
-  type Page,
-  type Row,
-  type Table,
 } from "../document/index.js";
-import type { DocumentationUnit } from "../workspace/index.js";
-import { rowLine } from "./readers.js";
+import type { DocumentationUnit, Page } from "../workspace/index.js";
+import { outlineOf, sectionsAt, type Section } from "./outline.js";
 
-/** Chapters and sections carry this anchor prefix; an Entry's anchor never does. */
-const SECTION_ANCHOR = /^section-/u;
 const CODE_SPAN = /`([^`]*)`/gu;
 
 /** Where a line sits in its page; a part is null where the line has none. */
@@ -40,41 +35,13 @@ export function readable(text: string): string {
     .trim();
 }
 
-/** An Entry heading: it carries an anchor, and none of its anchors is a section's. */
-export function isEntry(heading: Heading): boolean {
-  return heading.anchors.length > 0 && !heading.anchors.some((id) => SECTION_ANCHOR.test(id));
-}
-
-/** The headings holding `line`, outermost first. */
-function enclosing(page: Page, line: number): Heading[] {
-  const open: Heading[] = [];
-  for (const heading of page.headings) {
-    if (heading.line > line) break;
-    while ((open.at(-1)?.level ?? 0) >= heading.level) open.pop();
-    open.push(heading);
-  }
-  return open;
-}
-
-/**
- * The first cell of the table row holding `line`, in a table with a header (a headerless
- * table is a field block, not a list of Entries); null outside every such row.
- */
-function rowName(tables: readonly Table[], line: number): string | null {
-  for (const { header, rows } of tables) {
-    if (header.cells.every(({ text }) => text.trim() === "")) continue;
-    for (const [index, row] of rows.entries()) {
-      if (rowLine(row) <= line && line <= rowEnd(rows, index)) return row.cells[0]?.text ?? "";
-    }
+/** The first cell of the table row (of a table with a header) holding `line`; null outside every such row. */
+function rowName(section: Section, line: number): string | null {
+  for (const { block } of section.blocks) {
+    if (block.kind === "row" && block.start <= line && line <= block.end)
+      return block.row.cells[0]?.text ?? "";
   }
   return null;
-}
-
-/** The last line of the `index`-th row: the line before the next row, else its last cell's. */
-export function rowEnd(rows: readonly Row[], index: number): number {
-  const next = rows[index + 1];
-  const cells = rows[index]?.cells ?? [];
-  return next === undefined ? Math.max(...cells.map((c) => c.line)) : rowLine(next) - 1;
 }
 
 /** The value of a document attribute where a page is rendered; null where unknown. */
@@ -116,34 +83,42 @@ export function placeLine(
 ): string {
   const untitled = path.posix.basename(at.name);
   const name =
-    at.page === null ? untitled : placeName(at.page, line, untitled, entry, attributesOf(at));
+    at.page === null
+      ? untitled
+      : placeName(at, at.page, line, { untitled, entry, attribute: attributesOf(at) });
   return `${name} — ${shown}:${line}`;
 }
 
 /** The place of `line` as a place line names it, `Page › section › Entry`. */
 function placeName(
+  at: PageAt,
   page: Page,
   line: number,
-  untitled: string,
-  entry: string | undefined,
-  attribute: AttributeValue,
+  {
+    untitled,
+    entry,
+    attribute,
+  }: { untitled: string; entry: string | undefined; attribute: AttributeValue },
 ): string {
-  const place = placeOf(page, line, attribute);
+  const place = placeOf(at, page, line, attribute);
   const parts = [place.page ?? untitled, place.section, entry ?? place.entry];
   return parts.filter((part) => part !== null).join(" › ");
 }
 
-/** The place of `line` in `page`. */
-function placeOf(page: Page, line: number, attribute: AttributeValue): Place {
+/** The place of `line` in a version of a page, from its decorated outline. */
+function placeOf(at: PageAt, page: Page, line: number, attribute: AttributeValue): Place {
   const show = (text: string): string =>
     readable(withAttributeValues(text, page.format, attribute));
+  const outline = outlineOf({ ...at, page });
+  const held = outline === null ? [] : sectionsAt(outline, line);
   const title = page.headings[0];
-  const held = enclosing(page, line).filter((heading) => heading !== title);
-  const section = held.findLast((heading) => !isEntry(heading));
-  const entry = rowName(page.tables, line) ?? held.findLast(isEntry)?.text ?? null;
+  const section = held.find((found) => found.heading !== null && !found.title && !found.entry);
+  const [innermost] = held;
+  const row = innermost === undefined ? null : rowName(innermost, line);
+  const entry = row ?? held.find((found) => found.entry)?.heading?.text ?? null;
   return {
     page: title === undefined ? null : show(title.text),
-    section: section === undefined ? null : show(section.text),
+    section: section?.heading == null ? null : show(section.heading.text),
     entry: entry === null ? null : show(entry),
   };
 }

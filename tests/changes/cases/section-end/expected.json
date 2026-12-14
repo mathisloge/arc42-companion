@@ -1,0 +1,42 @@
+{
+  "files": [
+    {
+      "file": "docs/08-concepts.md",
+      "header": "Cross-cutting Concepts › Power — docs/08-concepts.md:4",
+      "counts_line": "1 section removed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 1,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "section_removed",
+          "headline": "Removed: section Logging (4 lines)",
+          "badge": "section removed",
+          "place": {
+            "line": 4,
+            "side": "old"
+          },
+          "collapsed": false,
+          "title": "Logging",
+          "lines": 4,
+          "children": []
+        }
+      ],
+      "reworded": []
+    }
+  ],
+  "summary": "Cross-cutting Concepts › Power — docs/08-concepts.md:4\n1 section removed\n- Removed: section Logging (4 lines) · :4\n",
+  "exit_code": 0
+}

@@ -2,11 +2,13 @@ import { readFile } from "node:fs/promises";
 
 import { formatOf, FORMATS } from "./formats/index.js";
 import { fieldNames, scanLines } from "./lines.js";
+import { outlineOf } from "./outline.js";
 import type { Page } from "./page.js";
 
 export type * from "./page.js";
 export { FORMATS, formatOf } from "./formats/index.js";
 export { contains, sectionAt, type Section } from "./section.js";
+export { isFieldBlock } from "./lines.js";
 export { descriptionEntries } from "./descriptions.js";
 export {
   afterInlineComment,
@@ -44,5 +46,7 @@ export async function readPage(file: string, text?: string): Promise<Page> {
   const lines = text.split(/\r\n|\r|\n/u);
   const { prose, markers, content, fields } = scanLines(lines, structure.regions, format.lines);
   const names = fieldNames(fields, structure.tables);
-  return { ...structure, format, lines, prose, markers, content, fieldNames: names };
+  const fieldLines = new Set(fields.map(({ line }) => line));
+  const outline = outlineOf({ ...structure, format, lines, content, fieldLines });
+  return { ...structure, format, lines, prose, markers, content, fieldNames: names, outline };
 }

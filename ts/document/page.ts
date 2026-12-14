@@ -332,4 +332,76 @@ export interface Page extends PageStructure {
   content: number[];
   /** Field names: labels before a colon, description-list terms, empty-header table rows. */
   fieldNames: FieldName[];
+  /** The page outline (docs/architecture.md, *Page outline*): sections nested by heading, with their blocks. */
+  outline: Outline;
 }
+
+/** A section of the page outline: its heading, its span, its blocks and its sections below. */
+export interface OutlineSection {
+  /** Its heading; null for the page itself (its text before the first heading, and every section). */
+  readonly heading: Heading | null;
+  /** Its heading's level; 0 for the page. */
+  readonly level: number;
+  /** Its heading's line; 1 for the page. */
+  readonly start: number;
+  /**
+   * Its last non-blank line before the next heading of the same or a higher level, or before
+   * the page's end: the one section end.
+   */
+  readonly end: number;
+  /** The sections one level below it, in page order. */
+  readonly sections: readonly OutlineSection[];
+  /** The blocks it holds itself, outside its sections, in page order. */
+  readonly blocks: readonly OutlineBlock[];
+}
+
+/** The page outline: the page as its outermost section. */
+export type Outline = OutlineSection;
+
+/** A block of the page outline, from its first line to its last. */
+export type OutlineBlock =
+  /** A body row of a table with a header row. */
+  | {
+      readonly kind: "row";
+      readonly start: number;
+      readonly end: number;
+      readonly table: Table;
+      readonly row: Row;
+    }
+  /**
+   * A field of a field block: a row of a headerless table (`row`, its value cells in
+   * `values`), or a description-list entry `Name:: value` (its value, then each line it
+   * continues on, in `values`).
+   */
+  | {
+      readonly kind: "field";
+      readonly start: number;
+      readonly end: number;
+      readonly name: string;
+      readonly values: readonly string[];
+      readonly row: Row | null;
+    }
+  /**
+   * A paragraph of prose, continuation lines included: each line as it reads, without its
+   * line markup. A line that names a field (a Label line) opens a paragraph of its own.
+   */
+  | {
+      readonly kind: "paragraph";
+      readonly start: number;
+      readonly end: number;
+      readonly lines: readonly string[];
+    }
+  /** A paragraph inside a help region, each line trimmed. */
+  | {
+      readonly kind: "help";
+      readonly start: number;
+      readonly end: number;
+      readonly lines: readonly string[];
+    }
+  /** A source block, from its attribute line to its closing delimiter. */
+  | {
+      readonly kind: "source";
+      readonly start: number;
+      readonly end: number;
+      readonly block: SourceBlock;
+    };

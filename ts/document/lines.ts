@@ -77,7 +77,7 @@ export function scanLines(
  */
 export function fieldNames(fields: readonly FieldName[], tables: readonly Table[]): FieldName[] {
   const firstColumns = tables
-    .filter((table) => table.header.cells.every((cell) => cell.text.trim() === ""))
+    .filter(isFieldBlock)
     .flatMap((table) => table.rows)
     .flatMap(({ cells }) =>
       cells[0] === undefined
@@ -87,4 +87,13 @@ export function fieldNames(fields: readonly FieldName[], tables: readonly Table[
   return [...fields, ...firstColumns].toSorted(
     (a, b) => a.line - b.line || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
   );
+}
+
+/**
+ * Whether a table is a field block: its header row is empty, every header cell blank. The one
+ * field-block test. The AsciiDoc reader always takes a table's first row as its header, so a
+ * headerless AsciiDoc table is a field block only when its first row is empty.
+ */
+export function isFieldBlock(table: Table): boolean {
+  return table.header.cells.every(({ text }) => text.trim() === "");
 }
