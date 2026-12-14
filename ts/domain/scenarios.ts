@@ -21,7 +21,7 @@ import {
   type Page,
 } from "../workspace/index.js";
 import { goalBlock, goalsIn, idHeadings, tagsIn, type GoalBlock } from "./goal-blocks.js";
-import { ID, numberIn } from "./ids.js";
+import { ENTRY, groupOf, idOf, numberIn } from "../entries/index.js";
 import { FITNESS_TABLE, formFields, formTables, SCENARIO_FIELDS, type FieldOf } from "./forms.js";
 import { targetQuantity, titleQuantities, type Quantity } from "./quantities.js";
 import { WITHDRAWN } from "./text.js";
@@ -170,8 +170,8 @@ function furtherGoal(
     // The last line that names the replacement counts.
     const replaced = labelForm(unit.labels.text("quality-goals.replaced-by"));
     for (const text of texts.filter((each) => labelForm(each).startsWith(replaced))) {
-      const successor = numberIn(ID.goal, text);
-      replacedBy = successor === null ? null : `QG-${successor}`;
+      const successor = numberIn(ENTRY.goal.id, text);
+      replacedBy = successor === null ? null : idOf(ENTRY.goal.id, successor);
     }
   }
   return {
@@ -218,7 +218,7 @@ function scenarioOf(
   const target = targetQuantity(stripMarkup(plainText(fields.target?.value ?? "")));
   return {
     line,
-    id: `QS-${match[1] ?? ""}`,
+    id: idOf(ENTRY.scenario.id, match[1] ?? ""),
     number: Number(match[1]),
     title,
     fields,
@@ -248,8 +248,8 @@ function fitnessRowsIn(
       line: row.line,
       goalNumber: goalOf(header),
       fitnessFunction: row.cell("function"),
-      scenarios: [...plainText(row.cell("scenarios")).matchAll(ID.scenario.citedAll)].map((id) =>
-        Number(id[1]),
+      scenarios: [...plainText(row.cell("scenarios")).matchAll(ENTRY.scenario.id.citedAll)].map(
+        (id) => Number(id[1]),
       ),
       runs: row.cell("runs"),
       failurePath: textOf(row.cell("failure-path")),
@@ -298,13 +298,23 @@ function read(unit: DocumentationUnit): ScenariosView | null {
   const { page } = located;
   const marker = unit.labels.text("quality-goals.further-goal").trim();
   const further = new RegExp(`^(.*?)\\s*\\(\\s*${RegExp.escape(marker)}\\s*\\)\\s*$`, "iu");
-  const headings = idHeadings(located, ID.goal.title);
-  const goalSections = headings.map(({ line, match }): GoalSection => ({
-    line,
-    id: `QG-${match[1] ?? ""}`,
-    number: Number(match[1]),
-    further: further.test(match[2] ?? ""),
-  }));
+  const headings = idHeadings(located, ENTRY.goal.id.title);
+  // A goal's section is tied to its goal by its group anchor, never by its title.
+  const goalSections = headingsBelow(located).flatMap((heading): GoalSection[] => {
+    const goal = heading.anchors.map(groupOf).find((anchor) => anchor !== null);
+    const digits =
+      goal === undefined ? undefined : ENTRY.goal.id.anchor.exec(goal.toLowerCase())?.[1];
+    if (digits === undefined) return [];
+    const title = ENTRY.goal.id.title.exec(plainText(heading.text));
+    return [
+      {
+        line: heading.line,
+        id: idOf(ENTRY.goal.id, title?.[1] ?? digits),
+        number: Number(digits),
+        further: further.test(title?.[2] ?? ""),
+      },
+    ];
+  });
   const sectionOf = (line: number): GoalSection | null =>
     goalSections.findLast((goal) => goal.line <= line && line < sectionAt(page, goal.line).end) ??
     null;
@@ -313,7 +323,7 @@ function read(unit: DocumentationUnit): ScenariosView | null {
     const suffix = further.exec(match[2] ?? "");
     return suffix === null ? [] : [furtherGoal(page, unit, line, match, suffix[1] ?? "")];
   });
-  const scenarios = idHeadings(located, ID.scenario.title).map(({ line, match }) =>
+  const scenarios = idHeadings(located, ENTRY.scenario.id.title).map(({ line, match }) =>
     scenarioOf(located, unit, line, match, sectionOf(line)),
   );
   return {

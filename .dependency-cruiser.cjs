@@ -15,10 +15,11 @@ const ARROWS = {
   engine: ["rules", "workspace"],
   report: ["engine", "workspace"],
   rules: ["domain", "q42"],
-  domain: ["document", "labels", "workspace"],
-  workspace: ["document", "diagrams", "labels"],
+  domain: ["document", "labels", "workspace", "entries"],
+  workspace: ["document", "diagrams", "labels", "entries"],
   document: [],
   labels: [],
+  entries: [],
   diagrams: ["document"],
   q42: [],
 };

@@ -18,7 +18,7 @@ export default defineRule({
     if (found === null) return [];
     const served = new Set(
       found.approaches.flatMap(({ servesIds }) =>
-        servesIds.filter(({ kind }) => kind === "QG").map(({ number }) => number),
+        servesIds.filter(({ kind }) => kind === "goal").map(({ number }) => number),
       ),
     );
     return qualityGoals(unit)

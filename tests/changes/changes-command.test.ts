@@ -124,7 +124,7 @@ describe("the whole of a file", () => {
         `Risks and Technical Debts — ${risks}:2`,
         "1 added · 1 section added",
         `- Added: section Risks and Technical Debts · ${risks}:2`,
-        `- Added: Risk RISK-01 The radio link drops in dust storms · ${risks}:5`,
+        `- Added: Risk item RISK-01 The radio link drops in dust storms · ${risks}:5`,
       ),
       err: "",
     });

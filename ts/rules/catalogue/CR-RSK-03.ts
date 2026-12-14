@@ -5,7 +5,7 @@
  * Status is `superseded` is reported too. A missing Source is no finding. Skipped while
  * chapter 11 is Not yet written; it runs while the source's chapter is Not yet written.
  */
-import { risks } from "../../domain/index.js";
+import { ENTRY, entryKindOf, risks } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 const SOURCE_CHAPTERS = new Set(["3", "9", "10", "10.1", "10.2"]);
@@ -30,7 +30,7 @@ export default defineRule({
         else if (landing.key === null) problem = `${target} links a page of no chapter`;
         else if (supersededAdr !== null) problem = `links ${supersededAdr}, which is superseded`;
         else if (landing.key === "11") {
-          const grewFrom = item.kind === "debt" && (landing.anchor ?? "").startsWith("risk-");
+          const grewFrom = item.kind === "debt" && entryKindOf(landing.anchor ?? "") === ENTRY.risk;
           if (!grewFrom) {
             problem = `${target} links chapter 11, not chapter 3, 9 or 10; only a debt item links the risk item it grew from`;
           }

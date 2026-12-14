@@ -75,3 +75,18 @@ it("keeps marking ADR chips: the value in its chip, the reason outside", () => {
   expect(chip?.textContent).toBe("rejected");
   expect(chip?.parentElement?.textContent).toBe("rejected: the Pods cannot share a bus");
 });
+
+it("marks a constraint's detail block, the field list after its anchored title line, as an Entry of kind constraint", () => {
+  const document = styled(`
+    <p><a id="con-01"></a><strong>CON-01 Runs on a Raspberry Pi 4</strong></p>
+    <ul>
+      <li><strong>Background:</strong> The chassis is built around its GPIO layout.</li>
+      <li><strong>Consequence:</strong> At most 4 GB RAM.</li>
+    </ul>
+    <p><a id="cp-lander"></a>Lander</p>
+    <ul id="other"><li>Not an Entry.</li></ul>`);
+
+  expect(classesOf(document, "ul")).toEqual(["arc42-entry", "arc42-constraint", "arc42-fields"]);
+  expect(classesOf(document, "#other")).toEqual([]);
+  expect(classesOf(document, "p")).toEqual([]);
+});

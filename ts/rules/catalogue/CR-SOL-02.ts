@@ -27,7 +27,7 @@ export default defineRule({
     return found.approaches.flatMap(({ id, serves, servesIds }) =>
       servesIds.flatMap((served) => {
         const at = { file: found.file, line: serves?.line ?? found.line };
-        if (served.kind === "QG") {
+        if (served.kind === "goal") {
           if (subsystem || !goalsReadable || ranked.has(served.number)) return [];
           return [finding(`${id}'s Serves cites ${served.id}, which 1.2 does not define`, at)];
         }

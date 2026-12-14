@@ -3,7 +3,7 @@
  * to a `bb-` anchor that exists in the unit, fixed or alias. Runs while chapter 5 is Not yet
  * written, so every entry is reported then.
  */
-import { deployment } from "../../domain/index.js";
+import { anchorOf, deployment, ENTRY } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -16,7 +16,7 @@ export default defineRule({
     const view = deployment(unit);
     if (view === null) return [];
     return view.nodes.flatMap(({ key, line, runs }) => {
-      const node = key === null ? "the node" : `node "node-${key}"`;
+      const node = key === null ? "the node" : `node "${anchorOf(ENTRY.node, key)}"`;
       const where = { file: view.file, line };
       return runs.flatMap(({ text, anchor, namesBlock }) => {
         if (anchor === null)

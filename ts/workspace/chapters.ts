@@ -16,9 +16,6 @@ export interface ChapterSection {
   section: Section;
 }
 
-/** Anchor prefix of a chapter 5 level-1 entry (documentation-structure.md section 6). */
-export const LEVEL_1_ENTRY = "bb-";
-
 export const CHAPTERS: Readonly<Record<ChapterKey, readonly [heading: string, anchor: string]>> = {
   "1": ["Introduction and Goals", "section-introduction-and-goals"],
   "1.1": ["Requirements Overview", "section-requirements-overview"],

@@ -15,14 +15,13 @@
  */
 import { plainText, type Format, type Page } from "../document/index.js";
 import type { CrossLink, DocumentationUnit } from "../workspace/index.js";
-import { ADR_ID, adrFieldsAt, adrPageReadings } from "./adr-form.js";
+import { ADR_ID, ADR_IDS } from "../entries/index.js";
+import { adrFieldsAt, adrPageReadings } from "./adr-form.js";
 import { chapter } from "./chapters.js";
 import { goalsIn, idHeadings } from "./goal-blocks.js";
 import { linksWithText } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { leadWord, type Field } from "./readers.js";
-
-const ADR_IDS = new RegExp(ADR_ID.source, "gu");
 
 /** An ADR id as written and in normal form. */
 export interface AdrId {

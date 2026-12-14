@@ -20,8 +20,7 @@ import {
   type DocumentationUnit,
 } from "../workspace/index.js";
 import type { Labels } from "../labels/index.js";
-import { BLOCK_ANCHOR, CONCEPT_ANCHOR } from "./entry-anchors.js";
-import { ID } from "./ids.js";
+import { ENTRY, entryKindIn, entryKindOf, type EntryKind } from "../entries/index.js";
 import {
   body,
   fieldsBetween,
@@ -46,16 +45,28 @@ export interface TableForm<Name extends string = string> {
   readonly names: readonly Name[];
   readonly required: readonly Name[];
   readonly leading?: true;
+  /** The Entry kind of its rows; absent for a table whose rows are no Entries. */
+  readonly entry?: EntryKind;
 }
 
 /** A table form whose columns are all required except `optional`. */
 function tableForm<const Shape extends Record<string, string>>(
   columns: Shape,
-  { optional = [], leading }: { optional?: readonly (keyof Shape & string)[]; leading?: true } = {},
+  {
+    optional = [],
+    leading,
+    entry,
+  }: { optional?: readonly (keyof Shape & string)[]; leading?: true; entry?: EntryKind } = {},
 ): TableForm<keyof Shape & string> {
   const names = Object.keys(columns) as (keyof Shape & string)[];
   const required = names.filter((name) => !optional.includes(name));
-  return leading === true ? { columns, names, required, leading } : { columns, names, required };
+  return {
+    columns,
+    names,
+    required,
+    ...(leading === true ? { leading } : {}),
+    ...(entry === undefined ? {} : { entry }),
+  };
 }
 
 /**
@@ -210,10 +221,10 @@ interface Form {
   tables?: readonly TableForm[];
   /** A field form whose required fields the section writes. */
   fields?: FieldForm;
-  /** An id anchor of an entry. */
-  anchor?: RegExp;
+  /** The Entry kind whose anchor an entry carries. */
+  anchor?: EntryKind;
   /** Instead of `anchor`, a link to such an anchor elsewhere (a subsystem linking system concepts). */
-  orLinkTo?: RegExp;
+  orLinkTo?: EntryKind;
   /** The Label key a content line of the section opens with, read as text (a lead-in line). */
   leadIn?: string;
 }
@@ -222,12 +233,15 @@ type FormKey =
   "1.1" | "1.2" | "1.3" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12";
 
 /** The summary table of each category of chapter 2. */
-export const CONSTRAINT_TABLE = tableForm({
-  id: "constraints.id",
-  constraint: "constraints.constraint",
-  imposedBy: "constraints.imposed-by",
-  shapes: "constraints.shapes",
-});
+export const CONSTRAINT_TABLE = tableForm(
+  {
+    id: "constraints.id",
+    constraint: "constraints.constraint",
+    imposedBy: "constraints.imposed-by",
+    shapes: "constraints.shapes",
+  },
+  { entry: ENTRY.constraint },
+);
 
 /** The 1.3 table that defines stakeholders. */
 export const ROLE_TABLE = tableForm(
@@ -239,26 +253,35 @@ export const ROLE_TABLE = tableForm(
     contact: "stakeholders.contact",
     approval: "stakeholders.approval-relevance",
   },
-  { optional: ["contact", "approval"] },
+  { optional: ["contact", "approval"], entry: ENTRY.stakeholder },
 );
 
 /** A subsystem's 1.3 table that refers to its system's stakeholders. */
-export const SYSTEM_STAKEHOLDER_TABLE = tableForm({
-  stakeholder: "stakeholders.stakeholder",
-  concerns: "stakeholders.concerns-here",
-  expectations: "stakeholders.expectations-here",
-});
+export const SYSTEM_STAKEHOLDER_TABLE = tableForm(
+  {
+    stakeholder: "stakeholders.stakeholder",
+    concerns: "stakeholders.concerns-here",
+    expectations: "stakeholders.expectations-here",
+  },
+  { entry: ENTRY.stakeholder },
+);
 
 /** The 1.2 overview of the ranked goals. */
-export const OVERVIEW_TABLE = tableForm({
-  rank: "quality-goals.rank",
-  goal: "quality-goals.goal",
-  statement: "quality-goals.statement",
-  measure: "quality-goals.headline-measure",
-});
+export const OVERVIEW_TABLE = tableForm(
+  {
+    rank: "quality-goals.rank",
+    goal: "quality-goals.goal",
+    statement: "quality-goals.statement",
+    measure: "quality-goals.headline-measure",
+  },
+  { entry: ENTRY.goal },
+);
 
 /** A subsystem's 1.2 table of how it helps its system's goals. */
-export const HELPS_TABLE = tableForm({ goal: "quality-goals.goal", how: "quality-goals.how" });
+export const HELPS_TABLE = tableForm(
+  { goal: "quality-goals.goal", how: "quality-goals.how" },
+  { entry: ENTRY.goal },
+);
 
 /** The chapter 3 partner table; a subsystem's rows link the home of each Shared element. */
 export const PARTNER_TABLE = tableForm(
@@ -268,20 +291,23 @@ export const PARTNER_TABLE = tableForm(
     output: "context.output",
     interface: "context.interface",
   },
-  { optional: ["interface"] },
+  { optional: ["interface"], entry: ENTRY.partner },
 );
 
 /** The chapter 7 node table, one per environment. */
-export const NODE_TABLE = tableForm({
-  node: "deployment.node",
-  runs: "deployment.runs",
-  why: "deployment.why",
-});
+export const NODE_TABLE = tableForm(
+  {
+    node: "deployment.node",
+    runs: "deployment.runs",
+    why: "deployment.why",
+  },
+  { entry: ENTRY.node },
+);
 
 /** A chapter 12 term table: Term and Definition first, Avoid anywhere after, other columns kept. */
 export const TERM_TABLE = tableForm(
   { term: "glossary.term", definition: "glossary.definition", avoid: "glossary.avoid" },
-  { optional: ["avoid"], leading: true },
+  { optional: ["avoid"], leading: true, entry: ENTRY.term },
 );
 
 /*
@@ -304,12 +330,15 @@ export const TECHNICAL_TABLE = tableForm({
 });
 
 /** The level-1 *Interfaces* table of chapter 5. */
-export const INTERFACE_TABLE = tableForm({
-  interface: "interfaces.interface",
-  from: "interfaces.from",
-  to: "interfaces.to",
-  data: "interfaces.data",
-});
+export const INTERFACE_TABLE = tableForm(
+  {
+    interface: "interfaces.interface",
+    from: "interfaces.from",
+    to: "interfaces.to",
+    data: "interfaces.data",
+  },
+  { entry: ENTRY.interface },
+);
 
 /** A Fitness functions table of chapter 10. */
 export const FITNESS_TABLE = tableForm({
@@ -357,14 +386,14 @@ const FORMS: Readonly<Record<FormKey, readonly [system: Form, subsystem: Form]>>
   "1.2": [{ tables: [OVERVIEW_TABLE] }, { tables: [HELPS_TABLE] }],
   "1.3": [{ tables: [ROLE_TABLE] }, { tables: [SYSTEM_STAKEHOLDER_TABLE, ROLE_TABLE] }],
   "3": [{ tables: [PARTNER_TABLE] }, { tables: [PARTNER_TABLE] }],
-  "4": [{ anchor: ID.approach.anchor }, { anchor: ID.approach.anchor }],
-  "5": [{ anchor: BLOCK_ANCHOR }, { fields: LEVEL_ONE_UP_LINK }],
-  "6": [{ anchor: ID.runtime.anchor }, { anchor: ID.runtime.anchor }],
+  "4": [{ anchor: ENTRY.approach }, { anchor: ENTRY.approach }],
+  "5": [{ anchor: ENTRY.block }, { fields: LEVEL_ONE_UP_LINK }],
+  "6": [{ anchor: ENTRY.runtime }, { anchor: ENTRY.runtime }],
   "7": [{ tables: [NODE_TABLE] }, { tables: [NODE_TABLE] }],
-  "8": [{ anchor: CONCEPT_ANCHOR }, { anchor: CONCEPT_ANCHOR, orLinkTo: CONCEPT_ANCHOR }],
+  "8": [{ anchor: ENTRY.concept }, { anchor: ENTRY.concept, orLinkTo: ENTRY.concept }],
   "9": [{ fields: ADR_FIELDS }, { fields: ADR_FIELDS }],
   "10": [{ fields: SCENARIO_FIELDS }, { fields: SCENARIO_FIELDS }],
-  "11": [{ anchor: ID.risk.anchor }, { anchor: ID.risk.anchor }],
+  "11": [{ anchor: ENTRY.risk }, { anchor: ENTRY.risk }],
   "12": [{ tables: [TERM_TABLE] }, { tables: [TERM_TABLE] }],
 };
 
@@ -528,7 +557,9 @@ function linksTo(
   if (orLinkTo === undefined) return false;
   return links.some(({ target, line }) => {
     const hash = target.indexOf("#");
-    return hash !== -1 && orLinkTo.test(target.slice(hash + 1)) && contains(section, line);
+    return (
+      hash !== -1 && entryKindOf(target.slice(hash + 1)) === orLinkTo && contains(section, line)
+    );
   });
 }
 
@@ -543,5 +574,45 @@ function holdsAnchor(
   const firstLines = new Map<string, number>();
   for (const { id, line } of anchors)
     firstLines.set(id, Math.min(line, firstLines.get(id) ?? line));
-  return [...firstLines].some(([id, line]) => anchor.test(id) && contains(section, line));
+  return [...firstLines].some(
+    ([id, line]) => entryKindOf(id) === anchor && contains(section, line),
+  );
+}
+
+/** Every table form, those whose rows are Entries first. */
+const TABLE_FORMS: readonly TableForm[] = [
+  CONSTRAINT_TABLE,
+  ROLE_TABLE,
+  SYSTEM_STAKEHOLDER_TABLE,
+  OVERVIEW_TABLE,
+  HELPS_TABLE,
+  PARTNER_TABLE,
+  NODE_TABLE,
+  TERM_TABLE,
+  INTERFACE_TABLE,
+  PAIR_TABLE,
+  TECHNICAL_TABLE,
+  FITNESS_TABLE,
+  LEGEND_TABLE,
+  AVOID_TABLE,
+  TAGS_TABLE,
+];
+
+/**
+ * The Entry kind of a table's anchorless rows (documentation-structure.md section 6, *Kind of
+ * an anchorless Entry*): the kind of the table form that holds them, matched on the unit's
+ * Labels; else the one kind of the chapter that holds the table. A form whose rows are no
+ * Entries gives none, and so does a table outside a unit. A column header never names a kind.
+ */
+export function rowKindOf(
+  table: Table,
+  chapter: string | null,
+  labels: Labels | null,
+): EntryKind | null {
+  const form =
+    labels === null
+      ? undefined
+      : TABLE_FORMS.find((each) => formColumns(table, each, labels) !== null);
+  if (form !== undefined) return form.entry ?? null;
+  return chapter === null ? null : entryKindIn(chapter);
 }

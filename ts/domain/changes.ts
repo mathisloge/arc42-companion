@@ -22,9 +22,12 @@ import {
   withAttributeValues,
   type Heading,
   type Page,
+  type Table,
 } from "../document/index.js";
+import { entryKindOf, groupOf, idToken } from "../entries/index.js";
 import { chapterAt, type DocumentationUnit } from "../workspace/index.js";
 import { chapters, type Availability } from "./chapters.js";
+import { rowKindOf } from "./forms.js";
 import { attributesOf, isEntry, readable, rowEnd, type PageAt } from "./place.js";
 import { rowLine } from "./readers.js";
 import { common, lineMap, segmentsOf, span } from "./sequences.js";
@@ -201,6 +204,10 @@ interface PageVersion {
   readonly attribute: (name: string) => string | null;
   /** The page's diagrams, as `extractDiagrams` reads them. */
   readonly diagrams: readonly Diagram[];
+  /** The key of the chapter that holds the line; null outside a unit's chapters. */
+  readonly chapter: (line: number) => string | null;
+  /** The Entry kind name of a table's anchorless row on the line. */
+  readonly rowKind: (table: Table, line: number) => string | null;
 }
 
 /** The keys of a unit's chapters with an availability. */
@@ -244,6 +251,8 @@ function versionOf(
     page,
     attribute: attributesOf(at),
     diagrams,
+    chapter: keyAt,
+    rowKind: (table, line) => rowKindOf(table, keyAt(line), ofUnit?.labels ?? null)?.name ?? null,
     byLine: (line) => {
       const key = keyAt(line);
       return key !== null && byLine.has(key);
@@ -255,26 +264,6 @@ function versionOf(
   };
 }
 
-/** The Entry kinds, by the prefix of their anchor (documentation-structure.md section 6). */
-const KINDS: Readonly<Record<string, string>> = {
-  qg: "Quality goal",
-  qs: "Quality scenario",
-  sa: "Approach",
-  bb: "Building block",
-  rs: "Runtime scenario",
-  concept: "Concept",
-  adr: "Decision",
-  risk: "Risk",
-  cp: "Communication partner",
-  if: "Interface",
-  node: "Deployment node",
-  term: "Glossary term",
-  sh: "Stakeholder",
-  con: "Constraint",
-};
-const ANCHOR_PREFIX = /^([a-z]+)-/u;
-/** A group heading's anchor: the group `scenarios-qg-nn` belongs to the Entry `qg-nn`. */
-const GROUP = /^scenarios-/u;
 /** The field of a heading Entry's prose, and of its title. */
 const BODY = "Text";
 const TITLE = "Heading";
@@ -289,6 +278,8 @@ type Piece =
   | {
       readonly type: "row";
       readonly start: number;
+      /** The table that holds it. */
+      readonly table: Table;
       readonly anchors: readonly string[];
       readonly cells: readonly (readonly [string, string])[];
       /** The line of each cell. */
@@ -356,7 +347,8 @@ function piecesOf(
       pieces.push({ type: "text", start: block.line, key: block.text, text });
     }
   }
-  for (const { header, rows } of page.tables) {
+  for (const table of page.tables) {
+    const { header, rows } = table;
     for (const cell of header.cells) used.add(cell.line);
     const names = header.cells.map(({ text }) => show(text));
     const fieldBlock = names.every((name) => name === "");
@@ -374,7 +366,7 @@ function piecesOf(
           return [name === "" ? `column ${column + 1}` : name, text] as const;
         });
         const at = row.cells.map(({ line }) => line);
-        pieces.push({ type: "row", start: rowLine(row), anchors, cells: named, lines: at });
+        pieces.push({ type: "row", start: rowLine(row), table, anchors, cells: named, lines: at });
       }
     }
   }
@@ -505,13 +497,7 @@ const emptyModel = (): Model => ({
   diagrams: new Map(),
 });
 
-/**
- * An id token: letters, an optional hyphen and a number (`QS02`, `QG-01`, `ADR-0007`); a
- * colon after it (`QS02:`) belongs to no word.
- */
-const ID_TOKEN = /^\p{Lu}\p{L}*-?\d+(?:[.-]\d+)*:?$/u;
-
-const isIdToken = (word: string): boolean => ID_TOKEN.test(word);
+const isIdToken = (word: string): boolean => idToken(word) !== null;
 
 /** The words of a text that are compared in a restructure: all but its id tokens. */
 const matchWords = (text: string): string[] =>
@@ -520,14 +506,18 @@ const matchWords = (text: string): string[] =>
 /** The id token a text opens with, without its colon; null when it opens with none. */
 function openingId(text: string): string | null {
   const [first = ""] = text.trim().split(/\s+/u);
-  return isIdToken(first) ? first.replace(/:$/u, "") : null;
+  return idToken(first);
 }
 
-/** An Entry's kind from its anchors: a group's anchor names the kind of the Entry it belongs to. */
-function kindOf(anchors: readonly string[]): string | null {
-  const anchor = anchors.find((id) => !GROUP.test(id)) ?? anchors[0]?.replace(GROUP, "");
-  const prefix = anchor === undefined ? undefined : ANCHOR_PREFIX.exec(anchor)?.[1];
-  return prefix === undefined ? null : (KINDS[prefix] ?? null);
+/**
+ * An Entry's kind name from its anchors in a chapter: the kind one of them names, else the
+ * kind of the goal a group's anchor belongs to.
+ */
+function kindOf(anchors: readonly string[], chapter: string | null): string | null {
+  const named = anchors.map((anchor) => entryKindOf(anchor, chapter)).find((kind) => kind !== null);
+  const goal = anchors.map(groupOf).find((anchor) => anchor !== null);
+  const kind = named ?? (goal === undefined ? null : entryKindOf(goal));
+  return kind?.name ?? null;
 }
 
 /**
@@ -634,8 +624,8 @@ function modelOf(version: PageVersion): Model {
           const { anchors } = heading;
           const entry: Entry = {
             keys: anchors.map((anchor) => `#${anchor}`),
-            id: anchors.find((id) => !GROUP.test(id)) ?? anchors[0] ?? null,
-            kind: kindOf(anchors),
+            id: anchors.find((id) => groupOf(id) === null) ?? anchors[0] ?? null,
+            kind: kindOf(anchors, version.chapter(heading.line)),
             name,
             row: false,
             line: heading.line,
@@ -666,7 +656,7 @@ function modelOf(version: PageVersion): Model {
         if (restructured(piece.start)) {
           // A row opens with an id token when its first cell is one.
           const first = (piece.cells[0]?.[1] ?? "").trim();
-          const id = isIdToken(first) ? first.replace(/:$/u, "") : null;
+          const id = idToken(first);
           for (const [index, [, cell]] of piece.cells.entries()) {
             const line = piece.lines[index] ?? piece.start;
             unitOf(cell, cell, { line, group: piece.start, id });
@@ -687,8 +677,11 @@ function modelOf(version: PageVersion): Model {
               ? anchors.map((anchor) => `#${anchor}`)
               : [`row:${first?.[0]}:${name}`],
           id: anchors[0] ?? null,
-          // A row without an anchor is named by its first column's header and cell: `Rank 1`.
-          kind: anchors.length === 0 ? (first?.[0] ?? null) : kindOf(anchors),
+          // A row without an anchor takes the kind of its table form, else of its chapter.
+          kind:
+            anchors.length === 0
+              ? version.rowKind(piece.table, piece.start)
+              : kindOf(anchors, version.chapter(piece.start)),
           name,
           row: true,
           line: piece.start,

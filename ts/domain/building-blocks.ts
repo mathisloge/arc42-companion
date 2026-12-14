@@ -10,7 +10,7 @@
 import { plainText } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
-import { BLOCK_ANCHOR } from "./entry-anchors.js";
+import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { perUnit } from "./memo.js";
@@ -97,8 +97,8 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
   const { page, section } = located;
   const headings = headingsBelow(located);
   const entries = headings.flatMap((heading) => {
-    const anchor = heading.anchors.find((id) => BLOCK_ANCHOR.test(id));
-    const key = anchor === undefined ? null : (BLOCK_ANCHOR.exec(anchor)?.[1] ?? null);
+    const anchor = heading.anchors.find((id) => keyOf(ENTRY.block, id) !== null);
+    const key = anchor === undefined ? null : keyOf(ENTRY.block, anchor);
     return anchor === undefined || key === null ? [] : [{ heading, anchor, key }];
   });
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
