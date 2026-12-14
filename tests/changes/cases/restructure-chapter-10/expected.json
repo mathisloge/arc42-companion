@@ -1,0 +1,148 @@
+{
+  "files": [
+    {
+      "file": "qr.adoc",
+      "header": "Quality Requirements › Quality Requirements — qr.adoc:4",
+      "counts": {
+        "added": 6,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 4,
+        "reworded": 1,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "line": 4,
+          "children": [],
+          "title": "Quality Requirements",
+          "units": [
+            {
+              "kind": "added",
+              "text": "This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly one quality goal and is listed under it. A scenario misses its Target or breaches its Floor; a scenario without a Floor treats its Target as a hard limit. The fitness functions of each goal state what happens when a scenario misses its Target or breaches its Floor.",
+              "line": 4
+            },
+            {
+              "kind": "added",
+              "text": "Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed (confirmed by the user), withdrawn (kept, so links do not break). Ids are never reused. A further goal loses every conflict with a ranked goal. Further goals are not ranked among themselves; the decision on a conflict between two of them names both.",
+              "line": 8
+            },
+            {
+              "kind": "template",
+              "line": 31,
+              "paragraphs": 1
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "line": 32,
+          "children": [
+            {
+              "kind": "restructured",
+              "line": 37,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-02",
+              "was": "QS02",
+              "from": 39,
+              "fields": []
+            }
+          ],
+          "entry_kind": "Quality goal",
+          "name": "QG-01 Safe error handling",
+          "fields": []
+        },
+        {
+          "kind": "added",
+          "line": 45,
+          "children": [
+            {
+              "kind": "restructured",
+              "line": 50,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-03",
+              "was": "QR03",
+              "from": 44,
+              "fields": []
+            },
+            {
+              "kind": "added",
+              "line": 58,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-04",
+              "text": "The running system shall be resettable to a previous ready to use state at any time, e.g. during an emergency stop or after a failed update of firmware. · QG-02 · proposed",
+              "fields": []
+            }
+          ],
+          "entry_kind": "Quality goal",
+          "name": "QG-02 Quick error resolution",
+          "fields": []
+        },
+        {
+          "kind": "added",
+          "line": 66,
+          "children": [
+            {
+              "kind": "restructured",
+              "line": 71,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-05",
+              "was": "QU05",
+              "from": 49,
+              "fields": []
+            }
+          ],
+          "entry_kind": "Quality goal",
+          "name": "QG-03 Intuitive operation without training",
+          "fields": []
+        },
+        {
+          "kind": "added",
+          "line": 79,
+          "children": [],
+          "entry_kind": "Quality goal",
+          "name": "QG-04 Clear separation of components",
+          "fields": []
+        },
+        {
+          "kind": "added",
+          "line": 84,
+          "children": [
+            {
+              "kind": "restructured",
+              "line": 89,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-01",
+              "was": "QI01",
+              "from": 36,
+              "fields": []
+            }
+          ],
+          "entry_kind": "Quality goal",
+          "name": "QG-05 Simple installation on target hardware and development hardware",
+          "fields": []
+        }
+      ],
+      "reworded": [
+        {
+          "text": "QR04: The running system shall be resettable to a ready to use state at any time",
+          "line": 47
+        }
+      ]
+    }
+  ],
+  "summary": "Quality Requirements › Quality Requirements — qr.adoc:4\n6 added · 4 restructured · 1 reworded · section text changed\n- Section text: Quality Requirements · qr.adoc:4\n  - Added: This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly… (48 words more) · qr.adoc:4\n  - Added: Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed… (43 words more) · qr.adoc:8\n  - Removed: template text (1 paragraph) · :31\n- Added: Quality goal QG-01 Safe error handling · qr.adoc:32\n  - Restructured: Quality scenario QS-02 from :39 (was QS02) · qr.adoc:37\n- Added: Quality goal QG-02 Quick error resolution · qr.adoc:45\n  - Restructured: Quality scenario QS-03 from :44 (was QR03) · qr.adoc:50\n  - Added: Quality scenario QS-04: The running system shall be resettable to a previous ready to use state at any time, e.g. during an… (11 words more) · qr.adoc:58\n- Added: Quality goal QG-03 Intuitive operation without training · qr.adoc:66\n  - Restructured: Quality scenario QS-05 from :49 (was QU05) · qr.adoc:71\n- Added: Quality goal QG-04 Clear separation of components · qr.adoc:79\n- Added: Quality goal QG-05 Simple installation on target hardware and development hardware · qr.adoc:84\n  - Restructured: Quality scenario QS-01 from :36 (was QI01) · qr.adoc:89\nRemoved or reworded\n- QR04: The running system shall be resettable to a ready to use state at any time · :47\n",
+  "exit_code": 0
+}

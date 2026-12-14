@@ -109,11 +109,11 @@ async function withEdges(
 
 /** The summary of a file that is no page: one item, whether it was added, removed or changed. */
 function fileSummary({ before, after, file }: Compared): FileSummary {
-  if (before === after) return { items: [], counts: countsOf([]) };
+  if (before === after) return { items: [], reworded: [], counts: countsOf([]) };
   const change = before === null ? "added" : after === null ? "removed" : "changed";
   const name = path.basename(file);
   const items: Item[] = [{ kind: "file", change, name, line: 1, old: false, order: 1 }];
-  return { items, counts: countsOf(items) };
+  return { items, reworded: [], counts: countsOf(items) };
 }
 
 /**
@@ -226,8 +226,12 @@ const wordsIn = (text: string): string[] => text.split(" ").filter(Boolean);
 /** Lines indented one level of a GFM list deeper. */
 const indent = (lines: readonly string[]): string[] => lines.map((text) => `  ${text}`);
 
-/** The lines of a changed field: one per changed run of words, with its context. */
-function runLines(field: string, segments: readonly Segment[]): string[] {
+/**
+ * The lines of a changed field: one per changed run of words, with its context. A field of a
+ * restructured Entry holds only added words (text found nowhere on the old side) and prints
+ * `<field>: added <run>`.
+ */
+function runLines(field: string, segments: readonly Segment[], restructured = false): string[] {
   const lines: string[] = [];
   for (const [index, segment] of segments.entries()) {
     // A run starts at a changed segment after a same one, or at the start.
@@ -247,7 +251,9 @@ function runLines(field: string, segments: readonly Segment[]): string[] {
       const close = trail.length > after.length ? " …" : "";
       return `${open}${cut(text)}${close}`;
     };
-    lines.push(`${field}: ${side("del")} → ${side("add")}`);
+    lines.push(
+      restructured ? `${field}: added ${side("add")}` : `${field}: ${side("del")} → ${side("add")}`,
+    );
   }
   return lines;
 }
@@ -261,8 +267,12 @@ function itemLines(item: Item, shown: string): string[] {
     case "removed":
     case "changed":
     case "renamed":
-    case "moved": {
-      const runs = item.fields.flatMap(({ field, segments }) => runLines(field, segments));
+    case "moved":
+    case "restructured": {
+      const restructured = item.kind === "restructured";
+      const runs = item.fields.flatMap(({ field, segments }) =>
+        runLines(field, segments, restructured),
+      );
       return [
         line(entryText(item)),
         ...indent(runs.map((run) => `- ${run}`)),
@@ -308,6 +318,8 @@ function entryText(item: EntryItem): string {
       return `Changed: ${label}`;
     case "renamed":
       return `Renamed: ${label} (was ${item.was})${moved}`;
+    case "restructured":
+      return `Restructured: ${label} from :${item.from}${item.was === null ? "" : ` (was ${item.was})`}`;
     default:
       return `Moved: ${label}${moved}`;
   }
@@ -335,10 +347,14 @@ function asText(blocks: readonly Block[]): string {
   const texts = blocks.map(({ compared: { shown }, header, summary }) => {
     if (header === null) return `No change. · ${shown}`;
     const counts = countsLine(summary.counts);
+    const reworded = summary.reworded.map(
+      ({ id, text, line }) => `- ${id === null ? "" : `${id}: `}${cut(text)} · :${line}`,
+    );
     return [
       header,
       ...(counts === "" ? [] : [counts]),
       ...summary.items.flatMap((item) => itemLines(item, shown)),
+      ...(reworded.length === 0 ? [] : ["Removed or reworded", ...reworded]),
     ].join("\n");
   });
   return `${texts.join("\n\n")}\n`;
@@ -360,6 +376,7 @@ function itemJson(item: Item): Record<string, unknown> {
     case "changed":
     case "renamed":
     case "moved":
+    case "restructured":
       return {
         kind,
         line,
@@ -369,6 +386,7 @@ function itemJson(item: Item): Record<string, unknown> {
         ...present({
           text: item.text,
           was: item.was,
+          from: item.from,
           from_section: item.fromSection,
           to_section: item.toSection,
         }),
@@ -458,7 +476,7 @@ export async function changes(
         for (const each of found.items) {
           items.push(each.kind === "diagram" ? await withEdges(each, engine, now) : each);
         }
-        summary = { items, counts: found.counts };
+        summary = { ...found, items };
       }
       // The first changed place: on the new side, where an old-side item lands there.
       const first = summary.items[0];
@@ -481,7 +499,10 @@ export async function changes(
       header,
       counts: countsJson(summary.counts),
       items: summary.items.map(itemJson),
-      reworded: [],
+      reworded: summary.reworded.map((unit) => ({
+        text: unit.id === null ? unit.text : `${unit.id}: ${unit.text}`,
+        line: unit.line,
+      })),
       ...(options.preview ? { diagrams } : {}),
     }));
     writeJson(io, { files, summary: text, exit_code: 0 });

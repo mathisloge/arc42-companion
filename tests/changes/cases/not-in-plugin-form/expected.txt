@@ -1,0 +1,10 @@
+Quality Requirements › QS2 — docs/10-quality-requirements.md:7
+section text changed
+- Section text: Quality Requirements · docs/10-quality-requirements.md:7
+  - Changed: QS2 | Telemetry reaches the ground station in time | agreed → QS2 | Telemetry reaches the ground station within 2 s | proposed · docs/10-quality-requirements.md:7
+
+Glossary — docs/12-glossary.md:4
+section text changed
+- Section text: Glossary · docs/12-glossary.md:4
+  - Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel. · docs/12-glossary.md:4
+  - Changed: Ramp | The slope the rover leaves the lander by. → Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:5
