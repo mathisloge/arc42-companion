@@ -1,0 +1,101 @@
+{
+  "files": [
+    {
+      "file": "docs/10-quality-requirements.md",
+      "header": "Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5",
+      "counts": {
+        "added": 2,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 1,
+        "reworded": 6,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "added",
+          "line": 5,
+          "entry_kind": "Quality goal",
+          "name": "QG-01 Safe driving",
+          "fields": [],
+          "children": [
+            {
+              "kind": "restructured",
+              "line": 8,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-01 The rover stops within 200 ms of an encoder fault",
+              "was": "QS1",
+              "from": 6,
+              "fields": [
+                {
+                  "field": "Response",
+                  "line": 13,
+                  "segments": [
+                    {
+                      "op": "add",
+                      "text": "Every motor stops"
+                    }
+                  ]
+                },
+                {
+                  "field": "Target",
+                  "line": 14,
+                  "segments": [
+                    {
+                      "op": "add",
+                      "text": "≤ 200 ms"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "added",
+              "line": 18,
+              "children": [],
+              "entry_kind": "Quality scenario",
+              "name": "QS-02 The rover reports an encoder fault to the ground station",
+              "text": "QG-01 · The rover stops within 200 ms of an encoder fault and reports the fault to the ground station · agreed",
+              "fields": []
+            }
+          ]
+        }
+      ],
+      "reworded": [
+        {
+          "text": "QS2: Telemetry reaches the ground station in time",
+          "line": 7
+        },
+        {
+          "text": "QS2: agreed",
+          "line": 7
+        },
+        {
+          "text": "QS3: Fast",
+          "line": 8
+        },
+        {
+          "text": "QS3: agreed",
+          "line": 8
+        },
+        {
+          "text": "QS4: Every motor stops when the battery runs low.",
+          "line": 10
+        },
+        {
+          "text": "Open question: which radio link do we use?",
+          "line": 12
+        }
+      ]
+    }
+  ],
+  "summary": "Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5\n2 added · 1 restructured · 6 reworded\n- Added: Quality goal QG-01 Safe driving · docs/10-quality-requirements.md:5\n  - Restructured: Quality scenario QS-01 The rover stops within 200 ms of an encoder fault from :6 (was QS1) · docs/10-quality-requirements.md:8\n    - Response: added Every motor stops\n    - Target: added ≤ 200 ms\n  - Added: Quality scenario QS-02 The rover reports an encoder fault to the ground station: QG-01 · The rover stops within 200 ms of an encoder fault and reports the fault to the ground… (2 words more) · docs/10-quality-requirements.md:18\nRemoved or reworded\n- QS2: Telemetry reaches the ground station in time · :7\n- QS2: agreed · :7\n- QS3: Fast · :8\n- QS3: agreed · :8\n- QS4: Every motor stops when the battery runs low. · :10\n- Open question: which radio link do we use? · :12\n",
+  "exit_code": 0
+}

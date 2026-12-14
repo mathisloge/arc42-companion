@@ -4,8 +4,10 @@
  * page's headings nest. An Entry is one on both sides when the two share an anchor (a table
  * row without one by its first cell); a changed field is split into word segments. Sections
  * are matched by anchor, else by title; the rest of the text by paragraph and table row,
- * grouped by section. A chapter not in plugin form is read line by line, as section text.
- * Every name and value is its text without markup. A D2 diagram is named and matched as
+ * grouped by section. A chapter not in plugin form on the new side is read line by line on
+ * both sides, as section text. A restructure (the old side not in plugin form, the new side in
+ * it) matches the old side's paragraphs and table cells, whole words in order, against the new
+ * Entries; old text found nowhere is removed or reworded. Every name and value is its text without markup. A D2 diagram is named and matched as
  * `diagrams` names it (`diagramKey`, `matchBefore`). The model is data only: `commands`
  * renders it.
  */
@@ -21,7 +23,7 @@ import {
   type Page,
 } from "../document/index.js";
 import { chapterAt, type DocumentationUnit } from "../workspace/index.js";
-import { chapters } from "./chapters.js";
+import { chapters, type Availability } from "./chapters.js";
 import { attributesOf, isEntry, readable, rowEnd, type PageAt } from "./place.js";
 import { rowLine } from "./readers.js";
 import { common, lineMap, segmentsOf, span, type Segment } from "./sequences.js";
@@ -47,7 +49,8 @@ interface Placed {
   readonly order: number;
 }
 
-export type EntryChangeKind = "added" | "removed" | "changed" | "renamed" | "moved";
+export type EntryChangeKind =
+  "added" | "removed" | "changed" | "renamed" | "moved" | "restructured";
 
 /** A changed Entry, with its changed child Entries. */
 export interface EntryItem extends Placed {
@@ -57,8 +60,10 @@ export interface EntryItem extends Placed {
   readonly name: string;
   /** An added Entry's fields after its name, joined with ` · `; null for none or another kind. */
   readonly text: string | null;
-  /** A renamed Entry's old id. */
+  /** A renamed Entry's old id; a restructured one's id token on the old side, if any. */
   readonly was: string | null;
+  /** A restructured Entry's old line: that of its first matched long unit. */
+  readonly from: number | null;
   /** A moved Entry's old and new parent section; null when it did not move. */
   readonly fromSection: string | null;
   readonly toSection: string | null;
@@ -127,14 +132,24 @@ export interface Counts {
   readonly sectionTextChanged: boolean;
 }
 
+/** Old text of a restructure found nowhere on the new side: removed or reworded. */
+export interface Reworded {
+  /** The id token its paragraph or row opens with; null when it opens with none. */
+  readonly id: string | null;
+  readonly text: string;
+  /** Its line on the old side. */
+  readonly line: number;
+}
+
 /** The Change summary of one file: its items in the new side's page order, and the counts. */
 export interface FileSummary {
   readonly items: readonly Item[];
+  readonly reworded: readonly Reworded[];
   readonly counts: Counts;
 }
 
-/** The counts of a file's items. */
-export function countsOf(items: readonly Item[]): Counts {
+/** The counts of a file's items and of its old units found nowhere. */
+export function countsOf(items: readonly Item[], reworded = 0): Counts {
   const all: Item[] = [];
   const visit = (item: Item): void => {
     all.push(item);
@@ -148,8 +163,8 @@ export function countsOf(items: readonly Item[]): Counts {
     renamed: count("renamed"),
     moved: count("moved"),
     removed: count("removed"),
-    restructured: 0,
-    reworded: 0,
+    restructured: count("restructured"),
+    reworded,
     sectionsAdded: count("section_added"),
     sectionsRemoved: count("section_removed"),
     sectionsMoved: count("section_moved"),
@@ -173,31 +188,51 @@ export function withEdgeCounts(
 interface PageVersion {
   /** The page; null where this version has none (a new or a deleted file). */
   readonly page: Page | null;
-  /** Whether the line sits in a chapter not in plugin form, which is read line by line. */
+  /** Whether the line sits in a chapter read line by line, as section text. */
   readonly byLine: (line: number) => boolean;
+  /**
+   * Whether the line sits in the old side of a restructure: a chapter not in plugin form here
+   * and in plugin form on the new side, read as units to match against the new Entries.
+   */
+  readonly restructured: (line: number) => boolean;
   /** The value of a document attribute where the page is rendered; null where unknown. */
   readonly attribute: (name: string) => string | null;
   /** The page's diagrams, as `extractDiagrams` reads them. */
   readonly diagrams: readonly Diagram[];
 }
 
-/** The chapters not in plugin form in either version's unit, by key. */
-function byLineKeys(units: readonly (DocumentationUnit | undefined)[]): Set<string> {
+/** The keys of a unit's chapters with an availability. */
+function keysOf(unit: DocumentationUnit | undefined, availability: Availability): Set<string> {
+  if (unit === undefined) return new Set();
   return new Set(
-    units.flatMap((unit) =>
-      unit === undefined
-        ? []
-        : chapters(unit)
-            .filter(({ availability }) => availability === "not-in-form")
-            .map(({ key }) => key),
-    ),
+    chapters(unit)
+      .filter((chapter) => chapter.availability === availability)
+      .map(({ key }) => key),
   );
 }
 
-/** A version of a page; only a page of a unit has chapters, and so lines read line by line. */
-function versionOf(at: PageAt, keys: ReadonlySet<string>): PageVersion {
+/**
+ * How each chapter is read. A chapter not in plugin form on the new side is read line by line
+ * on both sides. One not in plugin form only on the old side is a restructure when the new
+ * side is in plugin form; when the new side has no such chapter, it is read line by line too.
+ */
+function readingOf(before: DocumentationUnit | undefined, after: DocumentationUnit | undefined) {
+  const [old, now] = [keysOf(before, "not-in-form"), keysOf(after, "not-in-form")];
+  const inForm = keysOf(after, "readable");
+  const restructured = new Set([...old].filter((key) => inForm.has(key)));
+  const byLine = new Set([...now, ...[...old].filter((key) => !inForm.has(key))]);
+  return { byLine, restructured };
+}
+
+/** A version of a page; only a page of a unit has chapters, and so lines read otherwise. */
+function versionOf(
+  at: PageAt,
+  { byLine, restructured }: { byLine: ReadonlySet<string>; restructured: ReadonlySet<string> },
+): PageVersion {
   const { unit, name, page } = at;
   const ofUnit = unit !== undefined && unit.page(name) !== null ? unit : undefined;
+  const keyAt = (line: number): string | null =>
+    ofUnit === undefined ? null : chapterAt(ofUnit, name, line);
   const diagrams =
     page === null
       ? []
@@ -208,8 +243,12 @@ function versionOf(at: PageAt, keys: ReadonlySet<string>): PageVersion {
     attribute: attributesOf(at),
     diagrams,
     byLine: (line) => {
-      const key = ofUnit === undefined ? null : chapterAt(ofUnit, name, line);
-      return key !== null && keys.has(key);
+      const key = keyAt(line);
+      return key !== null && byLine.has(key);
+    },
+    restructured: (line) => {
+      const key = keyAt(line);
+      return key !== null && restructured.has(key);
     },
   };
 }
@@ -250,6 +289,8 @@ type Piece =
       readonly start: number;
       readonly anchors: readonly string[];
       readonly cells: readonly (readonly [string, string])[];
+      /** The line of each cell. */
+      readonly lines: readonly number[];
     }
   | { readonly type: "field"; readonly start: number; readonly name: string; value: string }
   | { readonly type: "text"; readonly start: number; readonly key: string; text: string }
@@ -330,7 +371,8 @@ function piecesOf(
           const name = names[column] ?? "";
           return [name === "" ? `column ${column + 1}` : name, text] as const;
         });
-        pieces.push({ type: "row", start: rowLine(row), anchors, cells: named });
+        const at = row.cells.map(({ line }) => line);
+        pieces.push({ type: "row", start: rowLine(row), anchors, cells: named, lines: at });
       }
     }
   }
@@ -416,6 +458,18 @@ interface Loose {
   readonly within: readonly string[];
 }
 
+/**
+ * A unit of the old side of a restructure: a paragraph, or one cell of a table row. Its words
+ * are those it is matched by: without markup, Labels and id tokens.
+ */
+interface OldUnit extends Loose {
+  readonly words: readonly string[];
+  /** The line of the paragraph or row it belongs to, which its short units share. */
+  readonly group: number;
+  /** The id token that opens its paragraph or row; null when there is none. */
+  readonly id: string | null;
+}
+
 interface DiagramPiece {
   readonly diagram: Diagram;
   /** Its source block's text: a diagram whose text differs changed. */
@@ -430,6 +484,8 @@ interface Model {
   readonly entries: Entry[];
   readonly loose: Loose[];
   readonly help: Loose[];
+  /** The units of the old side of a restructure. */
+  readonly units: OldUnit[];
   readonly diagrams: Map<Diagram, DiagramPiece>;
 }
 
@@ -443,8 +499,27 @@ const emptyModel = (): Model => ({
   entries: [],
   loose: [],
   help: [],
+  units: [],
   diagrams: new Map(),
 });
+
+/**
+ * An id token: letters, an optional hyphen and a number (`QS02`, `QG-01`, `ADR-0007`); a
+ * colon after it (`QS02:`) belongs to no word.
+ */
+const ID_TOKEN = /^\p{Lu}\p{L}*-?\d+(?:[.-]\d+)*:?$/u;
+
+const isIdToken = (word: string): boolean => ID_TOKEN.test(word);
+
+/** The words of a text that are compared in a restructure: all but its id tokens. */
+const matchWords = (text: string): string[] =>
+  text.split(/\s+/u).filter((word) => word !== "" && !isIdToken(word));
+
+/** The id token a text opens with, without its colon; null when it opens with none. */
+function openingId(text: string): string | null {
+  const [first = ""] = text.trim().split(/\s+/u);
+  return isIdToken(first) ? first.replace(/:$/u, "") : null;
+}
 
 /** An Entry's kind from its anchors: a group's anchor names the kind of the Entry it belongs to. */
 function kindOf(anchors: readonly string[]): string | null {
@@ -486,8 +561,10 @@ function addField(entry: Entry, name: string, value: string, line: number): void
 }
 
 function modelOf(version: PageVersion): Model {
-  const { page, byLine, attribute } = version;
+  const { page, attribute, restructured } = version;
   if (page === null) return emptyModel();
+  // The old side of a restructure has no Entries either: it is read as units.
+  const byLine = (line: number): boolean => version.byLine(line) || restructured(line);
   // A link without a text of its own reads as its target.
   const show = (text: string): string =>
     readable(
@@ -521,6 +598,26 @@ function modelOf(version: PageVersion): Model {
     const top = stack.findLast((open) => "section" in open);
     const sectionKey = top !== undefined && "section" in top ? top.section.key : "";
     return { section: sectionKey, key: key || text, text, line, within: within() };
+  };
+  /**
+   * A unit of a restructure's old side, compared by the words of `compared`; one without a
+   * word to compare (only an id token, or empty) is none.
+   */
+  const unitOf = (
+    text: string,
+    compared: string,
+    at: { line: number; group: number; id: string | null },
+  ): void => {
+    const words = matchWords(compared);
+    if (words.length === 0) return;
+    model.units.push({ ...looseOf("", text, at.line), words, group: at.group, id: at.id });
+  };
+  /** A paragraph unit: the id token it opens with is no part of its text. */
+  const paragraph = (text: string, label: string | null, line: number): void => {
+    const id = label === null ? openingId(text) : null;
+    const shown = id === null ? text : text.trim().replace(/^\S+\s*/u, "");
+    const prefix = label === null ? "" : `${label}: `;
+    unitOf(`${prefix}${shown}`, shown, { line, group: line, id });
   };
   for (const piece of piecesOf(page, version.diagrams, show)) {
     switch (piece.type) {
@@ -564,6 +661,16 @@ function modelOf(version: PageVersion): Model {
         break;
       }
       case "row": {
+        if (restructured(piece.start)) {
+          // A row opens with an id token when its first cell is one.
+          const first = (piece.cells[0]?.[1] ?? "").trim();
+          const id = isIdToken(first) ? first.replace(/:$/u, "") : null;
+          for (const [index, [, cell]] of piece.cells.entries()) {
+            const line = piece.lines[index] ?? piece.start;
+            unitOf(cell, cell, { line, group: piece.start, id });
+          }
+          break;
+        }
         if (byLine(piece.start)) {
           const text = piece.cells.map(([, cell]) => cell).join(" | ");
           model.loose.push(looseOf("", text, piece.start));
@@ -594,14 +701,16 @@ function modelOf(version: PageVersion): Model {
       }
       case "field": {
         const open = inEntry();
-        if (open !== null && !byLine(piece.start))
+        if (restructured(piece.start)) paragraph(piece.value, piece.name, piece.start);
+        else if (open !== null && !byLine(piece.start))
           addField(open.entry, piece.name, piece.value, piece.start);
         else model.loose.push(looseOf("", `${piece.name}: ${piece.value}`, piece.start));
         break;
       }
       case "text": {
         const open = inEntry();
-        if (open !== null && !byLine(piece.start))
+        if (restructured(piece.start)) paragraph(piece.text, null, piece.start);
+        else if (open !== null && !byLine(piece.start))
           addField(open.entry, open.field, piece.text, piece.start);
         else model.loose.push(looseOf(piece.key, piece.text, piece.start));
         break;
@@ -630,6 +739,7 @@ const RANK: Readonly<Record<Item["kind"], number>> = {
   moved: 2,
   section_moved: 2,
   renamed: 3,
+  restructured: 3,
   changed: 3,
   section_text: 3,
   diagram: 3,
@@ -688,14 +798,125 @@ function changedFields(was: Entry, now: Entry): FieldChange[] {
   return changed;
 }
 
+/** A new Entry that took old text in a restructure. */
+interface Taken {
+  /** The old line of its first matched long unit. */
+  readonly from: number;
+  /** The id token that opens that unit's paragraph or row. */
+  readonly was: string | null;
+  /** Its fields that hold text found nowhere on the old side, as `same` and `add` segments. */
+  readonly fields: readonly FieldChange[];
+}
+
+/** The fewest words of a long unit; a unit with fewer is short. */
+const LONG_UNIT = 4;
+
+/** The words of an Entry's text in order, each with the field it stands in (null: its name). */
+function entryWords(entry: Entry): { words: string[]; spots: [string | null, number][] } {
+  const parts: [string | null, string][] = [
+    ...(entry.row ? [] : [[null, entry.name] as [null, string]]),
+    ...[...entry.fields].map(([name, { value }]): [string, string] => [name, value]),
+  ];
+  const words: string[] = [];
+  const spots: [string | null, number][] = [];
+  for (const [field, value] of parts) {
+    for (const [index, word] of value.split(/\s+/u).filter(Boolean).entries()) {
+      if (isIdToken(word)) continue;
+      words.push(word);
+      spots.push([field, index]);
+    }
+  }
+  return { words, spots };
+}
+
+/** Where `run` stands in `words` as a whole, unchanged and in order; -1 where it does not. */
+function runAt(words: readonly string[], run: readonly string[]): number {
+  for (let start = 0; start + run.length <= words.length; start += 1) {
+    if (run.every((word, index) => words[start + index] === word)) return start;
+  }
+  return -1;
+}
+
+/**
+ * A restructure (tool-package.md, *Chapters not in plugin form*): each long unit goes to the
+ * first new Entry in page order whose text holds it; a short unit goes only to the Entry that
+ * took a long unit of its row or paragraph, and only when it equals one of that Entry's whole
+ * field values. The rest of the old units is found in no Entry.
+ */
+function restructure(
+  units: readonly OldUnit[],
+  candidates: readonly Entry[],
+): { taken: Map<Entry, Taken>; unmatched: OldUnit[] } {
+  const texts = new Map(candidates.map((entry) => [entry, entryWords(entry)]));
+  const covered = new Map<Entry, Set<string>>();
+  const cover = (entry: Entry, field: string | null, index: number): void => {
+    const found = covered.get(entry) ?? new Set();
+    found.add(`${field}\u0000${index}`);
+    covered.set(entry, found);
+  };
+  const first = new Map<Entry, OldUnit>();
+  const byGroup = new Map<number, Entry>();
+  const matched = new Set<OldUnit>();
+  for (const unit of units) {
+    if (unit.words.length < LONG_UNIT) continue;
+    for (const entry of candidates) {
+      const { words, spots } = texts.get(entry) ?? { words: [], spots: [] };
+      const start = runAt(words, unit.words);
+      if (start === -1) continue;
+      for (const [field, index] of spots.slice(start, start + unit.words.length))
+        cover(entry, field, index);
+      if (!first.has(entry)) first.set(entry, unit);
+      if (!byGroup.has(unit.group)) byGroup.set(unit.group, entry);
+      matched.add(unit);
+      break;
+    }
+  }
+  for (const unit of units) {
+    const entry = byGroup.get(unit.group);
+    if (unit.words.length >= LONG_UNIT || entry === undefined) continue;
+    const short = unit.words.join(" ");
+    for (const [name, { value }] of entry.fields) {
+      if (matchWords(value).join(" ") !== short) continue;
+      for (const index of value.split(/\s+/u).filter(Boolean).keys()) cover(entry, name, index);
+      matched.add(unit);
+      break;
+    }
+  }
+  const taken = new Map<Entry, Taken>();
+  for (const [entry, unit] of first) {
+    const found = covered.get(entry) ?? new Set();
+    const fields: FieldChange[] = [];
+    for (const [name, { value, line }] of entry.fields) {
+      const ops = value
+        .split(/\s+/u)
+        .filter(Boolean)
+        .map((word, index) => ({
+          word,
+          op: isIdToken(word) || found.has(`${name}\u0000${index}`) ? "same" : "add",
+        }));
+      if (ops.every(({ op }) => op === "same")) continue;
+      const segments: Segment[] = [];
+      for (const { word, op } of ops) {
+        const last = segments.at(-1);
+        if (last?.op === op) segments[segments.length - 1] = { op, text: `${last.text} ${word}` };
+        else segments.push({ op: op === "add" ? "add" : "same", text: word });
+      }
+      fields.push({ field: name, line, segments });
+    }
+    taken.set(entry, { from: unit.line, was: unit.id, fields });
+  }
+  return { taken, unmatched: units.filter((unit) => !matched.has(unit)) };
+}
+
 /**
  * The Change summary of a page from `before` to `after`, two versions of one file. A chapter
- * not in plugin form in either version's unit is read line by line.
+ * not in plugin form on the new side is read line by line on both sides; one not in plugin
+ * form only on the old side is a restructure.
  */
 export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
-  const keys = byLineKeys([beforeAt.unit, afterAt.unit]);
-  const before = versionOf(beforeAt, keys);
-  const after = versionOf(afterAt, keys);
+  const reading = readingOf(beforeAt.unit, afterAt.unit);
+  const before = versionOf(beforeAt, reading);
+  const after = versionOf(afterAt, { byLine: reading.byLine, restructured: new Set() });
   const old = modelOf(before);
   const now = modelOf(after);
   const at = lineMap(before.page, after.page);
@@ -734,6 +955,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     name: entry.name,
     text: null,
     was: null,
+    from: null,
     fromSection: null,
     toSection: null,
     fields: [],
@@ -743,8 +965,20 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     if (pairedNew.has(entry) || gone(entry.within)) continue;
     items.set(entry, { kind: "removed", ...onOld(entry.line), ...base(entry) });
   }
+  // A restructure: the old units matched against the new Entries without an old one.
+  const restructured = restructure(
+    old.units,
+    now.entries.filter((entry) => !pairs.has(entry)),
+  );
   for (const entry of now.entries) {
     const was = pairs.get(entry);
+    const took = restructured.taken.get(entry);
+    if (took !== undefined) {
+      const { from, was: id, fields } = took;
+      const item = { ...base(entry), was: id, from, fields };
+      items.set(entry, { kind: "restructured", ...onNew(entry.line), ...item });
+      continue;
+    }
     if (was === undefined) {
       const text = textOf(entry);
       items.set(entry, { kind: "added", ...onNew(entry.line), ...base(entry), text });
@@ -803,9 +1037,28 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     });
   }
 
+  // Old units in no Entry: unchanged section text when the new side holds them in the same
+  // section, else removed or reworded.
+  const same: Loose[] = [];
+  const reworded: Reworded[] = [];
+  const free = [...now.loose];
+  for (const unit of restructured.unmatched) {
+    const index = free.findIndex(
+      (item) => item.section === unit.section && item.text === unit.text,
+    );
+    if (index !== -1) {
+      free.splice(index, 1);
+      same.push(unit);
+    } else {
+      reworded.push({ id: unit.id, text: unit.text, line: unit.line });
+    }
+  }
+
   // Section text, and the template text removed with it.
   const units = sectionText(
-    old.loose.filter((item) => !gone(item.within)),
+    [...old.loose.filter((item) => !gone(item.within)), ...same].toSorted(
+      (a, b) => a.line - b.line,
+    ),
     now.loose,
     onOld,
   );
@@ -862,7 +1115,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   }
 
   const sorted = top.toSorted(byOrder);
-  return { items: sorted, counts: countsOf(sorted) };
+  return { items: sorted, reworded, counts: countsOf(sorted, reworded.length) };
 }
 
 const byOrderOfUnits = (a: TextUnit, b: TextUnit): number =>

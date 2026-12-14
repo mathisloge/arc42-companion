@@ -1,0 +1,51 @@
+= Quality Requirements
+
+== [[section-quality-scenarios]]Quality Requirements
+
+////
+Quality requirements of the machine control.
+
+Taken over from the requirements workbook,
+sheet "Quality", in its order.
+Each row keeps its workbook id,
+so a link from a ticket
+still finds it.
+
+The ids are grouped by topic:
+QI installation,
+QS safety,
+QR error resolution,
+QU usability.
+
+Rows without a status are not
+agreed with the product owner yet.
+
+Review the table before every
+release candidate and keep it in
+step with the workbook.
+////
+
+ifdef::arc42help[]
+[role="arc42help"]
+****
+Content: This section contains all quality requirements as quality tree with scenarios. The most important ones have already been described in section 1.2.
+****
+endif::arc42help[]
+|===
+| ID | Requirement | Status
+| QI01 | The system shall be installable on the target hardware and on a developer laptop within 30 minutes
+| agreed
+
+| QS02 | The system shall stop every actuator within 200 ms
+when a hardware error
+is detected
+| agreed
+
+| QR03 | An operator shall find the cause of an error within 5 minutes from the error message
+| agreed
+
+| QR04 | The running system shall be resettable to a ready to use state at any time |
+
+| QU05 | A new operator shall run a complete production cycle without training
+| agreed
+|===
