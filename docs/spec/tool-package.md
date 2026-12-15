@@ -144,6 +144,7 @@ The package says every change once, in one internal module of `commands` ([archi
   | unit `template` | `Removed: template text (<n> paragraphs)` | `template text removed` | old, its first paragraph | yes |
   | Removed or reworded | `<old id>: <text>` when its paragraph or row opens with an id token, else `<text>` | none | old | no, never |
 
+- **Lines with no prose.** The model carries facts for them, and the said model words them. A unit, or a field value, of a line that brings something in says what it brings and its target: `included file <target>`, `image <target>`, or `<macro name> <target>` for another block macro. A code block says `code block (<n> lines)`, `1 line` for one. A table cell under an empty column header is named `column <n>`, counted from 1.
 - **Collapsed.** A collapsed item shows its badge, headline and place; a button opens the rest of it: its text, fields, children, paragraphs and preview. A collapsed unit shows its badge and place; a button opens its headline and, for template text, its paragraphs.
 - **Counts line.** One count per kind, in this order:
   - Entries: `added`, `changed`, `renamed`, `moved`, `removed`, `restructured`, `reworded` (reworded counts the old units found nowhere);
@@ -152,7 +153,8 @@ The package says every change once, in one internal module of `commands` ([archi
 
   The counts are joined by ` · `, cover child Entries too, and leave out every zero: `6 added · 4 restructured · 1 reworded · section text changed`.
 - **Change lines.** A file's `change_lines` counts one per item (children included), one per changed run of an Entry item's fields, one per section-text unit and one per Removed or reworded unit. These are the lines the text output prints below the file's header and counts line, except the `Removed or reworded` line and a diagram's details. The large-write rule of `--open` sums them over the write.
-- **No change.** A file with no change has no header, no items and no Removed or reworded units.
+- **No change.** A file with no change has no header, no items and no Removed or reworded units. Its line `No change. · <path>`, and `No change.` for a write with no change at all, are said here too; every renderer prints them as given.
+- **Not rendered.** A preview's reason for `Not rendered:` is said here: `it includes other files`, `the page is in no unit`, `D2.js could not load`, the unreadable style's message (see `d2 preview`), or the rasteriser's or D2's own message as it gave it. `d2 preview` prints the same reason words in its `preview: not rendered (<reason>)` line.
 
 ### Text output
 
@@ -171,7 +173,7 @@ A file with no change prints `No change. · <path>` in place of its block, and a
 - **Removed or reworded.** A line `Removed or reworded`, then one list item per unit, its headline and its place. Never collapsed or left out.
 - **Cut rule.** One rule for every text in an item: an Entry's text, a changed run, a section-text unit, a removed or reworded unit. A text longer than 100 characters is cut after the last whole word that ends at or before character 100, followed by `… (<n> words more)`. Names, ids, Entry kinds, section titles and places are never cut. `--json`, the review pane and the Review page carry every text in full.
 - **No markup.** Names and values are printed as their text, never as markup (`markup` passes on every line).
-- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, `—` (one side of a changed run has no words), `After:`, `Before:`, `Not rendered:`, the badges, the counts' words, `No change.` and `Review page:`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
+- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `included file`, `image`, `code block`, `column`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, `—` (one side of a changed run has no words), `After:`, `Before:`, `Not rendered:` and its fixed reasons, the badges, the counts' words, `No change.` and `Review page:`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
 
 Example: the restructure of chapter 10 from the feedback that led to ADR 0027. The template paragraph is removed, five goals are added, four table rows reappear unchanged as scenarios, and QS-04's text changed. The paths are shortened here to `qr.adoc`; the output prints them in full.
 

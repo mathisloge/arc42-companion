@@ -367,7 +367,7 @@ When a paragraph of at least 20 words in one section and a paragraph in another 
 #### CR-BP-06 Prose only restates a diagram edge
 info · owner of the page · heuristic
 
-When a sentence in the section of a D2 diagram consists, apart from stop words, only of words of one edge's source label, label (without its parenthesised technology) and target label, `arc42-check` shall report CR-BP-06 as info, quoting the sentence and the edge: the diagram already says it. A row of a table that writes out a diagram's edges by design is no sentence here: a chapter 3 partner row (its Input and Output are what the context edges stand for), a 3.2 `Partner | Channel` row (its Channel is what the technical context edges carry), a row of a chapter 5 *Interfaces* table and a chapter 7 node row ([documentation-structure.md](documentation-structure.md#12-forms)).
+When a sentence in the section of a D2 diagram consists, apart from stop words, only of words of one edge's source label, label (without the parenthesised technology that ends it) and target label, `arc42-check` shall report CR-BP-06 as info, quoting the sentence and the edge: the diagram already says it. A row of a table that writes out a diagram's edges by design is no sentence here: a chapter 3 partner row (its Input and Output are what the context edges stand for), a 3.2 `Partner | Channel` row (its Channel is what the technical context edges carry), a row of a chapter 5 *Interfaces* table and a chapter 7 node row ([documentation-structure.md](documentation-structure.md#12-forms)).
 
 - Good: under the diagram, "Payment is separate because only it handles payment data."
 - Good: the 3.2 row `Payment provider | HTTPS (REST)` under an edge `shop -> payment-provider: "HTTPS (REST)"`.
@@ -1266,7 +1266,7 @@ When one key carries different classes in diagrams of two View chapters (3, 5, 6
 #### CR-STY-25 Generic edge label
 info · owner of the page · heuristic · English units only (CR-BP-10)
 
-When an edge's whole label, without its parenthesised technology, is an entry of the package's generic-label list ("uses", "calls", "talks to", "data"), compared without case, `arc42-check` shall report CR-STY-25 as info.
+When an edge's whole label, without the parenthesised technology that ends it, is an entry of the package's generic-label list ("uses", "calls", "talks to", "data"), compared without case, `arc42-check` shall report CR-STY-25 as info.
 
 - Good: `ordering -> payment: "requests card payment (REST)"`
 - Bad: `ordering -> payment: "uses"`
