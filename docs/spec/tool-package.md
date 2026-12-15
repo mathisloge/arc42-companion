@@ -63,6 +63,8 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   - a body row of a table with a header row, named by its first cell;
   - or a heading with an explicit anchor none of whose anchors starts with `section-`, named by its text.
 
+  A constraint's detail block (a block without a heading, [documentation-structure.md](documentation-structure.md)) is part of the Entry of its summary row with the same id: its fields are fields of that Entry, and a change in them shows as a changed field of the constraint.
+
   Its **Entry kind** (`Glossary term`, `Quality goal`, `Quality scenario`, `Decision`, `Building block`, …) is its name in the *Entry kinds* table ([documentation-structure.md](documentation-structure.md#6-ids)):
   - the kind whose anchor prefix one of its anchors carries;
   - else, for an anchorless table row, the kind of the table form that holds it;
