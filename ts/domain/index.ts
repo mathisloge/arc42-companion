@@ -34,11 +34,15 @@ export {
   type Counts,
   type DiagramItem,
   type EntryChange,
+  type Fact,
+  type FieldName,
   type FileSummary,
   type Item,
   type Reworded,
   type Segment,
   type TextUnit,
+  type Word,
+  type Words,
 } from "./changes.js";
 export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
 export { ownTags, type OwnTags } from "./q42-tags.js";

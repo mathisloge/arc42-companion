@@ -1,0 +1,19 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+=== Persistence
+
+Every state change is written to flash.
+
+[source,sh]
+----
+flash-sync --all
+----
+
+[source,sh]
+----
+flash-check --all
+flash-repair --all
+----
+
+include::persistence-details.adoc[]
