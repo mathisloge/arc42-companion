@@ -1,20 +1,14 @@
 /**
- * Id and text facts the domain readers share: the slug form of an id, the ids a text names
- * through `sh-` anchors or backticks, the id a cited id is a likely typo of, a Withdrawn
- * tombstone, text as a literal pattern, and where two texts first differ.
+ * Id and text facts the domain readers share: the ids a text names through `sh-` anchors or
+ * backticks, the id a cited id is a likely typo of, a Withdrawn tombstone, text as a literal
+ * pattern, and where two texts first differ.
  */
 import { anchorKeysIn, ENTRY } from "../entries/index.js";
 
 /** A Withdrawn tombstone: `Withdrawn: <reason>`, the reason captured. */
 export const WITHDRAWN = /^withdrawn\s*:\s*(.*)$/iu;
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const BACKTICKED = /`([^`]+)`/gu;
-
-/** Whether an id is a lowercase kebab-case slug. */
-export function isSlug(id: string): boolean {
-  return SLUG.test(id);
-}
 
 /** The stakeholder ids of the `sh-<id>` anchors in a text, in order. */
 export function stakeholderAnchorIds(text: string): string[] {

@@ -37,6 +37,11 @@ export const CHAPTERS: Readonly<Record<ChapterKey, readonly [heading: string, an
   "12": ["Glossary", "section-glossary"],
 };
 
+/** A chapter's or mapped section's fixed anchor: `section-quality-requirements-overview` for `10.1`. */
+export function chapterAnchor(key: ChapterKey): string {
+  return CHAPTERS[key][1];
+}
+
 /** A leading `1.1` or `1.1.` before a section title. */
 const SECTION_1_1_NUMBER = /^1\.1\.?\s+/u;
 

@@ -37,7 +37,7 @@ import {
   type Page,
 } from "../document/index.js";
 import { adrPagesOf, readAdrFolder } from "./adr-pages.js";
-import { CHAPTERS, chapterOf } from "./chapters.js";
+import { chapterAnchor, chapterOf } from "./chapters.js";
 import { D2Session, withDiagramChecks } from "./diagram-checks.js";
 import { pageLineOf } from "./comment-files.js";
 import { readDiagramSources } from "./diagram-sources.js";
@@ -74,7 +74,7 @@ import type {
 export { CHAPTER_KEYS, RECORD_NAME, type ChapterKey };
 export { commentFiles, commentIn, pageLineOf, type CommentFile } from "./comment-files.js";
 export { anchorAt, contains, sectionAt, type Page };
-export type { ChapterSection } from "./chapters.js";
+export { chapterAnchor, type ChapterSection } from "./chapters.js";
 export type { DiagramStyle } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
 export { gitFetcher, type Fetcher };
@@ -268,7 +268,7 @@ async function detect(
     for (const heading of page.headings) {
       const key = chapterOf(name, heading.text);
       if (key === null || found.has(key)) continue;
-      found.set(key, { page: name, anchor: heading.anchor ?? CHAPTERS[key][1] });
+      found.set(key, { page: name, anchor: heading.anchor ?? chapterAnchor(key) });
       formats.push(page.format);
     }
   }

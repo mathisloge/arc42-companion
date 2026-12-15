@@ -7,10 +7,11 @@
  * and decides nothing while chapter 12 is not in plugin form. A label that is no term of the
  * subsystem is not decided while its System documentation is out of reach (CR-LNK-08).
  */
-import { anchorOf, chapter, concepts, ENTRY, glossary, systemOf } from "../../domain/index.js";
+import { chapter, concepts, ENTRY, glossary, keyOf, systemOf } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
-const DOMAIN_MODEL = anchorOf(ENTRY.concept, "domain-model");
+/** The key of the domain model's concept anchor, `concept-domain-model`. */
+const DOMAIN_MODEL = "domain-model";
 
 /** A label's first line as glossary terms are compared. */
 function termKey(label: string): string {
@@ -27,7 +28,7 @@ export default defineRule({
   check({ unit, finding }) {
     const found = concepts(unit);
     const model = found?.concepts.find(({ anchors }) =>
-      anchors.some((anchor) => anchor.toLowerCase() === DOMAIN_MODEL),
+      anchors.some((anchor) => keyOf(ENTRY.concept, anchor) === DOMAIN_MODEL),
     );
     if (found === null || model === undefined) return [];
     if (chapter(unit, "12").availability === "not-in-form") return [];

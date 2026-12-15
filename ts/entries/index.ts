@@ -130,9 +130,16 @@ export function anchorOf(of: EntryKind, key: string): string {
   return `${of.prefix}-${key}`;
 }
 
-/** The id of a numbered kind as the forms write it: `QG-01` for the digits `01`. */
+/** The fewest digits a number given as a number is written with (`QG-03`). */
+const ID_WIDTH = 2;
+
+/**
+ * The id of a numbered kind as the forms write it: written digits kept as written (`QG-1` for
+ * `1`), a number given as a number padded to two digits (`QG-03` for 3).
+ */
 export function idOf(of: IdKind, digits: string | number): string {
-  return `${of.prefix}-${String(digits)}`;
+  const number = typeof digits === "number" ? String(digits).padStart(ID_WIDTH, "0") : digits;
+  return `${of.prefix}-${number}`;
 }
 
 /** The one kind of a chapter; null for a chapter that holds none or several. */
@@ -167,6 +174,18 @@ export function adrId(text: string): RegExpExecArray | null {
   return ADR_ID.exec(text);
 }
 
+/** A text that is one ADR id and nothing else. */
+const WHOLE_ADR_ID = new RegExp(`^${ADR_ID.source}$`, "u");
+
+/**
+ * The one comparison key of an ADR id: its prefix in upper case and its number without
+ * leading zeros, so `adr-9` and `ADR-09` both key `ADR-9`. Null for a text that is no ADR id.
+ */
+export function adrKey(id: string): string | null {
+  const found = WHOLE_ADR_ID.exec(id);
+  return found === null ? null : `${(found[1] ?? "").toUpperCase()}-${Number(found[2])}`;
+}
+
 /** An id as an anchoring reason writes it: a prefix in upper case, a hyphen and a number. */
 const ANY_ID = /(?<![\p{L}\p{N}_-])[A-Z][A-Z0-9]*-\d+(?![\p{L}\p{N}_])/u;
 
@@ -189,6 +208,14 @@ export function idToken(word: string): string | null {
 
 /** A slug key: lower-case words joined by hyphens. */
 const SLUG_KEY = "[a-z0-9]+(?:-[a-z0-9]+)*";
+
+/** A text that is one slug and nothing else. */
+const SLUG = new RegExp(`^${SLUG_KEY}$`, "u");
+
+/** Whether an id is a slug: lower-case kebab-case (`operator`, `ops-team`). */
+export function isSlug(id: string): boolean {
+  return SLUG.test(id);
+}
 
 /** The keys of a kind's anchors a text names anywhere (`operator` for `sh-operator`), in order. */
 export function anchorKeysIn(of: EntryKind, text: string): string[] {
