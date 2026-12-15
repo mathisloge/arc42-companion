@@ -42,8 +42,8 @@
     {
       "file": "docs/02-architecture-constraints.md",
       "header": "Architecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9",
-      "counts_line": "1 added · section text changed",
-      "change_lines": 4,
+      "counts_line": "1 added",
+      "change_lines": 1,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -56,12 +56,12 @@
         "sections_removed": 0,
         "sections_moved": 0,
         "diagrams_changed": 0,
-        "section_text_changed": true
+        "section_text_changed": false
       },
       "items": [
         {
           "kind": "added",
-          "headline": "Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · —",
+          "headline": "Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack only.",
           "badge": "added",
           "place": {
             "line": 9,
@@ -70,44 +70,8 @@
           "collapsed": false,
           "entry_kind": "Architecture constraint",
           "name": "CON-02",
-          "text": "Weighs under 10 kg · fixed · Launch provider · —",
+          "text": "Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack only.",
           "fields": [],
-          "children": []
-        },
-        {
-          "kind": "section_text",
-          "headline": "Section text: Technical",
-          "badge": "section text",
-          "place": {
-            "line": 18,
-            "side": "new"
-          },
-          "collapsed": false,
-          "title": "Technical",
-          "units": [
-            {
-              "kind": "added",
-              "headline": "Added: Background: The lander carries no more.",
-              "badge": "added",
-              "place": {
-                "line": 18,
-                "side": "new"
-              },
-              "collapsed": false,
-              "text": "Background: The lander carries no more."
-            },
-            {
-              "kind": "added",
-              "headline": "Added: Consequence: One battery pack only.",
-              "badge": "added",
-              "place": {
-                "line": 19,
-                "side": "new"
-              },
-              "collapsed": false,
-              "text": "Consequence: One battery pack only."
-            }
-          ],
           "children": []
         }
       ],
@@ -266,6 +230,6 @@
       "reworded": []
     }
   ],
-  "summary": "Introduction and Goals › Stakeholders › scientist — docs/01-introduction-and-goals.md:10\n1 added\n- Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples. · docs/01-introduction-and-goals.md:10\n\nArchitecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9\n1 added · section text changed\n- Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · docs/02-architecture-constraints.md:9\n- Section text: Technical · docs/02-architecture-constraints.md:18\n  - Added: Background: The lander carries no more. · docs/02-architecture-constraints.md:18\n  - Added: Consequence: One battery pack only. · docs/02-architecture-constraints.md:19\n\nCross-cutting Concepts › Retries — docs/08-concepts.md:10\n1 added\n- Added: Concept Retries: Every radio call is retried three times. · docs/08-concepts.md:10\n\nArchitecture Decisions › SYS-014 Stop every motor on any encoder fault — docs/09-architecture-decisions.md:5\n1 changed\n- Changed: Decision SYS-014 Stop every motor on any encoder fault · docs/09-architecture-decisions.md:5\n  - Status: proposed → accepted\n\nRisks and Technical Debts › RISK-01 The radio link drops in dust storms — docs/11-risks.md:5\n1 changed\n- Changed: Risk item RISK-01 The radio link drops in dust storms · docs/11-risks.md:5\n  - Kind: risk → debt\n",
+  "summary": "Introduction and Goals › Stakeholders › scientist — docs/01-introduction-and-goals.md:10\n1 added\n- Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples. · docs/01-introduction-and-goals.md:10\n\nArchitecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9\n1 added\n- Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack… (1 word more) · docs/02-architecture-constraints.md:9\n\nCross-cutting Concepts › Retries — docs/08-concepts.md:10\n1 added\n- Added: Concept Retries: Every radio call is retried three times. · docs/08-concepts.md:10\n\nArchitecture Decisions › SYS-014 Stop every motor on any encoder fault — docs/09-architecture-decisions.md:5\n1 changed\n- Changed: Decision SYS-014 Stop every motor on any encoder fault · docs/09-architecture-decisions.md:5\n  - Status: proposed → accepted\n\nRisks and Technical Debts › RISK-01 The radio link drops in dust storms — docs/11-risks.md:5\n1 changed\n- Changed: Risk item RISK-01 The radio link drops in dust storms · docs/11-risks.md:5\n  - Kind: risk → debt\n",
   "exit_code": 0
 }

@@ -7,18 +7,14 @@
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
  * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
-import {
-  ownEnd,
-  plainText,
-  sectionsBelow,
-  type Section as OutlineSection,
-} from "../document/index.js";
+import { plainText } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { perUnit } from "./memo.js";
+import { chapterOutline, entriesIn, type Entry } from "./outline.js";
 import { textOf, type Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
@@ -34,7 +30,7 @@ export interface BuildingBlock {
   readonly levelOne: boolean;
   /** Whether entries one heading level deeper follow it. */
   readonly refined: boolean;
-  /** The fields of the entry it writes, between its heading and the next heading. */
+  /** The fields its Entry writes, a refined block's whitebox text among them. */
   readonly fields: Partial<Record<BlockFieldName, Field>>;
   /** The *Code* field as written, a link read as its text; null when the entry has none. */
   readonly code: { readonly line: number; readonly path: string } | null;
@@ -95,14 +91,14 @@ export const codeTree = perUnit((unit: DocumentationUnit): CodeTree | null => {
   };
 });
 
-/** The block entry a section of chapter 5 opens: its heading carries a `bb-` anchor. */
-function entryOf(outline: OutlineSection) {
-  const { heading } = outline;
+/** The block entry an Entry of chapter 5 is: its heading's first `bb-` anchor gives its key. */
+function blockOf(entry: Entry) {
+  const { heading, section } = entry;
   const anchor = heading?.anchors.find((id) => keyOf(ENTRY.block, id) !== null);
   const key = anchor === undefined ? null : keyOf(ENTRY.block, anchor);
-  return heading === null || anchor === undefined || key === null
+  return heading === null || section === null || anchor === undefined || key === null
     ? null
-    : { outline, heading, anchor, key };
+    : { entry, section, heading, anchor, key };
 }
 
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
@@ -110,11 +106,11 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
   const located = readableChapter(unit, "5");
   if (located === null) return null;
   const { page, section } = located;
-  const entries = sectionsBelow(located.section).flatMap((outline) => entryOf(outline) ?? []);
+  const entries = entriesIn(chapterOutline(unit, located)).flatMap((entry) => blockOf(entry) ?? []);
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
-  const blocks = entries.map(({ outline, heading, anchor, key }): BuildingBlock => {
-    const fields = formFields(page, heading.line, ownEnd(outline), BLOCK_FIELDS, unit.labels);
-    const inside = sectionsBelow(outline).filter((below) => entryOf(below) !== null);
+  const blocks = entries.map(({ entry, section: own, heading, anchor, key }): BuildingBlock => {
+    const fields = formFields(entry, BLOCK_FIELDS, unit.labels);
+    const inside = entriesIn(own).filter((below) => blockOf(below) !== null);
     return {
       key,
       anchor,

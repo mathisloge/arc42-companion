@@ -41,8 +41,7 @@ function customOf(
   inRun: boolean,
 ): CustomAdrTemplate {
   const { page } = file;
-  const found =
-    page === null ? {} : formFields(page, 1, page.lines.length + 1, ADR_FIELDS, holder.labels);
+  const found = page === null ? {} : formFields(page.outline, ADR_FIELDS, holder.labels);
   const missingFields = ADR_TEMPLATE_FIELDS.filter((name) => found[name] === undefined).map(
     (name) => holder.labels.text(ADR_FIELDS.fields[name]),
   );

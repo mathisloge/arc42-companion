@@ -22,6 +22,7 @@ import {
   outlineOf,
   titleOf,
   type Block as OutlineBlock,
+  type Entry as OutlineEntry,
   type Section as OutlineSection,
 } from "./outline.js";
 import { shownOf, type PageAt } from "./place.js";
@@ -508,6 +509,8 @@ function modelOf(version: PageVersion): Model {
     version.byLine(section) || restructured(section);
   const title = titleOf(outline)?.heading ?? null;
   const model: Model = { ...emptyModel(), title: title === null ? null : show(title.text) };
+  /** The model's Entry of each row Entry of the outline, for the parts of its detail block. */
+  const rowEntries = new Map<OutlineEntry, Entry>();
 
   /** A section's own blocks with what is open around them. */
   const read = (section: OutlineSection, around: Around): void => {
@@ -542,6 +545,11 @@ function modelOf(version: PageVersion): Model {
     for (const block of section.blocks) {
       const piece = pieceOf(page, block, version);
       if (piece === null) continue;
+      // A block of a detail block is a part of its row's Entry (docs/architecture.md, *Entries*).
+      const part =
+        block.kind !== "row" && block.holder?.row != null && !byLine(section)
+          ? rowEntries.get(block.holder)
+          : undefined;
       switch (piece.type) {
         case "row": {
           if (restructured(section)) {
@@ -562,7 +570,7 @@ function modelOf(version: PageVersion): Model {
           const [first] = piece.cells;
           const name = first?.[1] ?? "";
           const { anchors } = piece;
-          model.entries.push({
+          const entry: Entry = {
             keys:
               anchors.length > 0
                 ? anchors.map((anchor) => `#${anchor}`)
@@ -578,11 +586,14 @@ function modelOf(version: PageVersion): Model {
               piece.cells.map(([column, text]) => [column, { value: text, line: piece.start }]),
             ),
             within: around.within,
-          });
+          };
+          model.entries.push(entry);
+          if (block.holder !== null) rowEntries.set(block.holder, entry);
           break;
         }
         case "field": {
           if (restructured(section)) paragraph(piece.value, piece.name, piece.start);
+          else if (part !== undefined) addField(part, piece.name, piece.value, piece.start);
           else if (open !== null && !byLine(section))
             addField(open.entry, piece.name, piece.value, piece.start);
           else model.loose.push(looseOf("", `${piece.name}: ${piece.value}`, piece.start));
@@ -590,6 +601,8 @@ function modelOf(version: PageVersion): Model {
         }
         case "text": {
           if (restructured(section)) paragraph(piece.text, null, piece.start);
+          // A detail block's title is no field of its Entry: its fields are its field blocks.
+          else if (part !== undefined) break;
           else if (open !== null && !byLine(section))
             addField(open.entry, open.field, piece.text, piece.start);
           else model.loose.push(looseOf(piece.key, piece.text, piece.start));

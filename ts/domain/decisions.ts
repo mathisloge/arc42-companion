@@ -16,7 +16,8 @@
 import { plainText, type Format, type Page } from "../document/index.js";
 import type { CrossLink, DocumentationUnit } from "../workspace/index.js";
 import { ADR_ID, ADR_IDS } from "../entries/index.js";
-import { adrFieldsAt, adrPageReadings } from "./adr-form.js";
+import { adrFieldsOf, adrPageReadings } from "./adr-form.js";
+import { headingSpan } from "./outline.js";
 import { chapter } from "./chapters.js";
 import { goalsIn, idHeadings } from "./goal-blocks.js";
 import { linksWithText } from "./landings.js";
@@ -174,7 +175,7 @@ function decisionAt(
   line: number,
   match: RegExpExecArray,
 ): Decision[] {
-  const fields = adrFieldsAt(unit, page, line);
+  const fields = adrFieldsOf(unit, headingSpan(unit, file, page, line));
   if (fields === null) return [];
   const { status, supersededBy, date, winningGoal, deviatesFrom, workItems } = fields;
   return [

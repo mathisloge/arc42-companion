@@ -12,13 +12,14 @@
  * constraint. CON ids are compared by number: `CON-2` and `CON-02` are the same id
  * (documentation-structure.md section 6).
  */
-import { listItemText, plainText, rowLine, sectionsBelow } from "../document/index.js";
+import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import { contains, type DocumentationUnit } from "../workspace/index.js";
 import { chapter } from "./chapters.js";
 import { idsIn, type AdrId } from "./decisions.js";
 import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formColumns, formFields, formRows } from "./forms.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { perUnit } from "./memo.js";
+import { chapterOutline, entriesIn, sectionOf, type Entry } from "./outline.js";
 import { systemOf } from "./system.js";
 import { headerLine, says, textOf, type Field } from "./readers.js";
 
@@ -100,24 +101,27 @@ function read(unit: DocumentationUnit): Constraints | null {
   const located = unit.chapter("2");
   if (located === null) return null;
   const { page, pageName, section } = located;
-  const below = sectionsBelow(section);
-  /** The sub-heading a line sits under; null directly under the chapter heading. */
-  const headingOf = (line: number) => below.findLast(({ start }) => start < line)?.heading;
+  const outline = chapterOutline(unit, located);
+  const below = sectionsBelow(outline);
   const lifted =
     below.find(({ heading }) => says(unit.labels, "constraints.lifted", heading?.text ?? "")) ??
     null;
   const inLifted = (line: number): boolean => lifted !== null && contains(lifted, line);
+  /** The category the sub-section around a line is headed by. */
   const categoryOf = (line: number): Category | null => {
-    const text = headingOf(line)?.text ?? "";
+    const text = sectionOf(outline, line).heading?.text ?? "";
     return CATEGORIES.find(([, key]) => says(unit.labels, key, text))?.[0] ?? null;
   };
+  const rowEntries = new Map(
+    entriesIn(outline).flatMap((entry) => (entry.row === null ? [] : [[entry.line, entry]])),
+  );
 
-  const found: (Constraint & { group: number })[] = [];
-  const tableLines = new Set<number>();
+  const found: Constraint[] = [];
+  /** The constraint read from each summary row's Entry, for its detail block. */
+  const byEntry = new Map<Entry, number>();
   for (const table of page.tables) {
     const header = headerLine(table);
     if (!contains(section, header) || inLifted(header)) continue;
-    for (const row of table.rows) tableLines.add(rowLine(row));
     const columns = formColumns(table, CONSTRAINT_TABLE, unit.labels);
     if (columns === null) continue;
     for (const row of formRows(table, columns)) {
@@ -147,39 +151,28 @@ function read(unit: DocumentationUnit): Constraints | null {
             })),
         },
         block: null,
-        group: headingOf(line)?.line ?? 0,
       });
+      const entry = rowEntries.get(line);
+      if (entry !== undefined) byEntry.set(entry, found.length - 1);
     }
   }
 
-  const anchors = page.anchors
-    .filter(
-      ({ id, line }) =>
-        ENTRY.constraint.id.anchor.test(id) &&
-        contains(section, line) &&
-        !inLifted(line) &&
-        !tableLines.has(line),
-    )
-    .map(({ line }) => line)
-    .toSorted((a, b) => a - b);
-  for (const [index, line] of anchors.entries()) {
-    const next = [anchors[index + 1], ...below.map(({ start }) => start)].filter(
-      (start): start is number => start !== undefined && start > line,
-    );
-    const end = Math.min(section.end, ...next);
-    const titleLine = page.content.find((number) => number >= line && number < end);
-    const id = conId(page.lines[(titleLine ?? line) - 1] ?? "");
+  // A detail block is the second part of its summary row's Entry (docs/architecture.md, *Entries*).
+  const details = [outline, ...below]
+    .flatMap((each) => each.details)
+    .filter(({ kind, line }) => kind === ENTRY.constraint && !inLifted(line));
+  for (const detail of details) {
+    const { line } = detail;
+    const id = conId(page.lines[detail.titleLine - 1] ?? "");
     if (id === null) continue;
-    const fields = formFields(page, line, end, CONSTRAINT_FIELDS, unit.labels);
+    const fields = formFields(detail, CONSTRAINT_FIELDS, unit.labels);
     const block = {
       line,
       background: fields.background ?? null,
       consequence: fields.consequence ?? null,
     };
-    const group = headingOf(line)?.line ?? 0;
-    const row = found.find(
-      (other) => other.group === group && other.number === id.number && other.block === null,
-    );
+    const at = detail.entry === null ? undefined : byEntry.get(detail.entry);
+    const row = at === undefined ? undefined : found[at];
     if (row === undefined) {
       found.push({
         id: id.id,
@@ -190,10 +183,9 @@ function read(unit: DocumentationUnit): Constraints | null {
         lifted: false,
         row: null,
         block,
-        group,
       });
     } else {
-      found.splice(found.indexOf(row), 1, { ...row, block });
+      found[found.indexOf(row)] = { ...row, block };
     }
   }
 
@@ -212,16 +204,13 @@ function read(unit: DocumentationUnit): Constraints | null {
         lifted: true,
         row: null,
         block: null,
-        group: lifted.start,
       });
     }
   }
 
   return {
     file: pageName,
-    constraints: found
-      .toSorted((a, b) => a.line - b.line)
-      .map(({ group: _group, ...constraint }) => constraint),
+    constraints: found.toSorted((a, b) => a.line - b.line),
   };
 }
 

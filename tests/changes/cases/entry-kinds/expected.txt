@@ -3,11 +3,8 @@ Introduction and Goals › Stakeholders › scientist — docs/01-introduction-a
 - Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples. · docs/01-introduction-and-goals.md:10
 
 Architecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9
-1 added · section text changed
-- Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · docs/02-architecture-constraints.md:9
-- Section text: Technical · docs/02-architecture-constraints.md:18
-  - Added: Background: The lander carries no more. · docs/02-architecture-constraints.md:18
-  - Added: Consequence: One battery pack only. · docs/02-architecture-constraints.md:19
+1 added
+- Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack… (1 word more) · docs/02-architecture-constraints.md:9
 
 Cross-cutting Concepts › Retries — docs/08-concepts.md:10
 1 added

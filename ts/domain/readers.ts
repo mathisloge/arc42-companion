@@ -9,7 +9,8 @@ import {
   plainText,
   replaceLinks,
   withoutPresentation,
-  type Page,
+  type OutlineBlock,
+  type Section,
   type Row,
   type Table,
 } from "../document/index.js";
@@ -134,20 +135,31 @@ const WRITTEN: Readonly<Record<FieldSyntax, readonly string[]>> = {
 };
 
 /**
- * The fields written in the lines from `start` up to `end` (exclusive) in a syntax: the
- * outline's field blocks there. Keys are the field names in `labelForm`; a name written twice
- * keeps its first. A field table's value is its second cell; any other field's value is its
- * text with the lines it continues on.
+ * What a field reader reads (docs/architecture.md, *Readers ask the outline*): an Entry of the
+ * decorated outline, its blocks by the one span rule, or a section, every block in it.
  */
-export function fieldsBetween(
-  page: Page,
-  start: number,
-  end: number,
-  syntax: FieldSyntax,
-): Map<string, Field> {
+export type Span = Section | { readonly line: number; readonly blocks: readonly OutlineBlock[] };
+
+/** The blocks of a span, in page order. */
+export function blocksOf(span: Span): readonly OutlineBlock[] {
+  return "level" in span ? blocksIn(span) : span.blocks;
+}
+
+/** Whether one of a span's blocks covers `line`. */
+export function covers(span: Span, line: number): boolean {
+  return blocksOf(span).some(({ start, end }) => start <= line && line <= end);
+}
+
+/**
+ * The fields of an Entry or a section written in a syntax: the outline's field blocks there.
+ * Keys are the field names in `labelForm`; a name written twice keeps its first. A field
+ * table's value is its second cell; any other field's value is its text with the lines it
+ * continues on.
+ */
+export function fieldsBetween(span: Span, syntax: FieldSyntax): Map<string, Field> {
   const found = new Map<string, Field>();
-  for (const block of blocksIn(page.outline)) {
-    if (block.kind !== "field" || block.start < start || block.start >= end) continue;
+  for (const block of blocksOf(span)) {
+    if (block.kind !== "field") continue;
     if (!WRITTEN[syntax].includes(block.written)) continue;
     const key = labelForm(block.name);
     const [first] = block.values;

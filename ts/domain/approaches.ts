@@ -12,13 +12,14 @@
  * SA ids are compared by number: `SA-2` and `SA-02` are the same id.
  */
 import { ENTRY, idOf } from "../entries/index.js";
-import { sectionAt, type DocumentationUnit } from "../workspace/index.js";
+import type { DocumentationUnit } from "../workspace/index.js";
 import { decisions, idsIn, statusWordAfter, type Decision } from "./decisions.js";
 import { idHeadings } from "./goal-blocks.js";
 import { anchorOf, landingOf, linksWithText, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { prose, type Paragraph } from "./prose.js";
-import { fieldsBetween, labelForm, type Field } from "./readers.js";
+import { headingSpan } from "./outline.js";
+import { covers, fieldsBetween, labelForm, type Field } from "./readers.js";
 
 /** A QG or CON id a *Serves* link points at. */
 export interface ServesId {
@@ -86,15 +87,15 @@ function read(unit: DocumentationUnit): Approaches | null {
   const adrParagraphs = (adr: Decision): string[][] => {
     const adrPage = unit.page(adr.file);
     if (adrPage === null) return [];
-    const end = sectionAt(adrPage, adr.line).end;
+    const held = headingSpan(unit, adr.file, adrPage, adr.line);
     return paragraphs
-      .filter((each) => each.page === adr.file && adr.line < each.line && each.line < end)
+      .filter((each) => each.page === adr.file && covers(held, each.line))
       .map((each) => [...each.words]);
   };
   const approaches = idHeadings(located, ENTRY.approach.id.title).map(
     ({ line, match }): Approach => {
-      const end = sectionAt(page, line).end;
-      const written = fieldsBetween(page, line + 1, end, "line");
+      const approach = headingSpan(unit, pageName, page, line);
+      const written = fieldsBetween(approach, "line");
       const serves = written.get(servesName) ?? null;
       const details = written.get(detailsName) ?? null;
       const fieldLines = new Set([serves, details].flatMap((field) => field?.line ?? []));
@@ -127,10 +128,7 @@ function read(unit: DocumentationUnit): Approaches | null {
       const why =
         paragraphs.find(
           (each) =>
-            each.page === pageName &&
-            line < each.line &&
-            each.line < end &&
-            !fieldLines.has(each.line),
+            each.page === pageName && covers(approach, each.line) && !fieldLines.has(each.line),
         ) ?? null;
       return {
         line,

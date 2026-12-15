@@ -36,6 +36,7 @@ import {
   textOf,
   type Columns,
   type Field,
+  type Span,
 } from "./readers.js";
 
 /**
@@ -181,18 +182,15 @@ export const CONSTRAINT_FIELDS = fieldForm("line", {
 });
 
 /**
- * The fields of a form written in the lines from `start` up to `end` (exclusive), by name, in
- * the form's syntax; a field the block does not write is left out. CR-SET-06 recognises the
- * form through the same reading.
+ * The fields of a form an Entry or a section writes, by name, in the form's syntax; a field it
+ * does not write is left out. CR-SET-06 recognises the form through the same reading.
  */
 export function formFields<Name extends string>(
-  page: Page,
-  start: number,
-  end: number,
+  span: Span,
   { syntax, fields, names }: FieldForm<Name>,
   labels: Labels,
 ): Partial<Record<Name, Field>> {
-  const written = fieldsBetween(page, start, end, syntax);
+  const written = fieldsBetween(span, syntax);
   const found: Partial<Record<Name, Field>> = {};
   for (const name of names) {
     const field = written.get(labelForm(labels.text(fields[name])));
@@ -418,7 +416,7 @@ function holdsForm(
   const form = unit.record.mode === "subsystem" ? subsystem : system;
   const tables = page.tables.filter((table) => contains(section, headerLine(table)));
   const holdsFields = (wanted: FieldForm): boolean => {
-    const found = formFields(page, section.start, section.end, wanted, unit.labels);
+    const found = formFields(section, wanted, unit.labels);
     return wanted.required.every((name) => found[name] !== undefined);
   };
   const holdsTables = (form.tables ?? []).every((wanted) =>

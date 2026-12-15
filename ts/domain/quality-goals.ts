@@ -377,7 +377,7 @@ function read(unit: DocumentationUnit): QualityGoals {
     }
   }
   const blocks = idHeadings(located, ENTRY.goal.id.title).map(({ line, match }) =>
-    goalBlock(page, unit, line, match, match[2] ?? ""),
+    goalBlock(located, unit, line, match, match[2] ?? ""),
   );
   const ranked = rankedGoals(rows, blocks);
   const withdrawn = withdrawnIn(located, unit);

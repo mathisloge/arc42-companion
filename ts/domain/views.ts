@@ -16,6 +16,7 @@ import {
   type Page,
 } from "../workspace/index.js";
 import { ENTRY, anchorOf, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
+import { buildingBlocks } from "./building-blocks.js";
 import { readableChapter } from "./chapters.js";
 import { formTables, PARTNER_TABLE, TECHNICAL_TABLE } from "./forms.js";
 import { diagrams, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
@@ -194,18 +195,6 @@ function rowAnchors(located: ChapterSection, kind: EntryKind): ViewEntry[] {
   return found;
 }
 
-/** The first `bb-` anchor of each heading in the section. */
-function blockEntries(located: ChapterSection): ViewEntry[] {
-  return located.page.headings.flatMap((heading) => {
-    if (!contains(located.section, heading.line)) return [];
-    const id = heading.anchors.find((anchor) => element(anchor)?.kind === ENTRY.block);
-    const parsed = id === undefined ? null : element(id);
-    return parsed === null || id === undefined
-      ? []
-      : [{ key: parsed.key, anchor: id, line: heading.line }];
-  });
-}
-
 /** The D2 diagrams of a chapter, read, in page order. */
 function d2Of(unit: DocumentationUnit, key: ChapterKey): readonly D2Diagram[] {
   return diagrams(unit).d2.filter((diagram) => diagram.chapter === key);
@@ -305,7 +294,11 @@ export const viewChapters = perUnit((unit: DocumentationUnit): readonly ViewChap
               : [{ key: partner, anchor: anchorOf(ENTRY.partner, partner), line }],
           )
         : key === "5"
-          ? blockEntries(located)
+          ? (buildingBlocks(unit)?.blocks ?? []).map(({ key: block, anchor, line }) => ({
+              key: block,
+              anchor,
+              line,
+            }))
           : rowAnchors(located, ENTRY.node);
     const homeLinkKeys = new Set(
       located.page.links.flatMap(({ target, line }) => {

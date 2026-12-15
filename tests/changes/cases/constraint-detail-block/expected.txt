@@ -1,0 +1,4 @@
+Architecture Constraints › Technical › CON-01 — docs/02-architecture-constraints.md:8
+1 changed
+- Changed: Architecture constraint CON-01 · docs/02-architecture-constraints.md:8
+  - Consequence: … most 4 GB RAM. → … most 4 GB RAM and no GPU.

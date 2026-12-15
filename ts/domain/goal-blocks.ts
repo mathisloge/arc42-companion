@@ -6,13 +6,9 @@
  * structure.md section 6).
  */
 import { plainText, sectionsBelow } from "../document/index.js";
-import {
-  sectionAt,
-  type ChapterSection,
-  type DocumentationUnit,
-  type Page,
-} from "../workspace/index.js";
+import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
 import { formFields, GOAL_BLOCK_FIELDS, type FieldOf } from "./forms.js";
+import { headingSpan } from "./outline.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { listedIds, type Field } from "./readers.js";
 
@@ -72,24 +68,23 @@ export function idHeadings(
   });
 }
 
-/** The fields of the block under the heading on `line`, by field name. */
-export function goalFields(
-  page: Page,
-  line: number,
-  unit: DocumentationUnit,
-): Readonly<Partial<Record<GoalField, Field>>> {
-  return formFields(page, line + 1, sectionAt(page, line).end, GOAL_BLOCK_FIELDS, unit.labels);
-}
-
-/** The block of the goal whose heading is on `line`; `name` is the heading's text after the id. */
+/**
+ * The block of the goal whose heading is on `line` of a chapter: its fields are its Entry's;
+ * `name` is the heading's text after the id.
+ */
 export function goalBlock(
-  page: Page,
+  { pageName, page }: ChapterSection,
   unit: DocumentationUnit,
   line: number,
   match: RegExpExecArray,
   name: string,
 ): GoalBlock {
-  const fields = goalFields(page, line, unit);
+  const span = headingSpan(unit, pageName, page, line);
+  const fields: Partial<Record<GoalField, Field>> = formFields(
+    span,
+    GOAL_BLOCK_FIELDS,
+    unit.labels,
+  );
   return {
     line,
     id: idOf(ENTRY.goal.id, match[1] ?? ""),

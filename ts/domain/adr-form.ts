@@ -5,11 +5,11 @@
  * the ADRs from them.
  */
 import { plainText } from "../document/index.js";
-import { sectionAt, type AdrPage, type DocumentationUnit, type Page } from "../workspace/index.js";
+import { sectionAt, type AdrPage, type DocumentationUnit } from "../workspace/index.js";
 import { adrId } from "../entries/index.js";
 import { perUnit } from "./memo.js";
 import { ADR_FIELDS, formFields } from "./forms.js";
-import type { Field } from "./readers.js";
+import type { Field, Span } from "./readers.js";
 
 /** The fields of one ADR, each null when the ADR does not write it. */
 export interface AdrFields {
@@ -21,8 +21,11 @@ export interface AdrFields {
   readonly workItems: Field | null;
 }
 
-/** The fields under the ADR heading on `line` of `page`; null when it has none, so it is no ADR. */
-export function adrFieldsAt(unit: DocumentationUnit, page: Page, line: number): AdrFields | null {
+/**
+ * The fields of an ADR: its Entry, or the section of its heading; null when it has none, so it
+ * is no ADR.
+ */
+export function adrFieldsOf(unit: DocumentationUnit, span: Span): AdrFields | null {
   const {
     status = null,
     supersededBy = null,
@@ -30,7 +33,7 @@ export function adrFieldsAt(unit: DocumentationUnit, page: Page, line: number): 
     winningGoal = null,
     deviatesFrom = null,
     workItems = null,
-  } = formFields(page, line + 1, sectionAt(page, line).end, ADR_FIELDS, unit.labels);
+  } = formFields(span, ADR_FIELDS, unit.labels);
   const fields = { status, supersededBy, date, winningGoal, deviatesFrom, workItems };
   return Object.values(fields).every((field) => field === null) ? null : fields;
 }
@@ -56,7 +59,8 @@ function readPage(unit: DocumentationUnit, adrPage: AdrPage): AdrPageReading {
   const title = adrPage.page.headings[0] ?? null;
   const line = title?.line ?? 1;
   const id = title === null ? null : adrId(plainText(title.text));
-  const fields = title === null ? null : adrFieldsAt(unit, adrPage.page, line);
+  // Recognising the form reads the title's section, as CR-SET-06 reads a chapter's.
+  const fields = title === null ? null : adrFieldsOf(unit, sectionAt(adrPage.page, line));
   const problem =
     id === null
       ? "its title carries no ADR id"

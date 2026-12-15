@@ -4,18 +4,19 @@
  * section 12, chapter 6 runtime scenario).
  *
  * A **runtime scenario** is a heading of chapter 6 whose text opens with `RS-<n>` or that
- * carries an `rs-<n>` anchor. It reaches as far as its section in the page outline;
- * its fields sit between its heading and its first section below, and its diagrams anywhere in its
- * reach. An **actor** is a shape D2 places as an actor of a sequence diagram, by its own key.
+ * carries an `rs-<n>` anchor. Its fields and its diagrams are its Entry's (docs/architecture.md,
+ * *Entries*): its section without the sections of the Entries below it. An **actor** is a
+ * shape D2 places as an actor of a sequence diagram, by its own key.
  */
-import { ownEnd, sectionsBelow } from "../document/index.js";
+import { sectionsBelow } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams } from "./diagrams.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { formFields, RUNTIME_FIELDS } from "./forms.js";
 import { perUnit } from "./memo.js";
-import type { Field } from "./readers.js";
+import { chapterOutline, spanOf } from "./outline.js";
+import { covers, type Field } from "./readers.js";
 import { context, ownKey } from "./views.js";
 
 const ACTOR_ANCHOR = /^(?:cp|bb)-(.+)$/u;
@@ -64,19 +65,19 @@ function scenarioId(text: string, anchors: readonly string[]): string | null {
 export const runtimeScenarios = perUnit((unit: DocumentationUnit): RuntimeView | null => {
   const located = readableChapter(unit, "6");
   if (located === null) return null;
-  const { page, pageName } = located;
+  const { pageName } = located;
   const drawn = diagrams(unit).drawn.filter(
     ({ chapter: key, diagram }) => key === "6" && diagram.page === pageName,
   );
-  const below = sectionsBelow(located.section);
+  const below = sectionsBelow(chapterOutline(unit, located));
   const scenarios = below.flatMap((section): RuntimeScenario[] => {
     const { heading } = section;
     const id = heading === null ? null : scenarioId(heading.text, heading.anchors);
     if (heading === null || id === null) return [];
-    const next = ownEnd(section);
-    const { whyKept } = formFields(page, heading.line, next, RUNTIME_FIELDS, unit.labels);
+    const scenario = spanOf(section);
+    const { whyKept } = formFields(scenario, RUNTIME_FIELDS, unit.labels);
     const actors = drawn
-      .filter(({ diagram }) => diagram.line > heading.line && diagram.line < section.end)
+      .filter(({ diagram }) => covers(scenario, diagram.line))
       .flatMap(({ diagram, board }) =>
         board.shapes
           .filter(({ role }) => role === "actor")
