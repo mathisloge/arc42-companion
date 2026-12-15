@@ -32,13 +32,13 @@ export interface Io {
   /** The text a subcommand reads (`markup`): the process's stdin; empty when absent. */
   readonly stdin?: AsyncIterable<string | Uint8Array> | undefined;
   /**
-   * The editor `changes --open` opens files in: VS Code's `code` when the `bin` runs inside
-   * VS Code; absent elsewhere, and then nothing is opened.
+   * The low-level runner of the VS Code command line: `code` when the `bin` runs inside
+   * VS Code; absent elsewhere. Only the VS Code reviewer (`reviewer.ts`) gives it arguments.
    */
   readonly editor?: Editor | undefined;
   /**
-   * The browser `changes --open` opens a Review page in outside VS Code: the `bin` builds it
-   * from the environment; absent where none is found, and then nothing is opened.
+   * The low-level opener of one file in the user's browser: the `bin` builds it from the
+   * environment; absent where none is found. Only the Review page reviewer calls it.
    */
   readonly browser?: Browser | undefined;
   /** How `d2 preview` rasterises an SVG: resvg-wasm unless a test stands in for it. */
