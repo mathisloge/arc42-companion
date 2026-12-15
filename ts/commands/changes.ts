@@ -28,15 +28,18 @@ import {
 } from "../domain/index.js";
 import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
 import { loadEngine } from "./d2.js";
-import { sketch, type DiagramPreview } from "./d2-preview.js";
+import { sketch } from "./d2-preview.js";
 import { openFor, UsageError, workspaceFolder, writeJson, type Editor, type Io } from "./io.js";
 import { reviewPage } from "./review-page.js";
 import {
   isLarge,
-  NO_CHANGE,
-  REVIEW_PAGE,
+  previewReport,
+  reviewPageLine,
   saidFile,
   whole,
+  wordsMore,
+  writeNoChange,
+  type DiagramPreview,
   type Line,
   type Place,
   type SaidFile,
@@ -141,7 +144,7 @@ async function sketches(
     const none = { id: key, line: now.line, png: null, svg_before: null, svg_after: null };
     const d2 = after.unit === undefined ? null : await engine();
     if (after.unit === undefined || d2 === null) {
-      const reason = after.unit === undefined ? "the page is in no unit" : "D2.js could not load";
+      const reason = { kind: after.unit === undefined ? "no-unit" : "no-engine" } as const;
       previews.set(item, { ...none, changes: [], rendered: false, reason });
       continue;
     }
@@ -203,7 +206,7 @@ function cut(text: string): string {
   }
   while (kept.at(-1) === JOIN) kept.pop();
   const more = words.slice(kept.length).filter((word) => word !== JOIN).length;
-  return `${kept.join(" ")}… (${more} ${more === 1 ? "word" : "words"} more)`;
+  return `${kept.join(" ")}… ${wordsMore(more)}`;
 }
 
 /** A line with each of its texts cut. */
@@ -232,19 +235,22 @@ function itemLines(said: SaidItem, shown: string): string[] {
 }
 
 function asText(files: readonly SaidFile[]): string {
-  if (files.every(({ header }) => header === null)) return `${NO_CHANGE}\n`;
-  const texts = files.map(({ shown, header, countsLine, items, rewordedTitle, reworded }) => {
-    if (header === null) return `${NO_CHANGE} · ${shown}`;
-    const units = reworded.map(
-      (unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`,
-    );
-    return [
-      header,
-      ...(countsLine === null ? [] : [countsLine]),
-      ...items.flatMap((item) => itemLines(item, shown)),
-      ...(rewordedTitle === null ? [] : [rewordedTitle, ...units]),
-    ].join("\n");
-  });
+  const none = writeNoChange(files);
+  if (none !== null) return `${none}\n`;
+  const texts = files.map(
+    ({ shown, header, noChange, countsLine, items, rewordedTitle, reworded }) => {
+      if (header === null) return noChange ?? "";
+      const units = reworded.map(
+        (unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`,
+      );
+      return [
+        header,
+        ...(countsLine === null ? [] : [countsLine]),
+        ...items.flatMap((item) => itemLines(item, shown)),
+        ...(rewordedTitle === null ? [] : [rewordedTitle, ...units]),
+      ].join("\n");
+    },
+  );
   return `${texts.join("\n\n")}\n`;
 }
 
@@ -263,8 +269,9 @@ const saidJson = (said: { headline: Line; badge: string; place: Place; collapsed
 });
 
 /** A diagram's preview as `d2 preview --json` names a diagram, without its id and line. */
-function previewJson({ id: _id, line: _line, ...preview }: DiagramPreview) {
-  return preview;
+function previewJson(preview: DiagramPreview) {
+  const { id: _id, line: _line, ...report } = previewReport(preview);
+  return report;
 }
 
 /** An item as `--json` writes it. */
@@ -284,7 +291,7 @@ function itemJson(said: SaidItem): Record<string, unknown> {
         entry_kind: item.entryKind,
         name: item.name,
         ...present({
-          text: item.text,
+          text: said.text,
           was: item.was,
           from: item.from,
           from_section: item.fromSection,
@@ -314,9 +321,9 @@ function itemJson(said: SaidItem): Record<string, unknown> {
           kind: unit.unit.kind,
           ...saidJson(unit),
           ...present({
-            text: unit.unit.text,
-            old: unit.unit.before,
-            new: unit.unit.after,
+            text: unit.text,
+            old: unit.old,
+            new: unit.new,
             paragraphs: unit.unit.paragraphs,
           }),
         })),
@@ -371,9 +378,9 @@ const fileJson = (said: SaidFile) => ({
   counts: countsJson(said.counts),
   items: said.items.map(itemJson),
   reworded_title: said.rewordedTitle,
-  reworded: said.reworded.map(({ reworded, headline, place }) => ({
+  reworded: said.reworded.map(({ reworded, text, headline, place }) => ({
     id: reworded.id,
-    text: reworded.text,
+    text,
     headline: whole(headline),
     place,
   })),
@@ -474,7 +481,7 @@ export async function changes(
   if (page) {
     const written = await writeReviewPage(blocks, io);
     shown = posix(path.relative(io.cwd, written));
-    text += `${REVIEW_PAGE} ${shown}\n`;
+    text += `${reviewPageLine(shown)}\n`;
     await io.browser?.open(written);
   }
   if (options.json) {

@@ -1,0 +1,6 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+=== Persistence
+
+Every state change is written to flash.

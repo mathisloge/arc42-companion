@@ -6,7 +6,9 @@
  * workspace folder's `sketch/`, never into the page: `<name>.before.svg`, `<name>.after.svg`
  * with the change marked, and `<name>.after.png`. When rasterising fails it still prints the
  * change lines, says the preview was not rendered, and exits 0; a diagram D2 rejects exits 1.
- * `sketch` renders one diagram so, for `changes --preview` too.
+ * `sketch` renders one diagram so, for `changes --preview` too, and reports why one was not
+ * rendered as a fact; the lines below a diagram's header and the reason's words are the said
+ * model's (`said.ts`), so `changes` and `d2 preview` say them alike.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,25 +25,7 @@ import {
 import { diagramsOf, indexText, type DocumentationUnit } from "../workspace/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
-
-/**
- * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to
- * the working directory.
- */
-export interface DiagramPreview {
-  /** The diagram's id, or `<page-stem>-<n>` for one without: its files' name. */
-  readonly id: string;
-  readonly line: number;
-  readonly png: string | null;
-  readonly svg_before: string | null;
-  readonly svg_after: string | null;
-  readonly changes: readonly string[];
-  readonly rendered: boolean;
-  /** Why it was not rendered; absent when it was. */
-  readonly reason?: string;
-  /** D2's errors when it rejects the diagram, at lines of the page. */
-  readonly problems?: readonly { line: number; message: string }[];
-}
+import { previewDetails, previewReport, reasonText, type DiagramPreview } from "./said.js";
 
 /** The page to preview: its unit, its name there, its diagrams now and in the before. */
 interface Target {
@@ -79,22 +63,6 @@ async function targetOf(
   return { unit, name, all, diagrams, before };
 }
 
-const reasonOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
-/**
- * The details `d2 preview` prints below a diagram's header, for the page shown as `name`: D2's
- * problems, the PNG's path, the change lines, and why it was not rendered.
- */
-export function previewDetails(name: string, preview: DiagramPreview): string[] {
-  return [
-    ...(preview.problems ?? []).map(({ line, message }) => `${name}:${line}  d2: ${message}`),
-    ...(preview.png === null ? [] : [preview.png]),
-    ...preview.changes,
-    ...(preview.reason === undefined ? [] : [`preview: not rendered (${preview.reason})`]),
-  ];
-}
-
 function asText(name: string, previews: readonly DiagramPreview[]): string {
   const lines = previews.flatMap((preview) => [
     `${name}:${preview.line}  ${preview.id}`,
@@ -103,14 +71,11 @@ function asText(name: string, previews: readonly DiagramPreview[]): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** Why a diagram whose style cannot be read is not rendered; `d2 preview` makes it a usage error. */
-export const STYLE_UNREADABLE = "the system's diagram style cannot be read; see system_checkout";
-
 /**
  * Render one D2 diagram, `after`, and its `before` (null for a new diagram) into the workspace
  * folder's `sketch/` as `key`, the after rasterised to PNG: what `d2 preview` and `changes
  * --preview` report for it. Never throws for the diagram itself: a diagram D2 rejects, one
- * that includes other files or whose style cannot be read (`STYLE_UNREADABLE`), and one whose
+ * that includes other files or whose style cannot be read (its unit's style), and one whose
  * PNG cannot be rasterised are reported with `rendered: false`.
  */
 export async function sketch(
@@ -123,8 +88,7 @@ export async function sketch(
   const preview = await previewDiagram(engine, after, before, unit.diagramStyle);
   const none = { id: key, line: after.line, png: null, svg_before: null, svg_after: null };
   if (preview.kind === "skipped") {
-    const reason = preview.reason === "style" ? STYLE_UNREADABLE : "it includes other files";
-    return { ...none, changes: [], rendered: false, reason };
+    return { ...none, changes: [], rendered: false, reason: { kind: preview.reason } };
   }
   if (preview.kind === "rejected") {
     return { ...none, changes: [], rendered: false, problems: preview.problems };
@@ -143,7 +107,11 @@ export async function sketch(
     await writeFile(files.png, await (io.raster ?? rasterise)(preview.after));
     return { ...drawn, png: shown(files.png), rendered: true };
   } catch (error) {
-    return { ...drawn, rendered: false, reason: reasonOf(error) };
+    return {
+      ...drawn,
+      rendered: false,
+      reason: { kind: "message", message: error instanceof Error ? error.message : String(error) },
+    };
   }
 }
 
@@ -161,12 +129,12 @@ export async function d2Preview(
       const key = diagramKey(all, diagram);
       const old = matched.get(diagram) ?? null;
       const preview = await sketch(engine, { key, after: diagram, before: old }, unit, io);
-      if (preview.reason === STYLE_UNREADABLE) throw new UsageError(STYLE_UNREADABLE);
+      if (preview.reason?.kind === "style") throw new UsageError(reasonText(preview.reason));
       previews.push(preview);
     }
     const exitCode = previews.some(({ problems }) => problems !== undefined) ? 1 : 0;
     if (options.json) {
-      writeJson(io, { page: name, diagrams: previews, exit_code: exitCode });
+      writeJson(io, { page: name, diagrams: previews.map(previewReport), exit_code: exitCode });
     } else {
       io.stdout.write(asText(name, previews));
     }

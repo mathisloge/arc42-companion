@@ -8,7 +8,7 @@
  * both sides, as section text. A restructure (the old side not in plugin form, the new side in
  * it) matches the old side's paragraphs and table cells, whole words in order, against the new
  * Entries; old text found nowhere is removed or reworded. Every name and value is its text
- * without markup. A D2 diagram is named and matched as `diagrams` names it (`diagramKey`,
+ * without markup, and a line with no prose its facts (`Fact`), never words. A D2 diagram is named and matched as `diagrams` names it (`diagramKey`,
  * `matchBefore`). The model says what changed, never how: `commands` words it (the said
  * model) and lays it out.
  */
@@ -30,15 +30,39 @@ import { common, lineMap, segmentsOf } from "./sequences.js";
 // ---------------------------------------------------------------------------------------
 // The model
 
+/**
+ * A line with no prose, as its facts: what it brings in (an include, an image, another block
+ * macro with its name) and its target, or a code block's line count.
+ */
+export type Fact =
+  | { readonly kind: "include" | "image"; readonly target: string }
+  | { readonly kind: "macro"; readonly name: string; readonly target: string }
+  | { readonly kind: "code"; readonly lines: number };
+
+/** A word of a text: a word of prose, or a line with no prose as its facts. */
+export type Word = string | Fact;
+
+/** A text as its words, in order. */
+export type Words = readonly Word[];
+
+/**
+ * A field's name: as the page names it, or, where the page names none, a fact: a cell's
+ * column under an empty header (counted from 1), a heading Entry's title, or its prose.
+ */
+export type FieldName =
+  | string
+  | { readonly kind: "column"; readonly column: number }
+  | { readonly kind: "title" | "prose" };
+
 /** A run of words of a changed field: the same on both sides, added, or deleted. */
 export interface Segment {
   readonly op: "same" | "add" | "del";
-  readonly text: string;
+  readonly words: Words;
 }
 
 /** A changed field of an Entry: its words as segments. */
 export interface FieldChange {
-  readonly field: string;
+  readonly field: FieldName;
   /** Its line: on the new side, or on the old side (`old`) for a field the new side no longer has. */
   readonly line: number;
   readonly old: boolean;
@@ -64,10 +88,10 @@ export interface EntryChange extends Placed {
   readonly entryKind: string | null;
   readonly name: string;
   /**
-   * An added Entry's fields after its name, joined with ` · `, or a removed one's on the old
-   * side; null for none or another kind.
+   * An added Entry's field values after its name, or a removed one's on the old side; null
+   * for none or another kind.
    */
-  readonly text: string | null;
+  readonly text: readonly Words[] | null;
   /** A renamed Entry's old id; a restructured one's id token on the old side, if any. */
   readonly was: string | null;
   /** A restructured Entry's old line: that of its first matched long unit. */
@@ -92,9 +116,9 @@ export interface SectionItem extends Placed {
 export interface TextUnit extends Placed {
   readonly kind: "changed" | "added" | "removed" | "template";
   /** An added or removed unit's text. */
-  readonly text: string | null;
-  readonly before: string | null;
-  readonly after: string | null;
+  readonly text: Words | null;
+  readonly before: Words | null;
+  readonly after: Words | null;
   /** The template text's removed paragraphs, each as its text without markup. */
   readonly paragraphs: readonly string[] | null;
   /**
@@ -151,7 +175,7 @@ export interface Counts {
 export interface Reworded {
   /** The id token its paragraph or row opens with; null when it opens with none. */
   readonly id: string | null;
-  readonly text: string;
+  readonly text: Words;
   /** Its line on the old side. */
   readonly line: number;
 }
@@ -279,8 +303,29 @@ function versionsOf(beforeAt: PageAt, afterAt: PageAt): [PageVersion, PageVersio
 }
 
 /** The field of a heading Entry's prose, and of its title. */
-const BODY = "Text";
-const TITLE = "Heading";
+const PROSE: FieldName = { kind: "prose" };
+const TITLE: FieldName = { kind: "title" };
+
+/** A text's words: separated by whitespace. */
+const wordsOf = (text: string): string[] => text.split(/\s+/u).filter(Boolean);
+
+/** What a word is compared by: its prose, or its facts. */
+const keyOf = (word: Word): string =>
+  typeof word === "string" ? word : `\u0000${JSON.stringify(word)}`;
+
+/** What a text is compared by. */
+const textKey = (words: Words): string => words.map(keyOf).join(" ");
+
+/** What a field is told apart by within its Entry. */
+const fieldKey = (name: FieldName): string =>
+  typeof name === "string" ? name : `\u0000${JSON.stringify(name)}`;
+
+/** A field value of an Entry, by its name. */
+interface Field {
+  readonly name: FieldName;
+  value: Words;
+  readonly line: number;
+}
 
 // ---------------------------------------------------------------------------------------
 // The model of a page: sections, Entries, section text, help text and diagrams
@@ -311,17 +356,23 @@ interface Entry {
   readonly parent: Entry | SectionNode | null;
   /** The innermost Entry around it. */
   readonly owner: Entry | null;
-  readonly fields: Map<string, { value: string; line: number }>;
+  /** Its fields, by `fieldKey`. */
+  readonly fields: Map<string, Field>;
   readonly within: readonly string[];
 }
 
-/** A paragraph or table row outside every Entry, or a paragraph of help text. */
-interface Loose {
+/** A paragraph of help text. */
+interface Help {
   readonly section: string;
-  readonly key: string;
   readonly text: string;
   readonly line: number;
   readonly within: readonly string[];
+}
+
+/** A paragraph or table row outside every Entry. */
+interface Loose extends Omit<Help, "text"> {
+  readonly key: string;
+  readonly text: Words;
 }
 
 /**
@@ -349,7 +400,7 @@ interface Model {
   readonly sections: Map<string, SectionNode>;
   readonly entries: Entry[];
   readonly loose: Loose[];
-  readonly help: Loose[];
+  readonly help: Help[];
   /** The units of the old side of a restructure. */
   readonly units: OldUnit[];
   readonly diagrams: Map<Diagram, DiagramPiece>;
@@ -364,7 +415,7 @@ interface Around {
   /** The innermost Entry or section around it, the page's title aside. */
   readonly parent: Entry | SectionNode | null;
   /** The Entry whose field its text is, and the field; null outside an Entry's own text. */
-  readonly open: { readonly entry: Entry; readonly field: string } | null;
+  readonly open: { readonly entry: Entry; readonly field: FieldName } | null;
   /** The innermost Entry around it. */
   readonly owner: Entry | null;
 }
@@ -379,16 +430,14 @@ const emptyModel = (): Model => ({
   diagrams: new Map(),
 });
 
-const isIdToken = (word: string): boolean => idToken(word) !== null;
+const isIdToken = (word: Word): boolean => typeof word === "string" && idToken(word) !== null;
 
-/** The words of a text that are compared in a restructure: all but its id tokens. */
-const matchWords = (text: string): string[] =>
-  text.split(/\s+/u).filter((word) => word !== "" && !isIdToken(word));
+/** The words of a text that are compared in a restructure, as keys: all but its id tokens. */
+const matchWords = (text: Words): string[] => text.filter((word) => !isIdToken(word)).map(keyOf);
 
 /** The id token a text opens with, without its colon; null when it opens with none. */
-function openingId(text: string): string | null {
-  const [first = ""] = text.trim().split(/\s+/u);
-  return idToken(first);
+function openingId([first]: Words): string | null {
+  return typeof first === "string" ? idToken(first) : null;
 }
 
 /** `key`, or, when `map` holds it already, `key#2`, `key#3`, … */
@@ -399,10 +448,10 @@ function unique(map: ReadonlyMap<string, unknown>, key: string): string {
 }
 
 /** Add a value to an Entry's field; a field met again (a paragraph more of its text) grows. */
-function addField(entry: Entry, name: string, value: string, line: number): void {
-  const known = entry.fields.get(name);
-  if (known === undefined) entry.fields.set(name, { value, line });
-  else known.value = `${known.value} ${value}`.trim();
+function addField(entry: Entry, name: FieldName, value: Words, line: number): void {
+  const known = entry.fields.get(fieldKey(name));
+  if (known === undefined) entry.fields.set(fieldKey(name), { name, value, line });
+  else known.value = [...known.value, ...value];
 }
 
 /** What a block of the outline reads as in the summary. */
@@ -413,7 +462,7 @@ type Piece =
       /** Its Entry kind name, as the outline decorates the row. */
       readonly entryKind: string | null;
       readonly anchors: readonly string[];
-      readonly cells: readonly (readonly [string, string])[];
+      readonly cells: readonly (readonly [FieldName, string])[];
       /** The line of each cell. */
       readonly lines: readonly number[];
     }
@@ -421,9 +470,9 @@ type Piece =
       readonly type: "field";
       readonly start: number;
       readonly name: string;
-      readonly value: string;
+      readonly value: Words;
     }
-  | { readonly type: "text"; readonly start: number; readonly key: string; readonly text: string }
+  | { readonly type: "text"; readonly start: number; readonly key: string; readonly text: Words }
   | { readonly type: "help"; readonly start: number; readonly text: string }
   | {
       readonly type: "diagram";
@@ -432,15 +481,15 @@ type Piece =
       readonly key: string;
     };
 
-/** What a line brings in, as the summary names it. */
-function broughtText(brought: Brought): string {
+/** What a line brings in, as its facts. */
+function factOf(brought: Brought): Fact {
   switch (brought.kind) {
     case "include":
-      return `included file ${brought.include.target}`;
+      return { kind: "include", target: brought.include.target };
     case "image":
-      return `image ${brought.image.target}`;
+      return { kind: "image", target: brought.image.target };
     case "macro":
-      return `${brought.macro.name} ${brought.macro.target}`;
+      return { kind: "macro", name: brought.macro.name, target: brought.macro.target };
     default:
       return brought satisfies never;
   }
@@ -448,8 +497,8 @@ function broughtText(brought: Brought): string {
 
 /**
  * A block as the summary reads it, its texts shown without markup: a line that brings
- * something in (an include, an image, a block macro) reads as what it brings, a code block by
- * its length. Null for a paragraph without text.
+ * something in (an include, an image, a block macro) reads as its facts, a code block as its
+ * length. Null for a paragraph without text.
  */
 function pieceOf(page: Page, block: OutlineBlock, version: PageVersion): Piece | null {
   const { show } = version;
@@ -463,36 +512,36 @@ function pieceOf(page: Page, block: OutlineBlock, version: PageVersion): Piece |
       );
       if (diagram !== undefined)
         return { type: "diagram", start: source.start, diagram, key: source.text };
-      const text = `code block (${source.content.length} lines)`;
+      const text = [{ kind: "code", lines: source.content.length } as const];
       return { type: "text", start: source.line, key: source.text, text };
     }
     case "row": {
       const { table, row, start, anchors, entryKind } = block;
       const names = table.header.cells.map(({ text }) => show(text));
-      const cells = row.cells.map(({ text }, column) => {
+      const cells = row.cells.map(({ text }, column): readonly [FieldName, string] => {
         const name = names[column] ?? "";
-        return [name === "" ? `column ${column + 1}` : name, show(text)] as const;
+        return [name === "" ? { kind: "column", column: column + 1 } : name, show(text)];
       });
       const lines = row.cells.map(({ line }) => line);
       return { type: "row", start, anchors, entryKind, cells, lines };
     }
     case "field": {
       if (block.row !== null) {
-        const value = block.values.map(show).join(" | ");
+        const value = wordsOf(block.values.map(show).join(" | "));
         return { type: "field", start: block.start, name: show(block.name), value };
       }
       const name = show(proseLineOf(block.name, page.format).text);
-      return { type: "field", start: block.start, name, value: join(block.values, " ") };
+      return { type: "field", start: block.start, name, value: wordsOf(join(block.values, " ")) };
     }
     case "brought": {
-      const text = broughtText(block.brought);
-      return { type: "text", start: block.start, key: text, text };
+      const fact = factOf(block.brought);
+      return { type: "text", start: block.start, key: keyOf(fact), text: [fact] };
     }
     case "help":
       return { type: "help", start: block.start, text: block.lines.map(show).join(" ") };
     case "paragraph": {
-      const text = join(block.lines, " ");
-      return text === "" ? null : { type: "text", start: block.start, key: "", text };
+      const text = wordsOf(join(block.lines, " "));
+      return text.length === 0 ? null : { type: "text", start: block.start, key: "", text };
     }
     default:
       return block satisfies never;
@@ -511,9 +560,9 @@ function modelOf(version: PageVersion): Model {
 
   /** A section's own blocks with what is open around them. */
   const read = (section: OutlineSection, around: Around): void => {
-    const looseOf = (key: string, text: string, line: number): Loose => ({
+    const looseOf = (key: string, text: Words, line: number): Loose => ({
       section: around.section?.key ?? "",
-      key: key || text,
+      key: key || textKey(text),
       text,
       line,
       within: around.within,
@@ -523,8 +572,8 @@ function modelOf(version: PageVersion): Model {
      * word to compare (only an id token, or empty) is none.
      */
     const unitOf = (
-      text: string,
-      compared: string,
+      text: Words,
+      compared: Words,
       at: { line: number; group: number; id: string | null },
     ): void => {
       const words = matchWords(compared);
@@ -532,11 +581,11 @@ function modelOf(version: PageVersion): Model {
       model.units.push({ ...looseOf("", text, at.line), words, group: at.group, id: at.id });
     };
     /** A paragraph unit: the id token it opens with is no part of its text. */
-    const paragraph = (text: string, label: string | null, line: number): void => {
+    const paragraph = (text: Words, label: string | null, line: number): void => {
       const id = label === null ? openingId(text) : null;
-      const shown = id === null ? text : text.trim().replace(/^\S+\s*/u, "");
-      const prefix = label === null ? "" : `${label}: `;
-      unitOf(`${prefix}${shown}`, shown, { line, group: line, id });
+      const shown = id === null ? text : text.slice(1);
+      const prefix = label === null ? [] : wordsOf(`${label}:`);
+      unitOf([...prefix, ...shown], shown, { line, group: line, id });
     };
     const { open } = around;
     for (const block of section.blocks) {
@@ -546,16 +595,15 @@ function modelOf(version: PageVersion): Model {
         case "row": {
           if (restructured(section)) {
             // A row opens with an id token when its first cell is one.
-            const first = (piece.cells[0]?.[1] ?? "").trim();
-            const id = idToken(first);
+            const id = idToken((piece.cells[0]?.[1] ?? "").trim());
             for (const [index, [, cell]] of piece.cells.entries()) {
               const line = piece.lines[index] ?? piece.start;
-              unitOf(cell, cell, { line, group: piece.start, id });
+              unitOf(wordsOf(cell), wordsOf(cell), { line, group: piece.start, id });
             }
             break;
           }
           if (byLine(section)) {
-            const text = piece.cells.map(([, cell]) => cell).join(" | ");
+            const text = wordsOf(piece.cells.map(([, cell]) => cell).join(" | "));
             model.loose.push(looseOf("", text, piece.start));
             break;
           }
@@ -566,7 +614,7 @@ function modelOf(version: PageVersion): Model {
             keys:
               anchors.length > 0
                 ? anchors.map((anchor) => `#${anchor}`)
-                : [`row:${first?.[0]}:${name}`],
+                : [`row:${first === undefined ? "" : fieldKey(first[0])}:${name}`],
             id: anchors[0] ?? null,
             kind: piece.entryKind,
             name,
@@ -575,7 +623,10 @@ function modelOf(version: PageVersion): Model {
             parent: around.parent,
             owner: around.owner,
             fields: new Map(
-              piece.cells.map(([column, text]) => [column, { value: text, line: piece.start }]),
+              piece.cells.map(([column, text]) => [
+                fieldKey(column),
+                { name: column, value: wordsOf(text), line: piece.start },
+              ]),
             ),
             within: around.within,
           });
@@ -585,7 +636,10 @@ function modelOf(version: PageVersion): Model {
           if (restructured(section)) paragraph(piece.value, piece.name, piece.start);
           else if (open !== null && !byLine(section))
             addField(open.entry, piece.name, piece.value, piece.start);
-          else model.loose.push(looseOf("", `${piece.name}: ${piece.value}`, piece.start));
+          else {
+            const text = [...wordsOf(`${piece.name}:`), ...piece.value];
+            model.loose.push(looseOf("", text, piece.start));
+          }
           break;
         }
         case "text": {
@@ -596,7 +650,13 @@ function modelOf(version: PageVersion): Model {
           break;
         }
         case "help": {
-          model.help.push(looseOf("", piece.text, piece.start));
+          const { text, start: line } = piece;
+          model.help.push({
+            section: around.section?.key ?? "",
+            text,
+            line,
+            within: around.within,
+          });
           break;
         }
         case "diagram": {
@@ -635,7 +695,7 @@ function modelOf(version: PageVersion): Model {
         within: around.within,
       };
       model.entries.push(entry);
-      return { ...around, parent: entry, open: { entry, field: BODY }, owner: entry };
+      return { ...around, parent: entry, open: { entry, field: PROSE }, owner: entry };
     }
     const key = unique(model.sections, heading.anchors[0] ?? `title:${name}`);
     const found: SectionNode = {
@@ -702,35 +762,35 @@ const diagram = (
 const byOrder = <T extends Placed & { readonly kind: Item["kind"] }>(a: T, b: T): number =>
   a.order - b.order || RANK[a.kind] - RANK[b.kind];
 
-/** An Entry's fields after its name (a row's cells after its first), joined with ` · `. */
-function textOf(entry: Entry): string | null {
+/** An Entry's field values after its name (a row's cells after its first). */
+function textOf(entry: Entry): readonly Words[] | null {
   const values = [...entry.fields.values()].slice(entry.row ? 1 : 0).map(({ value }) => value);
-  const shown = values.filter((value) => value !== "");
-  return shown.length === 0 ? null : shown.join(" · ");
+  const shown = values.filter((value) => value.length > 0);
+  return shown.length === 0 ? null : shown;
 }
 
 /** The fields of an Entry that differ between its two versions. */
 function changedFields(was: Entry, now: Entry): FieldChange[] {
   const changed: FieldChange[] = [];
   if (!now.row && was.name !== now.name) {
-    const segments = segmentsOf(was.name, now.name);
+    const segments = segmentsOf(wordsOf(was.name), wordsOf(now.name), keyOf);
     changed.push({ field: TITLE, line: now.line, old: false, segments });
   }
-  const names = [
+  const keys = [
     ...now.fields.keys(),
-    ...[...was.fields.keys()].filter((name) => !now.fields.has(name)),
+    ...[...was.fields.keys()].filter((key) => !now.fields.has(key)),
   ];
-  for (const name of names) {
-    const earlier = was.fields.get(name);
-    const a = earlier?.value ?? "";
-    const b = now.fields.get(name);
-    if (a === (b?.value ?? "")) continue;
+  for (const key of keys) {
+    const earlier = was.fields.get(key);
+    const a = earlier?.value ?? [];
+    const b = now.fields.get(key);
+    if (textKey(a) === textKey(b?.value ?? [])) continue;
     changed.push({
-      field: name,
+      field: b?.name ?? earlier?.name ?? key,
       // A field the new side no longer has is placed on the old side, where it was.
       line: b?.line ?? earlier?.line ?? now.line,
       old: b === undefined && earlier !== undefined,
-      segments: segmentsOf(a, b?.value ?? ""),
+      segments: segmentsOf(a, b?.value ?? [], keyOf),
     });
   }
   return changed;
@@ -749,18 +809,21 @@ interface Taken {
 /** The fewest words of a long unit; a unit with fewer is short. */
 const LONG_UNIT = 4;
 
-/** The words of an Entry's text in order, each with the field it stands in (null: its name). */
+/**
+ * The words of an Entry's text in order, as keys, each with the field it stands in (by
+ * `fieldKey`; null: its name).
+ */
 function entryWords(entry: Entry): { words: string[]; spots: [string | null, number][] } {
-  const parts: [string | null, string][] = [
-    ...(entry.row ? [] : [[null, entry.name] as [null, string]]),
-    ...[...entry.fields].map(([name, { value }]): [string, string] => [name, value]),
+  const parts: [string | null, Words][] = [
+    ...(entry.row ? [] : [[null, wordsOf(entry.name)] as [null, Words]]),
+    ...[...entry.fields].map(([key, { value }]): [string, Words] => [key, value]),
   ];
   const words: string[] = [];
   const spots: [string | null, number][] = [];
   for (const [field, value] of parts) {
-    for (const [index, word] of value.split(/\s+/u).filter(Boolean).entries()) {
+    for (const [index, word] of value.entries()) {
       if (isIdToken(word)) continue;
-      words.push(word);
+      words.push(keyOf(word));
       spots.push([field, index]);
     }
   }
@@ -813,9 +876,9 @@ function restructure(
     const entry = byGroup.get(unit.group);
     if (unit.words.length >= LONG_UNIT || entry === undefined) continue;
     const short = unit.words.join(" ");
-    for (const [name, { value }] of entry.fields) {
+    for (const [key, { value }] of entry.fields) {
       if (matchWords(value).join(" ") !== short) continue;
-      for (const index of value.split(/\s+/u).filter(Boolean).keys()) cover(entry, name, index);
+      for (const index of value.keys()) cover(entry, key, index);
       matched.add(unit);
       break;
     }
@@ -824,20 +887,17 @@ function restructure(
   for (const [entry, unit] of first) {
     const found = covered.get(entry) ?? new Set();
     const fields: FieldChange[] = [];
-    for (const [name, { value, line }] of entry.fields) {
-      const ops = value
-        .split(/\s+/u)
-        .filter(Boolean)
-        .map((word, index) => ({
-          word,
-          op: isIdToken(word) || found.has(`${name}\u0000${index}`) ? "same" : "add",
-        }));
+    for (const [key, { name, value, line }] of entry.fields) {
+      const ops = value.map((word, index) => ({
+        word,
+        op: isIdToken(word) || found.has(`${key}\u0000${index}`) ? "same" : "add",
+      }));
       if (ops.every(({ op }) => op === "same")) continue;
       const segments: Segment[] = [];
       for (const { word, op } of ops) {
         const last = segments.at(-1);
-        if (last?.op === op) segments[segments.length - 1] = { op, text: `${last.text} ${word}` };
-        else segments.push({ op: op === "add" ? "add" : "same", text: word });
+        if (last?.op === op) segments[segments.length - 1] = { op, words: [...last.words, word] };
+        else segments.push({ op: op === "add" ? "add" : "same", words: [word] });
       }
       fields.push({ field: name, line, old: false, segments });
     }
@@ -981,7 +1041,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   const free = [...now.loose];
   for (const unit of restructured.unmatched) {
     const index = free.findIndex(
-      (item) => item.section === unit.section && item.text === unit.text,
+      (item) => item.section === unit.section && textKey(item.text) === textKey(unit.text),
     );
     if (index !== -1) {
       free.splice(index, 1);
@@ -1002,7 +1062,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   const help = new Map<string, string[]>();
   for (const item of now.help)
     help.set(item.section, [...(help.get(item.section) ?? []), item.text]);
-  const template = new Map<string, Loose[]>();
+  const template = new Map<string, Help[]>();
   for (const item of old.help) {
     if (gone(item.within)) continue;
     const kept = help.get(item.section) ?? [];
