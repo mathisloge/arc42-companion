@@ -58,29 +58,36 @@ type Op = "same" | "add" | "del";
 
 /**
  * A field's old and new value as word segments, by the longest common subsequence over
- * their words (separated by whitespace); neighbouring words of one op form one segment.
+ * their words, two words the same when their `key`s are; neighbouring words of one op form
+ * one segment.
  */
-export function segmentsOf(old: string, now: string): { op: Op; text: string }[] {
-  const a = old.split(/\s+/u).filter(Boolean);
-  const b = now.split(/\s+/u).filter(Boolean);
-  const words: { op: Op; word: string }[] = [];
+export function segmentsOf<T>(
+  a: readonly T[],
+  b: readonly T[],
+  key: (word: T) => string,
+): { op: Op; words: T[] }[] {
+  const words: { op: Op; word: T }[] = [];
   let i = 0;
   let j = 0;
-  const pairs = common(a.length, b.length, (x, y) => a[x] === b[y]);
+  const pairs = common(a.length, b.length, (x, y) => {
+    const [left, right] = [a[x], b[y]];
+    return left !== undefined && right !== undefined && key(left) === key(right);
+  });
   for (const [mi, mj] of [...pairs, [a.length, b.length] as const]) {
     for (const word of a.slice(i, mi)) words.push({ op: "del", word });
     for (const word of b.slice(j, mj)) words.push({ op: "add", word });
-    if (mi < a.length) words.push({ op: "same", word: a[mi] ?? "" });
+    const same = a[mi];
+    if (same !== undefined) words.push({ op: "same", word: same });
     i = mi + 1;
     j = mj + 1;
   }
-  const segments: { op: Op; words: string[] }[] = [];
+  const segments: { op: Op; words: T[] }[] = [];
   for (const { op, word } of words) {
     const last = segments.at(-1);
     if (last?.op === op) last.words.push(word);
     else segments.push({ op, words: [word] });
   }
-  return segments.map(({ op, words: run }) => ({ op, text: run.join(" ") }));
+  return segments;
 }
 
 /** A page's lines, trimmed at the end; the empty text after a final line break is no line. */

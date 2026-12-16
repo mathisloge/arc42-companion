@@ -1,0 +1,10 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[[adr-07]]
+=== ADR-07 Stop every motor on any encoder fault
+
+[horizontal]
+Status:: accepted
+
+When one encoder reports a fault, the controller stops every motor at once.

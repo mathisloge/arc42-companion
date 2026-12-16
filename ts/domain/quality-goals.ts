@@ -21,7 +21,7 @@
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import { contains, type ChapterSection, type DocumentationUnit } from "../workspace/index.js";
 import { goalBlock, idHeadings, leadingNumber, type GoalBlock } from "./goal-blocks.js";
-import { ENTRY, idOf, numberIn } from "../entries/index.js";
+import { ENTRY, idOf, isSlug, numberIn } from "../entries/index.js";
 import { chapter } from "./chapters.js";
 import {
   formColumns,
@@ -32,7 +32,7 @@ import {
   type RowOf,
 } from "./forms.js";
 import { systemOf } from "./system.js";
-import { backticked, isSlug, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
+import { backticked, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline } from "./outline.js";
 import { headerLine, says, textOf, type Field } from "./readers.js";

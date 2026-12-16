@@ -16,7 +16,6 @@ export {
   toCellEnd,
   isCodeSpan,
   isCommentLine,
-  isMarkupLine,
   linksIn,
   linksOutward,
   listItemText,

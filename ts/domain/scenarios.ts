@@ -13,7 +13,12 @@
  */
 import { plainText, sectionsBelow } from "../document/index.js";
 import type { Diagram } from "../diagrams/index.js";
-import { contains, type ChapterSection, type DocumentationUnit } from "../workspace/index.js";
+import {
+  chapterAnchor,
+  contains,
+  type ChapterSection,
+  type DocumentationUnit,
+} from "../workspace/index.js";
 import { goalBlock, goalsIn, idHeadings, tagsIn, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, numberIn } from "../entries/index.js";
 import {
@@ -260,7 +265,7 @@ function overviewOf(unit: DocumentationUnit, chapter: ChapterSection): ChapterSe
   const section = sectionsBelow(chapter.section).find(
     ({ heading }) =>
       heading !== null &&
-      (heading.anchors.includes("section-quality-requirements-overview") ||
+      (heading.anchors.includes(chapterAnchor("10.1")) ||
         titleSays(unit.labels, "section.10.1", heading.text)),
   );
   const heading = section?.heading ?? null;

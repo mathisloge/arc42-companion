@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/arc42",
+    "severity": "warning",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 30,
+    "message": "domain model shape `OrderEntity` is no term of chapter 12"
+  }
+]

@@ -15,7 +15,7 @@
  */
 import { plainText, type Format, type Page } from "../document/index.js";
 import type { CrossLink, DocumentationUnit } from "../workspace/index.js";
-import { ADR_ID, ADR_IDS } from "../entries/index.js";
+import { ADR_ID, ADR_IDS, adrKey } from "../entries/index.js";
 import { adrFieldsOf, adrPageReadings } from "./adr-form.js";
 import { headingSpan } from "./outline.js";
 import { chapter } from "./chapters.js";
@@ -128,15 +128,16 @@ export interface Decisions {
   readonly supersessionCycles: readonly (readonly Decision[])[];
 }
 
-function adrId(prefix: string, digits: string): AdrId {
-  return { id: `${prefix}-${digits}`, key: `${prefix.toUpperCase()}-${Number(digits)}` };
+/** An ADR id an `ADR_ID` match found, with its key. */
+function adrId([id]: RegExpExecArray | RegExpMatchArray): AdrId {
+  return { id, key: adrKey(id) ?? id };
 }
 
 /** Every `<PREFIX>-<digits>` id of a text read as plain text, each once, in the order written. */
 export function idsIn(text: string): AdrId[] {
   const found = new Map<string, AdrId>();
-  for (const [, prefix = "", digits = ""] of plainText(text).matchAll(ADR_IDS)) {
-    const id = adrId(prefix, digits);
+  for (const match of plainText(text).matchAll(ADR_IDS)) {
+    const id = adrId(match);
     if (!found.has(id.key)) found.set(id.key, id);
   }
   return [...found.values()];
@@ -180,7 +181,7 @@ function decisionAt(
   const { status, supersededBy, date, winningGoal, deviatesFrom, workItems } = fields;
   return [
     {
-      ...adrId(match[1] ?? "", match[2] ?? ""),
+      ...adrId(match),
       file,
       line,
       status: status === null ? null : leadWord(status.value),

@@ -5,18 +5,18 @@
  * form, no external URL and no HTML comment; every text from a page is escaped, and no cut
  * rule applies. One card per item in the said model's order, its children inside it. A
  * changed diagram's SVGs are inlined as `data:` URLs, so their styles and ids stay apart from
- * the page's. Internal to `changes.ts`.
+ * the page's. Internal to the Review page reviewer (`reviewer.ts`).
  */
-import type { Segment } from "../domain/index.js";
-import type { DiagramPreview } from "./d2-preview.js";
 import {
-  NO_CHANGE,
+  REVIEW,
   whole,
   type Captions,
+  type DiagramPreview,
   type Line,
   type Place,
   type SaidFile,
   type SaidItem,
+  type SaidSegment,
   type SaidUnit,
 } from "./said.js";
 
@@ -63,7 +63,7 @@ figure img { max-width: 100%; border: 1px solid #d1d9e0; }
 `;
 
 /** A text's segments, the added and removed words marked. */
-function segmentsHtml(segments: readonly Segment[]): string {
+function segmentsHtml(segments: readonly SaidSegment[]): string {
   return segments
     .map(({ op, text }) => {
       if (op === "add") return `<ins>${html(text)}</ins>`;
@@ -126,9 +126,8 @@ function unitHtml(said: SaidUnit, shown: string): string {
 
 /** An item's card: its badge, headline and place, then what it holds, then its children. */
 function itemHtml(said: SaidItem, shown: string, svgs: Svgs): string {
-  const { item } = said;
+  const { text } = said;
   const title = [badgeHtml(said.badge), headlineHtml(said.headline), placeHtml(said.place, shown)];
-  const text = "text" in item && item.text !== null ? item.text : null;
   const body = [
     ...(text === null ? [] : [`<p class="text">${html(text)}</p>`]),
     ...(said.fields.length === 0
@@ -164,9 +163,8 @@ function rewordedHtml(title: string, { shown, reworded }: SaidFile): string {
 
 /** A file's part: its header, its counts line, its cards, then its Removed or reworded block. */
 function fileHtml(file: SaidFile, svgs: Svgs): string {
-  const { shown, header, countsLine, items, rewordedTitle } = file;
-  if (header === null)
-    return `<section class="file"><h2>${NO_CHANGE} · ${html(shown)}</h2></section>`;
+  const { shown, header, noChange, countsLine, items, rewordedTitle } = file;
+  if (header === null) return `<section class="file"><h2>${html(noChange ?? "")}</h2></section>`;
   return [
     `<section class="file"><h2>${html(header)}</h2>`,
     ...(countsLine === null ? [] : [`<p class="counts">${html(countsLine)}</p>`]),
@@ -185,14 +183,14 @@ export function reviewPage(files: readonly SaidFile[], svgs: Svgs): string {
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>Review: ${html(files.map(({ shown }) => shown).join(", "))}</title>`,
+    `<title>${html(REVIEW.title(files.map(({ shown }) => shown)))}</title>`,
     `<style>${STYLE}</style>`,
     "</head>",
     "<body>",
     "<header>",
-    "<h1>Review of this write</h1>",
+    `<h1>${html(REVIEW.heading)}</h1>`,
     `<ul class="write">${changed.map((header) => `<li>${html(header)}</li>`).join("")}</ul>`,
-    '<p class="answer">Answer yes or no in the chat.</p>',
+    `<p class="answer">${html(REVIEW.answer)}</p>`,
     "</header>",
     "<main>",
     ...files.map((file) => fileHtml(file, svgs)),
