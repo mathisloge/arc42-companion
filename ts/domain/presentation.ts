@@ -4,11 +4,11 @@
  * sits in, which CR-STY-28 to CR-STY-30 read; and the entry stylesheet, which CR-STY-31
  * and CR-STY-32 read.
  */
-import { chipsIn, descriptionEntries, presentationIn, type Format } from "../document/index.js";
+import { blocksIn, chipsIn, presentationIn, type Format } from "../document/index.js";
 import { labelsFor } from "../labels/index.js";
 import type { DocumentationUnit, EntryFile, EntryStylesheet } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { closedValue, labelForm } from "./readers.js";
+import { closedValue, labelForm } from "./text.js";
 import { systemOf } from "./system.js";
 
 /** The Label keys of the chip fields that have a Label; their English text is the field's class name. */
@@ -69,7 +69,10 @@ function read(unit: DocumentationUnit): PresentationView {
       marks.push({ file, line, format: page.format, roles });
     }
     if (!page.format.presentationRoles) continue;
-    for (const { name, line, value } of descriptionEntries(page, 1, page.lines.length + 1)) {
+    for (const block of blocksIn(page.outline)) {
+      if (block.kind !== "field" || block.written !== "description") continue;
+      const { name, start: line } = block;
+      const value = block.values.join(" ");
       const field = classForm(englishOf.get(labelForm(name)) ?? labelForm(name));
       for (const chip of chipsIn(value)) {
         if (chip.roles.includes(TAG_ROLE)) continue;

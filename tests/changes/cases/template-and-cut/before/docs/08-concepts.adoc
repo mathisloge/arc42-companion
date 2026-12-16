@@ -1,0 +1,17 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+ifdef::arc42help[]
+[role="arc42help"]
+****
+.Content
+This section describes overall, principal regulations and solution ideas that are relevant in multiple parts of your system.
+
+.Motivation
+Concepts form the basis for conceptual integrity of the architecture.
+****
+endif::arc42help[]
+
+=== Security
+
+Every command is checked.

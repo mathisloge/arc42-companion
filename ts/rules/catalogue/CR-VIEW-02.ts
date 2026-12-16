@@ -4,10 +4,10 @@
  * System documentation. A kind whose home chapter is written but not in plugin form is not
  * decided: its homes cannot be read.
  */
-import { homes, ownElements, systemOf } from "../../domain/index.js";
+import { ENTRY, homes, ownElements, systemOf, type SharedKind } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
-const PARTNER_KINDS: ReadonlySet<string> = new Set(["cp", "if"]);
+const PARTNER_KINDS: ReadonlySet<SharedKind> = new Set([ENTRY.partner, ENTRY.interface]);
 
 export default defineRule({
   id: "CR-VIEW-02",

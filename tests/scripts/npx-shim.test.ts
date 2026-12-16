@@ -3,12 +3,13 @@
  * working tree's `arc42-companion` for the skill's pinned run command and logs each call with
  * its output, which `grade-chat.mjs` reads. Run after `pnpm build`.
  */
-import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { cp, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { expect, it } from "vitest";
 
-import { emptySandbox, REPOSITORY, runScript, sandbox } from "./support.js";
+import { emptySandbox, git, REPOSITORY, runScript, sandbox } from "./support.js";
 
 const SCRIPT = "npx-shim.mjs";
 const ROVER = "tests/place/rover/docs";
@@ -82,4 +83,36 @@ it("needs ARC42_CLI_LOG: exit 2 without it", () => {
 
   expect(result.code).toBe(2);
   expect(result.err).toContain("ARC42_CLI_LOG");
+});
+
+it("sets BROWSER to a no-op: a large write's Review page is written and printed, and nothing opens", async () => {
+  const CASE = "tests/changes/cases/review-page";
+  const root = await sandbox([CASE]);
+  const work = path.join(root, CASE, "before");
+  git(work, "init", "--quiet");
+  git(work, "add", "-A");
+  await cp(path.join(root, CASE, "after"), work, { recursive: true });
+  // The browser the shim must override: it records the file it is asked to open.
+  const opened = path.join(root, "opened.txt");
+  const browser = path.join(root, "browser.sh");
+  await writeFile(browser, `#!/bin/sh\nprintf '%s' "$1" > '${opened}'\n`, { mode: 0o755 });
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    ARC42_CLI_LOG: path.join(root, "cli.jsonl"),
+    BROWSER: browser,
+  };
+  delete env["TERM_PROGRAM"];
+
+  const result = runScript(
+    SCRIPT,
+    ["--yes", "arc42-companion@9.9.9", "changes", "docs/03-context-and-scope.md", "--open"],
+    { cwd: work, env },
+  );
+
+  expect(result.code).toBe(0);
+  const shown = /Review page: (?<page>\S+)\n$/u.exec(result.out)?.groups?.["page"] ?? "";
+  await expect(readFile(path.join(work, shown), "utf8")).resolves.toContain("<!DOCTYPE html>");
+  // An opener runs detached: give a recording one the time it would take.
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(existsSync(opened)).toBe(false);
 });

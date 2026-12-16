@@ -6,11 +6,11 @@
  * language (conventions-and-diagrams.md sections 2 and 3).
  */
 import type { DocumentationUnit, Page } from "../workspace/index.js";
-import { isCommentLine, wordsOf } from "../document/index.js";
+import { isCommentLine, rowLine, wordsOf } from "../document/index.js";
 import { glossary } from "./glossary.js";
 import { perUnit } from "./memo.js";
 import { AVOID_TABLE, formTables, LEGEND_TABLE, type FormRow, type TableForm } from "./forms.js";
-import { rowLine, type LineRange } from "./readers.js";
+import type { LineRange } from "./readers.js";
 import { systemOf } from "./system.js";
 
 /** A class of the legend: its name without the code font, and the line of its row. */

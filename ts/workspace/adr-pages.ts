@@ -11,17 +11,12 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
-import { contains, plainText, type Page } from "../document/index.js";
+import { contains, plainText, titleOf, type Page } from "../document/index.js";
+import { citesAdrId } from "../entries/index.js";
 import type { ChapterSection } from "./chapters.js";
 import { posix } from "./paths.js";
 import type { UnitSite } from "./site.js";
 import type { AdrFolder, AdrPage } from "./unit.js";
-
-/**
- * An ADR id, `<PREFIX>-<digits>` (`ADR-07`, `SYS-014`): group 1 is the prefix, group 2 the
- * digits (documentation-structure.md section 6, Numbers).
- */
-export const ADR_ID = /(?<![\p{L}\p{N}_-])(\p{L}[\p{L}\p{N}]*)-(\d+)(?![\p{L}\p{N}_-])/u;
 
 const LEADING_NUMBER = /^\d/u;
 
@@ -64,10 +59,10 @@ export function adrPagesOf(
     const linkedBy = (links ?? []).filter(
       ({ target }) => chapter9 !== null && site.linkedPage(chapter9.pageName, target) === file,
     );
-    const title = page.headings[0]?.text ?? "";
+    const title = titleOf(page.outline)?.heading?.text ?? "";
     const isAdr =
       LEADING_NUMBER.test(path.posix.basename(file)) ||
-      ADR_ID.test(plainText(title)) ||
+      citesAdrId(plainText(title)) ||
       linkedBy.length > 0;
     return isAdr ? [{ file, page, linkedBy }] : [];
   });

@@ -13,12 +13,14 @@ import {
   ownElements,
   sharedName,
   sharedShapes,
+  ENTRY,
+  type SharedKind,
   systemOf,
 } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 /** The kinds a Subsystem documentation never defines again once they have a home. */
-const HOMED_KINDS: ReadonlySet<string> = new Set(["cp", "if", "node"]);
+const HOMED_KINDS: ReadonlySet<SharedKind> = new Set([ENTRY.partner, ENTRY.interface, ENTRY.node]);
 
 export default defineRule({
   id: "CR-VIEW-01",

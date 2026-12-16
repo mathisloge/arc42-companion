@@ -47,7 +47,7 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
 
 ## The Change summary
 
-`changes <file>… [--proposed <copy>]… [--open] [--preview]` prints what one write changed, grouped by Entry (ADR 0026, ADR 0027). The package works out one model. The text output, `--json`, the review pane ([packaging-and-releases.md](packaging-and-releases.md#1-repository-layout)) and the Review page all render that same model. A renderer decides only presentation: layout, collapse and badges. It never decides what changed, so the views cannot disagree.
+`changes <file>… [--proposed <copy>]… [--open] [--preview]` prints what one write changed, grouped by Entry (ADR 0026, ADR 0027). The package works out one model: what changed (*The model*) and how each change is said (*The said model*). The text output, `--json`, the review pane ([packaging-and-releases.md](packaging-and-releases.md#1-repository-layout)) and the Review page all lay out that same said model. A renderer decides only layout: the cut rule, indentation, escaping, cards and collapse toggles. It never decides what changed or how it is said: no wording, badge, side, order, count or collapse of its own. So the views cannot disagree.
 
 ### Sides
 
@@ -63,7 +63,14 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   - a body row of a table with a header row, named by its first cell;
   - or a heading with an explicit anchor none of whose anchors starts with `section-`, named by its text.
 
-  Its kind (`Glossary term`, `Quality goal`, `Quality scenario`, `Decision`, `Building block`, …) comes from the form or chapter that holds it.
+  A constraint's detail block (a block without a heading, [documentation-structure.md](documentation-structure.md)) is part of the Entry of its summary row with the same id: its fields are fields of that Entry, and a change in them shows as a changed field of the constraint.
+
+  Its **Entry kind** (`Glossary term`, `Quality goal`, `Quality scenario`, `Decision`, `Building block`, …) is its name in the *Entry kinds* table ([documentation-structure.md](documentation-structure.md#6-ids)):
+  - the kind whose anchor prefix one of its anchors carries;
+  - else, for an anchorless table row, the kind of the table form that holds it;
+  - else the one kind of the chapter that holds it.
+
+  A table's column header never names a kind. An Entry that no kind fits has none, and its lines name it without a kind (`Added: <name>`).
 - **One Entry on both sides** when the old and the new share an anchor, fixed or alias. Kinds of change:
   - **changed:** a field differs;
   - **renamed:** the new Entry's id differs from the old one's, which it keeps as an alias (the structure spec makes every rename do that);
@@ -73,22 +80,24 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   An Entry is one item with one kind, the first that holds: renamed, then moved, then changed. A renamed Entry that also moved says so, and a renamed or moved Entry lists its changed fields as a changed one does, so no change is hidden behind its kind. The counts count each Entry once, by its kind.
 
   A rename needs a shared anchor. The same text under a new id with no shared anchor is a removal plus an addition, never guessed from similar text.
-- **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, by the longest common subsequence over its words. Words are separated by whitespace and compared without markup.
+- **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, by the longest common subsequence over its words. Words are separated by whitespace and compared without markup. A **changed run** is a longest stretch of segments that are not `same`.
 - **Nesting** follows the headings of the page:
   - **Heading inside an Entry.** An Entry whose heading sits inside another Entry's heading is that Entry's child.
-  - **Group headings.** An Entry inside a group heading tied to an Entry is that Entry's child. The group `scenarios-qg-nn` in 10.2 belongs to goal `qg-nn`.
+  - **Group headings.** An Entry inside a group heading tied to an Entry is that Entry's child. The tie is read from the group's anchor by the *Entry kinds* table's group rule: the group `scenarios-qg-nn` in 10.2 belongs to goal `qg-nn`.
   - **Table rows.** A table row Entry is the child of the heading Entry that holds the table.
   - **Deeper levels** keep their nesting (chapter 5's refined blocks).
-  - **Removed Entries** are placed by the old side's nesting.
+  - **Removed Entries** are placed by the old side's nesting. A removed Entry's children are removed Entries too.
 - **Sections.** A heading that is not an Entry can be:
   - **added** or **removed**;
   - **moved**: the same anchor under a different parent section, or in a different place among its sibling sections.
 - **Section text.** Prose and table rows of a section that belong to no Entry. It is compared line by line: one unit per paragraph or table row, as its text without markup (a row as its cells joined by ` | `).
-- **Template text.** Old-side text inside a help block (the region the Format reads as help). When removed, it is counted, never listed.
-- **Diagrams.** Per file, paired with their earlier version by key as `d2 preview` pairs them. A diagram is not an Entry.
+- **Template text.** Old-side text inside a help block (the region the Format reads as help). When removed, it is one unit per section that carries its removed paragraphs. The text output counts them and never lists them; `--json`, the review pane and the Review page carry them in full.
+- **Diagrams.** Per file, paired with their earlier version by key as `d2 preview` pairs them. A diagram is not an Entry. A diagram that is added, removed or changed is one item, counted against an empty side when it was added or removed.
+- **Files that are no page.** A file of the write that is no page (no Format reads it, such as a stylesheet) is one `file` item: added, removed or changed. Nothing inside it is compared.
 - **Chapters not in plugin form** ([documentation-structure.md](documentation-structure.md)):
   - **Both sides in plugin form:** Entries as above.
   - **A restructure** (ADR 0017): the old side is not in plugin form and the new side is.
+    - **Id token.** A word of a capital letter, more letters, an optional hyphen and a number with optional `.` or `-` parts, with an optional trailing colon: `QS02`, `QG-01`, `ADR-0007`, `QR-1.2:`. It is looser than an id form, because an adopted page numbers its own way. A row opens with an id token when its whole first cell is one.
     - **How each side is read.** The new side is read by Entries. The old side is read line by line, as units: a paragraph, or a table row's cells one by one. A cell or paragraph that holds only an id token is no unit.
     - **Matching.** Words are compared without markup, Labels, id tokens and whitespace, and only as whole words.
       - **A long unit** (4 words or more) is matched to a new Entry whose text holds all of its words, unchanged and in order. When several Entries hold it, the first in page order takes it.
@@ -98,37 +107,75 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
     - **Removed or reworded.** Old text found nowhere is **removed or reworded**. Template text is the one exception. In a restructure, any inexact match is a wording change and must be shown, so there is no threshold.
   - **New side not in plugin form** (whether or not the old side is): both sides are read line by line under their section headings, as section text. There are no Entry lines and no moves.
 
-### Text output
+### The said model
 
-Each file block has:
-1. a header `<Page> › <section> — <path>:<line>`, the first changed place, as `place` prints it;
-2. the counts line;
-3. one item per Entry, section, section text and diagram, in the new side's page order, as a GFM list with each child indented two spaces under its parent;
-4. a closing **Removed or reworded** block, when there is any.
+The package says every change once, in one internal module of `commands` ([architecture.md](../architecture.md)). The text output, `--json` and the Review page read it, and the review pane reads it through `--json`.
 
-A file with no change prints `No change. · <path>` in place of its block, and a write with no change at all prints only `No change.`. The output ends with a `Review page: <path>` line when `--open` wrote a page.
+- **Per file:**
+  - `header`: the place header `<Page> › <section> — <path>:<line>` of the file's first item, as `place` prints it. When that item's place is on the old side, it names the new-side line the item lands on.
+  - `counts_line`: the counts line, or none when every count is zero.
+  - `change_lines`: how many change lines the file has (below).
+  - its items and its **Removed or reworded** units, with the block's title `Removed or reworded` when it has any.
+- **Per item, per section-text unit and per Removed or reworded unit:**
+  - `headline`: the uncut text of its line, without its place;
+  - `badge`: its kind of change, in lower case (a Removed or reworded unit has none);
+  - `place`: `{ line, side }`, its line and the side that line is on, `old` or `new`;
+  - `collapsed`: whether it starts collapsed;
+  - an item's `children`, in order;
+  - a diagram's words for its preview, where it has one: `After: <id>` and `Before: <id>` for its two sketches, `Not rendered: <reason>` when it was not rendered, and the details `d2 preview` prints below its header.
+- **Order.** Items, their children and a section-text item's units are in the new side's page order. An old-side item sits where its old place lands on the new side, so a removed Entry stays among its old neighbours. Every renderer keeps this one order.
+- **Lines by kind.** A headline's fixed opening word has a capital letter (`Added:`, `Section text:`, `Diagram`); a badge is all lower case. A count word is in the singular for one and the plural otherwise: `1 line`, `2 lines`, `1 paragraph`, `1 edge added`.
 
+  | Kind | `headline` | `badge` | `place` side | `collapsed` |
+  |---|---|---|---|---|
+  | Entry `added` | `Added: <Entry kind> <name>: <text>`; `<text>` is the Entry's fields after its name, joined with ` · `, and `: <text>` is left out when it has none | `added` | new | no |
+  | Entry `removed` | `Removed: <Entry kind> <name>` | `removed` | old | yes |
+  | Entry `changed` | `Changed: <Entry kind> <name>` | `changed` | new | no |
+  | Entry `renamed` | `Renamed: <Entry kind> <name> (was <old id>)`, then ` from <section> to <section>` when it also moved | `renamed` | new | no |
+  | Entry `moved` | `Moved: <Entry kind> <name> from <section> to <section>` | `moved` | new | no |
+  | Entry `restructured` | `Restructured: <Entry kind> <name> from :<old line> (was <old id>)`; `(was …)` is left out when the old unit had no id token | `restructured` | new | no |
+  | `section_added` | `Added: section <title>` | `section added` | new | no |
+  | `section_removed` | `Removed: section <title> (<n> lines)`; `<n>` counts its lines from its heading to its last non-blank line before the next heading of the same or a higher level | `section removed` | old | no |
+  | `section_moved` | `Moved: section <title> from <section> to <section>` | `section moved` | new | no |
+  | `section_text` | `Section text: <section title>` | `section text` | its first unit on the new side; else its section heading on the new side; else its first unit, on the old side (a deleted page) | no |
+  | `diagram` | `Diagram <key>: <n> edges added, <m> removed`; `Diagram <key>: changed` when D2.js could not count the edges | `diagram added`, `diagram removed` or `diagram changed` | new; old for a removed diagram | yes |
+  | `file` | `Added: file <name>`, `Removed: file <name>` or `Changed: file <name>` | `file added`, `file removed` or `file changed` | line 1; old for a removed file | no |
+  | unit `changed` | `Changed: <old> → <new>` | `changed` | new | no |
+  | unit `added` | `Added: <text>` | `added` | new | no |
+  | unit `removed` | `Removed: <text>` | `removed` | old | yes |
+  | unit `template` | `Removed: template text (<n> paragraphs)` | `template text removed` | old, its first paragraph | yes |
+  | Removed or reworded | `<old id>: <text>` when its paragraph or row opens with an id token, else `<text>` | none | old | no, never |
+
+- **Lines with no prose.** The model carries facts for them, and the said model words them. A unit, or a field value, of a line that brings something in says what it brings and its target: `included file <target>`, `image <target>`, or `<macro name> <target>` for another block macro. A code block says `code block (<n> lines)`, `1 line` for one. A table cell under an empty column header is named `column <n>`, counted from 1.
+- **Collapsed.** A collapsed item shows its badge, headline and place; a button opens the rest of it: its text, fields, children, paragraphs and preview. A collapsed unit shows its badge and place; a button opens its headline and, for template text, its paragraphs.
 - **Counts line.** One count per kind, in this order:
   - Entries: `added`, `changed`, `renamed`, `moved`, `removed`, `restructured`, `reworded` (reworded counts the old units found nowhere);
   - then `sections added`, `sections removed`, `sections moved`, `diagrams changed` (in the singular for one);
   - then `section text changed`, without a number.
 
   The counts are joined by ` · `, cover child Entries too, and leave out every zero: `6 added · 4 restructured · 1 reworded · section text changed`.
-- **Items.** An item on the new side ends in ` · <path>:<line>`. A place on the old side is printed `:<line>` and is never a link, because that line exists only in the old version.
-  - `Added: <Entry kind> <name>: <text>`. The text is the Entry's fields after its name, joined with ` · `. An Entry with no field after its name prints no `: <text>`.
-  - `Removed: <Entry kind> <name> · :<old line>`.
-  - `Changed: <Entry kind> <name>`. One child per changed run of words, `<field>: … <old run> → <new run> …`, where each run carries up to three words of context on each side and ends in `…` where text is skipped.
-  - `Renamed: <Entry kind> <name> (was <old id>)`, followed by ` from <section> to <section>` when it also moved.
-  - `Moved: <Entry kind> <name> from <section> to <section>`.
-  - A renamed or moved Entry whose fields changed too carries the same field children as `Changed:`.
-  - `Restructured: <Entry kind> <name> from :<old line> (was <old id>)`. The `(was …)` part is left out when the old unit had no id token. Text found nowhere on the old side gets one child per run, `<field>: added … <run> …`.
-  - `Added: section <title>`, `Removed: section <title> (<n> lines) · :<old line>`, `Moved: section <title> from <section> to <section>`.
-  - `Section text: <section title>`, with one child per unit: `Changed: <old> → <new> · <path>:<line>`, `Added: <text> · <path>:<line>`, `Removed: <text> · :<old line>`, and one `Removed: template text (<n> paragraphs) · :<old line>` for its template text (`paragraph` for one; the line of its first paragraph).
-  - `Diagram <key>: <n> edges added, <m> removed`, with the details from `d2 preview`.
-- **Removed or reworded.** A line `Removed or reworded`, then one item per old unit found nowhere, `<text> · :<old line>`, opened by `<old id>: ` when its paragraph or row opens with an id token. Never collapsed or left out.
+- **Change lines.** A file's `change_lines` counts one per item (children included), one per changed run of an Entry item's fields, one per section-text unit and one per Removed or reworded unit. These are the lines the text output prints below the file's header and counts line, except the `Removed or reworded` line and a diagram's details. The large-write rule of `--open` sums them over the write.
+- **No change.** A file with no change has no header, no items and no Removed or reworded units. Its line `No change. · <path>`, and `No change.` for a write with no change at all, are said here too; every renderer prints them as given.
+- **Not rendered.** A preview's reason for `Not rendered:` is said here: `it includes other files`, `the page is in no unit`, `D2.js could not load`, the unreadable style's message (see `d2 preview`), or the rasteriser's or D2's own message as it gave it. `d2 preview` prints the same reason words in its `preview: not rendered (<reason>)` line.
+
+### Text output
+
+Each file block has:
+1. its `header`;
+2. its `counts_line`;
+3. its items as a GFM list, each child indented two spaces under its parent;
+4. a closing **Removed or reworded** block, when there is any.
+
+A file with no change prints `No change. · <path>` in place of its block, and a write with no change at all prints only `No change.`. The output ends with a `Review page: <path>` line when `--open` wrote a page.
+
+- **Items.** An item's line is its headline, cut by the cut rule, then its place. A place on the new side is printed ` · <path>:<line>`. A place on the old side is printed ` · :<line>` and is never a link, because that line exists only in the old version. A collapsed item or unit is printed like any other: the text output has no collapse.
+  - **Fields.** A changed, renamed or moved Entry whose fields changed gets one child line per changed run, `<field>: … <old run> → <new run> …`, where each run carries up to three words of context on each side and ends in `…` where text is skipped. Each side carries its own context, so each reads as a phrase; the review pane and the Review page show the word-level highlight. A restructured Entry gets one child line per run of its text found nowhere on the old side, `<field>: added … <run> …`.
+  - **Section text.** A section-text item gets one child line per unit.
+  - **Diagrams.** A diagram's line is followed by the details from `d2 preview`.
+- **Removed or reworded.** A line `Removed or reworded`, then one list item per unit, its headline and its place. Never collapsed or left out.
 - **Cut rule.** One rule for every text in an item: an Entry's text, a changed run, a section-text unit, a removed or reworded unit. A text longer than 100 characters is cut after the last whole word that ends at or before character 100, followed by `… (<n> words more)`. Names, ids, Entry kinds, section titles and places are never cut. `--json`, the review pane and the Review page carry every text in full.
 - **No markup.** Names and values are printed as their text, never as markup (`markup` passes on every line).
-- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edges added`, `words more`, the counts' words, `No change.` and `Review page:`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
+- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `included file`, `image`, `code block`, `column`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, `—` (one side of a changed run has no words), `After:`, `Before:`, `Not rendered:` and its fixed reasons, the badges, the counts' words, `No change.`, `Review page:`, the field names `Heading` and `Text` (a heading's title and an Entry's prose), and the Review page's own words `Review: <files>`, `Review of this write` and `Answer yes or no in the chat.`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
 
 Example: the restructure of chapter 10 from the feedback that led to ADR 0027. The template paragraph is removed, five goals are added, four table rows reappear unchanged as scenarios, and QS-04's text changed. The paths are shortened here to `qr.adoc`; the output prints them in full.
 
@@ -155,30 +202,41 @@ Removed or reworded
 
 ### `--json`
 
-The text's model, with every text in full and in snake_case like every other subcommand:
+The said model, with every text in full and in snake_case like every other subcommand:
 
 ```text
-{ files: [ { file, header,
+{ files: [ { file, header, counts_line, change_lines,
              counts: { added, changed, renamed, moved, removed, restructured, reworded,
                        sections_added, sections_removed, sections_moved, diagrams_changed,
                        section_text_changed },
              items: [ Item ],
-             reworded: [ { text, line } ],
-             diagrams: [ { id, line, png, svg_before, svg_after, changes, rendered } ] } ],
+             reworded_title,
+             reworded: [ { id, text, headline, place } ] } ],
   summary, review_page, exit_code }
 
-Item = { kind, line, children: [ Item ] } and, by kind:
+Place = { line, side: "old" | "new" }
+Said  = { headline, badge, place, collapsed }
+
+Item = Said & { kind, children: [ Item ] } and, by kind:
   added | removed | changed | renamed | moved | restructured:
       entry_kind, name, text?, was?, from?, from_section?, to_section?,
-      fields: [ { field, line, segments: [ { op: "same" | "add" | "del", text } ] } ]
+      fields: [ { field, place, segments: [ { op: "same" | "add" | "del", text } ] } ]
   section_added | section_removed | section_moved:  title, lines?, from_section?, to_section?
-  section_text:  title, units: [ { kind: "changed" | "added" | "removed" | "template", text?, old?, new?, line, paragraphs? } ]
-  diagram:  key, edges_added, edges_removed
+  section_text:  title, units: [ Unit ]
+  diagram:  key, change: "added" | "removed" | "changed", edges_added, edges_removed, preview?,
+            captions?: { after, before, not_rendered }
+  file:     change: "added" | "removed" | "changed", name
+
+Unit    = Said & { kind: "changed" | "added" | "removed" | "template", text?, old?, new?, paragraphs? }
+preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
 ```
 
-- A count of zero is `0`; `section_text_changed` is a boolean.
-- `line` is the line on the side the item lives on: the old side for removed items, `from`, and `reworded`.
-- `diagrams` is present only with `--preview`, or with `--open` when it wrote a Review page. Its entries are named and filled as in `d2 preview --json`: `changes` are its change lines, and `reason` or `problems` appear as there.
+- A count of zero is `0`; `section_text_changed` is a boolean. `header`, `counts_line` and `reworded_title` are `null` where the said model has none.
+- A diagram's `captions` sit beside its `preview`: the said model's words for its after and before sketches, and `not_rendered` (`null` when it was rendered).
+- `entry_kind` is `null` for an Entry that no kind fits. `from` is a line on the old side. `edges_added` and `edges_removed` are `null` when D2.js could not count them.
+- `reworded[].id` is the id token that opens the unit's paragraph or row, or `null`; `text` is the unit without it.
+- A template unit's `paragraphs` are its removed paragraphs, each as its text without markup.
+- A diagram's `preview` is present only with `--preview`, or with `--open` when it wrote a Review page, and only for a diagram with an after side. It is named and filled as a diagram of `d2 preview --json`: `changes` are its change lines, and `reason` or `problems` appear as there. There is no separate list of diagrams: each preview sits in its item.
 - `review_page` is present only when `--open` wrote one.
 - `summary` is the text output exactly as printed without `--json`, so the chat, the review pane and the Review page show the same Change summary.
 
@@ -192,7 +250,7 @@ Item = { kind, line, children: [ Item ] } and, by kind:
     - it runs `code` on each preview PNG of the file's changed diagrams, rendering them itself as `--preview` does, so no earlier `d2 preview` run is needed.
     - It writes no Review page.
   - **Anywhere else, for a large write**, it renders the changed diagrams as `--preview` does, writes the **Review page** and opens it with the `browser` adapter.
-    - A write is large when at least one of these holds, over all files of the write: a diagram changed; a section was added, removed or moved; or the text output has 10 or more change lines. A change line is any line except a file header, a counts line, a `No change. · <path>` line, `No change.` and the `Removed or reworded` line. The count is taken before the `Review page:` line is added.
+    - A write is large when at least one of these holds, over all files of the write: a diagram changed; a section was added, removed or moved; or the files' `change_lines` (*The said model*) sum to 10 or more.
     - The threshold is a named constant. Nothing configures it.
     - The output's last line is `Review page: <path>`, relative to the working directory, printed also when no browser could be opened.
   - **Anywhere else, for a smaller write**, it writes nothing, opens nothing and adds no line.
@@ -221,11 +279,10 @@ Item = { kind, line, children: [ Item ] } and, by kind:
   - The builder writes no HTML comment.
 - **Content, top to bottom:**
   1. a header that names the write (its pages and their first places) and says "Answer yes or no in the chat.";
-  2. per file: the place header and the counts line;
-  3. one card per Entry, with its child Entries as cards inside it. Each card carries its kind of change as a badge (`was <old id>` for a rename or restructure), its place once, and its changed fields with `add` and `del` segments highlighted;
-  4. section-text cards and the **Removed or reworded** block, which is never collapsed;
-  5. the diagrams.
-- **Collapsed at first:** removed Entries, removed and template text, and the diagrams. A button opens each one.
+  2. per file: its `header` and its `counts_line`;
+  3. one card per item, in the said model's order, with its children as cards inside it. Each card shows its badge, its headline and its place once, then its text, its changed fields with `add` and `del` segments highlighted, a section-text item's units, a template unit's paragraphs, and a diagram's after and before SVG under the said model's captions (or its `Not rendered:` line), with its change lines beneath;
+  4. the **Removed or reworded** block, which is never collapsed.
+- **Collapsed at first:** every item and unit whose `collapsed` is true, as *The said model* says. A button opens each one.
 - **Never cut:** the page applies no cut rule.
 
 ## Run command

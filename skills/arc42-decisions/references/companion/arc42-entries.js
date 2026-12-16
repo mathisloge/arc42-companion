@@ -17,20 +17,25 @@
 (() => {
   if (typeof document === "undefined") return; // server-side rendering (Docusaurus)
 
-  /** Entry kind by anchor prefix. */
+  // arc42:entry-kinds begin
+  // Generated from the tool's Entry kinds by scripts/entry-kinds-script.mjs: do not edit.
+
+  /** The block role of each Entry kind written as a block, by anchor prefix. */
   const KINDS = {
     qg: "goal",
+    con: "constraint",
     sa: "approach",
     bb: "block",
     rs: "runtime",
     concept: "concept",
     adr: "adr",
-    risk: "risk",
     qs: "scenario",
+    risk: "risk",
   };
 
-  /** Anchor prefixes that are no Entry; any other `<prefix>-<n>` with a Status field is an adopted ADR (`sys-014`). */
-  const NOT_ENTRIES = new Set(["cp", "if", "node", "term", "sh", "con", "section"]);
+  /** Anchor prefixes that open no Entry written as a block; any other `<prefix>-<n>` with a Status field is an adopted ADR (`sys-014`). */
+  const NOT_ENTRIES = new Set(["sh", "cp", "if", "node", "term", "section"]);
+  // arc42:entry-kinds end
 
   /**
    * The field Labels, lower case, by field class. When the document is not in English, add
@@ -82,6 +87,7 @@
 
   const DONE = "data-arc42-entry";
   const HEADING = /^H[1-6]$/u;
+  const LIST = /^(UL|OL|DL)$/u;
   const NUMBERED = /^[a-z][a-z0-9]*-\d+$/u;
 
   const fieldOf = (label) => {
@@ -135,10 +141,24 @@
     span.append(word);
   };
 
+  /**
+   * An Entry whose block is its field list (a constraint's detail block): the anchor opens the
+   * paragraph of its title line, and the list right after that paragraph is the Entry.
+   */
+  const markFieldList = (anchor, kind) => {
+    const title = anchor.parentElement;
+    if (title?.tagName !== "P" || title.firstElementChild !== anchor) return;
+    const list = title.nextElementSibling;
+    if (!list || !LIST.test(list.tagName) || list.hasAttribute(DONE)) return;
+    list.setAttribute(DONE, "");
+    list.classList.add("arc42-entry", `arc42-${kind}`, "arc42-fields");
+  };
+
   const mark = (anchor) => {
     const id = anchor.id.toLowerCase();
     const prefix = id.split("-")[0];
     const heading = headingOf(anchor);
+    if (!heading && KINDS[prefix]) markFieldList(anchor, KINDS[prefix]);
     if (!heading || heading.hasAttribute(DONE)) return;
     const table = tableAfter(heading);
     const rows = table ? rowsOf(table) : [];

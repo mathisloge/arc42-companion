@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.md",
+    "line": 4,
+    "message": "runtime scenario \"RS-01\" has no Why kept"
+  }
+]

@@ -10,20 +10,20 @@
  */
 import {
   contains,
-  sectionAt,
   type ChapterKey,
   type ChapterSection,
   type DocumentationUnit,
   type Page,
 } from "../workspace/index.js";
+import { ENTRY, anchorOf, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
+import { buildingBlocks } from "./building-blocks.js";
 import { readableChapter } from "./chapters.js";
-import { VIEW_ELEMENT_ANCHOR } from "./entry-anchors.js";
 import { formTables, PARTNER_TABLE, TECHNICAL_TABLE } from "./forms.js";
 import { diagrams, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
 import { markersIn } from "./gaps.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, titleSays } from "./readers.js";
-import { linkTarget, linksIn, type Section } from "../document/index.js";
+import { titleSays } from "./readers.js";
+import { linkTarget, linksIn, sectionsBelow, type Section } from "../document/index.js";
 import type { Board } from "../diagrams/index.js";
 
 /** A row of the chapter 3 partner table. */
@@ -114,10 +114,19 @@ export interface ViewChapter {
   readonly allDrawn: boolean;
 }
 
+/** The Entry kinds of the elements of the View chapters. */
+const ELEMENT_KINDS: readonly EntryKind[] = [
+  ENTRY.partner,
+  ENTRY.interface,
+  ENTRY.block,
+  ENTRY.node,
+];
+
 /** The anchor of an element and its key, or null when the id is no element anchor. */
-function element(id: string): { prefix: string; key: string } | null {
-  const match = VIEW_ELEMENT_ANCHOR.exec(id);
-  return match === null ? null : { prefix: match[1] ?? "", key: match[2] ?? "" };
+function element(id: string): { kind: EntryKind; key: string } | null {
+  const kind = entryKindOf(id);
+  const key = kind === null ? null : keyOf(kind, id);
+  return kind === null || key === null || !ELEMENT_KINDS.includes(kind) ? null : { kind, key };
 }
 
 /** The anchor a page link's target points at; empty when it names none. */
@@ -174,28 +183,16 @@ function subjectOf(diagram: DrawnDiagram | null): ContextSubject | null {
 }
 
 /** The first anchor of a kind on each line of the section: one per table row. */
-function rowAnchors(located: ChapterSection, prefix: string): ViewEntry[] {
+function rowAnchors(located: ChapterSection, kind: EntryKind): ViewEntry[] {
   const seen = new Set<number>();
   const found: ViewEntry[] = [];
   for (const { id, line } of located.page.anchors) {
     const parsed = element(id);
-    if (parsed?.prefix !== prefix || !contains(located.section, line) || seen.has(line)) continue;
+    if (parsed?.kind !== kind || !contains(located.section, line) || seen.has(line)) continue;
     seen.add(line);
     found.push({ key: parsed.key, anchor: id, line });
   }
   return found;
-}
-
-/** The first `bb-` anchor of each heading in the section. */
-function blockEntries(located: ChapterSection): ViewEntry[] {
-  return located.page.headings.flatMap((heading) => {
-    if (!contains(located.section, heading.line)) return [];
-    const id = heading.anchors.find((anchor) => element(anchor)?.prefix === "bb");
-    const parsed = id === undefined ? null : element(id);
-    return parsed === null || id === undefined
-      ? []
-      : [{ key: parsed.key, anchor: id, line: heading.line }];
-  });
 }
 
 /** The D2 diagrams of a chapter, read, in page order. */
@@ -214,12 +211,12 @@ function drawnOf(unit: DocumentationUnit, key: ChapterKey): readonly DrawnDiagra
  */
 function partnerKey(page: Page, line: number, partnerCell: string): string | null {
   const anchored = page.anchors.find(
-    (anchor) => anchor.line === line && element(anchor.id)?.prefix === "cp",
+    (anchor) => anchor.line === line && element(anchor.id)?.kind === ENTRY.partner,
   );
   if (anchored !== undefined) return element(anchored.id)?.key ?? null;
   const linked = linksIn(partnerCell, page.format)
     .map(({ target }) => element(fragment(target)))
-    .find((parsed) => parsed?.prefix === "cp");
+    .find((parsed) => parsed?.kind === ENTRY.partner);
   return linked?.key ?? null;
 }
 
@@ -237,10 +234,10 @@ function partnerRows(located: ChapterSection, unit: DocumentationUnit): PartnerR
 
 /** The 3.2 sub-heading of chapter 3 and the lines up to the next heading of its level or above. */
 function technicalSection(located: ChapterSection, unit: DocumentationUnit): Section | null {
-  const heading = headingsBelow(located).find((candidate) =>
-    titleSays(unit.labels, "context.technical-context", candidate.text),
+  const found = sectionsBelow(located.section).find(({ heading }) =>
+    titleSays(unit.labels, "context.technical-context", heading?.text ?? ""),
   );
-  return heading === undefined ? null : sectionAt(located.page, heading.line);
+  return found ?? null;
 }
 
 /** 3.2 of chapter 3: its rows, its technical context diagram and whether it is Not applicable. */
@@ -292,11 +289,17 @@ export const viewChapters = perUnit((unit: DocumentationUnit): readonly ViewChap
     const entries =
       key === "3"
         ? (context(unit)?.partners ?? []).flatMap(({ key: partner, line }) =>
-            partner === null ? [] : [{ key: partner, anchor: `cp-${partner}`, line }],
+            partner === null
+              ? []
+              : [{ key: partner, anchor: anchorOf(ENTRY.partner, partner), line }],
           )
         : key === "5"
-          ? blockEntries(located)
-          : rowAnchors(located, "node");
+          ? (buildingBlocks(unit)?.blocks ?? []).map(({ key: block, anchor, line }) => ({
+              key: block,
+              anchor,
+              line,
+            }))
+          : rowAnchors(located, ENTRY.node);
     const homeLinkKeys = new Set(
       located.page.links.flatMap(({ target, line }) => {
         const parsed = element(fragment(target));
@@ -324,7 +327,7 @@ export const elementKeys = perUnit(
       [...unit.pages.values()].flatMap(({ anchors }) =>
         anchors.flatMap(({ id }) => {
           const parsed = element(id);
-          return parsed === null || parsed.prefix === "if" ? [] : [parsed.key];
+          return parsed === null || parsed.kind === ENTRY.interface ? [] : [parsed.key];
         }),
       ),
     ),

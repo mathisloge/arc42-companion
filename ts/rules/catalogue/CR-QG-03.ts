@@ -1,17 +1,15 @@
 /** CR-QG-03 Ranks unique, every pair decided, no cycle (ADR 0004). */
-import { qualityGoals, type PairRow, type RankedGoal } from "../../domain/index.js";
+import { ENTRY, idOf, qualityGoals, type PairRow, type RankedGoal } from "../../domain/index.js";
 import { defineRule, repeats, type Finding, type RuleContext } from "../rule.js";
 
 /** The id as the document writes it for a ranked goal, else in two-digit form. */
-function idOf(ranked: readonly RankedGoal[], number: number): string {
-  return (
-    ranked.find((goal) => goal.number === number)?.id ?? `QG-${String(number).padStart(2, "0")}`
-  );
+function goalId(ranked: readonly RankedGoal[], number: number): string {
+  return ranked.find((goal) => goal.number === number)?.id ?? idOf(ENTRY.goal.id, number);
 }
 
 /** A pair of goals has a row that decides it: a Winner and a Guarantee. */
 function decided(row: PairRow): boolean {
-  return row.winner !== null && row.guarantee.trim() !== "";
+  return row.winner !== null && row.guarantee !== "";
 }
 
 /** The path of a cycle among the goals a goal beats, closed on its first goal; null when there is none. */
@@ -45,7 +43,7 @@ export default defineRule({
     const { section, ranked, pairs, pairsLine } = qualityGoals(unit);
     if (section === null || unit.record.mode === "subsystem") return [];
     const { file } = section;
-    const id = (number: number): string => idOf(ranked, number);
+    const id = (number: number): string => goalId(ranked, number);
 
     // Goals that share a rank.
     const found: Finding[] = repeats(ranked, ({ rank }) => rank).map(({ item, first }) =>

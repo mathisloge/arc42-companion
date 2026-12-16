@@ -18,28 +18,24 @@
  * rules read the further goals and the scenarios' Goal and Q42 fields; `defined` are the
  * numbers of the goals the unit defines.
  */
-import { isMarkupLine, listItemText, plainText } from "../document/index.js";
-import {
-  contains,
-  sectionAt,
-  type ChapterSection,
-  type DocumentationUnit,
-} from "../workspace/index.js";
-import { goalBlock, idHeadings, leadingNumber, type GoalBlock } from "./goal-blocks.js";
-import { ID, numberIn } from "./ids.js";
+import { listItemText, plainText, sectionsBelow } from "../document/index.js";
+import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
+import { goalBlock, leadingNumber, type GoalBlock } from "./goal-blocks.js";
+import { ENTRY, idOf, isSlug, numberIn } from "../entries/index.js";
 import { chapter } from "./chapters.js";
 import {
-  formColumns,
-  formRows,
+  formTables,
   HELPS_TABLE,
   OVERVIEW_TABLE,
   PAIR_TABLE,
   type RowOf,
+  type TableForm,
 } from "./forms.js";
 import { systemOf } from "./system.js";
-import { backticked, isSlug, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
+import { backticked, compared, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
-import { headerLine, says, textOf, type Field } from "./readers.js";
+import { chapterOutline, idEntriesIn } from "./outline.js";
+import { says, type Field } from "./readers.js";
 import { scenarios, type ScenariosView } from "./scenarios.js";
 
 export type { GoalBlock };
@@ -55,6 +51,7 @@ export interface OverviewRow {
   readonly name: string;
   readonly rank: number | null;
   readonly statement: string;
+  /** The Headline measure cell in the *compared* form. */
   readonly headlineMeasure: string;
   /**
    * The Target at the end of the Headline measure (`measure: Target`) as rules compare it
@@ -75,8 +72,7 @@ export interface RankedGoal {
   /** The rank in the overview, else the one in the block. */
   readonly rank: number | null;
   /**
-   * The Headline measure cell as rules compare it (see `Field.text`); null when the goal has
-   * no overview row.
+   * The Headline measure cell in the *compared* form; null when the goal has no overview row.
    */
   readonly headlineMeasure: string | null;
   /** The Floor field of the block; null when there is no such field. */
@@ -95,6 +91,7 @@ export interface PairRow {
   /** The number named in the Winner cell. */
   readonly winner: number | null;
   readonly winnerText: string;
+  /** The Guarantee cell in the *compared* form; empty when it says nothing. */
   readonly guarantee: string;
 }
 
@@ -203,42 +200,42 @@ function definitionsOf(
 }
 
 function overviewRow(row: RowOf<typeof OVERVIEW_TABLE>): OverviewRow | null {
-  const goal = ID.goal.title.exec(plainText(row.cell("goal")));
+  const goal = ENTRY.goal.id.title.exec(plainText(row.cell("goal")));
   if (goal === null) return null;
-  const headlineMeasure = row.cell("measure");
+  const headlineMeasure = row.text("measure");
   const colon = headlineMeasure.lastIndexOf(": ");
   return {
     line: row.line,
-    id: `QG-${goal[1] ?? ""}`,
+    id: idOf(ENTRY.goal.id, goal[1] ?? ""),
     number: Number(goal[1]),
     name: goal[2] ?? "",
     rank: leadingNumber(row.cell("rank")),
     statement: row.cell("statement"),
     headlineMeasure,
-    target: colon < 0 ? null : textOf(headlineMeasure.slice(colon + 2).trim()) || null,
+    target: colon < 0 ? null : compared(headlineMeasure.slice(colon + 2)) || null,
   };
 }
 
 function pairRow(row: RowOf<typeof PAIR_TABLE>): PairRow {
-  const named = plainText(row.cell("pair")).matchAll(ID.goal.citedAll);
+  const named = plainText(row.cell("pair")).matchAll(ENTRY.goal.id.citedAll);
   const winnerText = plainText(row.cell("winner"));
   return {
     line: row.line,
     pair: [...named].map((id) => Number(id[1])),
-    winner: numberIn(ID.goal, winnerText),
+    winner: numberIn(ENTRY.goal.id, winnerText),
     winnerText,
-    guarantee: row.cell("guarantee"),
+    guarantee: row.text("guarantee"),
   };
 }
 
 function helpsMeetRow(row: RowOf<typeof HELPS_TABLE>): HelpsMeet | null {
   const text = plainText(row.cell("goal"));
-  const number = numberIn(ID.goal, text);
+  const number = numberIn(ENTRY.goal.id, text);
   if (number === null) return null;
-  const written = ID.goal.cited.exec(text);
+  const written = ENTRY.goal.id.cited.exec(text);
   return {
     line: row.line,
-    id: `QG-${written?.[1] ?? ""}`,
+    id: idOf(ENTRY.goal.id, written?.[1] ?? ""),
     number,
     how: row.cell("how"),
   };
@@ -269,7 +266,7 @@ function rankedGoals(rows: readonly OverviewRow[], blocks: readonly GoalBlock[])
         block,
         line: written.line,
         rank: row?.rank ?? block?.blockRank ?? null,
-        headlineMeasure: row === null ? null : textOf(row.headlineMeasure),
+        headlineMeasure: row === null ? null : row.headlineMeasure,
         floor: block?.fields.floor ?? null,
         serves: block?.serves ?? [],
         q42Tags: block?.q42Tags ?? [],
@@ -285,16 +282,32 @@ function stakeholderIds(text: string): string[] {
   return [...new Set(ids)];
 }
 
-/** The lines before the first goal block that name stakeholders. */
+/**
+ * The lines before the first goal block that name stakeholders: the lines of the paragraphs
+ * and field lines of the chapter's sections up to the section of its first goal block.
+ */
 function reasonsIn(
-  { page, section, heading }: ChapterSection,
+  located: ChapterSection,
+  unit: DocumentationUnit,
   blocks: readonly GoalBlock[],
 ): Reason[] {
-  const stop = Math.min(...blocks.map((block) => block.line), section.end);
-  return page.prose.flatMap((number) => {
-    if (!(heading.line < number && number < stop)) return [];
+  const { page } = located;
+  const goalLines = new Set(blocks.map(({ line }) => line));
+  const outline = chapterOutline(unit, located);
+  const sections = [outline, ...sectionsBelow(outline)];
+  const first = sections.findIndex(({ heading }) => goalLines.has(heading?.line ?? 0));
+  const lines = new Set(
+    sections
+      .slice(0, first === -1 ? sections.length : first)
+      .flatMap((section) => section.blocks)
+      .filter(
+        (block) => block.kind === "paragraph" || (block.kind === "field" && block.row === null),
+      )
+      .flatMap(({ start, end }) => Array.from({ length: end - start + 1 }, (_, i) => start + i)),
+  );
+  return [...lines].flatMap((number) => {
     const line = (page.lines[number - 1] ?? "").trim();
-    if (line === "" || isMarkupLine(line)) return [];
+    if (line === "") return [];
     const ids = stakeholderIds(line);
     return ids.length === 0 ? [] : [{ line: number, text: line, ids }];
   });
@@ -303,21 +316,18 @@ function reasonsIn(
 /** The tombstones in the Withdrawn goals list. */
 function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdrawn[] {
   const { page, section } = located;
-  const list = page.headings.find(
-    (heading) =>
-      contains(section, heading.line) &&
-      says(unit.labels, "quality-goals.withdrawn-goals", heading.text),
+  const list = sectionsBelow(section).find(({ heading }) =>
+    says(unit.labels, "quality-goals.withdrawn-goals", heading?.text ?? ""),
   );
   if (list === undefined) return [];
-  const end = sectionAt(page, list.line).end;
+  const { start, end } = list;
   const replaced = new RegExp(
     `\\s*${RegExp.escape(unit.labels.text("quality-goals.replaced-by").trim())}\\s*:\\s*(.*)$`,
     "iu",
   );
   return page.prose.flatMap((number): Withdrawn[] => {
-    const item =
-      list.line < number && number < end ? listItemText(page.lines[number - 1] ?? "") : null;
-    const goal = item === null ? null : ID.goal.title.exec(plainText(item));
+    const item = start < number && number < end ? listItemText(page.lines[number - 1] ?? "") : null;
+    const goal = item === null ? null : ENTRY.goal.id.title.exec(plainText(item));
     if (goal === null) return [];
     const [name = "", ...rest] = (goal[2] ?? "").split(":");
     const afterName = rest.join(":").trim();
@@ -326,13 +336,13 @@ function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdraw
     const found = replaced.exec(reason);
     if (found !== null) {
       reason = reason.slice(0, found.index).replace(/[. ]+$/u, "");
-      const successor = numberIn(ID.goal, found[1] ?? "");
-      replacedBy = successor === null ? null : `QG-${successor}`;
+      const successor = numberIn(ENTRY.goal.id, found[1] ?? "");
+      replacedBy = successor === null ? null : idOf(ENTRY.goal.id, successor);
     }
     return [
       {
         line: number,
-        id: `QG-${goal[1] ?? ""}`,
+        id: idOf(ENTRY.goal.id, goal[1] ?? ""),
         number: Number(goal[1]),
         name: name.trim().replace(/^`+|`+$/gu, ""),
         reason,
@@ -363,29 +373,19 @@ function read(unit: DocumentationUnit): QualityGoals {
     };
   }
   const { page, section } = located;
-  const rows: OverviewRow[] = [];
-  const pairs: PairRow[] = [];
-  const helpsMeet: HelpsMeet[] = [];
-  let overviewLine: number | null = null;
-  let pairsLine: number | null = null;
-  for (const table of page.tables) {
-    const header = headerLine(table);
-    if (!contains(section, header)) continue;
-    const overview = formColumns(table, OVERVIEW_TABLE, unit.labels);
-    const pairwise = formColumns(table, PAIR_TABLE, unit.labels);
-    const helps = formColumns(table, HELPS_TABLE, unit.labels);
-    if (overview !== null) {
-      overviewLine ??= header;
-      rows.push(...formRows(table, overview).flatMap((row) => overviewRow(row) ?? []));
-    } else if (pairwise !== null) {
-      pairsLine ??= header;
-      pairs.push(...formRows(table, pairwise).map(pairRow));
-    } else if (helps !== null) {
-      helpsMeet.push(...formRows(table, helps).flatMap((row) => helpsMeetRow(row) ?? []));
-    }
-  }
-  const blocks = idHeadings(located, ID.goal.title).map(({ line, match }) =>
-    goalBlock(page, unit, line, match, match[2] ?? ""),
+  const tablesOf = <Name extends string>(form: TableForm<Name>) =>
+    formTables(page, section, form, unit.labels);
+  const overviews = tablesOf(OVERVIEW_TABLE);
+  const pairTables = tablesOf(PAIR_TABLE);
+  const rows = overviews.flatMap((table) => table.rows.flatMap((row) => overviewRow(row) ?? []));
+  const pairs = pairTables.flatMap((table) => table.rows.map(pairRow));
+  const helpsMeet = tablesOf(HELPS_TABLE).flatMap((table) =>
+    table.rows.flatMap((row) => helpsMeetRow(row) ?? []),
+  );
+  const overviewLine = overviews[0]?.header ?? null;
+  const pairsLine = pairTables[0]?.header ?? null;
+  const blocks = idEntriesIn(chapterOutline(unit, located), ENTRY.goal).map((entry) =>
+    goalBlock(entry, unit, entry.titleId.rest),
   );
   const ranked = rankedGoals(rows, blocks);
   const withdrawn = withdrawnIn(located, unit);
@@ -396,7 +396,7 @@ function read(unit: DocumentationUnit): QualityGoals {
     ranked,
     blocks,
     pairs,
-    reasons: reasonsIn(located, blocks),
+    reasons: reasonsIn(located, unit, blocks),
     withdrawn,
     helpsMeet,
     chapter10,

@@ -10,6 +10,7 @@
  */
 import { ruleById, type Finding } from "../rules/index.js";
 import {
+  anchorAt,
   commentFiles,
   contains,
   sectionAt,
@@ -45,7 +46,7 @@ function ignoreComments(file: CommentFile): IgnoreComment[] {
 function inScope({ page }: CommentFile, comment: IgnoreComment, line: number): boolean {
   if (page === null) return true;
   const section = sectionAt(page, comment.line);
-  const onHeading = line === section.start && page.headings.some((h) => h.line === line);
+  const onHeading = section.heading?.line === line;
   return contains(section, line) && (line >= comment.line || onHeading);
 }
 
@@ -66,7 +67,7 @@ function noEffect(
 
 /** Where a suppressed finding sits: its section's anchor on a page, else its line. */
 function whereIn({ file, page }: CommentFile, line: number): string {
-  const anchor = page === null ? null : sectionAt(page, line).anchor;
+  const anchor = page === null ? null : anchorAt(page, line);
   return anchor === null ? `${file}:${line}` : `${file}#${anchor}`;
 }
 

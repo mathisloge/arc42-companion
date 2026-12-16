@@ -11,17 +11,10 @@
  * form, which the rules that parse it skip (check-rules.md section 5).
  */
 import { firstLinkText, withoutAnchors } from "../document/index.js";
-import { contains, type DocumentationUnit, type Page } from "../workspace/index.js";
-import { backticked, stakeholderAnchorIds } from "./text.js";
+import type { DocumentationUnit, Page } from "../workspace/index.js";
+import { backticked, labelForm, stakeholderAnchorIds } from "./text.js";
 import { perUnit } from "./memo.js";
-import {
-  formColumns,
-  formRows,
-  ROLE_TABLE,
-  SYSTEM_STAKEHOLDER_TABLE,
-  type RowOf,
-} from "./forms.js";
-import { headerLine, labelForm } from "./readers.js";
+import { formTables, ROLE_TABLE, SYSTEM_STAKEHOLDER_TABLE, type RowOf } from "./forms.js";
 
 /** The literal Approval relevance of a Major stakeholder. */
 const MAJOR_APPROVAL = "high";
@@ -177,17 +170,12 @@ function read(unit: DocumentationUnit): Stakeholders {
   let line: MajorLine | null = null;
   if (located !== null) {
     const { page, section } = located;
-    for (const table of page.tables) {
-      if (!contains(section, headerLine(table))) continue;
-      const defined = formColumns(table, ROLE_TABLE, unit.labels);
-      const referred = formColumns(table, SYSTEM_STAKEHOLDER_TABLE, unit.labels);
-      if (defined !== null) {
-        approvalColumn ||= defined.has("approval");
-        rows.push(...formRows(table, defined).map((row) => definition(row, page.format)));
-      } else if (referred !== null) {
-        systemRows.push(...formRows(table, referred).map(reference));
-      }
+    for (const { columns, rows: written } of formTables(page, section, ROLE_TABLE, unit.labels)) {
+      approvalColumn ||= columns.has("approval");
+      rows.push(...written.map((row) => definition(row, page.format)));
     }
+    const referred = formTables(page, section, SYSTEM_STAKEHOLDER_TABLE, unit.labels);
+    systemRows.push(...referred.flatMap((table) => table.rows.map(reference)));
     line = majorLine(page, section.start, section.end, unit.labels.text("stakeholders.major"));
   }
   const majorIdsOfUnit = approvalColumn

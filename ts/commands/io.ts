@@ -1,9 +1,11 @@
 /**
  * What every subcommand shares: what it runs against (`Io`), its two kinds of failure, how
- * it opens the workspace and how it writes its output. Internal to `commands`: the CLI
+ * it opens the workspace and how it writes its output, and how the `bin`'s editor and browser
+ * find a program on `PATH`. Internal to `commands`: the CLI
  * reaches it through `index.ts`.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { D2Loader, Rasteriser } from "../diagrams/index.js";
@@ -30,10 +32,15 @@ export interface Io {
   /** The text a subcommand reads (`markup`): the process's stdin; empty when absent. */
   readonly stdin?: AsyncIterable<string | Uint8Array> | undefined;
   /**
-   * The editor `changes --open` opens files in: VS Code's `code` when the `bin` runs inside
-   * VS Code; absent elsewhere, and then nothing is opened.
+   * The low-level runner of the VS Code command line: `code` when the `bin` runs inside
+   * VS Code; absent elsewhere. Only the VS Code reviewer (`reviewer.ts`) gives it arguments.
    */
   readonly editor?: Editor | undefined;
+  /**
+   * The low-level opener of one file in the user's browser: the `bin` builds it from the
+   * environment; absent where none is found. Only the Review page reviewer calls it.
+   */
+  readonly browser?: Browser | undefined;
   /** How `d2 preview` rasterises an SVG: resvg-wasm unless a test stands in for it. */
   readonly raster?: Rasteriser | undefined;
 }
@@ -41,6 +48,26 @@ export interface Io {
 /** An editor that opens files: `open(...args)` runs it with VS Code's `code` arguments. */
 export interface Editor {
   open(...args: string[]): Promise<void>;
+}
+
+/** A browser that opens one file without waiting for it; it never fails for the file. */
+export interface Browser {
+  open(file: string): Promise<void>;
+}
+
+/** The environment the `bin`'s editor and browser are found in. */
+export type Env = Readonly<Record<string, string | undefined>>;
+
+/** Whether `program` is an executable file in a folder of `PATH`. */
+export async function onPath(program: string, env: Env): Promise<boolean> {
+  for (const folder of (env["PATH"] ?? "").split(path.delimiter).filter(Boolean)) {
+    const found = await access(path.join(folder, program), constants.X_OK).then(
+      () => true,
+      () => false,
+    );
+    if (found) return true;
+  }
+  return false;
 }
 
 /** The workspace folder (tool-package.md, *Repository reads*). */

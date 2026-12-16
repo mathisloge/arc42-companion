@@ -4,19 +4,13 @@
  * is read. `chapters.ts` names the ADR pages not in plugin form; `decisions.ts` reads
  * the ADRs from them.
  */
-import { plainText } from "../document/index.js";
-import {
-  ADR_ID,
-  sectionAt,
-  type AdrPage,
-  type DocumentationUnit,
-  type Page,
-} from "../workspace/index.js";
+import { titleOf } from "../document/index.js";
+import type { AdrPage, DocumentationUnit } from "../workspace/index.js";
+import { ENTRY, type TitleId } from "../entries/index.js";
+import { outlineOf, type Entry } from "./outline.js";
 import { perUnit } from "./memo.js";
 import { ADR_FIELDS, formFields } from "./forms.js";
-import type { Field } from "./readers.js";
-
-export { ADR_ID };
+import type { Field, Span } from "./readers.js";
 
 /** The fields of one ADR, each null when the ADR does not write it. */
 export interface AdrFields {
@@ -28,8 +22,11 @@ export interface AdrFields {
   readonly workItems: Field | null;
 }
 
-/** The fields under the ADR heading on `line` of `page`; null when it has none, so it is no ADR. */
-export function adrFieldsAt(unit: DocumentationUnit, page: Page, line: number): AdrFields | null {
+/**
+ * The fields of an ADR: its Entry, or the section of its heading; null when it has none, so it
+ * is no ADR.
+ */
+export function adrFieldsOf(unit: DocumentationUnit, span: Span): AdrFields | null {
   const {
     status = null,
     supersededBy = null,
@@ -37,7 +34,7 @@ export function adrFieldsAt(unit: DocumentationUnit, page: Page, line: number): 
     winningGoal = null,
     deviatesFrom = null,
     workItems = null,
-  } = formFields(page, line + 1, sectionAt(page, line).end, ADR_FIELDS, unit.labels);
+  } = formFields(span, ADR_FIELDS, unit.labels);
   const fields = { status, supersededBy, date, winningGoal, deviatesFrom, workItems };
   return Object.values(fields).every((field) => field === null) ? null : fields;
 }
@@ -47,8 +44,10 @@ export interface AdrPageReading {
   readonly adrPage: AdrPage;
   /** The line of the page title; 1 when the page has no heading. */
   readonly line: number;
-  /** The first ADR id of the title; null when it carries none. */
-  readonly id: RegExpExecArray | null;
+  /** The title's Entry: an anchored Entry or an id heading; null when the title is neither. */
+  readonly entry: Entry | null;
+  /** The ADR id the title opens with; null when it opens with none. */
+  readonly id: TitleId | null;
   /** The field rows under the title; null when it has none. */
   readonly fields: AdrFields | null;
   /**
@@ -60,17 +59,20 @@ export interface AdrPageReading {
 }
 
 function readPage(unit: DocumentationUnit, adrPage: AdrPage): AdrPageReading {
-  const title = adrPage.page.headings[0] ?? null;
-  const line = title?.line ?? 1;
-  const id = title === null ? null : ADR_ID.exec(plainText(title.text));
-  const fields = title === null ? null : adrFieldsAt(unit, adrPage.page, line);
+  const outline = outlineOf({ unit, name: adrPage.file, page: adrPage.page });
+  const title = outline === null ? null : titleOf(outline);
+  const line = title?.start ?? 1;
+  // Recognising the form reads the title's Entry, as every reader reads an ADR.
+  const entry = title?.entry ?? null;
+  const id = entry?.titleId?.kind === ENTRY.decision ? entry.titleId : null;
+  const fields = entry === null ? null : adrFieldsOf(unit, entry);
   const problem =
     id === null
       ? "its title carries no ADR id"
       : fields === null
         ? "its fields are not field rows under its title"
         : null;
-  return { adrPage, line, id, fields, problem };
+  return { adrPage, line, entry, id, fields, problem };
 }
 
 /** The unit's ADR pages, read, in file order. */

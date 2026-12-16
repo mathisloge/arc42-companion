@@ -1,0 +1,119 @@
+{
+  "files": [
+    {
+      "file": "docs/05-building-block-view.md",
+      "header": "Building Block View › Drive unit — docs/05-building-block-view.md:20",
+      "counts_line": "1 renamed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 1,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "renamed",
+          "headline": "Renamed: Building block Drive unit (was bb-motor-driver) from RoverControl to Telemetry",
+          "badge": "renamed",
+          "place": {
+            "line": 20,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Drive unit",
+          "was": "bb-motor-driver",
+          "from_section": "RoverControl",
+          "to_section": "Telemetry",
+          "fields": [
+            {
+              "field": "Heading",
+              "place": {
+                "line": 20,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Motor driver"
+                },
+                {
+                  "op": "add",
+                  "text": "Drive unit"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/12-glossary.md",
+      "header": "Glossary › Ramp — docs/12-glossary.md:7",
+      "counts_line": "1 added · 1 removed",
+      "change_lines": 2,
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "removed",
+          "headline": "Removed: Glossary term Ramp",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
+          "entry_kind": "Glossary term",
+          "name": "Ramp",
+          "text": "The slope the rover leaves the lander by.",
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "added",
+          "headline": "Added: Glossary term Ramp: The slope the rover leaves the lander by.",
+          "badge": "added",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "Ramp",
+          "text": "The slope the rover leaves the lander by.",
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "Building Block View › Drive unit — docs/05-building-block-view.md:20\n1 renamed\n- Renamed: Building block Drive unit (was bb-motor-driver) from RoverControl to Telemetry · docs/05-building-block-view.md:20\n  - Heading: Motor driver → Drive unit\n\nGlossary › Ramp — docs/12-glossary.md:7\n1 added · 1 removed\n- Removed: Glossary term Ramp · :7\n- Added: Glossary term Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:7\n",
+  "exit_code": 0
+}

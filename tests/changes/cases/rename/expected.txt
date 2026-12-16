@@ -1,0 +1,9 @@
+Building Block View › Drive unit — docs/05-building-block-view.md:20
+1 renamed
+- Renamed: Building block Drive unit (was bb-motor-driver) from RoverControl to Telemetry · docs/05-building-block-view.md:20
+  - Heading: Motor driver → Drive unit
+
+Glossary › Ramp — docs/12-glossary.md:7
+1 added · 1 removed
+- Removed: Glossary term Ramp · :7
+- Added: Glossary term Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:7

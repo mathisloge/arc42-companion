@@ -16,7 +16,7 @@ export default defineRule({
     const found = approaches(unit);
     if (found === null) return [];
     return found.approaches.flatMap(({ id, line, serves, servesIds, detailLinks }) => {
-      const served = new Set(servesIds.filter(({ kind }) => kind === "QG").map((s) => s.number));
+      const served = new Set(servesIds.filter(({ kind }) => kind === "goal").map((s) => s.number));
       return detailLinks.flatMap(({ adr }) =>
         adr === null
           ? []

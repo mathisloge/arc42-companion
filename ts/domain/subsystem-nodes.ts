@@ -10,6 +10,7 @@
  * with `subsystem-`, and it counts when the nearest line above it that is indented less is a
  * goal (`qg-<number>`). The node is the lines up to its closing brace, kept as written.
  */
+import { anchorNumber, ENTRY } from "../entries/index.js";
 
 /** A subsystem node of the quality tree. */
 export interface SubsystemNode {
@@ -22,7 +23,8 @@ export interface SubsystemNode {
 }
 
 const SUBSYSTEM = /^\s*(subsystem-[^\s:]+)\s*:/iu;
-const GOAL = /^\s*qg-(\d+)\s*:/iu;
+/** A D2 key and its colon at the start of a line: group 1 is the key. */
+const KEY = /^\s*([^\s:]+)\s*:/u;
 
 const isBlank = (line: string): boolean => line.trim() === "";
 const indentOf = (line: string): number => line.length - line.trimStart().length;
@@ -48,12 +50,13 @@ function endOf(body: readonly string[], index: number): number {
 export function subsystemNodes(body: readonly string[]): SubsystemNode[] {
   return body.flatMap((line, index) => {
     const key = SUBSYSTEM.exec(line)?.[1];
-    const goal = key === undefined ? undefined : GOAL.exec(parentOf(body, index) ?? "")?.[1];
-    if (key === undefined || goal === undefined) return [];
+    const parent = key === undefined ? undefined : KEY.exec(parentOf(body, index) ?? "")?.[1];
+    const goal = parent === undefined ? null : anchorNumber(ENTRY.goal.id, parent);
+    if (key === undefined || goal === null) return [];
     const indent = indentOf(line);
     return [
       {
-        goalNumber: Number(goal),
+        goalNumber: goal,
         key,
         lines: body.slice(index, endOf(body, index)).map((each) => each.slice(indent)),
       },

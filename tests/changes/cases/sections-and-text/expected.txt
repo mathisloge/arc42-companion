@@ -1,0 +1,10 @@
+Cross-cutting Concepts › Security — docs/08-concepts.md:6
+1 section added · 1 section removed · 1 section moved · section text changed
+- Section text: Security · docs/08-concepts.md:6
+  - Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten. · docs/08-concepts.md:6
+  - Changed: Updates | Applied monthly. → Updates | Applied every week. · docs/08-concepts.md:11
+- Removed: section Logging (3 lines) · :13
+- Moved: section Persistence from Cross-cutting Concepts to Cross-cutting Concepts · docs/08-concepts.md:17
+- Added: section Retries · docs/08-concepts.md:21
+- Section text: Retries · docs/08-concepts.md:23
+  - Added: Every call to the ground station is retried twice. · docs/08-concepts.md:23

@@ -1,30 +1,26 @@
-import type { Heading, Page } from "./page.js";
+import { sectionsAt } from "./outline.js";
+import type { Page, Section } from "./page.js";
 
-/** The lines from a heading to the next heading of the same or a higher level. */
-export interface Section {
-  start: number;
-  /** Exclusive; `Infinity` when the section runs to the end of the page. */
-  end: number;
-  /** The first anchor of the innermost enclosing heading that has one. */
-  anchor: string | null;
-}
-
-/** Whether `line` lies in `section`. */
+/** Whether `line` lies in `section`: from its heading's line up to its end, exclusive. */
 export function contains(section: Section, line: number): boolean {
   return section.start <= line && line < section.end;
 }
 
-/** The section holding `line`; before any heading, the whole page. */
+/**
+ * The innermost section holding `line`, a lookup in the page's outline: the outline's own
+ * section; outside every heading's section, the page.
+ */
 export function sectionAt(page: Page, line: number): Section {
-  const enclosing: Heading[] = []; // open headings, outermost first
-  for (const heading of page.headings) {
-    if (heading.line > line) break;
-    while ((enclosing.at(-1)?.level ?? 0) >= heading.level) enclosing.pop();
-    enclosing.push(heading);
+  const [own = page.outline] = sectionsAt(page.outline, line);
+  return own;
+}
+
+/** The first anchor of the innermost heading around `line` that has one; null for none. */
+export function anchorAt(page: Page, line: number): string | null {
+  for (let section: Section | null = sectionAt(page, line); section !== null;) {
+    const anchor = section.heading?.anchor;
+    if (anchor != null) return anchor;
+    section = section.parent;
   }
-  const own = enclosing.at(-1);
-  if (own === undefined) return { start: 1, end: Infinity, anchor: null };
-  const next = page.headings.find((h) => h.line > own.line && h.level <= own.level);
-  const anchor = enclosing.findLast((h) => h.anchor !== null)?.anchor ?? null;
-  return { start: own.line, end: next?.line ?? Infinity, anchor };
+  return null;
 }

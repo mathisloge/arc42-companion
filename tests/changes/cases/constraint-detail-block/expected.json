@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "file": "docs/02-architecture-constraints.md",
+      "header": "Architecture Constraints › Technical › CON-01 — docs/02-architecture-constraints.md:8",
+      "counts_line": "1 changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Architecture constraint CON-01",
+          "badge": "changed",
+          "place": {
+            "line": 8,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Architecture constraint",
+          "name": "CON-01",
+          "fields": [
+            {
+              "field": "Consequence",
+              "place": {
+                "line": 13,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "At most 4 GB"
+                },
+                {
+                  "op": "del",
+                  "text": "RAM."
+                },
+                {
+                  "op": "add",
+                  "text": "RAM and no GPU."
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "Architecture Constraints › Technical › CON-01 — docs/02-architecture-constraints.md:8\n1 changed\n- Changed: Architecture constraint CON-01 · docs/02-architecture-constraints.md:8\n  - Consequence: … most 4 GB RAM. → … most 4 GB RAM and no GPU.\n",
+  "exit_code": 0
+}

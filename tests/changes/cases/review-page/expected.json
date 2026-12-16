@@ -1,0 +1,196 @@
+{
+  "files": [
+    {
+      "file": "docs/12-glossary.md",
+      "header": "Glossary › Encoder — docs/12-glossary.md:6",
+      "counts_line": "1 added · 1 changed · 1 removed",
+      "change_lines": 4,
+      "counts": {
+        "added": 1,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Glossary term Encoder",
+          "badge": "changed",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "Encoder",
+          "fields": [
+            {
+              "field": "Definition",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Counts the turns of one"
+                },
+                {
+                  "op": "del",
+                  "text": "wheel."
+                },
+                {
+                  "op": "add",
+                  "text": "wheel & its \"direction\"."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "removed",
+          "headline": "Removed: Glossary term Ramp",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
+          "entry_kind": "Glossary term",
+          "name": "Ramp",
+          "text": "The slope the rover leaves the lander by.",
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "added",
+          "headline": "Added: Glossary term <script> tag: What the page never runs: <script>alert('x')</script>.",
+          "badge": "added",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "<script> tag",
+          "text": "What the page never runs: <script>alert('x')</script>.",
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/08-concepts.md",
+      "header": "Cross-cutting Concepts › Security — docs/08-concepts.md:6",
+      "counts_line": "section text changed",
+      "change_lines": 3,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "headline": "Section text: Security",
+          "badge": "section text",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Security",
+          "units": [
+            {
+              "kind": "changed",
+              "headline": "Changed: Every command is checked. → Every command is checked if its size is < 4 KiB & signed.",
+              "badge": "changed",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "collapsed": false,
+              "old": "Every command is checked.",
+              "new": "Every command is checked if its size is < 4 KiB & signed."
+            },
+            {
+              "kind": "removed",
+              "headline": "Removed: The old key is kept for a week.",
+              "badge": "removed",
+              "place": {
+                "line": 8,
+                "side": "old"
+              },
+              "collapsed": true,
+              "text": "The old key is kept for a week."
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/03-context-and-scope.md",
+      "header": "Context and Scope — docs/03-context-and-scope.md:4",
+      "counts_line": "1 diagram changed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 1,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "diagram",
+          "headline": "Diagram 03-context-and-scope-1: 1 edge added, 1 removed",
+          "badge": "diagram changed",
+          "place": {
+            "line": 4,
+            "side": "new"
+          },
+          "collapsed": true,
+          "key": "03-context-and-scope-1",
+          "change": "changed",
+          "edges_added": 1,
+          "edges_removed": 1,
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "Glossary › Encoder — docs/12-glossary.md:6\n1 added · 1 changed · 1 removed\n- Changed: Glossary term Encoder · docs/12-glossary.md:6\n  - Definition: … turns of one wheel. → … turns of one wheel & its \"direction\".\n- Removed: Glossary term Ramp · :7\n- Added: Glossary term <script> tag: What the page never runs: <script>alert('x')</script>. · docs/12-glossary.md:7\n\nCross-cutting Concepts › Security — docs/08-concepts.md:6\nsection text changed\n- Section text: Security · docs/08-concepts.md:6\n  - Changed: Every command is checked. → Every command is checked if its size is < 4 KiB & signed. · docs/08-concepts.md:6\n  - Removed: The old key is kept for a week. · :8\n\nContext and Scope — docs/03-context-and-scope.md:4\n1 diagram changed\n- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · docs/03-context-and-scope.md:4\n",
+  "exit_code": 0
+}

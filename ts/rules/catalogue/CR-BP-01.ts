@@ -5,13 +5,11 @@
  * applicable. The help text is compared as written and with its parenthesised asides left
  * out, so a sentence copied from the help without them still matches.
  */
-import { chapter, prose, STOP_WORDS, wordRuns, wordsIn } from "../../domain/index.js";
+import { chapter, helpTexts, prose, STOP_WORDS, wordRuns, wordsIn } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 
 /** The shortest run of words shared with the help text that makes a sentence an echo. */
 const HELP_RUN = 8;
-
-const ASIDE = /\([^()]*\)/gu;
 
 /** The Label key of a chapter-map key's heading: `chapter.3`, `section.1.4`. */
 function headingKey(key: string): string {
@@ -29,11 +27,9 @@ export default defineRule({
     const helpRunsOf = (key: string): Set<string> => {
       const known = helpRuns.get(key);
       if (known !== undefined) return known;
-      const help = unit.labels.help(key);
-      const found = new Set([
-        ...wordRuns(wordsIn(help, language), HELP_RUN),
-        ...wordRuns(wordsIn(help.replace(ASIDE, " "), language), HELP_RUN),
-      ]);
+      const found = new Set(
+        helpTexts(unit, key).flatMap((help) => [...wordRuns(wordsIn(help, language), HELP_RUN)]),
+      );
       helpRuns.set(key, found);
       return found;
     };

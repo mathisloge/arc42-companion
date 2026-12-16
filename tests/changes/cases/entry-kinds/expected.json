@@ -1,0 +1,235 @@
+{
+  "files": [
+    {
+      "file": "docs/01-introduction-and-goals.md",
+      "header": "Introduction and Goals › Stakeholders › scientist — docs/01-introduction-and-goals.md:10",
+      "counts_line": "1 added",
+      "change_lines": 1,
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "added",
+          "headline": "Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples.",
+          "badge": "added",
+          "place": {
+            "line": 10,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Stakeholder",
+          "name": "scientist",
+          "text": "Scientist · Samples from the crater. · Clean samples.",
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/02-architecture-constraints.md",
+      "header": "Architecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9",
+      "counts_line": "1 added",
+      "change_lines": 1,
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "added",
+          "headline": "Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack only.",
+          "badge": "added",
+          "place": {
+            "line": 9,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Architecture constraint",
+          "name": "CON-02",
+          "text": "Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack only.",
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/08-concepts.md",
+      "header": "Cross-cutting Concepts › Retries — docs/08-concepts.md:10",
+      "counts_line": "1 added",
+      "change_lines": 1,
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "added",
+          "headline": "Added: Concept Retries: Every radio call is retried three times.",
+          "badge": "added",
+          "place": {
+            "line": 10,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Concept",
+          "name": "Retries",
+          "text": "Every radio call is retried three times.",
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/09-architecture-decisions.md",
+      "header": "Architecture Decisions › SYS-014 Stop every motor on any encoder fault — docs/09-architecture-decisions.md:5",
+      "counts_line": "1 changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Decision SYS-014 Stop every motor on any encoder fault",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Decision",
+          "name": "SYS-014 Stop every motor on any encoder fault",
+          "fields": [
+            {
+              "field": "Status",
+              "place": {
+                "line": 9,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "proposed"
+                },
+                {
+                  "op": "add",
+                  "text": "accepted"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/11-risks.md",
+      "header": "Risks and Technical Debts › RISK-01 The radio link drops in dust storms — docs/11-risks.md:5",
+      "counts_line": "1 changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Risk item RISK-01 The radio link drops in dust storms",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Risk item",
+          "name": "RISK-01 The radio link drops in dust storms",
+          "fields": [
+            {
+              "field": "Kind",
+              "place": {
+                "line": 9,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "risk"
+                },
+                {
+                  "op": "add",
+                  "text": "debt"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "Introduction and Goals › Stakeholders › scientist — docs/01-introduction-and-goals.md:10\n1 added\n- Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples. · docs/01-introduction-and-goals.md:10\n\nArchitecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9\n1 added\n- Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack… (1 word more) · docs/02-architecture-constraints.md:9\n\nCross-cutting Concepts › Retries — docs/08-concepts.md:10\n1 added\n- Added: Concept Retries: Every radio call is retried three times. · docs/08-concepts.md:10\n\nArchitecture Decisions › SYS-014 Stop every motor on any encoder fault — docs/09-architecture-decisions.md:5\n1 changed\n- Changed: Decision SYS-014 Stop every motor on any encoder fault · docs/09-architecture-decisions.md:5\n  - Status: proposed → accepted\n\nRisks and Technical Debts › RISK-01 The radio link drops in dust storms — docs/11-risks.md:5\n1 changed\n- Changed: Risk item RISK-01 The radio link drops in dust storms · docs/11-risks.md:5\n  - Kind: risk → debt\n",
+  "exit_code": 0
+}

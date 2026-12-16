@@ -11,21 +11,20 @@
  *
  * SA ids are compared by number: `SA-2` and `SA-02` are the same id.
  */
-import { sectionAt, type DocumentationUnit } from "../workspace/index.js";
+import { ENTRY, idOf } from "../entries/index.js";
+import type { DocumentationUnit } from "../workspace/index.js";
 import { decisions, idsIn, statusWordAfter, type Decision } from "./decisions.js";
-import { idHeadings } from "./goal-blocks.js";
-import { ID } from "./ids.js";
 import { anchorOf, landingOf, linksWithText, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { prose, type Paragraph } from "./prose.js";
-import { labelForm, textOf, type Field } from "./readers.js";
-
-const FIELD_SEPARATOR = /\s+·\s+/u;
-const NAMED_PART = /^([^:]+?):\s*(.*)$/u;
+import { chapterOutline, idEntriesIn } from "./outline.js";
+import { covers, fieldsBetween, type Field } from "./readers.js";
+import { labelForm } from "./text.js";
 
 /** A QG or CON id a *Serves* link points at. */
 export interface ServesId {
-  readonly kind: "QG" | "CON";
+  /** The Entry kind it names. */
+  readonly kind: "goal" | "constraint";
   /** For example `QG-04`, as the anchor gives it. */
   readonly id: string;
   readonly number: number;
@@ -85,78 +84,60 @@ function read(unit: DocumentationUnit): Approaches | null {
   const detailsName = labelForm(unit.labels.text("approach.details"));
   const chapter9 = decisions(unit);
   const { paragraphs } = prose(unit);
-  const adrParagraphs = (adr: Decision): string[][] => {
-    const adrPage = unit.page(adr.file);
-    if (adrPage === null) return [];
-    const end = sectionAt(adrPage, adr.line).end;
-    return paragraphs
-      .filter((each) => each.page === adr.file && adr.line < each.line && each.line < end)
+  const adrParagraphs = ({ file, entry }: Decision): string[][] =>
+    paragraphs
+      .filter((each) => each.page === file && covers(entry, each.line))
       .map((each) => [...each.words]);
-  };
-  const approaches = idHeadings(located, ID.approach.title).map(({ line, match }): Approach => {
-    const end = sectionAt(page, line).end;
-    const found = new Map<string, Field>();
-    const fieldLines = new Set<number>();
-    for (const number of page.content) {
-      if (number <= line || number >= end) continue;
-      for (const part of (page.lines[number - 1] ?? "").trim().split(FIELD_SEPARATOR)) {
-        const named = NAMED_PART.exec(part);
-        const name = labelForm(named?.[1] ?? "");
-        if (named === null || (name !== servesName && name !== detailsName)) continue;
-        fieldLines.add(number);
-        const value = named[2] ?? "";
-        if (!found.has(name))
-          found.set(name, { line: number, end: number, value, text: textOf(value) });
-      }
-    }
-    const serves = found.get(servesName) ?? null;
-    const details = found.get(detailsName) ?? null;
-    const servesLinks = serves === null ? [] : linksWithText(serves.value, page.format);
-    const servesIds = servesLinks.flatMap(({ link }): ServesId[] => {
-      const anchor = anchorOf(link) ?? "";
-      return [ID.goal, ID.constraint].flatMap((kind): ServesId[] => {
-        const digits = kind.anchor.exec(anchor)?.[1];
-        if (digits === undefined) return [];
-        return [{ kind: kind.prefix, id: `${kind.prefix}-${digits}`, number: Number(digits) }];
+  const approaches = idEntriesIn(chapterOutline(unit, located), ENTRY.approach).map(
+    (approach): Approach => {
+      const written = fieldsBetween(approach, "line");
+      const serves = written.get(servesName) ?? null;
+      const details = written.get(detailsName) ?? null;
+      const fieldLines = new Set([serves, details].flatMap((field) => field?.line ?? []));
+      const servesLinks = serves === null ? [] : linksWithText(serves.value, page.format);
+      const servesIds = servesLinks.flatMap(({ link }): ServesId[] => {
+        const anchor = anchorOf(link) ?? "";
+        return (["goal", "constraint"] as const).flatMap((kind): ServesId[] => {
+          const digits = ENTRY[kind].id.anchor.exec(anchor)?.[1];
+          if (digits === undefined) return [];
+          return [{ kind, id: idOf(ENTRY[kind].id, digits), number: Number(digits) }];
+        });
       });
-    });
-    const detailLinks = (details === null ? [] : linksWithText(details.value, page.format)).map(
-      ({ link, after }): DetailLink => {
-        const landing = landingOf(unit, pageName, link);
-        let adr: Decision | null = null;
-        if (landing.kind === "chapter" && landing.key === "9" && landing.anchor !== null) {
-          const [id] = idsIn(landing.anchor);
-          adr = chapter9?.adrs.find((each) => each.key === id?.key) ?? null;
-        }
-        return {
-          target: link.target,
-          landing,
-          adr,
-          shownStatus: statusWordAfter(after),
-          adrParagraphs: adr === null ? [] : adrParagraphs(adr),
-        };
-      },
-    );
-    const why =
-      paragraphs.find(
-        (each) =>
-          each.page === pageName &&
-          line < each.line &&
-          each.line < end &&
-          !fieldLines.has(each.line),
-      ) ?? null;
-    return {
-      line,
-      id: `SA-${match[1] ?? ""}`,
-      number: Number(match[1]),
-      why,
-      serves,
-      details,
-      servesIds,
-      servesLinks: servesLinks.length,
-      detailLinks,
-    };
-  });
+      const detailLinks = (details === null ? [] : linksWithText(details.value, page.format)).map(
+        ({ link, after }): DetailLink => {
+          const landing = landingOf(unit, pageName, link);
+          let adr: Decision | null = null;
+          if (landing.kind === "chapter" && landing.key === "9" && landing.anchor !== null) {
+            const [id] = idsIn(landing.anchor);
+            adr = chapter9?.adrs.find((each) => each.key === id?.key) ?? null;
+          }
+          return {
+            target: link.target,
+            landing,
+            adr,
+            shownStatus: statusWordAfter(after),
+            adrParagraphs: adr === null ? [] : adrParagraphs(adr),
+          };
+        },
+      );
+      const why =
+        paragraphs.find(
+          (each) =>
+            each.page === pageName && covers(approach, each.line) && !fieldLines.has(each.line),
+        ) ?? null;
+      return {
+        line: approach.line,
+        id: approach.titleId.id,
+        number: Number(approach.titleId.digits),
+        why,
+        serves,
+        details,
+        servesIds,
+        servesLinks: servesLinks.length,
+        detailLinks,
+      };
+    },
+  );
   return { file: pageName, line: located.heading.line, approaches };
 }
 

@@ -27,6 +27,7 @@ import {
   type DocumentationUnit,
 } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
+import { edgeDescription } from "./text.js";
 
 /** A D2 diagram, read. */
 export interface D2Diagram {
@@ -52,10 +53,11 @@ export interface D2Diagram {
   /** What D2.js said, with the style expanded. */
   readonly check: D2Check;
   /**
-   * Every edge of the compiled diagram, in source order, each end and the edge by the first
-   * line of its label (a shape without one by its key); null when D2.js did not compile it.
+   * Every edge of the compiled diagram, in source order, with each end by the first line of
+   * its label (a shape without one by its key) and its *edge description*; null when D2.js did
+   * not compile it.
    */
-  readonly edges: readonly { from: string; to: string; label: string }[] | null;
+  readonly edges: readonly DescribedEdge[] | null;
   /** Whether a line of a page lies in the section that holds the diagram, not in a sub-section of it. */
   inSection(page: string, line: number): boolean;
   /**
@@ -67,9 +69,21 @@ export interface D2Diagram {
   readonly chapter: ChapterKey | null;
 }
 
+/** An edge of a compiled diagram, with what the rules read of it. */
+export interface DescribedEdge {
+  readonly edge: BoardEdge;
+  /** Its source by the first line of its label; a shape without one by its key. */
+  readonly from: string;
+  /** Its target, as `from`. */
+  readonly to: string;
+  /** Its label without the technology that ends it (*edge description*, `text.ts`). */
+  readonly description: string;
+}
+
 /** A D2 diagram the drawing rules read (CR-STY-17 to CR-STY-27): D2.js compiled its board. */
 export interface DrawnDiagram extends D2Diagram {
   readonly board: Board;
+  readonly edges: readonly DescribedEdge[];
 }
 
 /** The diagram the quality tree is drawn in; CR-QS-06 compares it, the drawing rules skip it. */
@@ -130,14 +144,15 @@ function keyed(
 
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
 
-/** The edges of a diagram D2.js compiled, read; null when it was not compiled. */
+/** The edges of a diagram D2.js compiled, described; null when it was not compiled. */
 function edgesOf(board: Board | null): D2Diagram["edges"] {
   if (board === null) return null;
   const labels = new Map(board.shapes.map(({ key, label }) => [key, firstLine(label)]));
-  return board.edges.map(({ from, to, label }) => ({
-    from: labels.get(from) ?? from,
-    to: labels.get(to) ?? to,
-    label: firstLine(label),
+  return board.edges.map((edge) => ({
+    edge,
+    from: labels.get(edge.from) ?? edge.from,
+    to: labels.get(edge.to) ?? edge.to,
+    description: edgeDescription(edge.label),
   }));
 }
 
@@ -191,7 +206,13 @@ export const diagrams = perUnit((unit: DocumentationUnit): DiagramsView => {
       facts.check.kind === "validated" &&
       facts.check.board !== null &&
       facts.diagram.id !== QUALITY_TREE
-        ? [{ ...facts, board: facts.check.board }]
+        ? [
+            {
+              ...facts,
+              board: facts.check.board,
+              edges: facts.edges ?? [],
+            },
+          ]
         : [],
     ),
   };

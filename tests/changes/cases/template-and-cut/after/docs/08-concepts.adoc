@@ -1,0 +1,6 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+
+=== Security
+
+Every command the ground station sends is signed with the mission key, and the rover rejects any command whose signature does not verify.

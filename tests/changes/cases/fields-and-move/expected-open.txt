@@ -1,0 +1,20 @@
+Building Block View › Motor driver — docs/05-building-block-view.adoc:17
+1 moved
+- Moved: Building block Motor driver from RoverControl to Telemetry · docs/05-building-block-view.adoc:17
+
+Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5
+1 added · 1 changed
+- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5
+  - Status: proposed → accepted
+  - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …
+  - Text: … the recovery takes an hour. → … the recovery takes a day.
+  - Consequences: The rover waits for an operator to restart it. → —
+- Added: Decision ADR-08 Send telemetry over one radio link: proposed · docs/09-architecture-decisions.adoc:14
+
+Glossary › Encoder — docs/12-glossary.adoc:7
+1 added · 1 changed · 1 removed
+- Changed: Glossary term Encoder · docs/12-glossary.adoc:7
+  - Definition: … turns of one wheel. → … turns of one wheel and its direction.
+- Removed: Glossary term Ramp · :8
+- Added: Glossary term Ground station: Receives the telemetry on Earth. · docs/12-glossary.adoc:9
+Review page: .arc42/review/e6bde9c67f65.html

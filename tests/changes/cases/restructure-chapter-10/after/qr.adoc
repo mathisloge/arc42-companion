@@ -1,0 +1,94 @@
+= Quality Requirements
+
+== [[section-quality-scenarios]]Quality Requirements
+This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly one quality goal and is listed under it.
+A scenario _misses_ its Target or _breaches_ its Floor; a scenario without a Floor treats its Target as a hard limit.
+The fitness functions of each goal state what happens when a scenario misses its Target or breaches its Floor.
+
+Scenario states: _open_ (waits on a named decision), _proposed_ (number not yet agreed), _agreed_ (confirmed by the user), _withdrawn_ (kept, so links do not break).
+Ids are never reused.
+A further goal loses every conflict with a ranked goal.
+Further goals are not ranked among themselves; the decision on a conflict between two of them names both.
+
+////
+Restructured from the requirements workbook,
+sheet "Quality".
+
+The goals are ranked in chapter 1.2.
+Their scenarios keep the requirement
+sentences of the workbook.
+
+QR04 is reworded as QS-04: the
+system goes back to a previous state,
+not to any ready state.
+
+Fitness functions follow once the
+test rig is set up, with one
+table per goal under its
+scenarios.
+////
+
+[#scenarios-qg-01.arc42-entry.arc42-goal]
+=== QG-01 Safe error handling
+
+// Rank 1 in chapter 1.2.
+
+[#qs-02.arc42-entry.arc42-scenario]
+==== QS-02
+
+[horizontal.arc42-fields]
+Response:: The system shall stop every actuator within 200 ms when a hardware error is detected
+Goal:: xref:index.adoc#qg-01[QG-01]
+State:: agreed
+
+[#scenarios-qg-02.arc42-entry.arc42-goal]
+=== QG-02 Quick error resolution
+
+// Rank 2 in chapter 1.2.
+
+[#qs-03.arc42-entry.arc42-scenario]
+==== QS-03
+
+[horizontal.arc42-fields]
+Response:: An operator shall find the cause of an error within 5 minutes from the error message
+Goal:: xref:index.adoc#qg-02[QG-02]
+State:: agreed
+
+[#qs-04.arc42-entry.arc42-scenario]
+==== QS-04
+
+[horizontal.arc42-fields]
+Response:: The running system shall be resettable to a previous ready to use state at any time, e.g. during an emergency stop or after a failed update of firmware.
+Goal:: xref:index.adoc#qg-02[QG-02]
+State:: proposed
+
+[#scenarios-qg-03.arc42-entry.arc42-goal]
+=== QG-03 Intuitive operation without training
+
+// Rank 3 in chapter 1.2.
+
+[#qs-05.arc42-entry.arc42-scenario]
+==== QS-05
+
+[horizontal.arc42-fields]
+Response:: A new operator shall run a complete production cycle without training
+Goal:: xref:index.adoc#qg-03[QG-03]
+State:: agreed
+
+[#scenarios-qg-04.arc42-entry.arc42-goal]
+=== QG-04 Clear separation of components
+
+// Rank 4 in chapter 1.2.
+
+[#scenarios-qg-05.arc42-entry.arc42-goal]
+=== QG-05 Simple installation on target hardware and development hardware
+
+// Rank 5 in chapter 1.2.
+
+[#qs-01.arc42-entry.arc42-scenario]
+==== QS-01
+
+[horizontal.arc42-fields]
+Response:: The system shall be installable on the target hardware and on a developer laptop within 30 minutes
+Goal:: xref:index.adoc#qg-05[QG-05]
+State:: agreed

@@ -53,9 +53,8 @@ function numberOf(written: string): number {
   return Number(written.replace(",", "."));
 }
 
-/** A Target written as text without markup; null when it does not read as operator, number and unit. */
-export function targetQuantity(text: string): Quantity | null {
-  const cell = text.replace(/\s+/gu, " ").trim();
+/** A Target in the *compared* form; null when it does not read as operator, number and unit. */
+export function targetQuantity(cell: string): Quantity | null {
   const found = TARGET.exec(cell);
   if (found === null) return null;
   const [, number = "", unit = ""] = found;

@@ -11,6 +11,7 @@ import { changes } from "../commands/changes.js";
 import { d2 } from "../commands/d2.js";
 import { d2Preview } from "../commands/d2-preview.js";
 import { d2ReadBack } from "../commands/d2-read-back.js";
+import { systemBrowser } from "../commands/browser.js";
 import { vsCodeEditor } from "../commands/editor.js";
 import { markup } from "../commands/markup.js";
 import { place } from "../commands/place.js";
@@ -28,7 +29,7 @@ import {
   type SkillOwner,
 } from "../commands/index.js";
 
-export { gitFetcher, vsCodeEditor, type Fetcher, type Io };
+export { gitFetcher, systemBrowser, vsCodeEditor, type Fetcher, type Io };
 
 /** The package's version, which is the plugin's version. */
 function packageVersion(): string {
@@ -179,7 +180,7 @@ export async function run(argv: readonly string[], io: Io): Promise<number> {
     });
   program
     .command("changes")
-    .description("Print the Change summary of one write: by Entry and field, with each place.")
+    .description("Print the Change summary of one write, grouped by Entry, with each place.")
     .argument("<file...>", "The files of the write, relative to the working directory.")
     .option(
       "--proposed <copy>",

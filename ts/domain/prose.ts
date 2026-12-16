@@ -1,24 +1,18 @@
 /**
- * The prose of a unit as the Boilerplate rules read it (check-rules.md, BP): paragraphs of
- * content lines and the cells of table bodies, split into sentences and words by Unicode
+ * The prose of a unit as the Boilerplate rules read it (check-rules.md, BP): the page
+ * outline's paragraphs and field lines and the cells of table bodies, split into sentences and words by Unicode
  * rules (`Intl.Segmenter` in the unit's language). Code, comments, headings, anchors, the
  * official template's help blocks, link targets, the 1.4 avoid table, chapter 12 term
  * tables and the visible lines of the gap forms ("Open point: …") are not prose; a link reads
  * as its text. A list item starts a paragraph of its own.
  */
-import {
-  isCommentLine,
-  isMarkupLine,
-  listItemText,
-  plainText,
-  wordsOf,
-  type Page,
-} from "../document/index.js";
+import { blocksIn, listItemText, type Page } from "../document/index.js";
 import { chapterAt, type ChapterKey, type DocumentationUnit } from "../workspace/index.js";
 import { notProse } from "./conventions.js";
 import { markersIn } from "./gaps.js";
 import { perUnit } from "./memo.js";
 import type { LineRange } from "./readers.js";
+import { proseWords } from "./text.js";
 
 /** A line of a paragraph, or a table cell, as read: links as their text, no inline code. */
 export interface ProseText {
@@ -54,36 +48,44 @@ interface Part {
   readonly text: string;
 }
 
-/** A text as read: links become their text, inline code and link targets are dropped. */
-function read(text: string): string {
-  return wordsOf(plainText(text)).replace(/\s+/gu, " ").trim();
-}
-
-/** The paragraphs of a page: runs of adjacent prose lines, and each table body cell. */
+/**
+ * The paragraphs of a page, read from its outline's blocks: each paragraph, each field line
+ * with the lines it continues on, and each cell of a table row; a line the conventions or the
+ * gap forms take is none.
+ */
 function paragraphsOf(page: Page, skip: readonly LineRange[], gapLines: Set<number>): Part[][] {
-  const content = new Set(page.content);
   const prose = (line: number): boolean =>
-    content.has(line) &&
-    !gapLines.has(line) &&
-    !skip.some(({ first, last }) => first <= line && line <= last);
+    !gapLines.has(line) && !skip.some(({ first, last }) => first <= line && line <= last);
   const paragraphs: Part[][] = [];
-  let current: Part[] | null = null;
-  for (const line of page.prose) {
-    const written = page.lines[line - 1] ?? "";
-    if (!prose(line) || isMarkupLine(written.trim()) || isCommentLine(written)) {
-      current = null;
-      continue;
+  /** The lines of a block as runs of prose lines, each run a paragraph. */
+  const linesOf = (start: number, end: number): void => {
+    let current: Part[] | null = null;
+    for (let line = start; line <= end; line += 1) {
+      if (!prose(line)) {
+        current = null;
+        continue;
+      }
+      const written = page.lines[line - 1] ?? "";
+      if (current === null) {
+        current = [];
+        paragraphs.push(current);
+      }
+      current.push({ line, text: proseWords(listItemText(written) ?? written) });
     }
-    const item = listItemText(written);
-    if (current === null || item !== null || current.at(-1)?.line !== line - 1) {
-      current = [];
-      paragraphs.push(current);
-    }
-    current.push({ line, text: read(item ?? written) });
-  }
-  for (const { rows } of page.tables) {
-    for (const { text, line } of rows.flatMap((row) => row.cells)) {
-      if (prose(line) && read(text) !== "") paragraphs.push([{ line, text: read(text) }]);
+  };
+  const fieldLines = new Set<number>();
+  for (const block of blocksIn(page.outline)) {
+    if (block.kind === "paragraph") linesOf(block.start, block.end);
+    // A field line that holds several fields is one paragraph.
+    else if (block.kind === "field" && block.row === null && !fieldLines.has(block.start)) {
+      fieldLines.add(block.start);
+      linesOf(block.start, block.end);
+    } else if (block.kind === "row" || (block.kind === "field" && block.row !== null)) {
+      const cells = block.kind === "row" ? block.row.cells : (block.row?.cells ?? []);
+      for (const { text, line } of cells) {
+        if (prose(line) && proseWords(text) !== "")
+          paragraphs.push([{ line, text: proseWords(text) }]);
+      }
     }
   }
   return paragraphs.toSorted((a, b) => (a[0]?.line ?? 0) - (b[0]?.line ?? 0));

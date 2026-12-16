@@ -181,6 +181,23 @@ export function chapter(unit: DocumentationUnit, key: ChapterKey): Chapter {
   return found;
 }
 
+/** How a chapter is read: by Entries, or line by line. */
+export type ReadingMode = "entries" | "lines";
+
+/**
+ * The reading mode of a chapter of a unit on its own side (docs/architecture.md, *Page
+ * outline*): line by line where it is written but not in plugin form, else by Entries; by
+ * Entries outside a unit's chapters.
+ */
+export function readingMode(
+  unit: DocumentationUnit | undefined,
+  key: ChapterKey | null,
+): ReadingMode {
+  return unit !== undefined && key !== null && chapter(unit, key).availability === "not-in-form"
+    ? "lines"
+    : "entries";
+}
+
 /** The section of a chapter that content rules read (written and in plugin form); null otherwise. */
 export function readableChapter(unit: DocumentationUnit, key: ChapterKey): ChapterSection | null {
   const { located, availability } = chapter(unit, key);

@@ -1,13 +1,14 @@
 /**
- * `arc42-companion changes <file>… [--proposed <copy>]… [--open]`: the Change summary of
- * one write, through `run`. The `before` case is a git repository with one unit per format
- * whose index holds the pages as they were; a test copies the pages of `after` over the
- * working tree (or, for `--proposed`, into proposed copies), so the summary compares the two.
- * Chapter 8 of both units is not in plugin form.
+ * `arc42-companion changes <file>… [--proposed <copy>]… [--open] [--preview]`: how one write
+ * is compared, its diagrams and its files as a whole, through `run`. The `before` case is a
+ * git repository with one unit per format whose index holds the pages as they were; a test
+ * copies the pages of `after` over the working tree (or, for `--proposed`, into proposed
+ * copies), so the summary compares the two. The grouped model itself is tested by the case
+ * folders of `change-summary-cases.test.ts`.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -44,107 +45,27 @@ async function changes(...args: string[]): Promise<{ code: number; out: string; 
 /** The summary as printed: its lines, each ending in a newline. */
 const printed = (...lines: string[]): string => lines.map((line) => `${line}\n`).join("");
 
-const ADR = "Decision ADR-07 Stop every motor on any encoder fault";
-
-// The lines differ by format: an AsciiDoc table has its attribute and delimiter lines, and
-// its fields are one line each rather than table rows.
-describe.each([
-  {
-    unit: "docs/markdown",
-    suffix: "md",
-    glossary: { encoder: 6, ramp: 7, station: 8 },
-    decisions: { status: 9, text: 12, added: 15 },
-    blocks: { moved: 19 },
-    concepts: { security: 6, row: 11, section: 13, text: 15 },
-  },
-  {
-    unit: "docs/asciidoc",
-    suffix: "adoc",
-    glossary: { encoder: 7, ramp: 8, station: 9 },
-    decisions: { status: 8, text: 11, added: 14 },
-    blocks: { moved: 17 },
-    concepts: { security: 6, row: 12, section: 15, text: 17 },
-  },
-])("in $unit", ({ unit, suffix, glossary, decisions, blocks, concepts }) => {
-  const glossaryPage = `${unit}/12-glossary.${suffix}`;
-  const decisionsPage = `${unit}/09-architecture-decisions.${suffix}`;
-  const blocksPage = `${unit}/05-building-block-view.${suffix}`;
-  const conceptsPage = `${unit}/08-concepts.${suffix}`;
-
-  it("prints a changed field, a removed and an added row of a table form by Entry", async () => {
-    await write();
-
-    expect(await changes(glossaryPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Glossary › Encoder — ${glossaryPage}:${glossary.encoder}`,
-        `Glossary term Encoder · Definition: Counts the turns of one wheel. → Counts the turns of one wheel and its direction. · ${glossaryPage}:${glossary.encoder}`,
-        `Removed: Glossary term Ramp · ${glossaryPage}:${glossary.ramp}`,
-        `Added: Glossary term Ground station · ${glossaryPage}:${glossary.station}`,
-      ),
-      err: "",
-    });
-  });
-
-  it("prints only the changed words of prose, with a few words around them", async () => {
-    await write();
-
-    expect(await changes(decisionsPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Architecture Decisions › ADR-07 Stop every motor on any encoder fault — ${decisionsPage}:${decisions.status}`,
-        `${ADR} · Status: proposed → accepted · ${decisionsPage}:${decisions.status}`,
-        `${ADR} · Text: … stops every motor at once, because a single … the recovery takes an hour. → … stops every motor within 200 ms, because a single … the recovery takes a day. · ${decisionsPage}:${decisions.text}`,
-        `Added: Decision ADR-08 Send telemetry over one radio link · ${decisionsPage}:${decisions.added}`,
-      ),
-      err: "",
-    });
-  });
-
-  it("prints an Entry that moved to another parent", async () => {
-    await write();
-
-    expect(await changes(blocksPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Building Block View › Motor driver — ${blocksPage}:${blocks.moved}`,
-        `Moved: Motor driver from RoverControl to Telemetry · ${blocksPage}:${blocks.moved}`,
-      ),
-      err: "",
-    });
-  });
-
-  it("reads a chapter not in plugin form line by line, with its sections", async () => {
-    await write();
-
-    expect(await changes(conceptsPage)).toEqual({
-      code: 0,
-      out: printed(
-        `Cross-cutting Concepts › Security — ${conceptsPage}:${concepts.security}`,
-        `Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten. · ${conceptsPage}:${concepts.security}`,
-        `Changed: Updates | Applied monthly. → Updates | Applied every week. · ${conceptsPage}:${concepts.row}`,
-        `Removed: section Logging (3 lines) · ${conceptsPage}:${concepts.section}`,
-        `Added: section Retries · ${conceptsPage}:${concepts.section}`,
-        `Added: Every call to the ground station is retried twice. · ${conceptsPage}:${concepts.text}`,
-      ),
-      err: "",
-    });
-  });
-});
-
 describe("a write over several files", () => {
   const glossary = "docs/markdown/12-glossary.md";
   const decisions = "docs/markdown/09-architecture-decisions.md";
-  const summary = printed(
+  const glossaryBlock = [
     `Glossary › Encoder — ${glossary}:6`,
-    `Glossary term Encoder · Definition: Counts the turns of one wheel. → Counts the turns of one wheel and its direction. · ${glossary}:6`,
-    `Removed: Glossary term Ramp · ${glossary}:7`,
-    `Added: Glossary term Ground station · ${glossary}:8`,
+    "1 added · 1 changed · 1 removed",
+    `- Changed: Glossary term Encoder · ${glossary}:6`,
+    "  - Definition: … turns of one wheel. → … turns of one wheel and its direction.",
+    "- Removed: Glossary term Ramp · :7",
+    `- Added: Glossary term Ground station: Receives the telemetry on Earth. · ${glossary}:8`,
+  ];
+  const summary = printed(
+    ...glossaryBlock,
     "",
-    `Architecture Decisions › ADR-07 Stop every motor on any encoder fault — ${decisions}:9`,
-    `${ADR} · Status: proposed → accepted · ${decisions}:9`,
-    `${ADR} · Text: … stops every motor at once, because a single … the recovery takes an hour. → … stops every motor within 200 ms, because a single … the recovery takes a day. · ${decisions}:12`,
-    `Added: Decision ADR-08 Send telemetry over one radio link · ${decisions}:15`,
+    `Architecture Decisions › ADR-07 Stop every motor on any encoder fault — ${decisions}:5`,
+    "1 added · 1 changed",
+    `- Changed: Decision ADR-07 Stop every motor on any encoder fault · ${decisions}:5`,
+    "  - Status: proposed → accepted",
+    "  - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …",
+    "  - Text: … the recovery takes an hour. → … the recovery takes a day.",
+    `- Added: Decision ADR-08 Send telemetry over one radio link: proposed · ${decisions}:15`,
   );
 
   it("prints one block per file, in the order given", async () => {
@@ -176,7 +97,7 @@ describe("a write over several files", () => {
     const unchanged = "docs/markdown/arc42.yml";
 
     expect((await changes(glossary, unchanged)).out).toBe(
-      `${summary.split("\n").slice(0, 4).join("\n")}\n\nNo change. · ${unchanged}\n`,
+      printed(...glossaryBlock, "", `No change. · ${unchanged}`),
     );
   });
 });
@@ -201,8 +122,9 @@ describe("the whole of a file", () => {
       code: 0,
       out: printed(
         `Risks and Technical Debts — ${risks}:2`,
-        `Added: section Risks and Technical Debts · ${risks}:2`,
-        `Added: Risk RISK-01 The radio link drops in dust storms · ${risks}:5`,
+        "1 added · 1 section added",
+        `- Added: section Risks and Technical Debts · ${risks}:2`,
+        `- Added: Risk item RISK-01 The radio link drops in dust storms · ${risks}:5`,
       ),
       err: "",
     });
@@ -216,7 +138,8 @@ describe("the whole of a file", () => {
       code: 0,
       out: printed(
         `Glossary — ${glossary}:2`,
-        `Removed: section Glossary (7 lines) · ${glossary}:2`,
+        "1 section removed",
+        "- Removed: section Glossary (7 lines) · :2",
       ),
       err: "",
     });
@@ -228,7 +151,7 @@ describe("the whole of a file", () => {
 
     expect(await changes(record)).toEqual({
       code: 0,
-      out: printed(`arc42.yml — ${record}:1`, `Changed: file arc42.yml · ${record}:1`),
+      out: printed(`arc42.yml — ${record}:1`, `- Changed: file arc42.yml · ${record}:1`),
       err: "",
     });
   });
@@ -358,7 +281,8 @@ describe("a diagram", () => {
       code: 0,
       out: printed(
         `Context and Scope — ${context}:6`,
-        `Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${context}:6`,
+        "1 diagram changed",
+        `- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${context}:6`,
       ),
       err: "",
     });
@@ -384,49 +308,83 @@ describe("a diagram", () => {
 });
 
 describe("--json", () => {
-  it("writes each file's header and changes, and the summary as printed, without diagrams", async () => {
-    await write();
-    const glossary = "docs/markdown/12-glossary.md";
-    const text = (await changes(glossary)).out;
-    const { code, out } = await changes(glossary, "--json");
+  it("writes a changed diagram as an item with its edge counts, and no preview without --preview", async () => {
+    await changeDiagram();
+    const text = (await changes(CONTEXT)).out;
+    const { code, out } = await changes(CONTEXT, "--json");
 
     expect(code).toBe(0);
     expect(JSON.parse(out)).toEqual({
       files: [
         {
-          file: glossary,
-          header: `Glossary › Encoder — ${glossary}:6`,
-          changes: [
+          file: CONTEXT,
+          header: `Context and Scope — ${CONTEXT}:6`,
+          counts_line: "1 diagram changed",
+          change_lines: 1,
+          counts: {
+            added: 0,
+            changed: 0,
+            renamed: 0,
+            moved: 0,
+            removed: 0,
+            restructured: 0,
+            reworded: 0,
+            sections_added: 0,
+            sections_removed: 0,
+            sections_moved: 0,
+            diagrams_changed: 1,
+            section_text_changed: false,
+          },
+          items: [
             {
-              kind: "field",
-              entry: "Glossary term Encoder",
-              field: "Definition",
-              old: "Counts the turns of one wheel.",
-              new: "Counts the turns of one wheel and its direction.",
-              line: 6,
-            },
-            {
-              kind: "removed",
-              entry: "Glossary term Ramp",
-              field: null,
-              old: "Glossary term Ramp",
-              new: null,
-              line: 7,
-            },
-            {
-              kind: "added",
-              entry: "Glossary term Ground station",
-              field: null,
-              old: null,
-              new: "Glossary term Ground station",
-              line: 8,
+              kind: "diagram",
+              headline: "Diagram 03-context-and-scope-1: 1 edge added, 1 removed",
+              badge: "diagram changed",
+              place: { line: 6, side: "new" },
+              collapsed: true,
+              key: "03-context-and-scope-1",
+              change: "changed",
+              edges_added: 1,
+              edges_removed: 1,
+              children: [],
             },
           ],
+          reworded_title: null,
+          reworded: [],
         },
       ],
       summary: text,
       exit_code: 0,
     });
+  });
+
+  it("says a removed diagram on the old side, its edges counted against an empty side", async () => {
+    await writeFile(path.join(staged.work, CONTEXT), contextPage('lander -> rover: "power"'));
+    execFileSync("git", ["add", CONTEXT], { cwd: staged.work, stdio: "pipe" });
+    const page = await readFile(path.join(staged.work, CONTEXT), "utf8");
+    await writeFile(path.join(staged.work, CONTEXT), page.replace(/```d2[\s\S]*```\n/u, ""));
+
+    const { code, out } = await changes(CONTEXT, "--json", "--preview");
+
+    expect(code).toBe(0);
+    expect(JSON.parse(out)).toMatchObject({
+      files: [
+        {
+          counts_line: "1 diagram changed",
+          items: [
+            {
+              kind: "diagram",
+              headline: "Diagram 03-context-and-scope-1: 0 edges added, 2 removed",
+              badge: "diagram removed",
+              place: { line: 6, side: "old" },
+              collapsed: true,
+              change: "removed",
+            },
+          ],
+        },
+      ],
+    });
+    expect(JSON.parse(out)).not.toHaveProperty("files.0.items.0.preview");
   });
 });
 
@@ -448,21 +406,29 @@ async function changeDiagram(last = 'rover -> lander: "status"'): Promise<void> 
 const noD2 = (): Promise<never> => Promise.reject(new Error("no wasm"));
 
 describe("--preview", () => {
-  it("prints the same text and renders the before and after of each changed diagram", async () => {
+  it("prints each diagram's line followed by the details from d2 preview, and renders its before and after", async () => {
     await changeDiagram();
     const plain = await changes(CONTEXT);
+    const diagramLine = `- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${CONTEXT}:6\n`;
+    const details = [".arc42/sketch/03-context-and-scope-1.after.png", ...LINES]
+      .map((detail) => `  ${detail}\n`)
+      .join("");
 
-    expect(await changes(CONTEXT, "--preview")).toEqual(plain);
+    expect(plain.out).toContain(diagramLine);
+    expect(await changes(CONTEXT, "--preview")).toMatchObject({
+      code: 0,
+      out: plain.out.replace(diagramLine, `${diagramLine}${details}`),
+    });
     expect(await readFile(sketch("03-context-and-scope-1.before.svg"), "utf8")).toContain("power");
     expect(await readFile(sketch("03-context-and-scope-1.after.svg"), "utf8")).toContain("status");
     expect(existsSync(sketch("03-context-and-scope-1.after.png"))).toBe(true);
   });
 
-  it("with --json writes each file's diagrams as d2 preview names them, and the summary", async () => {
+  it("with --json writes each diagram's preview in its item as d2 preview names it, and the summary", async () => {
     await changeDiagram();
     await write();
     const glossary = "docs/markdown/12-glossary.md";
-    const text = (await changes(CONTEXT, glossary)).out;
+    const text = (await changes(CONTEXT, glossary, "--preview")).out;
     const { code, out } = await changes(CONTEXT, glossary, "--json", "--preview");
 
     expect(code).toBe(0);
@@ -470,19 +436,20 @@ describe("--preview", () => {
       files: [
         {
           file: CONTEXT,
-          diagrams: [
+          items: [
             {
-              id: "03-context-and-scope-1",
-              line: 6,
-              png: ".arc42/sketch/03-context-and-scope-1.after.png",
-              svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
-              svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
-              changes: LINES,
-              rendered: true,
+              kind: "diagram",
+              preview: {
+                png: ".arc42/sketch/03-context-and-scope-1.after.png",
+                svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
+                svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
+                changes: LINES,
+                rendered: true,
+              },
             },
           ],
         },
-        { file: glossary, diagrams: [] },
+        { file: glossary },
       ],
       summary: text,
       exit_code: 0,
@@ -497,7 +464,12 @@ describe("--preview", () => {
     expect(JSON.parse(io.out())).toMatchObject({
       files: [
         {
-          diagrams: [{ id: "03-context-and-scope-1", png: null, changes: LINES, rendered: false }],
+          items: [
+            {
+              key: "03-context-and-scope-1",
+              preview: { png: null, changes: LINES, rendered: false },
+            },
+          ],
         },
       ],
     });
@@ -511,12 +483,10 @@ describe("--preview", () => {
     expect(JSON.parse(io.out())).toMatchObject({
       files: [
         {
-          diagrams: [
+          items: [
             {
-              id: "03-context-and-scope-1",
-              png: null,
-              rendered: false,
-              reason: "D2.js could not load",
+              key: "03-context-and-scope-1",
+              preview: { png: null, rendered: false, reason: "D2.js could not load" },
             },
           ],
         },
@@ -531,7 +501,108 @@ describe("--preview", () => {
 
     expect(code).toBe(0);
     expect(JSON.parse(out)).toMatchObject({
-      files: [{ diagrams: [{ id: "03-context-and-scope-1", png: null, rendered: false }] }],
+      files: [
+        { items: [{ key: "03-context-and-scope-1", preview: { png: null, rendered: false } }] },
+      ],
     });
+  });
+});
+
+/** The Review pages written into the staged case's workspace folder. */
+async function reviewPages(): Promise<string[]> {
+  const folder = path.join(staged.work, ".arc42", "review");
+  if (!existsSync(folder)) return [];
+  return (await readdir(folder)).filter((name) => name.endsWith(".html"));
+}
+
+/** A browser that records the files it is asked to open. */
+function browserRecorder(): { open(file: string): Promise<void>; calls: string[] } {
+  const calls: string[] = [];
+  return {
+    calls,
+    open: (file) => {
+      calls.push(file);
+      return Promise.resolve();
+    },
+  };
+}
+
+const PAGE_LINE = /\nReview page: (?<page>\.arc42\/review\/[0-9a-f]{12}\.html)\n$/u;
+
+describe("--open for a large write", () => {
+  it("inside VS Code opens the diff views and writes no Review page", async () => {
+    await changeDiagram();
+    const editor = recorder();
+    const browser = browserRecorder();
+    const io = { ...testIo(staged.work), editor, browser };
+
+    expect(await run(["changes", CONTEXT, "--open"], io)).toBe(0);
+    // It renders the diagrams, so their details follow their lines, as with --preview.
+    expect(io.out()).toBe((await changes(CONTEXT, "--preview")).out);
+    expect(editor.calls[0]?.[0]).toBe("--diff");
+    expect(browser.calls).toEqual([]);
+    expect(await reviewPages()).toEqual([]);
+  });
+
+  it("without a browser still writes the page and prints its path, and exits 0", async () => {
+    await changeDiagram();
+    const io = testIo(staged.work);
+
+    expect(await run(["changes", CONTEXT, "--open"], io)).toBe(0);
+    const shown = PAGE_LINE.exec(io.out())?.groups?.["page"];
+    expect(shown).toBeDefined();
+    expect(existsSync(path.join(staged.work, shown ?? ""))).toBe(true);
+  });
+
+  it("with --proposed builds the page from the copy: the same write gives the same page", async () => {
+    await changeDiagram();
+    const fromIndex = testIo(staged.work);
+    await run(["changes", CONTEXT, "--open"], fromIndex);
+    const shown = PAGE_LINE.exec(fromIndex.out())?.groups?.["page"] ?? "";
+    const page = await readFile(path.join(staged.work, shown), "utf8");
+    await rm(path.join(staged.work, ".arc42"), { recursive: true });
+    // The working tree holds the copy; the file goes back to the version the index holds.
+    const copy = path.join(".arc42", "proposed", "03-context-and-scope.md");
+    await mkdir(path.join(staged.work, ".arc42", "proposed"), { recursive: true });
+    await cp(path.join(staged.work, CONTEXT), path.join(staged.work, copy));
+    execFileSync("git", ["checkout", "--", CONTEXT], { cwd: staged.work, stdio: "pipe" });
+    const browser = browserRecorder();
+    const io = { ...testIo(staged.work), browser };
+
+    expect(await run(["changes", CONTEXT, "--proposed", copy, "--open"], io)).toBe(0);
+    expect(io.out()).toBe(fromIndex.out());
+    expect(browser.calls).toEqual([path.join(staged.work, shown)]);
+    expect(await readFile(path.join(staged.work, shown), "utf8")).toBe(page);
+  });
+
+  it("with --json names the page and carries each rendered diagram's preview", async () => {
+    await changeDiagram();
+    const io = { ...testIo(staged.work), browser: browserRecorder() };
+
+    const text = testIo(staged.work);
+    await run(["changes", CONTEXT, "--open"], text);
+    const shown = PAGE_LINE.exec(text.out())?.groups?.["page"];
+
+    expect(await run(["changes", CONTEXT, "--open", "--json"], io)).toBe(0);
+    expect(JSON.parse(io.out())).toMatchObject({
+      files: [{ file: CONTEXT, items: [{ kind: "diagram", preview: { changes: LINES } }] }],
+      summary: text.out(),
+      review_page: shown,
+      exit_code: 0,
+    });
+  });
+
+  it("for a small write writes nothing, opens nothing and adds no line, also with --json", async () => {
+    await write();
+    const browser = browserRecorder();
+    const io = { ...testIo(staged.work), browser };
+
+    expect(await run(["changes", "docs/markdown/12-glossary.md", "--open", "--json"], io)).toBe(0);
+    const written: unknown = JSON.parse(io.out());
+    expect(written).not.toHaveProperty("review_page");
+    expect(written).not.toHaveProperty("files.0.diagrams");
+    expect(written).not.toHaveProperty("files.0.items.0.preview");
+    expect(browser.calls).toEqual([]);
+    expect(await reviewPages()).toEqual([]);
   });
 });

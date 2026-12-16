@@ -1,0 +1,16 @@
+Cross-cutting Concepts › Persistence — docs/08-concepts.adoc:9
+section text changed
+- Section text: Persistence · docs/08-concepts.adoc:9
+  - Added: code block (1 line) · docs/08-concepts.adoc:9
+  - Added: code block (2 lines) · docs/08-concepts.adoc:14
+  - Added: included file persistence-details.adoc · docs/08-concepts.adoc:19
+
+Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5
+1 changed
+- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5
+  - Text: … motor at once. → … motor at once. image stop-sequence.png
+
+Glossary › Encoder — docs/12-glossary.adoc:7
+1 changed
+- Changed: Glossary term Encoder · docs/12-glossary.adoc:7
+  - column 3: hardware → sensor

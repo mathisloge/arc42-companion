@@ -13,7 +13,8 @@
 import { replaceLinks } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { stripMarkup, type Field } from "./readers.js";
+import type { Field } from "./readers.js";
+import { unmarked } from "./text.js";
 import { reachedSystemOf } from "./system.js";
 
 const ABSOLUTE_URL = /^https?:\/\/[^\s/]+/iu;
@@ -74,7 +75,7 @@ export function workItems(unit: DocumentationUnit, field: Field): WorkItem[] {
     return `\uE000${targets.length - 1}\uE000`;
   });
   return marked.split(",").flatMap((entry): WorkItem[] => {
-    const raw = stripMarkup(entry.trim()).replace(/^<(?<url>.*)>$/u, "$<url>");
+    const raw = unmarked(entry).replace(/^<(?<url>.*)>$/u, "$<url>");
     if (raw === "") return [];
     const linked = [...raw.matchAll(LINK_MARK)].map(([, index]) => targets[Number(index)] ?? "");
     const text = raw.replace(LINK_MARK, (_mark, index: string) => targets[Number(index)] ?? "");

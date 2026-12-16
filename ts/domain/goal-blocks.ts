@@ -6,15 +6,11 @@
  * structure.md section 6).
  */
 import { plainText } from "../document/index.js";
-import {
-  sectionAt,
-  type ChapterSection,
-  type DocumentationUnit,
-  type Page,
-} from "../workspace/index.js";
+import type { DocumentationUnit } from "../workspace/index.js";
 import { formFields, GOAL_BLOCK_FIELDS, type FieldOf } from "./forms.js";
-import { ID } from "./ids.js";
-import { headingsBelow, listedIds, type Field } from "./readers.js";
+import type { Entry } from "./outline.js";
+import { ENTRY, idOf, type TitleId } from "../entries/index.js";
+import { listedIds, type Field } from "./readers.js";
 
 const TAG = /#[\p{L}\p{N}_-]+/gu;
 const LEADING_NUMBER = /^\d+/u;
@@ -27,13 +23,11 @@ export function leadingNumber(text: string): number | null {
   return found === null ? null : Number(found[0]);
 }
 
-/** The goals a field names, each once, in the order written, with the id as written. */
-export function goalsIn(field: Field | undefined): { id: string; number: number }[] {
-  if (field === undefined) return [];
+/** The goals a text names, each once, in the order written, with the id's digits as written. */
+export function goalsIn(text: string): { id: string; number: number }[] {
   const found = new Map<number, string>();
-  for (const [id, number] of plainText(field.value).matchAll(ID.goal.citedAll)) {
-    const written = id.replace(/`/gu, "").toUpperCase();
-    if (!found.has(Number(number))) found.set(Number(number), written);
+  for (const [, digits = ""] of plainText(text).matchAll(ENTRY.goal.id.citedAll)) {
+    if (!found.has(Number(digits))) found.set(Number(digits), idOf(ENTRY.goal.id, digits));
   }
   return [...found].map(([number, id]) => ({ id, number }));
 }
@@ -61,39 +55,24 @@ export interface GoalBlock {
   readonly blockRank: number | null;
 }
 
-/** The sub-headings of a chapter that start with an id the pattern matches. */
-export function idHeadings(
-  located: ChapterSection,
-  pattern: RegExp,
-): { line: number; match: RegExpExecArray }[] {
-  return headingsBelow(located).flatMap((heading) => {
-    const match = pattern.exec(plainText(heading.text));
-    return match === null ? [] : [{ line: heading.line, match }];
-  });
-}
-
-/** The fields of the block under the heading on `line`, by field name. */
-export function goalFields(
-  page: Page,
-  line: number,
-  unit: DocumentationUnit,
-): Readonly<Partial<Record<GoalField, Field>>> {
-  return formFields(page, line + 1, sectionAt(page, line).end, GOAL_BLOCK_FIELDS, unit.labels);
-}
-
-/** The block of the goal whose heading is on `line`; `name` is the heading's text after the id. */
+/**
+ * The block of a goal: the fields of its Entry or id heading, whose title opens with its id;
+ * `name` is the heading's text after the id.
+ */
 export function goalBlock(
-  page: Page,
+  entry: Entry & { readonly titleId: TitleId },
   unit: DocumentationUnit,
-  line: number,
-  match: RegExpExecArray,
   name: string,
 ): GoalBlock {
-  const fields = goalFields(page, line, unit);
+  const fields: Partial<Record<GoalField, Field>> = formFields(
+    entry,
+    GOAL_BLOCK_FIELDS,
+    unit.labels,
+  );
   return {
-    line,
-    id: `QG-${match[1] ?? ""}`,
-    number: Number(match[1]),
+    line: entry.line,
+    id: entry.titleId.id,
+    number: Number(entry.titleId.digits),
     name,
     fields,
     serves: fields.serves === undefined ? [] : listedIds(fields.serves.value),

@@ -6,6 +6,7 @@
 - What to build: `docs/spec/README.md` (read-only for implementers; a spec change is its own PR).
 - Adding a Check rule: one module `ts/rules/catalogue/<rule-id>.ts` (`defineRule`) plus `good*` and `bad*` cases under `tests/rules/<rule-id>/`; the vitest harness picks both up.
 - Setup record schema: after a change to the zod schema, `pnpm build && node scripts/setup-record-schema.mjs --write`.
+- Entry kinds: after a change to `ts/entries`, `pnpm build && node scripts/entry-kinds-script.mjs --write` regenerates the kinds block of `shared/companion/arc42-entries.js`; then rebuild the shared reference.
 - Shared reference: after a change under `shared/`, `node scripts/build-shared-reference.mjs` copies it into every skill; commit the copies. The CI and release scripts are `scripts/*.mjs`, each tested through its command line in `tests/scripts/`.
 - Eval Fixtures and Personas: `evals/README.md`.
 - Building a ticket as an agent: `docs/agents/implementer-brief.md`.

@@ -4,6 +4,20 @@
  * facts about stakeholders, Labels, forms, conventions or diagrams and never Markdown or
  * AsciiDoc.
  */
+/**
+ * The Entry kinds and their id and anchor forms, passed on to the rules, which import only
+ * `rules` and `domain`.
+ */
+export {
+  anchorOf,
+  ENTRY,
+  ENTRY_KINDS,
+  entryKindOf,
+  idOf,
+  isSlug,
+  keyOf,
+  namesId,
+} from "../entries/index.js";
 export { adrTemplate } from "./adr-template.js";
 export { approaches } from "./approaches.js";
 export { bridge } from "./bridge.js";
@@ -21,12 +35,27 @@ export { edgeRows } from "./edge-rows.js";
 export { chapter, chapters, notInForm } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";
-export { englishFallbacks, isEnglish } from "./labels.js";
+export { englishFallbacks, helpTexts, isEnglish } from "./labels.js";
 export { openPoints, type OpenPoint } from "./open-points.js";
 export { listings } from "./listings.js";
 export { FORMAT_NAMES, pageMarkup } from "./markup.js";
-export { placeLine, type PageAt } from "./place.js";
-export { changesOf, withEdgeCounts, type Change } from "./changes.js";
+export { placeLine } from "./place.js";
+export {
+  changesOf,
+  fileChangesOf,
+  type Counts,
+  type DiagramItem,
+  type EntryChange,
+  type Fact,
+  type FieldName,
+  type FileSummary,
+  type Item,
+  type Reworded,
+  type Segment,
+  type TextUnit,
+  type Word,
+  type Words,
+} from "./changes.js";
 export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
 export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
@@ -52,8 +81,9 @@ export {
   ownElements,
   sharedName,
   sharedShapes,
+  type SharedKind,
 } from "./shared-elements.js";
 export { stakeholders } from "./stakeholders.js";
-export { firstDifference, isSlug, likelyTypoOf } from "./text.js";
+export { firstDifference, likelyTypoOf, type PageAt } from "./text.js";
 export { arrowsOf, context, elementKeys, isScopeShape, ownKey, viewChapters } from "./views.js";
 export { STYLE_BEGIN, STYLE_END, stripCopyHeader, TARGET_D2_VERSION } from "../diagrams/index.js";

@@ -13,8 +13,8 @@ import type { FieldName, LineSyntax, Page, Region, Table } from "./page.js";
 /** What the scan reads from a page's lines. */
 type LineScan = Pick<Page, "prose" | "markers" | "content"> & { fields: FieldName[] };
 
-/** `Name: value`, also bold (`**Name:** value`, `**Name**: value`) and as a list item (`- **Name:** value`). */
-const LEADING_LABEL = /^(?:[-*+]\s+)?\**([^:|`<>[\](){}*_]{1,80}?)\**:\**(?:\s+(.*))?$/u;
+/** `Name: value`, also bold or italic (`**Name:** value`, `**Name**: value`, `_Name_: value`) and as a list item (`- **Name:** value`). */
+const LEADING_LABEL = /^(?:[-*+]\s+)?[*_]*([^:|`<>[\](){}*_]{1,80}?)[*_]*:[*_]*(?:\s+(.*))?$/u;
 
 /** The label before a colon at the start of a trimmed line and the text after it, in either format. */
 export function leadingLabel(stripped: string): Omit<FieldName, "line"> | null {
@@ -77,7 +77,7 @@ export function scanLines(
  */
 export function fieldNames(fields: readonly FieldName[], tables: readonly Table[]): FieldName[] {
   const firstColumns = tables
-    .filter((table) => table.header.cells.every((cell) => cell.text.trim() === ""))
+    .filter(isFieldBlock)
     .flatMap((table) => table.rows)
     .flatMap(({ cells }) =>
       cells[0] === undefined
@@ -87,4 +87,13 @@ export function fieldNames(fields: readonly FieldName[], tables: readonly Table[
   return [...fields, ...firstColumns].toSorted(
     (a, b) => a.line - b.line || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
   );
+}
+
+/**
+ * Whether a table is a field block: its header row is empty, every header cell blank. The one
+ * field-block test. The AsciiDoc reader always takes a table's first row as its header, so a
+ * headerless AsciiDoc table is a field block only when its first row is empty.
+ */
+export function isFieldBlock(table: Table): boolean {
+  return table.header.cells.every(({ text }) => text.trim() === "");
 }

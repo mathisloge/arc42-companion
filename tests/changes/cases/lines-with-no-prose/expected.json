@@ -1,0 +1,189 @@
+{
+  "files": [
+    {
+      "file": "docs/08-concepts.adoc",
+      "header": "Cross-cutting Concepts › Persistence — docs/08-concepts.adoc:9",
+      "counts_line": "section text changed",
+      "change_lines": 4,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "headline": "Section text: Persistence",
+          "badge": "section text",
+          "place": {
+            "line": 9,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Persistence",
+          "units": [
+            {
+              "kind": "added",
+              "headline": "Added: code block (1 line)",
+              "badge": "added",
+              "place": {
+                "line": 9,
+                "side": "new"
+              },
+              "collapsed": false,
+              "text": "code block (1 line)"
+            },
+            {
+              "kind": "added",
+              "headline": "Added: code block (2 lines)",
+              "badge": "added",
+              "place": {
+                "line": 14,
+                "side": "new"
+              },
+              "collapsed": false,
+              "text": "code block (2 lines)"
+            },
+            {
+              "kind": "added",
+              "headline": "Added: included file persistence-details.adoc",
+              "badge": "added",
+              "place": {
+                "line": 19,
+                "side": "new"
+              },
+              "collapsed": false,
+              "text": "included file persistence-details.adoc"
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/09-architecture-decisions.adoc",
+      "header": "Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5",
+      "counts_line": "1 changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Decision ADR-07 Stop every motor on any encoder fault",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Decision",
+          "name": "ADR-07 Stop every motor on any encoder fault",
+          "fields": [
+            {
+              "field": "Text",
+              "place": {
+                "line": 10,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "When one encoder reports a fault, the controller stops every motor at once."
+                },
+                {
+                  "op": "add",
+                  "text": "image stop-sequence.png"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/12-glossary.adoc",
+      "header": "Glossary › Encoder — docs/12-glossary.adoc:7",
+      "counts_line": "1 changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Glossary term Encoder",
+          "badge": "changed",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "Encoder",
+          "fields": [
+            {
+              "field": "column 3",
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "hardware"
+                },
+                {
+                  "op": "add",
+                  "text": "sensor"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "Cross-cutting Concepts › Persistence — docs/08-concepts.adoc:9\nsection text changed\n- Section text: Persistence · docs/08-concepts.adoc:9\n  - Added: code block (1 line) · docs/08-concepts.adoc:9\n  - Added: code block (2 lines) · docs/08-concepts.adoc:14\n  - Added: included file persistence-details.adoc · docs/08-concepts.adoc:19\n\nArchitecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5\n1 changed\n- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5\n  - Text: … motor at once. → … motor at once. image stop-sequence.png\n\nGlossary › Encoder — docs/12-glossary.adoc:7\n1 changed\n- Changed: Glossary term Encoder · docs/12-glossary.adoc:7\n  - column 3: hardware → sensor\n",
+  "exit_code": 0
+}

@@ -10,14 +10,15 @@
  * RISK ids are compared by number: `RISK-4` and `RISK-04` are the same id.
  */
 import { linksIn } from "../document/index.js";
-import { sectionAt, type DocumentationUnit, type Page } from "../workspace/index.js";
+import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { decisions, idsIn } from "./decisions.js";
-import { idHeadings } from "./goal-blocks.js";
-import { anchorNumber, ID, type IdKind } from "./ids.js";
+import { anchorNumber, ENTRY, type IdKind } from "../entries/index.js";
 import { anchorOf, landingOf, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { formFields, RISK_FIELDS, type FieldOf } from "./forms.js";
-import { leadWord, type Field } from "./readers.js";
+import { blocksOf, type Field, type Span } from "./readers.js";
+import { leadWord } from "./text.js";
+import { chapterOutline, idEntriesIn } from "./outline.js";
 
 /** The allowed values of the closed-vocabulary fields (CR-RSK-02), Priority from high to low. */
 export const RISK_VALUES = {
@@ -93,11 +94,12 @@ function numbersOf(kind: IdKind, anchors: readonly string[]): Set<number> {
   return new Set(anchors.flatMap((anchor) => anchorNumber(kind, anchor) ?? []));
 }
 
-function linkedAnchors(page: Page, line: number): string[] {
-  const end = sectionAt(page, line).end;
-  const anchors = page.prose
-    .filter((number) => line < number && number < end)
-    .flatMap((number) => linksIn(page.lines[number - 1] ?? "", page.format))
+/** The anchors the links of a Risk item point at, outside its code blocks, each once. */
+function linkedAnchors(page: Page, item: Span): string[] {
+  const anchors = blocksOf(item)
+    .filter(({ kind }) => kind !== "source")
+    .flatMap(({ start, end }) => page.lines.slice(start - 1, end))
+    .flatMap((text) => linksIn(text, page.format))
     .map(anchorOf);
   return [...new Set(anchors.filter((anchor) => anchor !== null))];
 }
@@ -107,20 +109,20 @@ function read(unit: DocumentationUnit): Risks | null {
   const located = unit.chapter("11");
   if (located === null) return null;
   const { page, pageName } = located;
-  const items = idHeadings(located, ID.risk.title).map(({ line, match }): RiskItem => {
-    const fields = formFields(page, line + 1, sectionAt(page, line).end, RISK_FIELDS, unit.labels);
-    const anchors = linkedAnchors(page, line);
+  const items = idEntriesIn(chapterOutline(unit, located), ENTRY.risk).map((item): RiskItem => {
+    const fields = formFields(item, RISK_FIELDS, unit.labels);
+    const anchors = linkedAnchors(page, item);
     return {
-      line,
-      id: `RISK-${match[1] ?? ""}`,
-      number: Number(match[1]),
+      line: item.line,
+      id: item.titleId.id,
+      number: Number(item.titleId.digits),
       fields,
       kind: valueOf(fields.kind),
       priority: valueOf(fields.priority),
       status: valueOf(fields.status),
       sources: sourceLinks(unit, page, pageName, fields.source),
-      linkedGoals: numbersOf(ID.goal, anchors),
-      linkedScenarios: numbersOf(ID.scenario, anchors),
+      linkedGoals: numbersOf(ENTRY.goal.id, anchors),
+      linkedScenarios: numbersOf(ENTRY.scenario.id, anchors),
     };
   });
   return { file: pageName, items };

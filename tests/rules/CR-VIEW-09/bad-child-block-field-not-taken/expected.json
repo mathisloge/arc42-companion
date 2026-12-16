@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 36,
+    "message": "block \"bb-ordering\" is refined but has no Why refined"
+  }
+]

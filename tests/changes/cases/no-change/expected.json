@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "file": "docs/12-glossary.md",
+      "header": null,
+      "counts_line": null,
+      "change_lines": 0,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "No change.\n",
+  "exit_code": 0
+}

@@ -10,8 +10,10 @@
  * home, the fixed one and its aliases. Names are compared exactly, case included, after
  * markup is removed and runs of spaces are collapsed; a label by its first line.
  */
-import { linksIn, plainText, type Page } from "../document/index.js";
+import { linksIn, sectionsBelow, type Page } from "../document/index.js";
+import { ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
 import {
+  CHAPTER_KEYS,
   contains,
   type ChapterKey,
   type ChapterSection,
@@ -20,28 +22,24 @@ import {
 } from "../workspace/index.js";
 import { buildingBlocks } from "./building-blocks.js";
 import { chapter, readableChapter } from "./chapters.js";
-import { VIEW_ELEMENT_ANCHOR } from "./entry-anchors.js";
 import { formTables, INTERFACE_TABLE, NODE_TABLE, PARTNER_TABLE, type TableForm } from "./forms.js";
 import { diagrams } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, textOf } from "./readers.js";
+import { compared } from "./text.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 import { ownKey } from "./views.js";
 
-/** The kind of a Shared element, by its anchor's prefix. */
-const SHARED_KINDS = ["bb", "cp", "if", "node"] as const;
-export type SharedKind = (typeof SHARED_KINDS)[number];
+/** The Entry kinds a Shared element may have; each has its homes in the chapters of its kind. */
+const SHARED_KINDS: readonly EntryKind[] = [
+  ENTRY.block,
+  ENTRY.partner,
+  ENTRY.interface,
+  ENTRY.node,
+];
+export type SharedKind = EntryKind;
 
 /** The View chapters, where home links and shapes are read. */
 const VIEW_CHAPTERS: readonly ChapterKey[] = ["3", "5", "6", "7"];
-
-/** The chapters of the System documentation that hold the homes of each kind. */
-const HOME_CHAPTERS: Readonly<Record<SharedKind, readonly ChapterKey[]>> = {
-  bb: ["5"],
-  cp: ["3"],
-  if: ["3", "5"],
-  node: ["7"],
-};
 
 /** A Shared element at its home in the System documentation. */
 export interface Home {
@@ -102,13 +100,13 @@ export interface OwnElement {
 
 /** A name as Shared element names are compared: its first line, markup removed, spaces collapsed. */
 export function sharedName(written: string): string {
-  return textOf(plainText(written.split("\n")[0] ?? "")).trim();
+  return compared(written.split("\n")[0] ?? "");
 }
 
 function parse(id: string): { kind: SharedKind; key: string } | null {
-  const match = VIEW_ELEMENT_ANCHOR.exec(id);
-  const kind = SHARED_KINDS.find((each) => each === match?.[1]);
-  return kind === undefined ? null : { kind, key: match?.[2] ?? "" };
+  const kind = entryKindOf(id);
+  const key = kind === null ? null : keyOf(kind, id);
+  return kind === null || key === null || !SHARED_KINDS.includes(kind) ? null : { kind, key };
 }
 
 /** Add the place written with `ids` as one home of `kind`: the first id is its fixed anchor. */
@@ -151,8 +149,9 @@ function tableHomes<Name extends string>(
 
 /** The `bb-` entries of chapter 5, at every level. */
 function blockHomes(homes: Map<string, Home>, located: ChapterSection): void {
-  for (const heading of headingsBelow(located)) {
-    addHome(homes, "bb", heading.anchors, {
+  for (const { heading } of sectionsBelow(located.section)) {
+    if (heading === null) continue;
+    addHome(homes, ENTRY.block, heading.anchors, {
       name: sharedName(heading.text),
       file: located.pageName,
       line: heading.line,
@@ -165,19 +164,21 @@ export const homes = perUnit((system: DocumentationUnit): Homes => {
   const byAnchor = new Map<string, Home>();
   const context = readableChapter(system, "3");
   if (context !== null) {
-    tableHomes(byAnchor, system, context, PARTNER_TABLE, "partner", "cp");
-    tableHomes(byAnchor, system, context, PARTNER_TABLE, "interface", "if");
+    tableHomes(byAnchor, system, context, PARTNER_TABLE, "partner", ENTRY.partner);
+    tableHomes(byAnchor, system, context, PARTNER_TABLE, "interface", ENTRY.interface);
   }
   const blocks = readableChapter(system, "5");
   if (blocks !== null) {
     blockHomes(byAnchor, blocks);
-    tableHomes(byAnchor, system, blocks, INTERFACE_TABLE, "interface", "if");
+    tableHomes(byAnchor, system, blocks, INTERFACE_TABLE, "interface", ENTRY.interface);
   }
   const deployment = readableChapter(system, "7");
-  if (deployment !== null) tableHomes(byAnchor, system, deployment, NODE_TABLE, "node", "node");
+  if (deployment !== null) tableHomes(byAnchor, system, deployment, NODE_TABLE, "node", ENTRY.node);
   const undecided = new Set(
     SHARED_KINDS.filter((kind) =>
-      HOME_CHAPTERS[kind].some((key) => chapter(system, key).availability === "not-in-form"),
+      CHAPTER_KEYS.some(
+        (key) => kind.chapters.includes(key) && chapter(system, key).availability === "not-in-form",
+      ),
     ),
   );
   return { byAnchor, undecided };

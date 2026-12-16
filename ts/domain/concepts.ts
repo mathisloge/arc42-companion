@@ -2,20 +2,20 @@
  * Chapter 8 of a unit: its Concepts, read from either format (documentation-structure.md
  * section 12, Chapter 8 concept). A Concept is a heading below the chapter heading that
  * carries a `concept-` anchor; every `concept-` anchor on or above it names it, the fixed
- * anchor first and the aliases after. Its block runs to the next heading of its level or
- * above. The field line is the content line of the block that opens with the
- * `concept.applies-to` Label before a colon; its fields are separated by ` · `.
+ * anchor first and the aliases after. It holds its Entry's blocks (docs/architecture.md,
+ * *Entries*): its section without the sections of the Concepts below it. Its *Applies to* is the outline's field named by the `concept.applies-to` Label (a
+ * field line holds its fields separated by ` · `).
  */
-import { linksIn, plainText, type Page } from "../document/index.js";
-import { sectionAt, type DocumentationUnit } from "../workspace/index.js";
+import { linksIn, type Page } from "../document/index.js";
+import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
-import { BLOCK_ANCHOR, CONCEPT_ANCHOR } from "./entry-anchors.js";
+import { ENTRY, entryKindOf } from "../entries/index.js";
 import { landingOf } from "./landings.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, labelForm, textOf } from "./readers.js";
-
-const FIELD_SEPARATOR = " · ";
+import { chapterOutline, entriesIn } from "./outline.js";
+import { covers, fieldsBetween } from "./readers.js";
+import { compared, labelForm, termKey } from "./text.js";
 
 /** One entry of a concept's *Applies to* field. */
 export interface AppliesToEntry {
@@ -25,6 +25,14 @@ export interface AppliesToEntry {
   readonly block: string | null;
   /** Whether it is the Label `concept.whole-system`. */
   readonly wholeSystem: boolean;
+}
+
+/** A shape of a diagram of a Concept. */
+export interface ConceptShape {
+  readonly diagram: DrawnDiagram;
+  readonly line: number;
+  readonly label: string;
+  readonly term: string;
 }
 
 /** A Concept of chapter 8. */
@@ -37,8 +45,11 @@ export interface Concept {
   readonly anchors: readonly string[];
   /** Its *Applies to* field: the line of the field line and its entries; null without one. */
   readonly appliesTo: { readonly line: number; readonly entries: readonly AppliesToEntry[] } | null;
-  /** The D2 diagrams in its block that D2.js compiled. */
-  readonly diagrams: readonly DrawnDiagram[];
+  /**
+   * Every shape of the D2 diagrams in its block that D2.js compiled: its diagram, line and
+   * label, and the *term key* of its label, as a glossary term is compared (CR-CPT-03).
+   */
+  readonly shapes: readonly ConceptShape[];
 }
 
 /** The unit's chapter 8. */
@@ -49,15 +60,6 @@ export interface Concepts {
   readonly concepts: readonly Concept[];
 }
 
-/** The value of the field named `label` in a field line, as written; null when it has none. */
-function fieldValue(line: string, label: string): string | null {
-  for (const part of line.split(FIELD_SEPARATOR)) {
-    const colon = part.indexOf(":");
-    if (colon > 0 && labelForm(part.slice(0, colon)) === label) return part.slice(colon + 1);
-  }
-  return null;
-}
-
 /** Read chapter 8; null when the unit maps no chapter 8 or it is skipped. */
 function read(unit: DocumentationUnit): Concepts | null {
   const located = readableChapter(unit, "8");
@@ -66,28 +68,33 @@ function read(unit: DocumentationUnit): Concepts | null {
   const appliesLabel = labelForm(unit.labels.text("concept.applies-to"));
   const wholeSystem = labelForm(unit.labels.text("concept.whole-system"));
   const drawn = diagrams(unit).drawn.filter(({ diagram }) => diagram.page === pageName);
-  const concepts = headingsBelow(located).flatMap((heading): Concept[] => {
-    const anchors = heading.anchors.filter((id) => CONCEPT_ANCHOR.test(id));
-    if (anchors.length === 0) return [];
-    const end = sectionAt(page, heading.line).end;
-    const fieldLine = page.content.find(
-      (number) =>
-        number > heading.line &&
-        number < end &&
-        fieldValue(page.lines[number - 1] ?? "", appliesLabel) !== null,
-    );
-    const value =
-      fieldLine === undefined ? null : fieldValue(page.lines[fieldLine - 1] ?? "", appliesLabel);
+  const concepts = entriesIn(chapterOutline(unit, located)).flatMap((entry): Concept[] => {
+    const { heading } = entry;
+    if (heading === null || entry.kind !== ENTRY.concept) return [];
+    const anchors = heading.anchors.filter((id) => entryKindOf(id) === ENTRY.concept);
+    const field = fieldsBetween(entry, "line").get(appliesLabel);
     return [
       {
         line: heading.line,
-        name: textOf(plainText(heading.text)),
+        name: compared(heading.text),
         anchors,
         appliesTo:
-          fieldLine === undefined || value === null
+          field === undefined
             ? null
-            : { line: fieldLine, entries: entriesOf(unit, page, pageName, value, wholeSystem) },
-        diagrams: drawn.filter(({ diagram }) => diagram.line > heading.line && diagram.line < end),
+            : {
+                line: field.line,
+                entries: entriesOf(unit, page, pageName, field.value, wholeSystem),
+              },
+        shapes: drawn
+          .filter(({ diagram }) => covers(entry, diagram.line))
+          .flatMap((diagram) =>
+            diagram.board.shapes.map(({ line, label }) => ({
+              diagram,
+              line,
+              label,
+              term: termKey(label),
+            })),
+          ),
       },
     ];
   });
@@ -108,7 +115,7 @@ function entriesOf(
   const entries: AppliesToEntry[] = [];
   const addTexts = (between: string): void => {
     for (const part of between.split(",")) {
-      const text = textOf(plainText(part));
+      const text = compared(part);
       if (text !== "")
         entries.push({ text, block: null, wholeSystem: labelForm(text) === wholeSystem });
     }
@@ -119,9 +126,8 @@ function entriesOf(
     const landing = landingOf(unit, file, link);
     const anchor = landing.kind === "chapter" ? landing.anchor : null;
     entries.push({
-      text:
-        textOf(link.label) || textOf(plainText(value.slice(link.start, link.end))) || link.target,
-      block: anchor !== null && BLOCK_ANCHOR.test(anchor) ? anchor : null,
+      text: compared(link.label) || compared(value.slice(link.start, link.end)) || link.target,
+      block: anchor !== null && entryKindOf(anchor) === ENTRY.block ? anchor : null,
       wholeSystem: false,
     });
     at = link.end;

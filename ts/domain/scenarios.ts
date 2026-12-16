@@ -11,30 +11,31 @@
  * in 1.2. A scenario sits in the section of its goal (`goalSections`); its Goal field names
  * the goal, and where the field names none the section it sits in does.
  */
-import { plainText } from "../document/index.js";
+import { plainText, sectionsBelow } from "../document/index.js";
 import type { Diagram } from "../diagrams/index.js";
 import {
+  chapterAnchor,
   contains,
-  sectionAt,
   type ChapterSection,
   type DocumentationUnit,
-  type Page,
 } from "../workspace/index.js";
-import { goalBlock, goalsIn, idHeadings, tagsIn, type GoalBlock } from "./goal-blocks.js";
-import { ID, numberIn } from "./ids.js";
+import { goalBlock, goalsIn, tagsIn, type GoalBlock } from "./goal-blocks.js";
+import { ENTRY, idOf, numberIn, type TitleId } from "../entries/index.js";
+import {
+  chapterOutline,
+  idEntriesIn,
+  sectionOf,
+  type Entry,
+  type Section as OutlineSection,
+} from "./outline.js";
+
+/** An Entry or id heading whose title opens with its id. */
+type IdEntry = Entry & { readonly titleId: TitleId };
 import { FITNESS_TABLE, formFields, formTables, SCENARIO_FIELDS, type FieldOf } from "./forms.js";
 import { targetQuantity, titleQuantities, type Quantity } from "./quantities.js";
-import { WITHDRAWN } from "./text.js";
+import { closedValue, labelForm, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
-import {
-  closedValue,
-  headingsBelow,
-  labelForm,
-  stripMarkup,
-  textOf,
-  titleSays,
-  type Field,
-} from "./readers.js";
+import { blocksOf, titleSays, type Field } from "./readers.js";
 import { subsystemNodes, type SubsystemNode } from "./subsystem-nodes.js";
 
 const STATE = /^(open|proposed|agreed|withdrawn)\b\s*(?::\s*(.*))?$/iu;
@@ -154,28 +155,27 @@ export interface ScenariosView {
 }
 
 function furtherGoal(
-  page: Page,
+  { page }: ChapterSection,
   unit: DocumentationUnit,
-  line: number,
-  match: RegExpExecArray,
+  entry: IdEntry,
   name: string,
 ): FurtherGoal {
-  const end = sectionAt(page, line).end;
-  const texts = page.prose
-    .filter((number) => line < number && number < end)
-    .map((number) => plainText(page.lines[number - 1] ?? ""));
+  const texts = blocksOf(entry)
+    .filter(({ kind }) => kind !== "source")
+    .flatMap(({ start, end }) => page.lines.slice(start - 1, end))
+    .map((text) => plainText(text));
   const tombstone = texts.map((text) => WITHDRAWN.exec(text)).find((state) => state !== null);
   let replacedBy: string | null = null;
   if (tombstone !== undefined) {
     // The last line that names the replacement counts.
     const replaced = labelForm(unit.labels.text("quality-goals.replaced-by"));
     for (const text of texts.filter((each) => labelForm(each).startsWith(replaced))) {
-      const successor = numberIn(ID.goal, text);
-      replacedBy = successor === null ? null : `QG-${successor}`;
+      const successor = numberIn(ENTRY.goal.id, text);
+      replacedBy = successor === null ? null : idOf(ENTRY.goal.id, successor);
     }
   }
   return {
-    ...goalBlock(page, unit, line, match, name),
+    ...goalBlock(entry, unit, name),
     withdrawn: tombstone !== undefined,
     reason: tombstone?.[1]?.trim() ?? "",
     replacedBy,
@@ -198,28 +198,19 @@ function stateOf(field: Field | undefined): ScenarioState | null {
 }
 
 function scenarioOf(
-  located: ChapterSection,
   unit: DocumentationUnit,
-  line: number,
-  match: RegExpExecArray,
+  entry: IdEntry,
   section: GoalSection | null,
 ): Scenario {
-  const { page } = located;
-  const fields = formFields(
-    page,
-    line + 1,
-    sectionAt(page, line).end,
-    SCENARIO_FIELDS,
-    unit.labels,
-  );
-  const goals = goalsIn(fields.goal);
+  const fields = formFields(entry, SCENARIO_FIELDS, unit.labels);
+  const goals = goalsIn(fields.goal?.value ?? "");
   const state = stateOf(fields.state);
-  const title = match[2] ?? "";
-  const target = targetQuantity(stripMarkup(plainText(fields.target?.value ?? "")));
+  const { id, digits, rest: title } = entry.titleId;
+  const target = targetQuantity(fields.target?.text ?? "");
   return {
-    line,
-    id: `QS-${match[1] ?? ""}`,
-    number: Number(match[1]),
+    line: entry.line,
+    id,
+    number: Number(digits),
     title,
     fields,
     goal: fields.goal ?? null,
@@ -248,11 +239,11 @@ function fitnessRowsIn(
       line: row.line,
       goalNumber: goalOf(header),
       fitnessFunction: row.cell("function"),
-      scenarios: [...plainText(row.cell("scenarios")).matchAll(ID.scenario.citedAll)].map((id) =>
-        Number(id[1]),
+      scenarios: [...plainText(row.cell("scenarios")).matchAll(ENTRY.scenario.id.citedAll)].map(
+        (id) => Number(id[1]),
       ),
       runs: row.cell("runs"),
-      failurePath: textOf(row.cell("failure-path")),
+      failurePath: row.text("failure-path"),
     })),
   );
 }
@@ -262,14 +253,14 @@ function overviewOf(unit: DocumentationUnit, chapter: ChapterSection): ChapterSe
   const mapped = unit.chapter("10.1");
   if (mapped !== null) return mapped;
   const { page, pageName } = chapter;
-  const heading = headingsBelow(chapter).find(
-    (candidate) =>
-      candidate.anchors.includes("section-quality-requirements-overview") ||
-      titleSays(unit.labels, "section.10.1", candidate.text),
+  const section = sectionsBelow(chapter.section).find(
+    ({ heading }) =>
+      heading !== null &&
+      (heading.anchors.includes(chapterAnchor("10.1")) ||
+        titleSays(unit.labels, "section.10.1", heading.text)),
   );
-  return heading === undefined
-    ? null
-    : { pageName, page, heading, section: sectionAt(page, heading.line) };
+  const heading = section?.heading ?? null;
+  return section === undefined || heading === null ? null : { pageName, page, heading, section };
 }
 
 function treeOf(unit: DocumentationUnit, chapter: ChapterSection): TreeBlock | null {
@@ -295,26 +286,39 @@ function treeOf(unit: DocumentationUnit, chapter: ChapterSection): TreeBlock | n
 function read(unit: DocumentationUnit): ScenariosView | null {
   const located = unit.chapter("10");
   if (located === null) return null;
-  const { page } = located;
   const marker = unit.labels.text("quality-goals.further-goal").trim();
   const further = new RegExp(`^(.*?)\\s*\\(\\s*${RegExp.escape(marker)}\\s*\\)\\s*$`, "iu");
-  const headings = idHeadings(located, ID.goal.title);
-  const goalSections = headings.map(({ line, match }): GoalSection => ({
-    line,
-    id: `QG-${match[1] ?? ""}`,
-    number: Number(match[1]),
-    further: further.test(match[2] ?? ""),
-  }));
-  const sectionOf = (line: number): GoalSection | null =>
-    goalSections.findLast((goal) => goal.line <= line && line < sectionAt(page, goal.line).end) ??
-    null;
-  const goalOf = (line: number): number | null => sectionOf(line)?.number ?? null;
-  const goals = headings.flatMap(({ line, match }) => {
-    const suffix = further.exec(match[2] ?? "");
-    return suffix === null ? [] : [furtherGoal(page, unit, line, match, suffix[1] ?? "")];
+  // A goal's section is tied to its goal by its group anchor, never by its title.
+  const chapter = chapterOutline(unit, located);
+  const bySection = new Map<OutlineSection, GoalSection>();
+  for (const section of sectionsBelow(chapter)) {
+    const { heading, entry } = section;
+    const digits = entry?.group == null ? undefined : ENTRY.goal.id.anchor.exec(entry.group)?.[1];
+    if (heading === null || entry === null || digits === undefined) continue;
+    const titled = entry.titleId?.kind === ENTRY.goal ? entry.titleId : null;
+    bySection.set(section, {
+      line: heading.line,
+      id: titled?.id ?? idOf(ENTRY.goal.id, digits),
+      number: Number(digits),
+      further: further.test(titled?.rest ?? ""),
+    });
+  }
+  const goalSections = [...bySection.values()];
+  /** The goal section around a line: the innermost section around it tied to a goal. */
+  const sectionOfGoal = (line: number): GoalSection | null => {
+    for (let at: OutlineSection | null = sectionOf(chapter, line); at !== null; at = at.parent) {
+      const found = bySection.get(at);
+      if (found !== undefined) return found;
+    }
+    return null;
+  };
+  const goalOf = (line: number): number | null => sectionOfGoal(line)?.number ?? null;
+  const goals = idEntriesIn(chapter, ENTRY.goal).flatMap((entry) => {
+    const suffix = further.exec(entry.titleId.rest);
+    return suffix === null ? [] : [furtherGoal(located, unit, entry, suffix[1] ?? "")];
   });
-  const scenarios = idHeadings(located, ID.scenario.title).map(({ line, match }) =>
-    scenarioOf(located, unit, line, match, sectionOf(line)),
+  const scenarios = idEntriesIn(chapter, ENTRY.scenario).map((entry) =>
+    scenarioOf(unit, entry, sectionOfGoal(entry.line)),
   );
   return {
     file: located.pageName,

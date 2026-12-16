@@ -282,7 +282,7 @@ When a unit with `mode: system` or `mode: single-repo` has any of chapters 1–1
 #### CR-SET-06 Chapter not in plugin form
 info · owning skill (the owner of the page for that chapter, whose Sharpen mode converts it)
 
-When a chapter that a Check rule parses is neither Not yet written nor in its strict form (a section whose only content is Open points is in its form, section 5), `arc42-check` shall report CR-SET-06 once for that chapter as info, naming the owning skill, and skip that chapter's content rules. A chapter is recognised as in its strict form by the fixed elements its form is read from, matched on the unit's Labels: a table whose header cells are all Labels of the form with the required columns present, the form's field names, or an entry's id anchor. A field name counts only in the field syntax its form writes it in ([documentation-structure.md](documentation-structure.md#12-forms), *Field syntax*), the same syntax the rules that parse the form read, so a chapter recognised as in its form is one they can read. Recognising a form is not parsing it: what is wrong inside a recognised form is reported by the rules that parse it.
+When a chapter that a Check rule parses is neither Not yet written nor in its strict form (a section whose only content is Open points is in its form, section 5), `arc42-check` shall report CR-SET-06 once for that chapter as info, naming the owning skill, and skip that chapter's content rules. A chapter is recognised as in its strict form by the fixed elements its form is read from, matched on the unit's Labels: a table whose header cells are all Labels of the form with the required columns present, the form's field names, or the anchor of an Entry kind the chapter holds, read by the *Entry kinds* table ([documentation-structure.md](documentation-structure.md#6-ids)). A field name counts only in the field syntax its form writes it in ([documentation-structure.md](documentation-structure.md#12-forms), *Field syntax*), the same syntax the rules that parse the form read, so a chapter recognised as in its form is one they can read. Recognising a form is not parsing it: what is wrong inside a recognised form is reported by the rules that parse it.
 
 - Good: 1.3 is a table with the columns of the strict 1.3 form.
 - Bad: 1.3 is a bullet list "Guest, Operator, Developer" (one finding: "not in plugin form → `arc42-stakeholders` Sharpen").
@@ -367,7 +367,7 @@ When a paragraph of at least 20 words in one section and a paragraph in another 
 #### CR-BP-06 Prose only restates a diagram edge
 info · owner of the page · heuristic
 
-When a sentence in the section of a D2 diagram consists, apart from stop words, only of words of one edge's source label, label (without its parenthesised technology) and target label, `arc42-check` shall report CR-BP-06 as info, quoting the sentence and the edge: the diagram already says it. A row of a table that writes out a diagram's edges by design is no sentence here: a chapter 3 partner row (its Input and Output are what the context edges stand for), a 3.2 `Partner | Channel` row (its Channel is what the technical context edges carry), a row of a chapter 5 *Interfaces* table and a chapter 7 node row ([documentation-structure.md](documentation-structure.md#12-forms)).
+When a sentence in the section of a D2 diagram consists, apart from stop words, only of words of one edge's source label, label (without the parenthesised technology that ends it) and target label, `arc42-check` shall report CR-BP-06 as info, quoting the sentence and the edge: the diagram already says it. A row of a table that writes out a diagram's edges by design is no sentence here: a chapter 3 partner row (its Input and Output are what the context edges stand for), a 3.2 `Partner | Channel` row (its Channel is what the technical context edges carry), a row of a chapter 5 *Interfaces* table and a chapter 7 node row ([documentation-structure.md](documentation-structure.md#12-forms)).
 
 - Good: under the diagram, "Payment is separate because only it handles payment data."
 - Good: the 3.2 row `Payment provider | HTTPS (REST)` under an edge `shop -> payment-provider: "HTTPS (REST)"`.
@@ -1266,7 +1266,7 @@ When one key carries different classes in diagrams of two View chapters (3, 5, 6
 #### CR-STY-25 Generic edge label
 info · owner of the page · heuristic · English units only (CR-BP-10)
 
-When an edge's whole label, without its parenthesised technology, is an entry of the package's generic-label list ("uses", "calls", "talks to", "data"), compared without case, `arc42-check` shall report CR-STY-25 as info.
+When an edge's whole label, without the parenthesised technology that ends it, is an entry of the package's generic-label list ("uses", "calls", "talks to", "data"), compared without case, `arc42-check` shall report CR-STY-25 as info.
 
 - Good: `ordering -> payment: "requests card payment (REST)"`
 - Bad: `ordering -> payment: "uses"`

@@ -10,7 +10,7 @@
  * written or not in plugin form adds none. A risk item's Status `open` is a lifecycle value
  * and is never read here.
  */
-import { plainText, type Page } from "../document/index.js";
+import { plainText, sectionAt, type Page } from "../document/index.js";
 import {
   CHAPTER_KEYS,
   chapterAt,
@@ -21,7 +21,6 @@ import { chapter } from "./chapters.js";
 import { gapMarkers } from "./gaps.js";
 import { perUnit } from "./memo.js";
 import { qualityGoals } from "./quality-goals.js";
-import { textOf } from "./readers.js";
 import { scenarios } from "./scenarios.js";
 
 const OPEN = "open";
@@ -46,9 +45,10 @@ function chapterOf(unit: DocumentationUnit, file: string, line: number): Chapter
   return chapterAt(unit, file, line) ?? "";
 }
 
+/** The text of the heading of the innermost section holding a line; empty above the first heading. */
 function headingAbove(page: Page, line: number): string {
-  const heading = page.headings.findLast((candidate) => candidate.line <= line);
-  return heading === undefined ? "" : plainText(heading.text);
+  const { heading } = sectionAt(page, line);
+  return heading === null ? "" : plainText(heading.text);
 }
 
 function markers(unit: DocumentationUnit): OpenPoint[] {
@@ -73,8 +73,8 @@ function openFields(unit: DocumentationUnit): { file: string; line: number; text
   if (goals.section !== null && chapter(unit, "1.2").availability === "readable") {
     const { file } = goals.section;
     for (const goal of goals.ranked) {
-      if (goal.row !== null && isOpen(textOf(goal.row.headlineMeasure))) {
-        found.push({ file, line: goal.row.line, text: textOf(goal.row.headlineMeasure) });
+      if (goal.row !== null && isOpen(goal.row.headlineMeasure)) {
+        found.push({ file, line: goal.row.line, text: goal.row.headlineMeasure });
       }
       if (goal.floor !== null && isOpen(goal.floor.text)) {
         found.push({ file, line: goal.floor.line, text: goal.floor.text });

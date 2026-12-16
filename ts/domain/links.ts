@@ -3,13 +3,8 @@
  * leads where it says, the up-link of a Subsystem documentation's chapter 5, and whether a
  * System documentation lists a subsystem at level 1.
  */
-import {
-  contains,
-  LEVEL_1_ENTRY,
-  sectionAt,
-  type CrossLink,
-  type DocumentationUnit,
-} from "../workspace/index.js";
+import { anchorAt, contains, type CrossLink, type DocumentationUnit } from "../workspace/index.js";
+import { anchorOf, ENTRY, entryKindOf } from "../entries/index.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 
 /**
@@ -58,8 +53,8 @@ function notLevelOneEntry(link: CrossLink, system: DocumentationUnit): string | 
   }
   const problem = linkProblem(link);
   if (problem !== null) return problem;
-  if (link.anchor === null || !link.anchor.startsWith(LEVEL_1_ENTRY)) {
-    return `anchor ${link.anchor} is not a level-1 entry (${LEVEL_1_ENTRY}<key>)`;
+  if (link.anchor === null || entryKindOf(link.anchor) !== ENTRY.block) {
+    return `anchor ${link.anchor} is not a level-1 entry (${anchorOf(ENTRY.block, "<key>")})`;
   }
   return null;
 }
@@ -110,6 +105,6 @@ export function listsSubsystem(subsystem: DocumentationUnit): boolean {
       file === pageName &&
       line !== null &&
       contains(section, line) &&
-      (sectionAt(page, line).anchor ?? "").startsWith(LEVEL_1_ENTRY),
+      entryKindOf(anchorAt(page, line) ?? "") === ENTRY.block,
   );
 }

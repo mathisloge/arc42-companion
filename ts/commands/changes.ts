@@ -1,45 +1,53 @@
 /**
  * `changes <file>… [--proposed <copy>]… [--open] [--preview]`: the Change summary of one
- * write (ADR 0026), one block per file in the order given. Each file is compared as the git
- * index holds it with the working tree, or, with `--proposed`, as it is with its proposed
- * copy. Read-only, except `--preview` and `--open`, which write only into the workspace
- * folder: `--preview` renders every changed diagram as `d2 preview` does (`sketch`), and
- * `--open`, with an editor (`Io.editor`), renders them too, writes the index version under
- * `.arc42/review/` and opens the diff views and the diagrams' PNGs.
+ * write (ADR 0026, ADR 0027), one block per file in the order given. Each file is compared as
+ * the git index holds it with the working tree, or, with `--proposed`, as it is with its
+ * proposed copy. The domain works out what changed (`changesOf`); the wording module
+ * (`said.ts`) says it, once per write; this file lays the said model out as the chat text,
+ * with its cut rule, and as `--json`. Read-only, except `--preview` and `--open`, which write
+ * only into the workspace folder: `--preview` renders every changed diagram as `d2 preview`
+ * does (`sketch`), and so does `--open` where the run's reviewer (`reviewer.ts`) wants the
+ * previews; `--open` then asks the reviewer to show the write and names the page it wrote.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { edgeCounts, type D2 } from "../diagrams/index.js";
-import { changesOf, placeLine, withEdgeCounts, type Change, type PageAt } from "../domain/index.js";
+import {
+  changesOf,
+  fileChangesOf,
+  placeLine,
+  type Counts,
+  type DiagramItem,
+  type FileSummary,
+  type Item,
+  type PageAt,
+} from "../domain/index.js";
 import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
 import { loadEngine } from "./d2.js";
-import { sketch, type DiagramPreview } from "./d2-preview.js";
-import { openFor, UsageError, workspaceFolder, writeJson, type Editor, type Io } from "./io.js";
+import { previewDetails, previewReport, sketch, type DiagramPreview } from "./d2-preview.js";
+import { openFor, UsageError, writeJson, type Io } from "./io.js";
+import { reviewerFor, type Compared } from "./reviewer.js";
+import {
+  reviewPageLine,
+  saidFile,
+  whole,
+  withPreviews,
+  wordsMore,
+  writeNoChange,
+  type Line,
+  type Place,
+  type SaidFile,
+  type SaidItem,
+} from "./said.js";
 
-/** One file of the write: its two versions as texts. */
-interface Compared {
-  /** Absolute. */
-  readonly file: string;
-  /** Relative to the working directory, POSIX. */
-  readonly shown: string;
-  /** The text before the write; null where the file was not there. */
-  readonly before: string | null;
-  /** The text after the write; null where the file is gone. */
-  readonly after: string | null;
-  /** The proposed copy, absolute; null when the file is compared with the index. */
-  readonly proposed: string | null;
-  /** The top folder of its git repository; null outside one. */
-  readonly root: string | null;
-}
-
-/** One file's block of the summary. */
+/** One file's block of the summary: what changed, and how it is said. */
 interface Block {
   readonly compared: Compared;
-  readonly header: string | null;
-  readonly found: readonly Change[];
-  /** Its changed diagrams, rendered; empty unless they were rendered. */
-  readonly diagrams: readonly DiagramPreview[];
+  readonly summary: FileSummary;
+  /** Its version after the write, where its diagrams are rendered. */
+  readonly now: PageAt;
+  readonly said: SaidFile<DiagramPreview>;
 }
 
 const readText = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
@@ -80,97 +88,249 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
 }
 
 /**
- * A changed diagram's line, with its edges added and removed as `d2 preview` counts them
- * (and those relabelled, when any), where D2.js reads both versions.
+ * A changed diagram with its edges added and removed, where D2.js reads its versions; an
+ * added or removed one is counted against an empty side.
  */
 async function withEdges(
-  change: Change,
+  item: DiagramItem,
   engine: () => Promise<D2 | null>,
-  after: PageAt,
-): Promise<Change> {
-  const { before: old, after: now } = change.diagram ?? {};
-  if (change.kind !== "diagram-changed" || old == null || now == null) return change;
-  const d2 = after.unit === undefined ? null : await engine();
-  if (d2 === null || after.unit === undefined) return change;
-  const counts = await edgeCounts(d2, now, old, after.unit.diagramStyle);
-  return counts === null ? change : withEdgeCounts(change, counts);
-}
-
-/** A file that is no page: one line, whether it was added, removed or changed. */
-function fileChange({ before, after, file }: Compared): Change[] {
-  if (before === after) return [];
-  const name = path.basename(file);
-  const [kind, text] =
-    before === null
-      ? (["text-added", `Added: file ${name}`] as const)
-      : after === null
-        ? (["text-removed", `Removed: file ${name}`] as const)
-        : (["text-changed", `Changed: file ${name}`] as const);
-  return [{ kind, entry: name, field: null, old: null, new: null, line: 1, text }];
+  at: PageAt,
+): Promise<DiagramItem> {
+  const d2 = at.unit === undefined ? null : await engine();
+  if (d2 === null || at.unit === undefined) return item;
+  const counts = await edgeCounts(d2, item.after, item.before, at.unit.diagramStyle);
+  return counts === null
+    ? item
+    : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
 }
 
 /**
- * The changed diagrams of a file's version `after` (those added or changed), each rendered
- * with its before as `d2 preview` does; one that cannot be rendered is reported so.
+ * The changed diagrams of a file with an after side, each rendered with its before as
+ * `d2 preview` does; one that cannot be rendered is reported so.
  */
 async function sketches(
-  found: readonly Change[],
+  items: readonly Item[],
   engine: () => Promise<D2 | null>,
   after: PageAt,
   io: Io,
-): Promise<DiagramPreview[]> {
-  const previews: DiagramPreview[] = [];
-  for (const { kind, entry, diagram } of found) {
-    const now = diagram?.after;
-    if ((kind !== "diagram-changed" && kind !== "diagram-added") || entry === null || !now) {
-      continue;
-    }
-    const none = { id: entry, line: now.line, png: null, svg_before: null, svg_after: null };
+): Promise<Map<Item, DiagramPreview>> {
+  const previews = new Map<Item, DiagramPreview>();
+  for (const item of items) {
+    if (item.kind !== "diagram" || item.after === null) continue;
+    const { key, after: now } = item;
+    const none = { id: key, line: now.line, png: null, svg_before: null, svg_after: null };
     const d2 = after.unit === undefined ? null : await engine();
     if (after.unit === undefined || d2 === null) {
-      const reason = after.unit === undefined ? "the page is in no unit" : "D2.js could not load";
-      previews.push({ ...none, changes: [], rendered: false, reason });
+      const reason = { kind: after.unit === undefined ? "no-unit" : "no-engine" } as const;
+      previews.set(item, { ...none, changes: [], rendered: false, reason });
       continue;
     }
-    const before = diagram.before ?? null;
-    previews.push(await sketch(d2, { key: entry, after: now, before }, after.unit, io));
+    previews.set(item, await sketch(d2, { key, after: now, before: item.before }, after.unit, io));
   }
   return previews;
 }
 
+// ---------------------------------------------------------------------------------------
+// The chat text: the said model laid out, with the cut rule
+
+/** The most characters of a text an item shows before it is cut. */
+const CUT_AT = 100;
+/** What joins an added Entry's fields; never counted as a word. */
+const JOIN = "·";
+
 /**
- * In the editor: each file's diff view (the index version written under `.arc42/review/`,
- * or the proposed copy), a new file on its own, and the PNGs of its rendered diagrams.
+ * The cut rule: a text longer than 100 characters is cut after the last whole word that ends
+ * at or before character 100, followed by `… (<n> words more)`.
  */
-async function openInEditor(blocks: readonly Block[], editor: Editor, io: Io): Promise<void> {
-  for (const { compared, diagrams } of blocks) {
-    const { file, before, after, proposed, root } = compared;
-    const folder = await workspaceFolder(root ?? io.cwd);
-    if (proposed !== null) {
-      await (before === null ? editor.open(proposed) : editor.open("--diff", file, proposed));
-    } else if (before === null || after === null) {
-      if (after !== null) await editor.open(file);
-    } else {
-      const review = path.join(folder, "review", path.relative(root ?? io.cwd, file));
-      await mkdir(path.dirname(review), { recursive: true });
-      await writeFile(review, before);
-      await editor.open("--diff", review, file);
-    }
-    for (const { png } of diagrams) if (png !== null) await editor.open(path.resolve(io.cwd, png));
+function cut(text: string): string {
+  if (text.length <= CUT_AT) return text;
+  const words = text.split(" ");
+  const kept: string[] = [];
+  for (const word of words) {
+    if ([...kept, word].join(" ").length > CUT_AT) break;
+    kept.push(word);
   }
+  while (kept.at(-1) === JOIN) kept.pop();
+  const more = words.slice(kept.length).filter((word) => word !== JOIN).length;
+  return `${kept.join(" ")}… ${wordsMore(more)}`;
 }
 
-function asText(blocks: readonly Block[]): string {
-  if (blocks.every(({ found }) => found.length === 0)) return "No change.\n";
-  const texts = blocks.map(({ compared, header, found }) =>
-    header === null
-      ? `No change. · ${compared.shown}`
-      : [header, ...found.map(({ text, line }) => `${text} · ${compared.shown}:${line}`)].join(
-          "\n",
-        ),
+/** A line with each of its texts cut. */
+const cutLine = (line: Line): string =>
+  line.map((piece) => (typeof piece === "string" ? piece : cut(piece.text))).join("");
+
+/** A place as the chat prints it: `<path>:<line>`, or `:<line>` on the old side. */
+const placeText = ({ line, side }: Place, shown: string): string =>
+  `${side === "old" ? "" : shown}:${line}`;
+
+/** Lines indented one level of a GFM list deeper. */
+const indent = (lines: readonly string[]): string[] => lines.map((text) => `  ${text}`);
+
+/** An item's list lines: its headline and place, its details, runs, units and children. */
+function itemLines(said: SaidItem<DiagramPreview>, shown: string): string[] {
+  return [
+    `- ${cutLine(said.headline)} · ${placeText(said.place, shown)}`,
+    // A diagram's details, as `d2 preview` prints them below its header.
+    ...indent(said.preview === null ? [] : previewDetails(shown, said.preview)),
+    ...indent(said.runs.map((run) => `- ${cutLine(run)}`)),
+    ...indent(
+      said.units.map((unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`),
+    ),
+    ...indent(said.children.flatMap((child) => itemLines(child, shown))),
+  ];
+}
+
+function asText(files: readonly SaidFile<DiagramPreview>[]): string {
+  const none = writeNoChange(files);
+  if (none !== null) return `${none}\n`;
+  const texts = files.map(
+    ({ shown, header, noChange, countsLine, items, rewordedTitle, reworded }) => {
+      if (header === null) return noChange ?? "";
+      const units = reworded.map(
+        (unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`,
+      );
+      return [
+        header,
+        ...(countsLine === null ? [] : [countsLine]),
+        ...items.flatMap((item) => itemLines(item, shown)),
+        ...(rewordedTitle === null ? [] : [rewordedTitle, ...units]),
+      ].join("\n");
+    },
   );
   return `${texts.join("\n\n")}\n`;
 }
+
+// ---------------------------------------------------------------------------------------
+// --json: the said model, snake_case, every text in full
+
+/** An object with the entries whose value is not null. */
+const present = (entries: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== null));
+
+const saidJson = (said: { headline: Line; badge: string; place: Place; collapsed: boolean }) => ({
+  headline: whole(said.headline),
+  badge: said.badge,
+  place: said.place,
+  collapsed: said.collapsed,
+});
+
+/** A diagram's preview as `d2 preview --json` names a diagram, without its id and line. */
+function previewJson(preview: DiagramPreview) {
+  const { id: _id, line: _line, ...report } = previewReport(preview);
+  return report;
+}
+
+/** An item as `--json` writes it. */
+function itemJson(said: SaidItem<DiagramPreview>): Record<string, unknown> {
+  const { item } = said;
+  const head = { kind: item.kind, ...saidJson(said) };
+  const children = said.children.map(itemJson);
+  switch (item.kind) {
+    case "added":
+    case "removed":
+    case "changed":
+    case "renamed":
+    case "moved":
+    case "restructured":
+      return {
+        ...head,
+        entry_kind: item.entryKind,
+        name: item.name,
+        ...present({
+          text: said.text,
+          was: item.was,
+          from: item.from,
+          from_section: item.fromSection,
+          to_section: item.toSection,
+        }),
+        fields: said.fields,
+        children,
+      };
+    case "section_added":
+    case "section_removed":
+    case "section_moved":
+      return {
+        ...head,
+        title: item.title,
+        ...present({
+          lines: item.lines,
+          from_section: item.fromSection,
+          to_section: item.toSection,
+        }),
+        children,
+      };
+    case "section_text":
+      return {
+        ...head,
+        title: item.title,
+        units: said.units.map((unit) => ({
+          kind: unit.unit.kind,
+          ...saidJson(unit),
+          ...present({
+            text: unit.text,
+            old: unit.old,
+            new: unit.new,
+            paragraphs: unit.unit.paragraphs,
+          }),
+        })),
+        children,
+      };
+    case "diagram":
+      return {
+        ...head,
+        key: item.key,
+        change: item.change,
+        edges_added: item.edgesAdded,
+        edges_removed: item.edgesRemoved,
+        ...(said.preview === null ? {} : { preview: previewJson(said.preview) }),
+        ...(said.captions === null
+          ? {}
+          : {
+              captions: {
+                after: said.captions.after,
+                before: said.captions.before,
+                not_rendered: said.captions.notRendered,
+              },
+            }),
+        children,
+      };
+    case "file":
+      return { ...head, change: item.change, name: item.name, children };
+    default:
+      return item satisfies never;
+  }
+}
+
+const countsJson = (counts: Counts) => ({
+  added: counts.added,
+  changed: counts.changed,
+  renamed: counts.renamed,
+  moved: counts.moved,
+  removed: counts.removed,
+  restructured: counts.restructured,
+  reworded: counts.reworded,
+  sections_added: counts.sectionsAdded,
+  sections_removed: counts.sectionsRemoved,
+  sections_moved: counts.sectionsMoved,
+  diagrams_changed: counts.diagramsChanged,
+  section_text_changed: counts.sectionTextChanged,
+});
+
+const fileJson = (said: SaidFile<DiagramPreview>) => ({
+  file: said.shown,
+  header: said.header,
+  counts_line: said.countsLine,
+  change_lines: said.changeLines,
+  counts: countsJson(said.counts),
+  items: said.items.map(itemJson),
+  reworded_title: said.rewordedTitle,
+  reworded: said.reworded.map(({ reworded, text, headline, place }) => ({
+    id: reworded.id,
+    text,
+    headline: whole(headline),
+    place,
+  })),
+});
 
 /** `changes <file>… [--proposed <copy>]… [--open] [--preview]`. */
 export async function changes(
@@ -182,54 +342,55 @@ export async function changes(
     openFor(io, { pages: new Map(compared.map(({ file, before }) => [file, before])) }),
     openFor(io, { pages: new Map(compared.map(({ file, after }) => [file, after])) }),
   ]);
-  const editor = options.open ? io.editor : undefined;
-  const render = options.preview || editor !== undefined;
+  const reviewer = options.open ? reviewerFor(io) : null;
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
-  const blocks: Block[] = [];
+  let blocks: Block[] = [];
   try {
     for (const item of compared) {
       const old = await placeIn(earlier, item.file, item.before);
       const now = await placeIn(later, item.file, item.after);
-      let found: Change[];
+      let summary: FileSummary;
       if (old.page === null && now.page === null) {
-        found = fileChange(item);
+        summary = fileChangesOf(path.basename(item.file), item.before, item.after);
       } else {
-        found = [];
-        for (const change of changesOf(old, now)) {
-          found.push(await withEdges(change, engine, now));
+        const changed = changesOf(old, now);
+        const items: Item[] = [];
+        for (const each of changed.items) {
+          const at = now.unit === undefined ? old : now;
+          items.push(each.kind === "diagram" ? await withEdges(each, engine, at) : each);
         }
+        summary = { ...changed, items };
       }
-      const first = found[0];
-      const header =
-        first === undefined
-          ? null
-          : placeLine(now.page === null ? old : now, first.line, { shown: item.shown });
-      const diagrams = render ? await sketches(found, engine, now, io) : [];
-      blocks.push({ compared: item, header, found, diagrams });
+      const header = (line: number): string =>
+        placeLine(now.page === null ? old : now, line, { shown: item.shown });
+      blocks.push({ compared: item, summary, now, said: saidFile(item.shown, summary, header) });
+    }
+    const sized = blocks.map(({ said }) => said);
+    if (options.preview || reviewer?.wantsPreviews(sized) === true) {
+      const previewed: Block[] = [];
+      for (const block of blocks) {
+        const previews = await sketches(block.summary.items, engine, block.now, io);
+        previewed.push({ ...block, said: withPreviews(block.said, previews) });
+      }
+      blocks = previewed;
     }
   } finally {
     await (await loaded)?.dispose();
   }
-  if (editor !== undefined) await openInEditor(blocks, editor, io);
-  const summary = asText(blocks);
+  const page = reviewer === null ? null : (await reviewer.show(blocks)).page;
+  const said = blocks.map((block) => block.said);
+  const shown = page === null ? null : posix(path.relative(io.cwd, page));
+  const text = asText(said) + (shown === null ? "" : `${reviewPageLine(shown)}\n`);
   if (options.json) {
-    const files = blocks.map(({ compared: { shown }, header, found, diagrams }) => ({
-      file: shown,
-      header,
-      changes: found.map(({ kind, entry, field, old, new: now, line }) => ({
-        kind,
-        entry,
-        field,
-        old,
-        new: now,
-        line,
-      })),
-      ...(options.preview ? { diagrams } : {}),
-    }));
-    writeJson(io, { files, summary, exit_code: 0 });
+    writeJson(io, {
+      files: said.map(fileJson),
+      summary: text,
+      ...(shown === null ? {} : { review_page: shown }),
+      exit_code: 0,
+    });
   } else {
-    io.stdout.write(summary);
+    io.stdout.write(text);
   }
   return 0;
 }

@@ -16,9 +16,6 @@ export interface ChapterSection {
   section: Section;
 }
 
-/** Anchor prefix of a chapter 5 level-1 entry (documentation-structure.md section 6). */
-export const LEVEL_1_ENTRY = "bb-";
-
 export const CHAPTERS: Readonly<Record<ChapterKey, readonly [heading: string, anchor: string]>> = {
   "1": ["Introduction and Goals", "section-introduction-and-goals"],
   "1.1": ["Requirements Overview", "section-requirements-overview"],
@@ -39,6 +36,11 @@ export const CHAPTERS: Readonly<Record<ChapterKey, readonly [heading: string, an
   "11": ["Risks and Technical Debts", "section-technical-risks"],
   "12": ["Glossary", "section-glossary"],
 };
+
+/** A chapter's or mapped section's fixed anchor: `section-quality-requirements-overview` for `10.1`. */
+export function chapterAnchor(key: ChapterKey): string {
+  return CHAPTERS[key][1];
+}
 
 /** A leading `1.1` or `1.1.` before a section title. */
 const SECTION_1_1_NUMBER = /^1\.1\.?\s+/u;

@@ -5,16 +5,16 @@
  * A **block entry** is a heading of chapter 5 with a `bb-` anchor; its first `bb-` anchor
  * gives its key. A **level-1 block** sits at the first entry level, the shallowest heading
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
- * its own level or above, by entries one heading level deeper.
+ * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
-import { plainText } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
-import { BLOCK_ANCHOR } from "./entry-anchors.js";
+import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import { headingsBelow, textOf, type Field } from "./readers.js";
+import { chapterOutline, entriesIn, type Entry } from "./outline.js";
+import type { Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
 
@@ -29,7 +29,7 @@ export interface BuildingBlock {
   readonly levelOne: boolean;
   /** Whether entries one heading level deeper follow it. */
   readonly refined: boolean;
-  /** The fields of the entry it writes, between its heading and the next heading. */
+  /** The fields its Entry writes, a refined block's whitebox text among them. */
   readonly fields: Partial<Record<BlockFieldName, Field>>;
   /** The *Code* field as written, a link read as its text; null when the entry has none. */
   readonly code: { readonly line: number; readonly path: string } | null;
@@ -90,35 +90,34 @@ export const codeTree = perUnit((unit: DocumentationUnit): CodeTree | null => {
   };
 });
 
+/** The block entry an Entry of chapter 5 is: its heading's first `bb-` anchor gives its key. */
+function blockOf(entry: Entry) {
+  const { heading, section } = entry;
+  const anchor = heading?.anchors.find((id) => keyOf(ENTRY.block, id) !== null);
+  const key = anchor === undefined ? null : keyOf(ENTRY.block, anchor);
+  return heading === null || section === null || anchor === undefined || key === null
+    ? null
+    : { entry, section, heading, anchor, key };
+}
+
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
 export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockView | null => {
   const located = readableChapter(unit, "5");
   if (located === null) return null;
   const { page, section } = located;
-  const headings = headingsBelow(located);
-  const entries = headings.flatMap((heading) => {
-    const anchor = heading.anchors.find((id) => BLOCK_ANCHOR.test(id));
-    const key = anchor === undefined ? null : (BLOCK_ANCHOR.exec(anchor)?.[1] ?? null);
-    return anchor === undefined || key === null ? [] : [{ heading, anchor, key }];
-  });
+  const entries = entriesIn(chapterOutline(unit, located)).flatMap((entry) => blockOf(entry) ?? []);
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
-  const blocks = entries.map(({ heading, anchor, key }, index): BuildingBlock => {
-    const next = headings.find(({ line }) => line > heading.line)?.line ?? section.end;
-    const below = entries.slice(index + 1);
-    const end = below.findIndex((entry) => entry.heading.level <= heading.level);
-    const inside = end === -1 ? below : below.slice(0, end);
-    const fields = formFields(page, heading.line, next, BLOCK_FIELDS, unit.labels);
+  const blocks = entries.map(({ entry, section: own, heading, anchor, key }): BuildingBlock => {
+    const fields = formFields(entry, BLOCK_FIELDS, unit.labels);
+    const inside = entriesIn(own).filter((below) => blockOf(below) !== null);
     return {
       key,
       anchor,
       line: heading.line,
       levelOne: heading.level === firstLevel,
-      refined: inside.some((entry) => entry.heading.level === heading.level + 1),
+      refined: inside.some((below) => below.heading?.level === heading.level + 1),
       fields,
-      code:
-        fields.code === undefined
-          ? null
-          : { line: fields.code.line, path: textOf(plainText(fields.code.value)) },
+      code: fields.code === undefined ? null : { line: fields.code.line, path: fields.code.text },
     };
   });
   const [first] = diagrams(unit).d2.filter((diagram) => diagram.chapter === "5");
