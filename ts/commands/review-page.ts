@@ -5,7 +5,7 @@
  * form, no external URL and no HTML comment; every text from a page is escaped, and no cut
  * rule applies. One card per item in the said model's order, its children inside it. A
  * changed diagram's SVGs are inlined as `data:` URLs, so their styles and ids stay apart from
- * the page's. Internal to `changes.ts`.
+ * the page's. Internal to the Review page reviewer (`reviewer.ts`).
  */
 import {
   REVIEW,

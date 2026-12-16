@@ -1,13 +1,15 @@
 /**
  * The said model of the Change summary (tool-package.md, *The said model*): how each change of
  * the domain's model is said. Every headline, badge, place with its side, `collapsed` flag,
- * counts line and change-line count is worked out here, and the large-write test reads the
- * summed change lines. The domain's model carries facts for the lines with no prose (what a
- * line brings in, a code block's length, a cell's column) and for why a diagram was not
- * rendered; they are worded here too. It is the only place a word of the Change summary is
- * written: the chat text, `--json` and the Review page read the said model and decide only
- * layout, and `d2 preview` takes its not-rendered reasons and the details below a diagram's
- * header from here. Internal to `changes.ts` and `d2-preview.ts`.
+ * counts line and change-line count is worked out here, once per write; the rendered previews
+ * are filled into its diagram items afterwards (`withPreviews`), so the large-write test of
+ * the Review page reviewer, which reads only change lines and item kinds, needs no second
+ * pass. The domain's model carries facts for the lines with no prose (what a line brings in, a
+ * code block's length, a cell's column) and for why a diagram was not rendered; they are
+ * worded here too. It is the only place a word of the Change summary is written: the chat
+ * text, `--json` and the Review page read the said model and decide only layout, and
+ * `d2 preview` takes its not-rendered reasons and the details below a diagram's header from
+ * here. Internal to `commands`.
  */
 import type {
   Counts,
@@ -168,8 +170,6 @@ export const REVIEW = {
   answer: "Answer yes or no in the chat.",
 } as const;
 
-/** The summed change lines from which a write is large. */
-const LARGE_WRITE_LINES = 10;
 /** The words of context around a changed run of words. */
 const CONTEXT = 3;
 /** The text of an empty value. */
@@ -414,12 +414,8 @@ function saidUnit(unit: TextUnit): SaidUnit {
   }
 }
 
-/** An item, its children and units said; `previews` holds the rendered diagrams. */
-function saidItem(
-  item: Item,
-  previews: ReadonlyMap<Item, DiagramPreview>,
-  shown: string,
-): SaidItem {
+/** An item, its children and units said; a diagram without its preview yet. */
+function saidItem(item: Item): SaidItem {
   const place = placeOf(item);
   const plain = {
     item,
@@ -457,7 +453,7 @@ function saidItem(
         runs: item.fields.flatMap(({ field, segments }) =>
           runLines(fieldText(field), segments, restructured),
         ),
-        children: item.children.map((child) => saidItem(child, previews, shown)),
+        children: item.children.map(saidItem),
       };
     }
     case "section_added":
@@ -493,18 +489,13 @@ function saidItem(
         collapsed: false,
         units: item.units.map(saidUnit),
       };
-    case "diagram": {
-      const preview = previews.get(item) ?? null;
+    case "diagram":
       return {
         ...plain,
         headline: diagramHeadline(item),
         badge: `diagram ${item.change}`,
         collapsed: true,
-        preview,
-        captions: preview === null ? null : captionsOf(preview),
-        details: preview === null ? [] : previewDetails(shown, preview),
       };
-    }
     case "file": {
       return {
         ...plain,
@@ -531,9 +522,8 @@ export function saidFile(
   shown: string,
   summary: FileSummary,
   header: (line: number) => string,
-  previews: ReadonlyMap<Item, DiagramPreview> = new Map(),
 ): SaidFile {
-  const items = summary.items.map((item) => saidItem(item, previews, shown));
+  const items = summary.items.map(saidItem);
   const reworded = summary.reworded.map((unit) => {
     const text = textOf(unit.text);
     return {
@@ -557,15 +547,29 @@ export function saidFile(
   };
 }
 
-/**
- * Whether a write is large: a diagram changed; a section was added, removed or moved; or its
- * files' change lines sum to 10 or more.
- */
-export function isLarge(files: readonly SaidFile[]): boolean {
-  const counts = files.map((file) => file.counts);
-  if (counts.some((each) => each.diagramsChanged > 0)) return true;
-  if (counts.some((each) => each.sectionsAdded + each.sectionsRemoved + each.sectionsMoved > 0)) {
-    return true;
-  }
-  return files.reduce((n, file) => n + file.changeLines, 0) >= LARGE_WRITE_LINES;
+/** An item with the previews filled into it and its children: a diagram's words for its preview. */
+function previewed(
+  said: SaidItem,
+  previews: ReadonlyMap<Item, DiagramPreview>,
+  shown: string,
+): SaidItem {
+  const preview = previews.get(said.item) ?? null;
+  const children = said.children.map((child) => previewed(child, previews, shown));
+  if (preview === null) return { ...said, children };
+  return {
+    ...said,
+    children,
+    preview,
+    captions: captionsOf(preview),
+    details: previewDetails(shown, preview),
+  };
 }
+
+/** A file said, with the rendered previews of its diagrams filled into their items. */
+export const withPreviews = (
+  file: SaidFile,
+  previews: ReadonlyMap<Item, DiagramPreview>,
+): SaidFile => ({
+  ...file,
+  items: file.items.map((item) => previewed(item, previews, file.shown)),
+});
