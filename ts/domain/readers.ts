@@ -14,7 +14,7 @@ import {
   type Table,
 } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
-import { compared, labelForm, stakeholderAnchorIds, stripMarkup } from "./text.js";
+import { compared, labelForm, stakeholderAnchorIds, unmarked } from "./text.js";
 
 /** The position of each named column of a table. */
 export type Columns<Name extends string = string> = ReadonlyMap<Name, number>;
@@ -70,10 +70,10 @@ export function body(table: Table): Row[] {
 export function listedIds(text: string): string[] {
   const ids: string[] = [];
   const rest = replaceLinks(text, ({ target, label }) => {
-    ids.push(stakeholderAnchorIds(target)[0] ?? stripMarkup(label === "" ? target : label));
+    ids.push(stakeholderAnchorIds(target)[0] ?? unmarked(label === "" ? target : label));
     return ",";
   });
-  ids.push(...rest.split(",").map(stripMarkup));
+  ids.push(...rest.split(",").map(unmarked));
   return ids.filter((id) => id !== "");
 }
 

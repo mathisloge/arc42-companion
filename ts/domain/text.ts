@@ -1,7 +1,8 @@
 /**
  * The named forms of a text (docs/architecture.md, *Text forms*), each declared here once on
- * top of `document`'s `plainText`: *shown*, *compared*, *Label form*, *closed value* and *term
- * key*. No other module composes them, and a View hands a rule the form it compares.
+ * top of `document`'s `plainText`: *shown*, *compared*, *Label form*, *closed value*, *term
+ * key*, *unmarked*, *prose words* and *edge description*, each ending in `spaced`. No other
+ * module composes them, and a View hands a rule the form it compares.
  *
  * Also the id and text facts the domain readers share: the ids a text names through `sh-`
  * anchors or backticks, the id a cited id is a likely typo of, a Withdrawn tombstone and
@@ -13,6 +14,7 @@ import {
   withAttributeValues,
   withoutPresentation,
   withoutWrappers,
+  wordsOf,
   type Page,
 } from "../document/index.js";
 import { anchorKeysIn, ENTRY } from "../entries/index.js";
@@ -23,9 +25,24 @@ const MARKUP = /^[`*_ \t]+|[`*_ \t]+$/gu;
 
 const CODE_SPAN = /`([^`]*)`/gu;
 
-/** A text without the backticks, emphasis marks and spaces around it; links as written. */
-export function stripMarkup(text: string): string {
-  return text.replace(MARKUP, "");
+/** The parenthesised group that ends an edge label: the technology the edge uses. */
+const TECHNOLOGY = /\([^()]*\)\s*$/u;
+
+/**
+ * Each run of whitespace one space, the ends trimmed: the last step of every form, and the
+ * whole reading of a text kept as written otherwise (an Open point's text).
+ */
+export function spaced(text: string): string {
+  return text.replace(/\s+/gu, " ").trim();
+}
+
+/**
+ * The *unmarked* form: a text as written, links kept, without the backticks, emphasis marks
+ * and spaces around it. For an id, a tag or a URL as written, where reading links as their
+ * text would lose the target.
+ */
+export function unmarked(text: string): string {
+  return spaced(text.replace(MARKUP, ""));
 }
 
 /**
@@ -34,7 +51,20 @@ export function stripMarkup(text: string): string {
  * text says nothing.
  */
 export function compared(written: string): string {
-  return stripMarkup(plainText(written)).replace(/\s+/gu, " ").trim();
+  return unmarked(plainText(written));
+}
+
+/** The *prose words* form: what prose rules read, links as their text, inline code and link targets dropped. */
+export function proseWords(written: string): string {
+  return spaced(wordsOf(plainText(written)));
+}
+
+/**
+ * The *edge description*: an edge label without the parenthesised technology that ends it,
+ * in the *compared* form. A parenthesised group elsewhere in the label stays.
+ */
+export function edgeDescription(label: string): string {
+  return compared(label.replace(TECHNOLOGY, ""));
 }
 
 /**
@@ -108,10 +138,9 @@ export function shownIn(at: PageAt, page: Page): (text: string) => string {
     const linked = replaceLinks(withAttributeValues(text, page.format, attribute), (link) =>
       link.label === "" ? link.target : link.label,
     );
-    return withoutWrappers(withoutPresentation(plainText(linked)), () => true)
-      .replace(CODE_SPAN, "$1")
-      .replace(/\s+/gu, " ")
-      .trim();
+    return spaced(
+      withoutWrappers(withoutPresentation(plainText(linked)), () => true).replace(CODE_SPAN, "$1"),
+    );
   };
 }
 

@@ -6,7 +6,6 @@
 import type { DocumentationUnit } from "../workspace/index.js";
 import { formTables, TAGS_TABLE } from "./forms.js";
 import { perUnit } from "./memo.js";
-import { stripMarkup } from "./text.js";
 
 /** A row of the Q42 tags table. */
 export interface OwnTag {
@@ -32,8 +31,8 @@ export const ownTags = perUnit((unit: DocumentationUnit): OwnTags | null => {
   const { page, section } = located;
   for (const { rows: written } of formTables(page, section, TAGS_TABLE, unit.labels)) {
     for (const row of written) {
-      const own = stripMarkup(row.cell("own"));
-      const q42 = stripMarkup(row.cell("q42"));
+      const own = row.text("own");
+      const q42 = row.text("q42");
       if (own !== "" && q42 !== "") rows.push({ line: row.line, own, q42 });
     }
   }

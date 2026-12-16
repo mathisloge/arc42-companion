@@ -20,7 +20,7 @@ import {
 } from "../document/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { compared, labelForm } from "./text.js";
+import { compared, labelForm, spaced } from "./text.js";
 
 const GAP_KINDS = ["not-yet-written", "not-applicable", "todo"] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
@@ -83,9 +83,7 @@ function inPlaceText(unit: DocumentationUnit, written: string): string {
  */
 function unwrapped(unit: DocumentationUnit, written: string): string {
   const lead = labelForm(unit.labels.text(LEADS.todo));
-  return withoutWrappers(written, (inner) => labelForm(inner).startsWith(lead))
-    .replace(/\s+/gu, " ")
-    .trim();
+  return spaced(withoutWrappers(written, (inner) => labelForm(inner).startsWith(lead)));
 }
 
 /** The Open-point Label and its colon as a word in a read text; the rest of the text is captured. */

@@ -15,9 +15,9 @@ export default defineRule({
   owner: OWNER_OF_THE_PAGE,
   check({ unit, finding }) {
     if (!isEnglish(unit)) return [];
-    return diagrams(unit).drawn.flatMap(({ diagram, saidEdges }) =>
-      saidEdges
-        .filter(({ said }) => GENERIC_EDGE_LABELS.has(said.toLowerCase()))
+    return diagrams(unit).drawn.flatMap(({ diagram, edges }) =>
+      edges
+        .filter(({ description }) => GENERIC_EDGE_LABELS.has(description.toLowerCase()))
         .map(({ edge }) =>
           finding(
             `edge "${edgeName(edge)}" is labelled "${edge.label}"; say what it does`,

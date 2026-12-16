@@ -1,11 +1,10 @@
 /**
  * CR-BP-06 Prose only restates a diagram edge: a sentence in the section of a D2 diagram
- * whose words, apart from stop words, all come from one edge's source label, label as said
- * (without the parenthesised technology that ends it) and target label. The edges are read
- * from D2.js's compiled graph; a diagram D2.js did not compile decides nothing. A table row
- * that writes out a
- * diagram's edges by design (`edgeRows`: partner, *Interfaces* and node rows) is no
- * restatement here.
+ * whose words, apart from stop words, all come from one edge's source label, its edge
+ * description (its label without the parenthesised technology that ends it) and its target
+ * label. The edges are read from D2.js's compiled graph; a diagram D2.js did not compile
+ * decides nothing. A table row that writes out a diagram's edges by design (`edgeRows`:
+ * partner, *Interfaces* and node rows) is no restatement here.
  */
 import { diagrams, edgeRows, prose, STOP_WORDS, wordsIn } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
@@ -18,12 +17,12 @@ export default defineRule({
   check({ unit, finding }) {
     const { language } = unit.labels;
     const edges = diagrams(unit).d2.flatMap((diagram) =>
-      (diagram.edges ?? []).map(({ from, to, said }) => ({
+      (diagram.edges ?? []).map(({ from, to, description }) => ({
         diagram,
         from,
         to,
-        label: said,
-        words: new Set(wordsIn(`${from} ${said} ${to}`, language)),
+        label: description,
+        words: new Set(wordsIn(`${from} ${description} ${to}`, language)),
       })),
     );
     const rows = edgeRows(unit);

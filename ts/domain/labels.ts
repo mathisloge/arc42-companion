@@ -6,7 +6,7 @@
  */
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { labelForm, stripMarkup } from "./text.js";
+import { labelForm, unmarked } from "./text.js";
 
 /** An English Label text a non-English unit has not recorded a Label for. */
 export interface EnglishFallback {
@@ -63,7 +63,7 @@ export const englishFallbacks = perUnit((unit: DocumentationUnit): readonly Engl
     if (page === null || visited.has(file)) continue;
     visited.add(file);
     for (const { line, text } of positions(page)) {
-      const word = stripMarkup(text);
+      const word = unmarked(text);
       const form = labelForm(text);
       const keys = unit.labels.keysOf(form);
       if (keys.length === 0 || reported.has(form)) continue;
