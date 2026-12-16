@@ -4,7 +4,7 @@
  * anchor written twice on the same concept is no finding. Skipped while chapter 8 is Not yet
  * written.
  */
-import { concepts, type Concept } from "../../domain/index.js";
+import { concepts, ENTRY, keyOf, type Concept } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -19,7 +19,8 @@ export default defineRule({
     const first = new Map<string, Concept>();
     return chapter.concepts.flatMap((concept) =>
       [...new Set(concept.anchors)].flatMap((anchor) => {
-        const key = anchor.toLowerCase();
+        // The keys are compared without case (check-rules.md, CR-CPT-01).
+        const key = (keyOf(ENTRY.concept, anchor) ?? anchor).toLowerCase();
         const owner = first.get(key);
         if (owner === undefined) {
           first.set(key, concept);

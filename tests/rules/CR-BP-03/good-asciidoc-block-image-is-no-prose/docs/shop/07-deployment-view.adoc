@@ -1,0 +1,6 @@
+[[section-deployment-view]]
+== Deployment View
+
+The shop runs as one container on one host.
+
+image::TODO-rack.png[]

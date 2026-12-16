@@ -27,7 +27,7 @@ export interface IdKind<Prefix extends string = string> {
   readonly cited: RegExp;
   /** Every cited id of a text, for `matchAll`: group 1 is the number. */
   readonly citedAll: RegExp;
-  /** Its fixed anchor, `qg-<n>`: group 1 is the number. */
+  /** Its fixed anchor, `qg-<n>`, matched without case: group 1 is the number. */
   readonly anchor: RegExp;
 }
 
@@ -43,7 +43,7 @@ function idKind<const Prefix extends string>(prefix: Prefix): IdKind<Prefix> {
     title: new RegExp(String.raw`^${written(prefix)}\s*(.*?)\s*$`, "iu"),
     cited: new RegExp(cited, "iu"),
     citedAll: new RegExp(cited, "giu"),
-    anchor: new RegExp(String.raw`^${prefix.toLowerCase()}-(\d+)$`, "u"),
+    anchor: new RegExp(String.raw`^${prefix}-(\d+)$`, "iu"),
   };
 }
 
@@ -130,6 +130,14 @@ export function anchorOf(of: EntryKind, key: string): string {
   return `${of.prefix}-${key}`;
 }
 
+/**
+ * The fixed anchor of a numbered kind's id as written (`qs-01` for `QS-01`): its digits kept;
+ * a text that cites no id of the kind is taken as the key itself.
+ */
+export function anchorOfId(of: EntryKind<IdKind>, id: string): string {
+  return anchorOf(of, of.id.cited.exec(id)?.[1] ?? id);
+}
+
 /** The fewest digits a number given as a number is written with (`QG-03`). */
 const ID_WIDTH = 2;
 
@@ -148,6 +156,61 @@ export function entryKindIn(chapter: string): EntryKind | null {
   return held.length === 1 ? (held[0] ?? null) : null;
 }
 
+/**
+ * A title that opens with an adopted ADR id of any prefix: group 1 is the prefix, group 2 the
+ * digits, group 3 the rest.
+ */
+const ADOPTED_TITLE = new RegExp(
+  String.raw`^${TICK}?(\p{L}[\p{L}\p{N}]*)-(\d+)${TICK}?${AFTER}\s*(.*?)\s*$`,
+  "u",
+);
+
+/** The id a heading's title opens with, of a numbered kind of its chapter. */
+export interface TitleId {
+  readonly kind: EntryKind<IdKind>;
+  /** Its prefix as written: `QG`, `qg`, an adopted `SYS`. */
+  readonly prefix: string;
+  /** The id: as the forms write it (`QG-01`); a Decision's as written (`SYS-014`). */
+  readonly id: string;
+  /** Its digits as written. */
+  readonly digits: string;
+  /** The title after the id. */
+  readonly rest: string;
+}
+
+/** Whether a kind is held by a chapter key or the chapter around it (`10` for `10.2`). */
+function heldBy(of: EntryKind, chapter: string): boolean {
+  return of.chapters.includes(chapter) || of.chapters.includes(chapter.split(".")[0] ?? "");
+}
+
+/**
+ * The id a heading's title (as plain text) opens with, of a numbered kind its chapter holds; in
+ * chapter 9 an ADR id of any prefix (an adopted `SYS-014`). Null for none, and outside a chapter.
+ */
+export function titleIdOf(title: string, chapter: string | null): TitleId | null {
+  if (chapter === null) return null;
+  if (chapter === DECISIONS_CHAPTER) {
+    const [, prefix, digits, rest = ""] = ADOPTED_TITLE.exec(title) ?? [];
+    return prefix === undefined || digits === undefined
+      ? null
+      : { kind: ENTRY.decision, prefix, id: `${prefix}-${digits}`, digits, rest };
+  }
+  for (const held of ENTRY_KINDS.filter(numbered)) {
+    if (!heldBy(held, chapter)) continue;
+    const [opening, digits, rest = ""] = held.id.title.exec(title) ?? [];
+    if (opening !== undefined && digits !== undefined) {
+      const prefix = opening.replace(/^`/u, "").slice(0, held.id.prefix.length);
+      return { kind: held, prefix, id: idOf(held.id, digits), digits, rest };
+    }
+  }
+  return null;
+}
+
+/** Whether a kind has a numbered id form. */
+function numbered(of: EntryKind): of is EntryKind<IdKind> {
+  return of.id !== null;
+}
+
 /** A group's anchor: `scenarios-<goal anchor>`. */
 const GROUP = /^scenarios-(.+)$/iu;
 
@@ -164,26 +227,36 @@ export function groupOf(anchor: string): string | null {
  * An ADR id, `<PREFIX>-<digits>` with any prefix (`ADR-07`, `SYS-014`): group 1 is the
  * prefix, group 2 the digits. Compared as prefix and number without case.
  */
-export const ADR_ID = /(?<![\p{L}\p{N}_-])(\p{L}[\p{L}\p{N}]*)-(\d+)(?![\p{L}\p{N}_-])/u;
+const ADR_ID = /(?<![\p{L}\p{N}_-])(\p{L}[\p{L}\p{N}]*)-(\d+)(?![\p{L}\p{N}_-])/u;
 
 /** Every ADR id of a text, for `matchAll`. */
-export const ADR_IDS = new RegExp(ADR_ID.source, "gu");
+const ADR_IDS = new RegExp(ADR_ID.source, "gu");
 
-/** The first ADR id of a text; null when it holds none. */
-export function adrId(text: string): RegExpExecArray | null {
-  return ADR_ID.exec(text);
+/** An ADR id as written and in normal form. */
+export interface AdrId {
+  /** For example `ADR-07`. */
+  readonly id: string;
+  /**
+   * The one comparison key: its prefix in upper case and its number without leading zeros,
+   * so `adr-9` and `ADR-09` both key `ADR-9`. Two ids of one ADR are the same exactly when
+   * their keys are.
+   */
+  readonly key: string;
 }
 
-/** A text that is one ADR id and nothing else. */
-const WHOLE_ADR_ID = new RegExp(`^${ADR_ID.source}$`, "u");
+/** The ADR id of a prefix and digits as written. */
+export function adrIdOf(prefix: string, digits: string): AdrId {
+  return { id: `${prefix}-${digits}`, key: `${prefix.toUpperCase()}-${Number(digits)}` };
+}
 
-/**
- * The one comparison key of an ADR id: its prefix in upper case and its number without
- * leading zeros, so `adr-9` and `ADR-09` both key `ADR-9`. Null for a text that is no ADR id.
- */
-export function adrKey(id: string): string | null {
-  const found = WHOLE_ADR_ID.exec(id);
-  return found === null ? null : `${(found[1] ?? "").toUpperCase()}-${Number(found[2])}`;
+/** Every ADR id a text cites, in the order written. */
+export function adrIdsIn(text: string): AdrId[] {
+  return [...text.matchAll(ADR_IDS)].map(([, prefix = "", digits = ""]) => adrIdOf(prefix, digits));
+}
+
+/** Whether a text cites an ADR id. */
+export function citesAdrId(text: string): boolean {
+  return ADR_ID.test(text);
 }
 
 /** An id as an anchoring reason writes it: a prefix in upper case, a hyphen and a number. */

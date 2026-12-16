@@ -1,13 +1,14 @@
 /**
- * A page's outline from `document`, decorated (docs/architecture.md, *Page outline*): each
- * section is marked an Entry, with its Entry kind, or a plain section; each table row is an
- * Entry with its anchors and Entry kind; a constraint's detail block is joined to its summary
- * row; each Entry holds its blocks by the one span rule, and each block knows the Entry that
- * holds it; each section knows its chapter and that chapter's reading mode on its side. Which
- * heading is the page's title is decided here once. The structure is built once per page
- * (`page.outline`), the decoration once per page, unit and name. Readers ask it for their
- * Entries, fields and paragraphs, and rebuild no heading stack, section end or Entry span of
- * their own.
+ * A page's outline from `document`, with its Entry decoration (docs/architecture.md, *Page
+ * outline*): each section is marked an Entry, with its Entry kind, an id heading, or a plain
+ * section; each table row is an Entry with its anchors and Entry kind; a constraint's detail
+ * block is joined to its summary row; each Entry and id heading holds its blocks by the one
+ * span rule, and each block knows the Entry that holds it; each section knows its chapter. The
+ * page's title is `document`'s. The structure is built once per page (`page.outline`), the
+ * decoration once per page, unit and name. Readers ask it for their Entries, fields and
+ * paragraphs, and rebuild no heading stack, section end or Entry span of their own. The
+ * reading mode of a chapter is no part of it (`readingMode`, `chapters.ts`): it reads Chapter
+ * availability, which reads this decoration.
  */
 import {
   plainText,
@@ -24,7 +25,9 @@ import {
   groupOf,
   numberIn,
   opensSection,
+  titleIdOf,
   type EntryKind,
+  type TitleId,
 } from "../entries/index.js";
 import {
   chapterAt,
@@ -32,7 +35,6 @@ import {
   type ChapterSection,
   type DocumentationUnit,
 } from "../workspace/index.js";
-import { chapters } from "./chapters.js";
 import { rowKindOf } from "./forms.js";
 
 /** A section of the decorated outline: the outline's section with what `domain` knows of it. */
@@ -41,20 +43,17 @@ export interface Section extends PageSection {
   readonly parent: Section | null;
   readonly sections: readonly Section[];
   readonly blocks: readonly Block[];
-  /** Whether its heading is the page's title: the page's first heading. */
-  readonly title: boolean;
   /**
-   * The Entry its heading opens: its heading carries an anchor and none of a section's, and it
-   * is not the page's title unless an Entry kind's anchor names it (an ADR page). Null for a
-   * plain section.
+   * The Entry or id heading its heading opens. An Entry: its heading carries an anchor and none
+   * of a section's, and it is not the page's title unless an Entry kind's anchor names it (an
+   * ADR page). An id heading: any other heading whose title opens with an id of its chapter's
+   * kind. Null for a plain section.
    */
   readonly entry: Entry | null;
-  /** An Entry's kind name (`Quality goal`, …); null for a plain section or where no kind is named. */
+  /** An Entry's kind name (`Quality goal`, …); null for an id heading, a plain section or where no kind is named. */
   readonly entryKind: string | null;
   /** The key of the chapter that holds it; null outside a unit's chapters. */
   readonly chapter: ChapterKey | null;
-  /** How its chapter is read on this side: by Entries where it is in plugin form, else line by line. */
-  readonly mode: "entries" | "lines";
   /** The detail blocks among its own blocks, joined to their summary rows or not. */
   readonly details: readonly Detail[];
 }
@@ -63,7 +62,7 @@ export interface Section extends PageSection {
 export type Block = OutlineBlock & {
   /** The innermost section that holds it. */
   readonly section: Section;
-  /** The innermost Entry that holds it, by the one span rule; null outside every Entry. */
+  /** The innermost Entry or id heading that holds it, by the one span rule; null outside every one. */
   readonly holder: Entry | null;
   /** A table row's anchors, in the order written; empty for any other block. */
   readonly anchors: readonly string[];
@@ -76,12 +75,18 @@ export type Block = OutlineBlock & {
 };
 
 /**
- * An Entry: a heading Entry or a table row Entry. It holds its own section (a row: its row)
- * minus the sections of its child Entries, and a heading Entry holds no row that is an Entry.
- * A constraint's row holds its detail block too, as the second part of its Entry.
+ * An Entry: a heading Entry, an id heading or a table row Entry. It holds its own section (a
+ * row: its row) minus the sections of its child Entries and id headings, and a heading holds
+ * no row that is an Entry. A constraint's row holds its detail block too, as the second part
+ * of its Entry. An id heading is read as an Entry is, but is no Entry of the Change summary
+ * or of `place` (`modelEntry`).
  */
 export interface Entry {
   readonly kind: EntryKind | null;
+  /** Whether it is an id heading: a heading marked by the id its title opens with, not by an anchor. */
+  readonly idHeading: boolean;
+  /** The id its heading's title opens with, of a numbered kind of its chapter; null for none and for a row. */
+  readonly titleId: TitleId | null;
   /** Its anchors, in the order written. */
   readonly anchors: readonly string[];
   /** The line of its heading or its row. */
@@ -96,7 +101,7 @@ export interface Entry {
   readonly detail: Detail | null;
   /** The blocks it holds, in page order: both parts of a constraint among them. */
   readonly blocks: readonly Block[];
-  /** The Entry around it; null for none. */
+  /** The Entry or id heading around it; null for none. */
   readonly parent: Entry | null;
   /** The goal anchor its group anchor ties it to (`scenarios-qg-01` to `qg-01`); null for none. */
   readonly group: string | null;
@@ -113,8 +118,11 @@ export interface Detail {
   readonly anchor: string;
   /** The line of its anchor. */
   readonly line: number;
-  /** The line of its title: the first content line from its anchor on. */
-  readonly titleLine: number;
+  /**
+   * Its title as written: the first content line from its anchor on (the bold line, or
+   * AsciiDoc's block title); null when that line starts a field block, so it has none.
+   */
+  readonly title: string | null;
   /** The section that holds it. */
   readonly section: Section;
   /** Its blocks: its title paragraph, where the title is one, and its field blocks. */
@@ -174,24 +182,6 @@ export function sectionOf(outline: Section, line: number): Section {
   return own;
 }
 
-/** What a field reader reads under a heading: the Entry it opens, else its section. */
-export function spanOf(section: Section): Entry | Section {
-  return section.entry ?? section;
-}
-
-/**
- * What a field reader reads under the heading on `line` of a page of the unit: the Entry the
- * heading opens, else its section.
- */
-export function headingSpan(
-  unit: DocumentationUnit,
-  name: string,
-  page: Page,
-  line: number,
-): Entry | Section {
-  return spanOf(sectionOf(decoratedOf(unit, name, page), line));
-}
-
 /** The Entries of a section and of every section below it, heading and row Entries, in page order. */
 export function entriesIn(section: Section): Entry[] {
   const own = section.blocks.flatMap((block) =>
@@ -202,6 +192,20 @@ export function entriesIn(section: Section): Entry[] {
     ...entriesIn(inner),
   ]);
   return [...own, ...below].toSorted((a, b) => a.line - b.line);
+}
+
+/** The heading Entries and id headings below a section whose title opens with an id of `kind`. */
+export function idEntriesIn(section: Section, kind: EntryKind): (Entry & { titleId: TitleId })[] {
+  return entriesIn(section).flatMap((entry) =>
+    entry.titleId?.kind === kind ? [{ ...entry, titleId: entry.titleId }] : [],
+  );
+}
+
+/** The Entry of the Change summary and `place` an Entry is or lies in: id headings skipped. */
+export function modelEntry(entry: Entry | null): Entry | null {
+  let found = entry;
+  while (found?.idHeading === true) found = found.parent;
+  return found;
 }
 
 /** The decorated outline of a page as the unit holds it under `name`, built once for each. */
@@ -253,23 +257,14 @@ function detailAnchors(page: Page, chapterOf: (line: number) => ChapterKey | nul
     if (kind?.id == null || headingAnchors.has(id) || headingLines.has(line)) return [];
     if (starts.has(line) || inRow(line)) return [];
     const [section = page.outline] = sectionsAt(page.outline, line);
-    const number = anchorNumber(kind.id, id.toLowerCase());
+    const number = anchorNumber(kind.id, id);
     return [{ section, kind, anchor: id, line, number }];
   });
 }
 
 /** Decorate a page's outline as `unit` (if any) holds it under `name`. */
 function decorate(unit: DocumentationUnit | undefined, name: string, page: Page): Section {
-  const loose =
-    unit === undefined
-      ? new Set<string>()
-      : new Set(
-          chapters(unit)
-            .filter(({ availability }) => availability === "not-in-form")
-            .map(({ key }) => key),
-        );
   const labels = unit?.labels ?? null;
-  const [title] = page.headings;
   const chapterOf = (line: number): ChapterKey | null =>
     unit === undefined ? null : chapterAt(unit, name, line);
   const anchorsIn = (start: number, end: number): string[] =>
@@ -281,21 +276,25 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
     const { heading } = outline;
     const chapter = chapterOf(outline.start);
     const kind = heading === null ? null : kindOf(heading.anchors, chapter);
-    const opens = heading !== null && isEntry(heading) && (heading !== title || kind !== null);
-    const entry: Building | null = opens
-      ? {
-          kind,
-          anchors: heading.anchors,
-          line: heading.line,
-          heading,
-          section: null,
-          row: null,
-          detail: null,
-          blocks: [],
-          parent: around,
-          group: groupIn(heading.anchors),
-        }
-      : null;
+    const titleId = heading === null ? null : titleIdOf(plainText(heading.text), chapter);
+    const anchored = heading !== null && isEntry(heading) && (!outline.title || kind !== null);
+    const entry: Building | null =
+      heading !== null && (anchored || titleId !== null)
+        ? {
+            kind: anchored ? kind : (titleId?.kind ?? null),
+            idHeading: !anchored,
+            titleId,
+            anchors: heading.anchors,
+            line: heading.line,
+            heading,
+            section: null,
+            row: null,
+            detail: null,
+            blocks: [],
+            parent: around,
+            group: anchored ? groupIn(heading.anchors) : null,
+          }
+        : null;
     const sections: Section[] = [];
     const blocks: Block[] = [];
     const joined: Detail[] = [];
@@ -304,11 +303,9 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
       parent,
       sections,
       blocks,
-      title: heading !== null && heading === title,
       entry,
-      entryKind: entry?.kind?.name ?? null,
+      entryKind: entry === null || entry.idHeading ? null : (entry.kind?.name ?? null),
       chapter,
-      mode: chapter !== null && loose.has(chapter) ? "lines" : "entries",
       details: joined,
     };
     if (entry !== null) entry.section = section;
@@ -323,6 +320,8 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
         anchors.length > 0 ? kindOf(anchors, chapter) : rowKindOf(block.table, chapter, labels);
       rows.set(block, {
         kind: rowKind,
+        idHeading: false,
+        titleId: null,
         anchors,
         line: block.start,
         heading: null,
@@ -344,10 +343,11 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
       const after = outline.blocks.filter(({ start }) => start >= found.line);
       const [first] = after;
       // Its anchored block: the title paragraph, where the title is one (AsciiDoc's block title).
-      const anchored = first?.kind === "paragraph" && first.start === titleLine ? [first] : [];
-      const rest = after.slice(anchored.length);
+      const titled = first?.kind === "paragraph" && first.start === titleLine ? [first] : [];
+      const untitled = first?.kind === "field" && first.start === titleLine;
+      const rest = after.slice(titled.length);
       const fieldCount = rest.findIndex(({ kind: blockKind }) => blockKind !== "field");
-      const own = [...anchored, ...(fieldCount === -1 ? rest : rest.slice(0, fieldCount))];
+      const own = [...titled, ...(fieldCount === -1 ? rest : rest.slice(0, fieldCount))];
       const { number } = found;
       const row = [...rows].find(
         ([block, candidate]) =>
@@ -363,7 +363,7 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
         kind: detailKind,
         anchor,
         line,
-        titleLine,
+        title: untitled ? null : (page.lines[titleLine - 1] ?? null),
         section,
         blocks: parts,
         entry: row ?? null,
@@ -409,12 +409,7 @@ function numberOfRow(
   if (kind.id === null || block.kind !== "row") return null;
   const id = kind.id;
   const anchored = anchors
-    .map((anchor) => anchorNumber(id, anchor.toLowerCase()))
+    .map((anchor) => anchorNumber(id, anchor))
     .find((number) => number !== null);
   return anchored ?? numberIn(id, plainText(block.row.cells[0]?.text ?? ""));
-}
-
-/** The section of the page's title, its first heading; null for a page without a heading. */
-export function titleOf(outline: Section): Section | null {
-  return sectionsBelow(outline).find(({ title }) => title) ?? null;
 }

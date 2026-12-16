@@ -8,14 +8,13 @@
  * *Entries*): its section without the sections of the Entries below it. An **actor** is a
  * shape D2 places as an actor of a sequence diagram, by its own key.
  */
-import { sectionsBelow } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams } from "./diagrams.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { formFields, RUNTIME_FIELDS } from "./forms.js";
 import { perUnit } from "./memo.js";
-import { chapterOutline, spanOf } from "./outline.js";
+import { chapterOutline, entriesIn, type Entry } from "./outline.js";
 import { covers, type Field } from "./readers.js";
 import { context, ownKey } from "./views.js";
 
@@ -50,10 +49,9 @@ interface RuntimeView {
   readonly knownKeys: ReadonlySet<string>;
 }
 
-/** The scenario id a heading names; null when it is no runtime scenario. */
-function scenarioId(text: string, anchors: readonly string[]): string | null {
-  const written = ENTRY.runtime.id.title.exec(text.trim())?.[1];
-  if (written !== undefined) return idOf(ENTRY.runtime.id, written);
+/** The scenario id of an Entry or id heading; null when it is no runtime scenario. */
+function scenarioId({ titleId, anchors }: Entry): string | null {
+  if (titleId?.kind === ENTRY.runtime) return titleId.id;
   for (const anchor of anchors) {
     const digits = ENTRY.runtime.id.anchor.exec(anchor)?.[1];
     if (digits !== undefined) return idOf(ENTRY.runtime.id, digits);
@@ -69,22 +67,21 @@ export const runtimeScenarios = perUnit((unit: DocumentationUnit): RuntimeView |
   const drawn = diagrams(unit).drawn.filter(
     ({ chapter: key, diagram }) => key === "6" && diagram.page === pageName,
   );
-  const below = sectionsBelow(chapterOutline(unit, located));
-  const scenarios = below.flatMap((section): RuntimeScenario[] => {
-    const { heading } = section;
-    const id = heading === null ? null : scenarioId(heading.text, heading.anchors);
-    if (heading === null || id === null) return [];
-    const scenario = spanOf(section);
-    const { whyKept } = formFields(scenario, RUNTIME_FIELDS, unit.labels);
-    const actors = drawn
-      .filter(({ diagram }) => covers(scenario, diagram.line))
-      .flatMap(({ diagram, board }) =>
-        board.shapes
-          .filter(({ role }) => role === "actor")
-          .map(({ key, line }) => ({ key: ownKey(key), ...diagram.source.at(line) })),
-      );
-    return [{ id, line: heading.line, whyKept: whyKept ?? null, actors }];
-  });
+  const scenarios = entriesIn(chapterOutline(unit, located)).flatMap(
+    (scenario): RuntimeScenario[] => {
+      const id = scenario.heading === null ? null : scenarioId(scenario);
+      if (id === null) return [];
+      const { whyKept } = formFields(scenario, RUNTIME_FIELDS, unit.labels);
+      const actors = drawn
+        .filter(({ diagram }) => covers(scenario, diagram.line))
+        .flatMap(({ diagram, board }) =>
+          board.shapes
+            .filter(({ role }) => role === "actor")
+            .map(({ key, line }) => ({ key: ownKey(key), ...diagram.source.at(line) })),
+        );
+      return [{ id, line: scenario.line, whyKept: whyKept ?? null, actors }];
+    },
+  );
   const anchored = [...unit.pages.values()].flatMap(({ anchors }) =>
     anchors.flatMap(({ id }) => ACTOR_ANCHOR.exec(id)?.[1] ?? []),
   );

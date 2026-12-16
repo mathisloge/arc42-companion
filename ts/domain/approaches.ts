@@ -14,11 +14,10 @@
 import { ENTRY, idOf } from "../entries/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { decisions, idsIn, statusWordAfter, type Decision } from "./decisions.js";
-import { idHeadings } from "./goal-blocks.js";
 import { anchorOf, landingOf, linksWithText, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { prose, type Paragraph } from "./prose.js";
-import { headingSpan } from "./outline.js";
+import { chapterOutline, idEntriesIn } from "./outline.js";
 import { covers, fieldsBetween, type Field } from "./readers.js";
 import { labelForm } from "./text.js";
 
@@ -85,17 +84,12 @@ function read(unit: DocumentationUnit): Approaches | null {
   const detailsName = labelForm(unit.labels.text("approach.details"));
   const chapter9 = decisions(unit);
   const { paragraphs } = prose(unit);
-  const adrParagraphs = (adr: Decision): string[][] => {
-    const adrPage = unit.page(adr.file);
-    if (adrPage === null) return [];
-    const held = headingSpan(unit, adr.file, adrPage, adr.line);
-    return paragraphs
-      .filter((each) => each.page === adr.file && covers(held, each.line))
+  const adrParagraphs = ({ file, entry }: Decision): string[][] =>
+    paragraphs
+      .filter((each) => each.page === file && covers(entry, each.line))
       .map((each) => [...each.words]);
-  };
-  const approaches = idHeadings(located, ENTRY.approach.id.title).map(
-    ({ line, match }): Approach => {
-      const approach = headingSpan(unit, pageName, page, line);
+  const approaches = idEntriesIn(chapterOutline(unit, located), ENTRY.approach).map(
+    (approach): Approach => {
       const written = fieldsBetween(approach, "line");
       const serves = written.get(servesName) ?? null;
       const details = written.get(detailsName) ?? null;
@@ -132,9 +126,9 @@ function read(unit: DocumentationUnit): Approaches | null {
             each.page === pageName && covers(approach, each.line) && !fieldLines.has(each.line),
         ) ?? null;
       return {
-        line,
-        id: idOf(ENTRY.approach.id, match[1] ?? ""),
-        number: Number(match[1]),
+        line: approach.line,
+        id: approach.titleId.id,
+        number: Number(approach.titleId.digits),
         why,
         serves,
         details,

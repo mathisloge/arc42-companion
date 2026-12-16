@@ -19,14 +19,18 @@ import {
   type ChapterSection,
   type DocumentationUnit,
 } from "../workspace/index.js";
-import { goalBlock, goalsIn, idHeadings, tagsIn, type GoalBlock } from "./goal-blocks.js";
-import { ENTRY, idOf, numberIn } from "../entries/index.js";
+import { goalBlock, goalsIn, tagsIn, type GoalBlock } from "./goal-blocks.js";
+import { ENTRY, idOf, numberIn, type TitleId } from "../entries/index.js";
 import {
   chapterOutline,
-  headingSpan,
+  idEntriesIn,
   sectionOf,
+  type Entry,
   type Section as OutlineSection,
 } from "./outline.js";
+
+/** An Entry or id heading whose title opens with its id. */
+type IdEntry = Entry & { readonly titleId: TitleId };
 import { FITNESS_TABLE, formFields, formTables, SCENARIO_FIELDS, type FieldOf } from "./forms.js";
 import { targetQuantity, titleQuantities, type Quantity } from "./quantities.js";
 import { closedValue, labelForm, WITHDRAWN } from "./text.js";
@@ -151,14 +155,12 @@ export interface ScenariosView {
 }
 
 function furtherGoal(
-  located: ChapterSection,
+  { page }: ChapterSection,
   unit: DocumentationUnit,
-  line: number,
-  match: RegExpExecArray,
+  entry: IdEntry,
   name: string,
 ): FurtherGoal {
-  const { page, pageName } = located;
-  const texts = blocksOf(headingSpan(unit, pageName, page, line))
+  const texts = blocksOf(entry)
     .filter(({ kind }) => kind !== "source")
     .flatMap(({ start, end }) => page.lines.slice(start - 1, end))
     .map((text) => plainText(text));
@@ -173,7 +175,7 @@ function furtherGoal(
     }
   }
   return {
-    ...goalBlock(located, unit, line, match, name),
+    ...goalBlock(entry, unit, name),
     withdrawn: tombstone !== undefined,
     reason: tombstone?.[1]?.trim() ?? "",
     replacedBy,
@@ -196,22 +198,19 @@ function stateOf(field: Field | undefined): ScenarioState | null {
 }
 
 function scenarioOf(
-  located: ChapterSection,
   unit: DocumentationUnit,
-  line: number,
-  match: RegExpExecArray,
+  entry: IdEntry,
   section: GoalSection | null,
 ): Scenario {
-  const { page, pageName } = located;
-  const fields = formFields(headingSpan(unit, pageName, page, line), SCENARIO_FIELDS, unit.labels);
-  const goals = goalsIn(fields.goal);
+  const fields = formFields(entry, SCENARIO_FIELDS, unit.labels);
+  const goals = goalsIn(fields.goal?.value ?? "");
   const state = stateOf(fields.state);
-  const title = match[2] ?? "";
+  const { id, digits, rest: title } = entry.titleId;
   const target = targetQuantity(fields.target?.text ?? "");
   return {
-    line,
-    id: idOf(ENTRY.scenario.id, match[1] ?? ""),
-    number: Number(match[1]),
+    line: entry.line,
+    id,
+    number: Number(digits),
     title,
     fields,
     goal: fields.goal ?? null,
@@ -289,21 +288,19 @@ function read(unit: DocumentationUnit): ScenariosView | null {
   if (located === null) return null;
   const marker = unit.labels.text("quality-goals.further-goal").trim();
   const further = new RegExp(`^(.*?)\\s*\\(\\s*${RegExp.escape(marker)}\\s*\\)\\s*$`, "iu");
-  const headings = idHeadings(located, ENTRY.goal.id.title);
   // A goal's section is tied to its goal by its group anchor, never by its title.
   const chapter = chapterOutline(unit, located);
   const bySection = new Map<OutlineSection, GoalSection>();
   for (const section of sectionsBelow(chapter)) {
     const { heading, entry } = section;
-    const digits =
-      entry?.group == null ? undefined : ENTRY.goal.id.anchor.exec(entry.group.toLowerCase())?.[1];
-    if (heading === null || digits === undefined) continue;
-    const title = ENTRY.goal.id.title.exec(plainText(heading.text));
+    const digits = entry?.group == null ? undefined : ENTRY.goal.id.anchor.exec(entry.group)?.[1];
+    if (heading === null || entry === null || digits === undefined) continue;
+    const titled = entry.titleId?.kind === ENTRY.goal ? entry.titleId : null;
     bySection.set(section, {
       line: heading.line,
-      id: idOf(ENTRY.goal.id, title?.[1] ?? digits),
+      id: titled?.id ?? idOf(ENTRY.goal.id, digits),
       number: Number(digits),
-      further: further.test(title?.[2] ?? ""),
+      further: further.test(titled?.rest ?? ""),
     });
   }
   const goalSections = [...bySection.values()];
@@ -316,12 +313,12 @@ function read(unit: DocumentationUnit): ScenariosView | null {
     return null;
   };
   const goalOf = (line: number): number | null => sectionOfGoal(line)?.number ?? null;
-  const goals = headings.flatMap(({ line, match }) => {
-    const suffix = further.exec(match[2] ?? "");
-    return suffix === null ? [] : [furtherGoal(located, unit, line, match, suffix[1] ?? "")];
+  const goals = idEntriesIn(chapter, ENTRY.goal).flatMap((entry) => {
+    const suffix = further.exec(entry.titleId.rest);
+    return suffix === null ? [] : [furtherGoal(located, unit, entry, suffix[1] ?? "")];
   });
-  const scenarios = idHeadings(located, ENTRY.scenario.id.title).map(({ line, match }) =>
-    scenarioOf(located, unit, line, match, sectionOfGoal(line)),
+  const scenarios = idEntriesIn(chapter, ENTRY.scenario).map((entry) =>
+    scenarioOf(unit, entry, sectionOfGoal(entry.line)),
   );
   return {
     file: located.pageName,

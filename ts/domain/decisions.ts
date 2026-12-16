@@ -15,28 +15,24 @@
  */
 import { plainText, type Format, type Page } from "../document/index.js";
 import type { CrossLink, DocumentationUnit } from "../workspace/index.js";
-import { ADR_ID, ADR_IDS, adrKey } from "../entries/index.js";
+import { adrIdOf, adrIdsIn, ENTRY, type AdrId, type TitleId } from "../entries/index.js";
 import { adrFieldsOf, adrPageReadings } from "./adr-form.js";
-import { headingSpan } from "./outline.js";
+import { chapterOutline, idEntriesIn, type Entry } from "./outline.js";
 import { chapter } from "./chapters.js";
-import { goalsIn, idHeadings } from "./goal-blocks.js";
+import { goalsIn } from "./goal-blocks.js";
 import { linksWithText } from "./landings.js";
 import { perUnit } from "./memo.js";
 import type { Field } from "./readers.js";
 import { leadWord } from "./text.js";
 
-/** An ADR id as written and in normal form. */
-export interface AdrId {
-  /** For example `ADR-07`. */
-  readonly id: string;
-  /** For example `ADR-7`; two ids of one ADR are the same exactly when their keys are. */
-  readonly key: string;
-}
+export type { AdrId } from "../entries/index.js";
 
 /** An ADR of chapter 9: a sub-heading of the chapter 9 page, or an ADR page. */
 export interface Decision extends AdrId {
   /** The page holding it, relative to the unit folder: the chapter 9 page or its ADR page. */
   readonly file: string;
+  /** The Entry or id heading it is read from: an ADR page's title, its page. */
+  readonly entry: Entry;
   /** The line of the heading (an ADR page's title). */
   readonly line: number;
   /**
@@ -129,18 +125,10 @@ export interface Decisions {
   readonly supersessionCycles: readonly (readonly Decision[])[];
 }
 
-/** An ADR id an `ADR_ID` match found, with its key. */
-function adrId([id]: RegExpExecArray | RegExpMatchArray): AdrId {
-  return { id, key: adrKey(id) ?? id };
-}
-
 /** Every `<PREFIX>-<digits>` id of a text read as plain text, each once, in the order written. */
 export function idsIn(text: string): AdrId[] {
   const found = new Map<string, AdrId>();
-  for (const match of plainText(text).matchAll(ADR_IDS)) {
-    const id = adrId(match);
-    if (!found.has(id.key)) found.set(id.key, id);
-  }
+  for (const id of adrIdsIn(plainText(text))) if (!found.has(id.key)) found.set(id.key, id);
   return [...found.values()];
 }
 
@@ -169,25 +157,25 @@ function cyclesOf(adrs: readonly Decision[]): Decision[][] {
   return found;
 }
 
-/** The ADR whose heading is on `line` of `page` (`file`); none when no field follows the heading. */
-function decisionAt(
+/** The ADR an Entry or id heading of `file` with the ADR id `id` is; none when it holds no field. */
+function decisionOf(
   unit: DocumentationUnit,
   file: string,
-  page: Page,
-  line: number,
-  match: RegExpExecArray,
+  entry: Entry,
+  { prefix, digits }: TitleId,
 ): Decision[] {
-  const fields = adrFieldsOf(unit, headingSpan(unit, file, page, line));
+  const fields = adrFieldsOf(unit, entry);
   if (fields === null) return [];
   const { status, supersededBy, date, winningGoal, deviatesFrom, workItems } = fields;
   return [
     {
-      ...adrId(match),
+      ...adrIdOf(prefix, digits),
       file,
-      line,
+      entry,
+      line: entry.line,
       status: status === null ? null : leadWord(status.value),
       winningGoal,
-      goals: goalsIn(winningGoal ?? undefined),
+      goals: goalsIn(winningGoal?.value ?? ""),
       supersededBy,
       supersededByIds: idsIn(supersededBy?.value ?? ""),
       date,
@@ -232,13 +220,15 @@ function read(unit: DocumentationUnit): Decisions | null {
   const located = unit.chapter("9");
   if (located === null) return null;
   const { page, pageName } = located;
-  const onPage = idHeadings(located, ADR_ID).flatMap(({ line, match }) =>
-    decisionAt(unit, pageName, page, line, match),
+  const onPage = idEntriesIn(chapterOutline(unit, located), ENTRY.decision).flatMap((entry) =>
+    decisionOf(unit, pageName, entry, entry.titleId),
   );
   const readings = adrPageReadings(unit);
   // An ADR page not in plugin form is no ADR here; CR-SET-06 reports it.
-  const onAdrPages = readings.flatMap(({ adrPage, line, id, problem }) =>
-    id === null || problem !== null ? [] : decisionAt(unit, adrPage.file, adrPage.page, line, id),
+  const onAdrPages = readings.flatMap(({ adrPage, entry, id, problem }) =>
+    entry === null || id === null || problem !== null
+      ? []
+      : decisionOf(unit, adrPage.file, entry, id),
   );
   const adrs = [...onPage, ...onAdrPages];
   const index = readings

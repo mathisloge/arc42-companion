@@ -11,8 +11,8 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
-import { contains, plainText, type Page } from "../document/index.js";
-import { adrId } from "../entries/index.js";
+import { contains, plainText, titleOf, type Page } from "../document/index.js";
+import { citesAdrId } from "../entries/index.js";
 import type { ChapterSection } from "./chapters.js";
 import { posix } from "./paths.js";
 import type { UnitSite } from "./site.js";
@@ -59,10 +59,10 @@ export function adrPagesOf(
     const linkedBy = (links ?? []).filter(
       ({ target }) => chapter9 !== null && site.linkedPage(chapter9.pageName, target) === file,
     );
-    const title = page.headings[0]?.text ?? "";
+    const title = titleOf(page.outline)?.heading?.text ?? "";
     const isAdr =
       LEADING_NUMBER.test(path.posix.basename(file)) ||
-      adrId(plainText(title)) !== null ||
+      citesAdrId(plainText(title)) ||
       linkedBy.length > 0;
     return isAdr ? [{ file, page, linkedBy }] : [];
   });

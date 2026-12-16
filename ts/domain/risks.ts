@@ -12,14 +12,13 @@
 import { linksIn } from "../document/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { decisions, idsIn } from "./decisions.js";
-import { idHeadings } from "./goal-blocks.js";
-import { anchorNumber, ENTRY, idOf, type IdKind } from "../entries/index.js";
+import { anchorNumber, ENTRY, type IdKind } from "../entries/index.js";
 import { anchorOf, landingOf, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { formFields, RISK_FIELDS, type FieldOf } from "./forms.js";
 import { blocksOf, type Field, type Span } from "./readers.js";
 import { leadWord } from "./text.js";
-import { headingSpan } from "./outline.js";
+import { chapterOutline, idEntriesIn } from "./outline.js";
 
 /** The allowed values of the closed-vocabulary fields (CR-RSK-02), Priority from high to low. */
 export const RISK_VALUES = {
@@ -110,14 +109,13 @@ function read(unit: DocumentationUnit): Risks | null {
   const located = unit.chapter("11");
   if (located === null) return null;
   const { page, pageName } = located;
-  const items = idHeadings(located, ENTRY.risk.id.title).map(({ line, match }): RiskItem => {
-    const item = headingSpan(unit, pageName, page, line);
+  const items = idEntriesIn(chapterOutline(unit, located), ENTRY.risk).map((item): RiskItem => {
     const fields = formFields(item, RISK_FIELDS, unit.labels);
     const anchors = linkedAnchors(page, item);
     return {
-      line,
-      id: idOf(ENTRY.risk.id, match[1] ?? ""),
-      number: Number(match[1]),
+      line: item.line,
+      id: item.titleId.id,
+      number: Number(item.titleId.digits),
       fields,
       kind: valueOf(fields.kind),
       priority: valueOf(fields.priority),

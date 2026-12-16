@@ -15,12 +15,12 @@
 import path from "node:path";
 
 import { diagramKey, extractDiagrams, matchBefore, type Diagram } from "../diagrams/index.js";
-import { proseLineOf, sectionsBelow, type Brought, type Page } from "../document/index.js";
+import { proseLineOf, sectionsBelow, titleOf, type Brought, type Page } from "../document/index.js";
 import { groupOf, idToken } from "../entries/index.js";
 import type { ChapterKey } from "../workspace/index.js";
+import { readingMode, type ReadingMode } from "./chapters.js";
 import {
   outlineOf,
-  titleOf,
   type Block as OutlineBlock,
   type Entry as OutlineEntry,
   type Section as OutlineSection,
@@ -252,12 +252,15 @@ interface PageVersion {
   readonly diagrams: readonly Diagram[];
 }
 
-/** The reading mode of each chapter in a decorated outline, by chapter key. */
-function modesOf(outline: OutlineSection | null): (key: ChapterKey | null) => string | null {
-  const modes = new Map<ChapterKey, OutlineSection["mode"]>();
+/** The reading mode of each chapter a version's decorated outline holds, by chapter key. */
+function modesOf(
+  at: PageAt,
+  outline: OutlineSection | null,
+): (key: ChapterKey | null) => ReadingMode | null {
+  const held = new Set<ChapterKey>();
   for (const section of outline === null ? [] : [outline, ...sectionsBelow(outline)])
-    if (section.chapter !== null) modes.set(section.chapter, section.mode);
-  return (key) => (key === null ? null : (modes.get(key) ?? null));
+    if (section.chapter !== null) held.add(section.chapter);
+  return (key) => (key === null || !held.has(key) ? null : readingMode(at.unit, key));
 }
 
 /** A version of a page, read through its decorated outline. */
@@ -289,15 +292,20 @@ function versionOf(
  */
 function versionsOf(beforeAt: PageAt, afterAt: PageAt): [PageVersion, PageVersion] {
   const [was, now] = [outlineOf(beforeAt), outlineOf(afterAt)];
-  const nowMode = modesOf(now);
+  const nowMode = modesOf(afterAt, now);
+  const wasMode = (section: OutlineSection): ReadingMode =>
+    readingMode(beforeAt.unit, section.chapter);
+  const isMode = (section: OutlineSection): ReadingMode =>
+    readingMode(afterAt.unit, section.chapter);
   const before = versionOf(beforeAt, was, {
     byLine: (section) =>
-      (section.mode === "lines" && nowMode(section.chapter) !== "entries") ||
+      (wasMode(section) === "lines" && nowMode(section.chapter) !== "entries") ||
       nowMode(section.chapter) === "lines",
-    restructured: (section) => section.mode === "lines" && nowMode(section.chapter) === "entries",
+    restructured: (section) =>
+      wasMode(section) === "lines" && nowMode(section.chapter) === "entries",
   });
   const after = versionOf(afterAt, now, {
-    byLine: (section) => section.mode === "lines",
+    byLine: (section) => isMode(section) === "lines",
     restructured: () => false,
   });
   return [before, after];
@@ -690,10 +698,12 @@ function modelOf(version: PageVersion): Model {
     const heading = section.heading;
     if (heading === null) return around;
     const name = show(heading.text);
-    if (around.open !== null && !section.entry && !section.title) {
+    // An id heading is no Entry of the Change summary (docs/architecture.md, *Entries*).
+    const isEntry = section.entry !== null && !section.entry.idHeading;
+    if (around.open !== null && !isEntry && !section.title) {
       return { ...around, open: { entry: around.open.entry, field: name } };
     }
-    if (section.entry && !byLine(section)) {
+    if (isEntry && !byLine(section)) {
       const { anchors } = heading;
       const entry: Entry = {
         keys: anchors.map((anchor) => `#${anchor}`),

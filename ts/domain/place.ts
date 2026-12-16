@@ -6,9 +6,9 @@
  */
 import path from "node:path";
 
-import { sectionsAt } from "../document/index.js";
+import { sectionsAt, titleOf } from "../document/index.js";
 import type { Page } from "../workspace/index.js";
-import { outlineOf, titleOf, type Entry } from "./outline.js";
+import { modelEntry, outlineOf, type Entry } from "./outline.js";
 import { shownIn, type PageAt } from "./text.js";
 
 /** Where a line sits in its page; a part is null where the line has none. */
@@ -61,11 +61,15 @@ function placeOf(at: PageAt, page: Page, line: number): Place {
   const outline = outlineOf({ ...at, page });
   const held = outline === null ? [] : sectionsAt(outline, line);
   const title = outline === null ? null : titleOf(outline);
-  const section = held.find((found) => found.heading !== null && !found.title && !found.entry);
+  const section = held.find(
+    (found) => found.heading !== null && !found.title && (found.entry?.idHeading ?? true),
+  );
   const [innermost] = held;
   // The Entry that holds the line: its block's holder, a detail block's constraint among them.
   const block = innermost?.blocks.find(({ start, end }) => start <= line && line <= end);
-  const holder = block?.holder ?? held.find((found) => found.entry !== null)?.entry ?? null;
+  const holder = modelEntry(
+    block?.holder ?? held.find((found) => found.entry !== null)?.entry ?? null,
+  );
   // An ADR page's title is its Entry, and the place names it once, as the page.
   const entry = holder === null || holder.section?.title === true ? null : entryName(holder);
   return {

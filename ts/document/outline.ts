@@ -62,6 +62,7 @@ interface Building {
   start: number;
   end: number;
   parent: Building | null;
+  title: boolean;
   sections: Building[];
   blocks: OutlineBlock[];
 }
@@ -83,6 +84,7 @@ function sectionsOf(headings: readonly Heading[], lines: readonly string[]): Bui
     start: 1,
     end: endBefore(lines.length, 1),
     parent: null,
+    title: false,
     sections: [],
     blocks: [],
   };
@@ -98,6 +100,8 @@ function sectionsOf(headings: readonly Heading[], lines: readonly string[]): Bui
       start: heading.line,
       end: endBefore(limit, heading.line),
       parent,
+      // The page's title is its first heading.
+      title: index === 0,
       sections: [],
       blocks: [],
     };
@@ -270,6 +274,11 @@ export function sectionsAt<S extends Nested<S>>(outline: S, line: number): S[] {
 /** The sections below a section, at every depth, in page order. */
 export function sectionsBelow<S extends Nested<S>>(section: S): S[] {
   return section.sections.flatMap((inner) => [inner, ...sectionsBelow(inner)]);
+}
+
+/** The section of the page's title, its first heading; null for a page without a heading. */
+export function titleOf<S extends Nested<S> & { readonly title: boolean }>(outline: S): S | null {
+  return sectionsBelow(outline).find(({ title }) => title) ?? null;
 }
 
 /** The blocks of a section and of every section below it, in page order. */

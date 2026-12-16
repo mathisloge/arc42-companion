@@ -16,19 +16,17 @@ import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import { contains, type DocumentationUnit } from "../workspace/index.js";
 import { chapter } from "./chapters.js";
 import { idsIn, type AdrId } from "./decisions.js";
-import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formColumns, formFields, formRows } from "./forms.js";
+import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formFields, formRowOf } from "./forms.js";
+import { goalsIn } from "./goal-blocks.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { perUnit } from "./memo.js";
-import { chapterOutline, entriesIn, sectionOf, type Entry } from "./outline.js";
+import { chapterOutline, entriesIn, sectionOf, type Detail } from "./outline.js";
 import { systemOf } from "./system.js";
-import { headerLine, says, type Field } from "./readers.js";
+import { says, type Field } from "./readers.js";
 import { compared } from "./text.js";
 
-/** `CON-02` anywhere in a text: group 1 is the number, group 2 the text after it. */
 /** The first word of an Imposed by cell; it stays English in every language. */
 const IMPOSITION = /^(fixed|negotiable)(?![\p{L}\p{N}])/iu;
-/** How an ADR-id key of a Shapes cell opens when it names a goal: `QG-`. */
-const GOAL_KEY = idOf(ENTRY.goal.id, "");
 
 const CATEGORIES = [
   ["technical", "constraints.technical"],
@@ -101,7 +99,7 @@ function conId(text: string): { id: string; number: number; rest: string } | nul
 function read(unit: DocumentationUnit): Constraints | null {
   const located = unit.chapter("2");
   if (located === null) return null;
-  const { page, pageName, section } = located;
+  const { page, pageName } = located;
   const outline = chapterOutline(unit, located);
   const below = sectionsBelow(outline);
   const lifted =
@@ -113,81 +111,66 @@ function read(unit: DocumentationUnit): Constraints | null {
     const text = sectionOf(outline, line).heading?.text ?? "";
     return CATEGORIES.find(([, key]) => says(unit.labels, key, text))?.[0] ?? null;
   };
-  const rowEntries = new Map(
-    entriesIn(outline).flatMap((entry) => (entry.row === null ? [] : [[entry.line, entry]])),
-  );
-
-  const found: Constraint[] = [];
-  /** The constraint read from each summary row's Entry, for its detail block. */
-  const byEntry = new Map<Entry, number>();
-  for (const table of page.tables) {
-    const header = headerLine(table);
-    if (!contains(section, header) || inLifted(header)) continue;
-    const columns = formColumns(table, CONSTRAINT_TABLE, unit.labels);
-    if (columns === null) continue;
-    for (const row of formRows(table, columns)) {
-      const id = conId(row.cell("id"));
-      if (id === null) continue;
-      const { line } = row;
-      const imposedBy = row.text("imposedBy");
-      const shapes = idsIn(row.cell("shapes"));
-      const word = IMPOSITION.exec(imposedBy)?.[1]?.toLowerCase();
-      found.push({
-        id: id.id,
-        number: id.number,
-        line,
-        category: categoryOf(line),
-        title: row.text("constraint"),
-        lifted: false,
-        row: {
-          line,
-          imposedBy,
-          imposition: word === "fixed" || word === "negotiable" ? word : null,
-          adrs: shapes.filter(({ key }) => !key.startsWith(GOAL_KEY)),
-          goals: shapes
-            .filter(({ key }) => key.startsWith(GOAL_KEY))
-            .map(({ id: goal, key }) => ({
-              id: goal.toUpperCase(),
-              number: Number(key.slice(GOAL_KEY.length)),
-            })),
-        },
-        block: null,
-      });
-      const entry = rowEntries.get(line);
-      if (entry !== undefined) byEntry.set(entry, found.length - 1);
-    }
-  }
-
-  // A detail block is the second part of its summary row's Entry (docs/architecture.md, *Entries*).
-  const details = [outline, ...below]
-    .flatMap((each) => each.details)
-    .filter(({ kind, line }) => kind === ENTRY.constraint && !inLifted(line));
-  for (const detail of details) {
-    const { line } = detail;
-    const id = conId(page.lines[detail.titleLine - 1] ?? "");
-    if (id === null) continue;
+  /** A detail block's fields. */
+  const blockOf = (detail: Detail): DetailBlock => {
     const fields = formFields(detail, CONSTRAINT_FIELDS, unit.labels);
-    const block = {
-      line,
+    return {
+      line: detail.line,
       background: fields.background ?? null,
       consequence: fields.consequence ?? null,
     };
-    const at = detail.entry === null ? undefined : byEntry.get(detail.entry);
-    const row = at === undefined ? undefined : found[at];
-    if (row === undefined) {
-      found.push({
-        id: id.id,
-        number: id.number,
+  };
+
+  const found: Constraint[] = [];
+  // A constraint is one Entry: its summary row and its detail block (docs/architecture.md, *Entries*).
+  for (const entry of entriesIn(outline)) {
+    const block = entry.row;
+    if (block?.kind !== "row" || entry.kind !== ENTRY.constraint || inLifted(entry.line)) continue;
+    const row = formRowOf(block, CONSTRAINT_TABLE, unit.labels);
+    const id = row === null ? null : conId(row.cell("id"));
+    if (row === null || id === null) continue;
+    const { line } = row;
+    const imposedBy = row.text("imposedBy");
+    const shapes = row.cell("shapes");
+    const word = IMPOSITION.exec(imposedBy)?.[1]?.toLowerCase();
+    found.push({
+      id: id.id,
+      number: id.number,
+      line,
+      category: categoryOf(line),
+      title: row.text("constraint"),
+      lifted: false,
+      row: {
         line,
-        category: categoryOf(line),
-        title: id.rest,
-        lifted: false,
-        row: null,
-        block,
-      });
-    } else {
-      found[found.indexOf(row)] = { ...row, block };
-    }
+        imposedBy,
+        imposition: word === "fixed" || word === "negotiable" ? word : null,
+        adrs: idsIn(shapes).filter(({ id: cited }) => !ENTRY.goal.id.cited.test(cited)),
+        goals: goalsIn(shapes),
+      },
+      block: entry.detail === null ? null : blockOf(entry.detail),
+    });
+  }
+
+  // A detail block joined to no summary row is a constraint of its own (CR-CON-02 reports it).
+  const unjoined = [outline, ...below]
+    .flatMap((each) => each.details)
+    .filter(
+      ({ kind, line, entry }) => kind === ENTRY.constraint && entry === null && !inLifted(line),
+    );
+  for (const detail of unjoined) {
+    const id = detail.title === null ? null : conId(detail.title);
+    if (id === null) continue;
+    const { line } = detail;
+    found.push({
+      id: id.id,
+      number: id.number,
+      line,
+      category: categoryOf(line),
+      title: id.rest,
+      lifted: false,
+      row: null,
+      block: blockOf(detail),
+    });
   }
 
   if (lifted !== null) {

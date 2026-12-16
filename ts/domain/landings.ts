@@ -8,6 +8,7 @@ import path from "node:path";
 import {
   linkTarget,
   linksIn,
+  titleOf,
   withoutAnchors,
   type Format,
   type TextLink,
@@ -64,7 +65,7 @@ export function landingOf(unit: DocumentationUnit, file: string, link: TextLink)
   }
   const anchor = split.anchor?.toLowerCase() ?? null;
   if (anchor === null) {
-    const first = linked.headings[0]?.line ?? 1;
+    const first = titleOf(linked.outline)?.start ?? 1;
     return { kind: "chapter", key: chapterAt(unit, page, first), anchor };
   }
   const found = linked.anchors.find(({ id }) => id.toLowerCase() === anchor);

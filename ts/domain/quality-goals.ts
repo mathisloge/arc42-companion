@@ -19,23 +19,23 @@
  * numbers of the goals the unit defines.
  */
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
-import { contains, type ChapterSection, type DocumentationUnit } from "../workspace/index.js";
-import { goalBlock, idHeadings, leadingNumber, type GoalBlock } from "./goal-blocks.js";
+import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
+import { goalBlock, leadingNumber, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, isSlug, numberIn } from "../entries/index.js";
 import { chapter } from "./chapters.js";
 import {
-  formColumns,
-  formRows,
+  formTables,
   HELPS_TABLE,
   OVERVIEW_TABLE,
   PAIR_TABLE,
   type RowOf,
+  type TableForm,
 } from "./forms.js";
 import { systemOf } from "./system.js";
 import { backticked, compared, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
-import { chapterOutline } from "./outline.js";
-import { headerLine, says, type Field } from "./readers.js";
+import { chapterOutline, idEntriesIn } from "./outline.js";
+import { says, type Field } from "./readers.js";
 import { scenarios, type ScenariosView } from "./scenarios.js";
 
 export type { GoalBlock };
@@ -373,29 +373,19 @@ function read(unit: DocumentationUnit): QualityGoals {
     };
   }
   const { page, section } = located;
-  const rows: OverviewRow[] = [];
-  const pairs: PairRow[] = [];
-  const helpsMeet: HelpsMeet[] = [];
-  let overviewLine: number | null = null;
-  let pairsLine: number | null = null;
-  for (const table of page.tables) {
-    const header = headerLine(table);
-    if (!contains(section, header)) continue;
-    const overview = formColumns(table, OVERVIEW_TABLE, unit.labels);
-    const pairwise = formColumns(table, PAIR_TABLE, unit.labels);
-    const helps = formColumns(table, HELPS_TABLE, unit.labels);
-    if (overview !== null) {
-      overviewLine ??= header;
-      rows.push(...formRows(table, overview).flatMap((row) => overviewRow(row) ?? []));
-    } else if (pairwise !== null) {
-      pairsLine ??= header;
-      pairs.push(...formRows(table, pairwise).map(pairRow));
-    } else if (helps !== null) {
-      helpsMeet.push(...formRows(table, helps).flatMap((row) => helpsMeetRow(row) ?? []));
-    }
-  }
-  const blocks = idHeadings(located, ENTRY.goal.id.title).map(({ line, match }) =>
-    goalBlock(located, unit, line, match, match[2] ?? ""),
+  const tablesOf = <Name extends string>(form: TableForm<Name>) =>
+    formTables(page, section, form, unit.labels);
+  const overviews = tablesOf(OVERVIEW_TABLE);
+  const pairTables = tablesOf(PAIR_TABLE);
+  const rows = overviews.flatMap((table) => table.rows.flatMap((row) => overviewRow(row) ?? []));
+  const pairs = pairTables.flatMap((table) => table.rows.map(pairRow));
+  const helpsMeet = tablesOf(HELPS_TABLE).flatMap((table) =>
+    table.rows.flatMap((row) => helpsMeetRow(row) ?? []),
+  );
+  const overviewLine = overviews[0]?.header ?? null;
+  const pairsLine = pairTables[0]?.header ?? null;
+  const blocks = idEntriesIn(chapterOutline(unit, located), ENTRY.goal).map((entry) =>
+    goalBlock(entry, unit, entry.titleId.rest),
   );
   const ranked = rankedGoals(rows, blocks);
   const withdrawn = withdrawnIn(located, unit);

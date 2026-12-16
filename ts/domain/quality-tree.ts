@@ -20,6 +20,7 @@
  */
 import { plainText } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
+import { anchorOfId, ENTRY } from "../entries/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
 import { qualityGoals } from "./quality-goals.js";
@@ -154,7 +155,7 @@ function scenarioElement(scenario: Scenario, also: string): Element {
   const title = plainText(scenario.title).replace(/`/gu, "");
   const [, ...others] = distinct(scenario.q42Tags);
   return {
-    key: scenario.id.toLowerCase(),
+    key: anchorOfId(ENTRY.scenario, scenario.id),
     label: [
       ...wrap(`${scenario.id} ${title}`, WIDTH),
       ...(others.length === 0 ? [] : [`${also} ${others.join(", ")}`]),
@@ -229,7 +230,7 @@ function build(
 ): string[] {
   const goals = goalsOf(unit);
   const children = goals.map(({ id, number, label }): Element => ({
-    key: id.toLowerCase(),
+    key: anchorOfId(ENTRY.goal, id),
     label: [label],
     kind: "block",
     columns: 1,

@@ -184,3 +184,9 @@ it("exits 0 with no output when no unit holds an Open point; a risk's Status ope
 it("does not read fields of a chapter that is not in plugin form", async () => {
   expect(await todos("good-not-in-form")).toEqual({ code: 0, out: "", err: "" });
 });
+
+it("reads an Open point in a table's header line below its marker: a header starts no field or row", async () => {
+  expect((await todos("bad-table-header-later-line")).out).toBe(
+    "docs/system/02-architecture-constraints.md:6\t2\tmarker\twhich contract fixes the region is not known.\n",
+  );
+});

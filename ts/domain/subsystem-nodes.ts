@@ -51,7 +51,7 @@ export function subsystemNodes(body: readonly string[]): SubsystemNode[] {
   return body.flatMap((line, index) => {
     const key = SUBSYSTEM.exec(line)?.[1];
     const parent = key === undefined ? undefined : KEY.exec(parentOf(body, index) ?? "")?.[1];
-    const goal = parent === undefined ? null : anchorNumber(ENTRY.goal.id, parent.toLowerCase());
+    const goal = parent === undefined ? null : anchorNumber(ENTRY.goal.id, parent);
     if (key === undefined || goal === null) return [];
     const indent = indentOf(line);
     return [

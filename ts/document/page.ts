@@ -355,6 +355,8 @@ export interface Section {
   readonly end: number;
   /** The section around it; null for the page itself. */
   readonly parent: Section | null;
+  /** Whether its heading is the page's title: the page's first heading, decided here once. */
+  readonly title: boolean;
   /** The sections one level below it, in page order. */
   readonly sections: readonly Section[];
   /** The blocks it holds itself, outside its sections, in page order. */

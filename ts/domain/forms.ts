@@ -12,7 +12,14 @@
  * A reader takes a table's rows as `FormRow`s (`formTables`, `formRows`): cells by the form's
  * column names, type-checked, and `text` as the one form a compared cell is read in.
  */
-import { rowLine, type Cell, type Page, type Section, type Table } from "../document/index.js";
+import {
+  rowLine,
+  type Cell,
+  type Page,
+  type Row,
+  type Section,
+  type Table,
+} from "../document/index.js";
 import {
   contains,
   type ChapterKey,
@@ -487,21 +494,37 @@ export function formRows<Name extends string>(
   table: Table,
   columns: Columns<Name>,
 ): FormRow<Name>[] {
-  return body(table).map((row) => {
-    const at = (name: Name): Cell | null => {
-      const index = columns.get(name);
-      return index === undefined ? null : (row.cells[index] ?? null);
-    };
-    const cell = (name: Name): string => at(name)?.text.trim() ?? "";
-    return {
-      cells: row.cells,
-      line: rowLine(row),
-      at,
-      has: (name) => columns.has(name),
-      cell,
-      text: (name) => compared(cell(name)),
-    };
-  });
+  return body(table).map((row) => formRow(row, columns));
+}
+
+/** A row of a table read through its columns. */
+function formRow<Name extends string>(row: Row, columns: Columns<Name>): FormRow<Name> {
+  const at = (name: Name): Cell | null => {
+    const index = columns.get(name);
+    return index === undefined ? null : (row.cells[index] ?? null);
+  };
+  const cell = (name: Name): string => at(name)?.text.trim() ?? "";
+  return {
+    cells: row.cells,
+    line: rowLine(row),
+    at,
+    has: (name) => columns.has(name),
+    cell,
+    text: (name) => compared(cell(name)),
+  };
+}
+
+/**
+ * A table row Entry's row read in a table form, through its table's columns; null when its
+ * table is not in the form.
+ */
+export function formRowOf<Name extends string>(
+  { table, row }: { readonly table: Table; readonly row: Row },
+  form: TableForm<Name>,
+  labels: Labels,
+): FormRow<Name> | null {
+  const columns = formColumns(table, form, labels);
+  return columns === null ? null : formRow(row, columns);
 }
 
 /** A table of a page in a table form: its header line, its columns and the rows that hold text. */
