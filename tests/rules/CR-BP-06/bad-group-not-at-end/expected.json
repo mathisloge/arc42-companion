@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 10,
+    "message": "the sentence only restates the edge Ordering -> Payment \"requests (card) payment\", which the diagram already says: \"Ordering requests card payment from Payment.\""
+  }
+]

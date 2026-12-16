@@ -52,10 +52,11 @@ export interface D2Diagram {
   /** What D2.js said, with the style expanded. */
   readonly check: D2Check;
   /**
-   * Every edge of the compiled diagram, in source order, each end and the edge by the first
-   * line of its label (a shape without one by its key); null when D2.js did not compile it.
+   * Every edge of the compiled diagram, in source order: each end by the first line of its
+   * label (a shape without one by its key), and the first line of the edge's label as said;
+   * null when D2.js did not compile it.
    */
-  readonly edges: readonly { from: string; to: string; label: string }[] | null;
+  readonly edges: readonly { from: string; to: string; said: string }[] | null;
   /** Whether a line of a page lies in the section that holds the diagram, not in a sub-section of it. */
   inSection(page: string, line: number): boolean;
   /**
@@ -70,6 +71,8 @@ export interface D2Diagram {
 /** A D2 diagram the drawing rules read (CR-STY-17 to CR-STY-27): D2.js compiled its board. */
 export interface DrawnDiagram extends D2Diagram {
   readonly board: Board;
+  /** Every edge of the board, in source order, with its whole label as said. */
+  readonly saidEdges: readonly { edge: BoardEdge; said: string }[];
 }
 
 /** The diagram the quality tree is drawn in; CR-QS-06 compares it, the drawing rules skip it. */
@@ -130,6 +133,17 @@ function keyed(
 
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
 
+/** The parenthesised group that ends an edge label: the technology the edge uses. */
+const TECHNOLOGY = /\([^()]*\)\s*$/u;
+
+/**
+ * An edge label as said (CR-BP-06, CR-STY-25): without the parenthesised technology that ends
+ * it, each run of whitespace one space. A parenthesised group elsewhere in the label stays.
+ */
+function said(label: string): string {
+  return label.replace(TECHNOLOGY, "").replace(/\s+/gu, " ").trim();
+}
+
 /** The edges of a diagram D2.js compiled, read; null when it was not compiled. */
 function edgesOf(board: Board | null): D2Diagram["edges"] {
   if (board === null) return null;
@@ -137,7 +151,7 @@ function edgesOf(board: Board | null): D2Diagram["edges"] {
   return board.edges.map(({ from, to, label }) => ({
     from: labels.get(from) ?? from,
     to: labels.get(to) ?? to,
-    label: firstLine(label),
+    said: said(firstLine(label)),
   }));
 }
 
@@ -191,7 +205,13 @@ export const diagrams = perUnit((unit: DocumentationUnit): DiagramsView => {
       facts.check.kind === "validated" &&
       facts.check.board !== null &&
       facts.diagram.id !== QUALITY_TREE
-        ? [{ ...facts, board: facts.check.board }]
+        ? [
+            {
+              ...facts,
+              board: facts.check.board,
+              saidEdges: facts.check.board.edges.map((edge) => ({ edge, said: said(edge.label) })),
+            },
+          ]
         : [],
     ),
   };
