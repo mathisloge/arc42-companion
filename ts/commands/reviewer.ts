@@ -31,18 +31,21 @@ export interface Compared {
 }
 
 /** A write to show: each file's versions and its said model, previews filled in. */
-export type Write = readonly { readonly compared: Compared; readonly said: SaidFile }[];
+export type Write = readonly {
+  readonly compared: Compared;
+  readonly said: SaidFile<DiagramPreview>;
+}[];
 
 /** Shows a write for review. */
 export interface Reviewer {
   /** Whether `changes --open` renders the write's diagram previews for it. */
-  wantsPreviews(said: readonly SaidFile[]): boolean;
+  wantsPreviews(said: readonly SaidFile<DiagramPreview>[]): boolean;
   /** Show the write; `page` is the absolute path of the page it wrote, null for none. */
   show(write: Write): Promise<{ page: string | null }>;
 }
 
 /** The previews of a file's said items, in order. */
-const previewsOf = (items: readonly SaidItem[]): DiagramPreview[] =>
+const previewsOf = (items: readonly SaidItem<DiagramPreview>[]): DiagramPreview[] =>
   items.flatMap((item) => [
     ...(item.preview === null ? [] : [item.preview]),
     ...previewsOf(item.children),
@@ -86,7 +89,7 @@ const LARGE_WRITE_LINES = 10;
  * Whether a write is large: a diagram changed; a section was added, removed or moved; or its
  * files' change lines sum to 10 or more.
  */
-function isLarge(files: readonly SaidFile[]): boolean {
+function isLarge(files: readonly SaidFile<DiagramPreview>[]): boolean {
   const counts = files.map((file) => file.counts);
   if (counts.some((each) => each.diagramsChanged > 0)) return true;
   if (counts.some((each) => each.sectionsAdded + each.sectionsRemoved + each.sectionsMoved > 0)) {

@@ -24,7 +24,18 @@ import type {
   Word,
   Words,
 } from "../domain/index.js";
-import type { DiagramPreview, NotRendered } from "./d2-preview.js";
+import type { NotRendered } from "../diagrams/index.js";
+
+/**
+ * A diagram's preview as the said model takes it: what it words (its id, whether it was
+ * rendered and why not) and carries for the layouts. `d2 preview`'s `DiagramPreview` is one.
+ */
+export interface Previewed {
+  readonly id: string;
+  readonly rendered: boolean;
+  /** Why it was not rendered; absent when it was, or when D2 rejected it. */
+  readonly reason?: NotRendered;
+}
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -74,7 +85,8 @@ export interface SaidUnit extends Said {
   readonly new: string | null;
 }
 
-export interface SaidItem extends Said {
+/** An item said; `P` is its diagram's preview once rendered (`withPreviews`). */
+export interface SaidItem<P extends Previewed = Previewed> extends Said {
   readonly item: Item;
   /** An added or removed Entry's text: its field values after its name; null for none. */
   readonly text: string | null;
@@ -85,10 +97,10 @@ export interface SaidItem extends Said {
   /** A section-text item's units. */
   readonly units: readonly SaidUnit[];
   /** A diagram's preview, where it was rendered; null otherwise. */
-  readonly preview: DiagramPreview | null;
+  readonly preview: P | null;
   /** A diagram's words for its preview, where it has one; null otherwise. */
   readonly captions: Captions | null;
-  readonly children: readonly SaidItem[];
+  readonly children: readonly SaidItem<P>[];
 }
 
 /** A diagram preview's words: the titles of its two sketches, and why it was not rendered. */
@@ -108,7 +120,7 @@ export interface SaidReworded {
 }
 
 /** One file of the write, said. */
-export interface SaidFile {
+export interface SaidFile<P extends Previewed = Previewed> {
   /** Relative to the working directory, POSIX. */
   readonly shown: string;
   /** The place header of its first item; null when it did not change. */
@@ -119,7 +131,7 @@ export interface SaidFile {
   readonly countsLine: string | null;
   readonly changeLines: number;
   readonly counts: Counts;
-  readonly items: readonly SaidItem[];
+  readonly items: readonly SaidItem<P>[];
   /** The title of its Removed or reworded block; null when it has no such unit. */
   readonly rewordedTitle: string | null;
   readonly reworded: readonly SaidReworded[];
@@ -311,7 +323,7 @@ function entryHeadline(item: EntryChange, text: string | null): Line {
 }
 
 /** A diagram preview's captions. */
-const captionsOf = ({ id, rendered, reason }: DiagramPreview): Captions => ({
+const captionsOf = ({ id, rendered, reason }: Previewed): Captions => ({
   after: `After: ${id}`,
   before: `Before: ${id}`,
   notRendered: rendered ? null : `Not rendered: ${reason === undefined ? "" : reasonText(reason)}`,
@@ -369,7 +381,7 @@ function saidUnit(unit: TextUnit): SaidUnit {
 }
 
 /** An item, its children and units said; a diagram without its preview yet. */
-function saidItem(item: Item): SaidItem {
+function saidItem(item: Item): SaidItem<never> {
   const place = placeOf(item);
   const plain = {
     item,
@@ -475,7 +487,7 @@ export function saidFile(
   shown: string,
   summary: FileSummary,
   header: (line: number) => string,
-): SaidFile {
+): SaidFile<never> {
   const items = summary.items.map(saidItem);
   const reworded = summary.reworded.map((unit) => {
     const text = textOf(unit.text);
@@ -501,7 +513,10 @@ export function saidFile(
 }
 
 /** An item with the previews filled into it and its children: a diagram's words for its preview. */
-function previewed(said: SaidItem, previews: ReadonlyMap<Item, DiagramPreview>): SaidItem {
+function previewed<P extends Previewed>(
+  said: SaidItem<P>,
+  previews: ReadonlyMap<Item, P>,
+): SaidItem<P> {
   const preview = previews.get(said.item) ?? null;
   const children = said.children.map((child) => previewed(child, previews));
   if (preview === null) return { ...said, children };
@@ -509,10 +524,10 @@ function previewed(said: SaidItem, previews: ReadonlyMap<Item, DiagramPreview>):
 }
 
 /** A file said, with the rendered previews of its diagrams filled into their items. */
-export const withPreviews = (
-  file: SaidFile,
-  previews: ReadonlyMap<Item, DiagramPreview>,
-): SaidFile => ({
+export const withPreviews = <P extends Previewed>(
+  file: SaidFile<P>,
+  previews: ReadonlyMap<Item, P>,
+): SaidFile<P> => ({
   ...file,
   items: file.items.map((item) => previewed(item, previews)),
 });

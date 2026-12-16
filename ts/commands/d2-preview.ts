@@ -21,17 +21,13 @@ import {
   rasterise,
   sketchFiles,
   type D2,
+  type NotRendered,
   type Diagram,
 } from "../diagrams/index.js";
 import { diagramsOf, indexText, type DocumentationUnit } from "../workspace/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
 import { reasonText } from "./said.js";
-
-/** Why a diagram's preview was not rendered, as a fact; `message` is the rasteriser's or D2's own. */
-export type NotRendered =
-  | { readonly kind: "includes" | "style" | "no-unit" | "no-engine" }
-  | { readonly kind: "message"; readonly message: string };
 
 /**
  * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to

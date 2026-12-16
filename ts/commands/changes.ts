@@ -47,7 +47,7 @@ interface Block {
   readonly summary: FileSummary;
   /** Its version after the write, where its diagrams are rendered. */
   readonly now: PageAt;
-  readonly said: SaidFile;
+  readonly said: SaidFile<DiagramPreview>;
 }
 
 const readText = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
@@ -167,7 +167,7 @@ const placeText = ({ line, side }: Place, shown: string): string =>
 const indent = (lines: readonly string[]): string[] => lines.map((text) => `  ${text}`);
 
 /** An item's list lines: its headline and place, its details, runs, units and children. */
-function itemLines(said: SaidItem, shown: string): string[] {
+function itemLines(said: SaidItem<DiagramPreview>, shown: string): string[] {
   return [
     `- ${cutLine(said.headline)} · ${placeText(said.place, shown)}`,
     // A diagram's details, as `d2 preview` prints them below its header.
@@ -180,7 +180,7 @@ function itemLines(said: SaidItem, shown: string): string[] {
   ];
 }
 
-function asText(files: readonly SaidFile[]): string {
+function asText(files: readonly SaidFile<DiagramPreview>[]): string {
   const none = writeNoChange(files);
   if (none !== null) return `${none}\n`;
   const texts = files.map(
@@ -221,7 +221,7 @@ function previewJson(preview: DiagramPreview) {
 }
 
 /** An item as `--json` writes it. */
-function itemJson(said: SaidItem): Record<string, unknown> {
+function itemJson(said: SaidItem<DiagramPreview>): Record<string, unknown> {
   const { item } = said;
   const head = { kind: item.kind, ...saidJson(said) };
   const children = said.children.map(itemJson);
@@ -316,7 +316,7 @@ const countsJson = (counts: Counts) => ({
   section_text_changed: counts.sectionTextChanged,
 });
 
-const fileJson = (said: SaidFile) => ({
+const fileJson = (said: SaidFile<DiagramPreview>) => ({
   file: said.shown,
   header: said.header,
   counts_line: said.countsLine,

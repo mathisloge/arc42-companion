@@ -125,7 +125,7 @@ function unitHtml(said: SaidUnit, shown: string): string {
 }
 
 /** An item's card: its badge, headline and place, then what it holds, then its children. */
-function itemHtml(said: SaidItem, shown: string, svgs: Svgs): string {
+function itemHtml(said: SaidItem<DiagramPreview>, shown: string, svgs: Svgs): string {
   const { text } = said;
   const title = [badgeHtml(said.badge), headlineHtml(said.headline), placeHtml(said.place, shown)];
   const body = [
@@ -151,7 +151,7 @@ function itemHtml(said: SaidItem, shown: string, svgs: Svgs): string {
 }
 
 /** The Removed or reworded block, never collapsed. */
-function rewordedHtml(title: string, { shown, reworded }: SaidFile): string {
+function rewordedHtml(title: string, { shown, reworded }: SaidFile<DiagramPreview>): string {
   const units = reworded
     .map(
       ({ headline, place }) =>
@@ -162,7 +162,7 @@ function rewordedHtml(title: string, { shown, reworded }: SaidFile): string {
 }
 
 /** A file's part: its header, its counts line, its cards, then its Removed or reworded block. */
-function fileHtml(file: SaidFile, svgs: Svgs): string {
+function fileHtml(file: SaidFile<DiagramPreview>, svgs: Svgs): string {
   const { shown, header, noChange, countsLine, items, rewordedTitle } = file;
   if (header === null) return `<section class="file"><h2>${html(noChange ?? "")}</h2></section>`;
   return [
@@ -175,7 +175,7 @@ function fileHtml(file: SaidFile, svgs: Svgs): string {
 }
 
 /** The Review page of one write. */
-export function reviewPage(files: readonly SaidFile[], svgs: Svgs): string {
+export function reviewPage(files: readonly SaidFile<DiagramPreview>[], svgs: Svgs): string {
   const changed = files.flatMap(({ header }) => (header === null ? [] : [header]));
   return [
     "<!DOCTYPE html>",
