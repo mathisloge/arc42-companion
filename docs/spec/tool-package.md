@@ -169,7 +169,7 @@ Each file block has:
 A file with no change prints `No change. · <path>` in place of its block, and a write with no change at all prints only `No change.`. The output ends with a `Review page: <path>` line when `--open` wrote a page.
 
 - **Items.** An item's line is its headline, cut by the cut rule, then its place. A place on the new side is printed ` · <path>:<line>`. A place on the old side is printed ` · :<line>` and is never a link, because that line exists only in the old version. A collapsed item or unit is printed like any other: the text output has no collapse.
-  - **Fields.** A changed, renamed or moved Entry whose fields changed gets one child line per changed run, `<field>: … <old run> → <new run> …`, where each run carries up to three words of context on each side and ends in `…` where text is skipped. A restructured Entry gets one child line per run of its text found nowhere on the old side, `<field>: added … <run> …`.
+  - **Fields.** A changed, renamed or moved Entry whose fields changed gets one child line per changed run, `<field>: … <old run> → <new run> …`, where each run carries up to three words of context on each side and ends in `…` where text is skipped. Each side carries its own context, so each reads as a phrase; the review pane and the Review page show the word-level highlight. A restructured Entry gets one child line per run of its text found nowhere on the old side, `<field>: added … <run> …`.
   - **Section text.** A section-text item gets one child line per unit.
   - **Diagrams.** A diagram's line is followed by the details from `d2 preview`.
 - **Removed or reworded.** A line `Removed or reworded`, then one list item per unit, its headline and its place. Never collapsed or left out.
