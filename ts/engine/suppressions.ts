@@ -46,7 +46,7 @@ function ignoreComments(file: CommentFile): IgnoreComment[] {
 function inScope({ page }: CommentFile, comment: IgnoreComment, line: number): boolean {
   if (page === null) return true;
   const section = sectionAt(page, comment.line);
-  const onHeading = line === section.start && page.headings.some((h) => h.line === line);
+  const onHeading = section.heading?.line === line;
   return contains(section, line) && (line >= comment.line || onHeading);
 }
 

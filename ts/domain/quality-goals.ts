@@ -18,7 +18,7 @@
  * rules read the further goals and the scenarios' Goal and Q42 fields; `defined` are the
  * numbers of the goals the unit defines.
  */
-import { isMarkupLine, listItemText, plainText, sectionsBelow } from "../document/index.js";
+import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import { contains, type ChapterSection, type DocumentationUnit } from "../workspace/index.js";
 import { goalBlock, idHeadings, leadingNumber, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, numberIn } from "../entries/index.js";
@@ -34,6 +34,7 @@ import {
 import { systemOf } from "./system.js";
 import { backticked, isSlug, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
+import { chapterOutline } from "./outline.js";
 import { headerLine, says, textOf, type Field } from "./readers.js";
 import { scenarios, type ScenariosView } from "./scenarios.js";
 
@@ -280,16 +281,32 @@ function stakeholderIds(text: string): string[] {
   return [...new Set(ids)];
 }
 
-/** The lines before the first goal block that name stakeholders. */
+/**
+ * The lines before the first goal block that name stakeholders: the lines of the paragraphs
+ * and field lines of the chapter's sections up to the section of its first goal block.
+ */
 function reasonsIn(
-  { page, section, heading }: ChapterSection,
+  located: ChapterSection,
+  unit: DocumentationUnit,
   blocks: readonly GoalBlock[],
 ): Reason[] {
-  const stop = Math.min(...blocks.map((block) => block.line), section.end);
-  return page.prose.flatMap((number) => {
-    if (!(heading.line < number && number < stop)) return [];
+  const { page } = located;
+  const goalLines = new Set(blocks.map(({ line }) => line));
+  const outline = chapterOutline(unit, located);
+  const sections = [outline, ...sectionsBelow(outline)];
+  const first = sections.findIndex(({ heading }) => goalLines.has(heading?.line ?? 0));
+  const lines = new Set(
+    sections
+      .slice(0, first === -1 ? sections.length : first)
+      .flatMap((section) => section.blocks)
+      .filter(
+        (block) => block.kind === "paragraph" || (block.kind === "field" && block.row === null),
+      )
+      .flatMap(({ start, end }) => Array.from({ length: end - start + 1 }, (_, i) => start + i)),
+  );
+  return [...lines].flatMap((number) => {
     const line = (page.lines[number - 1] ?? "").trim();
-    if (line === "" || isMarkupLine(line)) return [];
+    if (line === "") return [];
     const ids = stakeholderIds(line);
     return ids.length === 0 ? [] : [{ line: number, text: line, ids }];
   });
@@ -388,7 +405,7 @@ function read(unit: DocumentationUnit): QualityGoals {
     ranked,
     blocks,
     pairs,
-    reasons: reasonsIn(located, blocks),
+    reasons: reasonsIn(located, unit, blocks),
     withdrawn,
     helpsMeet,
     chapter10,

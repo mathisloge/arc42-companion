@@ -272,11 +272,6 @@ export function sectionsBelow<S extends Nested<S>>(section: S): S[] {
   return section.sections.flatMap((inner) => [inner, ...sectionsBelow(inner)]);
 }
 
-/** The end of a section's own text, exclusive: its first section below, else its end. */
-export function ownEnd<S extends Nested<S>>(section: S): number {
-  return section.sections[0]?.start ?? section.end;
-}
-
 /** The blocks of a section and of every section below it, in page order. */
 export function blocksIn(section: Section): OutlineBlock[] {
   return [section, ...sectionsBelow(section)]

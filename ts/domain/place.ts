@@ -16,7 +16,7 @@ import {
   withoutWrappers,
 } from "../document/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
-import { outlineOf, titleOf, type Section } from "./outline.js";
+import { outlineOf, titleOf, type Entry } from "./outline.js";
 
 const CODE_SPAN = /`([^`]*)`/gu;
 
@@ -38,13 +38,10 @@ export function readable(text: string): string {
     .trim();
 }
 
-/** The first cell of the table row (of a table with a header) holding `line`; null outside every such row. */
-function rowName(section: Section, line: number): string | null {
-  for (const block of section.blocks) {
-    if (block.kind === "row" && block.start <= line && line <= block.end)
-      return block.row.cells[0]?.text ?? "";
-  }
-  return null;
+/** An Entry's name: a row's first cell, a heading's text. */
+function entryName({ row, heading }: Entry): string {
+  if (row?.kind === "row") return row.row.cells[0]?.text ?? "";
+  return heading?.text ?? "";
 }
 
 /** The value of a document attribute where a page is rendered; null where unknown. */
@@ -124,8 +121,11 @@ function placeOf(at: PageAt, page: Page, line: number): Place {
   const title = outline === null ? null : titleOf(outline);
   const section = held.find((found) => found.heading !== null && !found.title && !found.entry);
   const [innermost] = held;
-  const row = innermost === undefined ? null : rowName(innermost, line);
-  const entry = row ?? held.find((found) => found.entry)?.heading?.text ?? null;
+  // The Entry that holds the line: its block's holder, a detail block's constraint among them.
+  const block = innermost?.blocks.find(({ start, end }) => start <= line && line <= end);
+  const holder = block?.holder ?? held.find((found) => found.entry !== null)?.entry ?? null;
+  // An ADR page's title is its Entry, and the place names it once, as the page.
+  const entry = holder === null || holder.section?.title === true ? null : entryName(holder);
   return {
     page: title?.heading == null ? null : show(title.heading.text),
     section: section?.heading == null ? null : show(section.heading.text),

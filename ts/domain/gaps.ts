@@ -13,6 +13,7 @@
  */
 import {
   afterInlineComment,
+  blocksIn,
   isCommentLine,
   plainText,
   toCellEnd,
@@ -20,7 +21,7 @@ import {
 } from "../document/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { textOf } from "./readers.js";
+import { labelForm, textOf } from "./readers.js";
 
 const GAP_KINDS = ["not-yet-written", "not-applicable", "todo"] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
@@ -104,16 +105,14 @@ export function holdsOpenPoint(unit: DocumentationUnit, written: string): boolea
  * An `Open point:` line is a field name of its own, so it never ends the search.
  */
 function entryStarts(unit: DocumentationUnit, page: Page): Set<number> {
-  const lead = textOf(plainText(unit.labels.text(LEADS.todo))).toLowerCase();
-  return new Set([
-    ...page.tables.flatMap(({ header, rows }) =>
-      [header, ...rows].flatMap(({ cells }) => cells.slice(0, 1).map((cell) => cell.line)),
-    ),
-    ...page.descriptionItems.map((item) => item.line),
-    ...page.fieldNames
-      .filter((field) => textOf(plainText(field.name)).toLowerCase() !== lead)
-      .map((field) => field.line),
-  ]);
+  const lead = labelForm(unit.labels.text(LEADS.todo));
+  return new Set(
+    blocksIn(page.outline).flatMap((block) => {
+      if (block.kind === "row") return [block.start];
+      if (block.kind !== "field") return [];
+      return block.written === "label" && labelForm(block.name) === lead ? [] : [block.start];
+    }),
+  );
 }
 
 /**
