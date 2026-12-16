@@ -59,10 +59,11 @@ module.exports = {
     ...arrowRules,
     {
       name: "no-circular",
-      comment: "No import cycles (docs/architecture.md, Guardrails in CI).",
+      comment:
+        "No import cycles; a type-only import leaves no import at run time and closes none (docs/architecture.md, Guardrails in CI).",
       severity: "error",
       from: {},
-      to: { circular: true },
+      to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only"] } },
     },
     {
       name: "catalogue-reads-rules-and-domain",

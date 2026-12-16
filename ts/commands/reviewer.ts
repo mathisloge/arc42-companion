@@ -11,7 +11,8 @@ import path from "node:path";
 
 import { workspaceFolder, type Browser, type Editor, type Io } from "./io.js";
 import { reviewPage } from "./review-page.js";
-import type { DiagramPreview, SaidFile, SaidItem } from "./said.js";
+import type { DiagramPreview } from "./d2-preview.js";
+import type { SaidFile, SaidItem } from "./said.js";
 
 /** One file of a write: its two versions as texts, and where they come from. */
 export interface Compared {

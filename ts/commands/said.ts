@@ -8,8 +8,7 @@
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
  * worded here too. It is the only place a word of the Change summary is written: the chat
  * text, `--json` and the Review page read the said model and decide only layout, and
- * `d2 preview` takes its not-rendered reasons and the details below a diagram's header from
- * here. Internal to `commands`.
+ * `d2 preview` takes its not-rendered reasons from here. Internal to `commands`.
  */
 import type {
   Counts,
@@ -25,30 +24,7 @@ import type {
   Word,
   Words,
 } from "../domain/index.js";
-
-/** Why a diagram's preview was not rendered, as a fact; `message` is the rasteriser's or D2's own. */
-export type NotRendered =
-  | { readonly kind: "includes" | "style" | "no-unit" | "no-engine" }
-  | { readonly kind: "message"; readonly message: string };
-
-/**
- * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to
- * the working directory.
- */
-export interface DiagramPreview {
-  /** The diagram's id, or `<page-stem>-<n>` for one without: its files' name. */
-  readonly id: string;
-  readonly line: number;
-  readonly png: string | null;
-  readonly svg_before: string | null;
-  readonly svg_after: string | null;
-  readonly changes: readonly string[];
-  readonly rendered: boolean;
-  /** Why it was not rendered; absent when it was, or when D2 rejected it (`problems`). */
-  readonly reason?: NotRendered;
-  /** D2's errors when it rejects the diagram, at lines of the page. */
-  readonly problems?: readonly { line: number; message: string }[];
-}
+import type { DiagramPreview, NotRendered } from "./d2-preview.js";
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -112,8 +88,6 @@ export interface SaidItem extends Said {
   readonly preview: DiagramPreview | null;
   /** A diagram's words for its preview, where it has one; null otherwise. */
   readonly captions: Captions | null;
-  /** The details `d2 preview` prints below a diagram's header; empty without a preview. */
-  readonly details: readonly string[];
   readonly children: readonly SaidItem[];
 }
 
@@ -245,26 +219,6 @@ export function reasonText(why: NotRendered): string {
     default:
       return why satisfies never;
   }
-}
-
-/** A diagram's preview as `d2 preview --json` names a diagram, its reason said. */
-export function previewReport({ reason, ...preview }: DiagramPreview) {
-  return reason === undefined ? preview : { ...preview, reason: reasonText(reason) };
-}
-
-/**
- * The details `d2 preview` prints below a diagram's header, for the page shown as `name`: D2's
- * problems, the PNG's path, the change lines, and why it was not rendered.
- */
-export function previewDetails(name: string, preview: DiagramPreview): string[] {
-  return [
-    ...(preview.problems ?? []).map(({ line, message }) => `${name}:${line}  d2: ${message}`),
-    ...(preview.png === null ? [] : [preview.png]),
-    ...preview.changes,
-    ...(preview.reason === undefined
-      ? []
-      : [`preview: not rendered (${reasonText(preview.reason)})`]),
-  ];
 }
 
 /** The counts line: every count that is not zero, in the spec's order; null when all are. */
@@ -426,7 +380,6 @@ function saidItem(item: Item): SaidItem {
     units: [],
     preview: null,
     captions: null,
-    details: [],
     children: [],
   };
   switch (item.kind) {
@@ -548,21 +501,11 @@ export function saidFile(
 }
 
 /** An item with the previews filled into it and its children: a diagram's words for its preview. */
-function previewed(
-  said: SaidItem,
-  previews: ReadonlyMap<Item, DiagramPreview>,
-  shown: string,
-): SaidItem {
+function previewed(said: SaidItem, previews: ReadonlyMap<Item, DiagramPreview>): SaidItem {
   const preview = previews.get(said.item) ?? null;
-  const children = said.children.map((child) => previewed(child, previews, shown));
+  const children = said.children.map((child) => previewed(child, previews));
   if (preview === null) return { ...said, children };
-  return {
-    ...said,
-    children,
-    preview,
-    captions: captionsOf(preview),
-    details: previewDetails(shown, preview),
-  };
+  return { ...said, children, preview, captions: captionsOf(preview) };
 }
 
 /** A file said, with the rendered previews of its diagrams filled into their items. */
@@ -571,5 +514,5 @@ export const withPreviews = (
   previews: ReadonlyMap<Item, DiagramPreview>,
 ): SaidFile => ({
   ...file,
-  items: file.items.map((item) => previewed(item, previews, file.shown)),
+  items: file.items.map((item) => previewed(item, previews)),
 });

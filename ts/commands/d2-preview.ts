@@ -7,8 +7,9 @@
  * with the change marked, and `<name>.after.png`. When rasterising fails it still prints the
  * change lines, says the preview was not rendered, and exits 0; a diagram D2 rejects exits 1.
  * `sketch` renders one diagram so, for `changes --preview` too, and reports why one was not
- * rendered as a fact; the lines below a diagram's header and the reason's words are the said
- * model's (`said.ts`), so `changes` and `d2 preview` say them alike.
+ * rendered as a fact. Its own output, the lines below a diagram's header (`previewDetails`),
+ * is laid out here and printed by `changes` too; a reason's words are the said model's
+ * (`said.ts`), so both say them alike.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -25,7 +26,51 @@ import {
 import { diagramsOf, indexText, type DocumentationUnit } from "../workspace/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
-import { previewDetails, previewReport, reasonText, type DiagramPreview } from "./said.js";
+import { reasonText } from "./said.js";
+
+/** Why a diagram's preview was not rendered, as a fact; `message` is the rasteriser's or D2's own. */
+export type NotRendered =
+  | { readonly kind: "includes" | "style" | "no-unit" | "no-engine" }
+  | { readonly kind: "message"; readonly message: string };
+
+/**
+ * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to
+ * the working directory.
+ */
+export interface DiagramPreview {
+  /** The diagram's id, or `<page-stem>-<n>` for one without: its files' name. */
+  readonly id: string;
+  readonly line: number;
+  readonly png: string | null;
+  readonly svg_before: string | null;
+  readonly svg_after: string | null;
+  readonly changes: readonly string[];
+  readonly rendered: boolean;
+  /** Why it was not rendered; absent when it was, or when D2 rejected it (`problems`). */
+  readonly reason?: NotRendered;
+  /** D2's errors when it rejects the diagram, at lines of the page. */
+  readonly problems?: readonly { line: number; message: string }[];
+}
+
+/** A diagram's preview as `d2 preview --json` names a diagram, its reason said. */
+export function previewReport({ reason, ...preview }: DiagramPreview) {
+  return reason === undefined ? preview : { ...preview, reason: reasonText(reason) };
+}
+
+/**
+ * The details `d2 preview` prints below a diagram's header, for the page shown as `name`: D2's
+ * problems, the PNG's path, the change lines, and why it was not rendered.
+ */
+export function previewDetails(name: string, preview: DiagramPreview): string[] {
+  return [
+    ...(preview.problems ?? []).map(({ line, message }) => `${name}:${line}  d2: ${message}`),
+    ...(preview.png === null ? [] : [preview.png]),
+    ...preview.changes,
+    ...(preview.reason === undefined
+      ? []
+      : [`preview: not rendered (${reasonText(preview.reason)})`]),
+  ];
+}
 
 /** The page to preview: its unit, its name there, its diagrams now and in the before. */
 interface Target {

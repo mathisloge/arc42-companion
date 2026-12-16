@@ -25,18 +25,16 @@ import {
 } from "../domain/index.js";
 import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
 import { loadEngine } from "./d2.js";
-import { sketch } from "./d2-preview.js";
+import { previewDetails, previewReport, sketch, type DiagramPreview } from "./d2-preview.js";
 import { openFor, UsageError, writeJson, type Io } from "./io.js";
 import { reviewerFor, type Compared } from "./reviewer.js";
 import {
-  previewReport,
   reviewPageLine,
   saidFile,
   whole,
   withPreviews,
   wordsMore,
   writeNoChange,
-  type DiagramPreview,
   type Line,
   type Place,
   type SaidFile,
@@ -173,7 +171,7 @@ function itemLines(said: SaidItem, shown: string): string[] {
   return [
     `- ${cutLine(said.headline)} · ${placeText(said.place, shown)}`,
     // A diagram's details, as `d2 preview` prints them below its header.
-    ...indent(said.details),
+    ...indent(said.preview === null ? [] : previewDetails(shown, said.preview)),
     ...indent(said.runs.map((run) => `- ${cutLine(run)}`)),
     ...indent(
       said.units.map((unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`),

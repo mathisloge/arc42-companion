@@ -11,7 +11,6 @@ import {
   REVIEW,
   whole,
   type Captions,
-  type DiagramPreview,
   type Line,
   type Place,
   type SaidFile,
@@ -19,6 +18,7 @@ import {
   type SaidSegment,
   type SaidUnit,
 } from "./said.js";
+import type { DiagramPreview } from "./d2-preview.js";
 
 /** The SVG texts of each rendered diagram's after and before, null where there is none. */
 export type Svgs = ReadonlyMap<
