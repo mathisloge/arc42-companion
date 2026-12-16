@@ -6,7 +6,7 @@
 import type { DocumentationUnit } from "../workspace/index.js";
 import { formTables, TAGS_TABLE } from "./forms.js";
 import { perUnit } from "./memo.js";
-import { stripMarkup } from "./readers.js";
+import { stripMarkup } from "./text.js";
 
 /** A row of the Q42 tags table. */
 export interface OwnTag {

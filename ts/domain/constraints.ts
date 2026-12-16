@@ -21,7 +21,8 @@ import { ENTRY, idOf } from "../entries/index.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, sectionOf, type Entry } from "./outline.js";
 import { systemOf } from "./system.js";
-import { headerLine, says, textOf, type Field } from "./readers.js";
+import { headerLine, says, type Field } from "./readers.js";
+import { compared } from "./text.js";
 
 /** `CON-02` anywhere in a text: group 1 is the number, group 2 the text after it. */
 /** The first word of an Imposed by cell; it stays English in every language. */
@@ -93,7 +94,7 @@ function conId(text: string): { id: string; number: number; rest: string } | nul
   return {
     id: idOf(ENTRY.constraint.id, match[1] ?? ""),
     number: Number(match[1]),
-    rest: textOf(rest),
+    rest: compared(rest),
   };
 }
 

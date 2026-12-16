@@ -12,7 +12,7 @@
  */
 import { firstLinkText, withoutAnchors } from "../document/index.js";
 import { contains, type DocumentationUnit, type Page } from "../workspace/index.js";
-import { backticked, stakeholderAnchorIds } from "./text.js";
+import { backticked, labelForm, stakeholderAnchorIds } from "./text.js";
 import { perUnit } from "./memo.js";
 import {
   formColumns,
@@ -21,7 +21,7 @@ import {
   SYSTEM_STAKEHOLDER_TABLE,
   type RowOf,
 } from "./forms.js";
-import { headerLine, labelForm } from "./readers.js";
+import { headerLine } from "./readers.js";
 
 /** The literal Approval relevance of a Major stakeholder. */
 const MAJOR_APPROVAL = "high";

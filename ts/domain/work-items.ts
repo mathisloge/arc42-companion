@@ -13,7 +13,8 @@
 import { replaceLinks } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { stripMarkup, type Field } from "./readers.js";
+import type { Field } from "./readers.js";
+import { stripMarkup } from "./text.js";
 import { reachedSystemOf } from "./system.js";
 
 const ABSOLUTE_URL = /^https?:\/\/[^\s/]+/iu;

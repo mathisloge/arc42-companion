@@ -32,10 +32,10 @@ import {
   type RowOf,
 } from "./forms.js";
 import { systemOf } from "./system.js";
-import { backticked, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
+import { backticked, compared, stakeholderAnchorIds, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline } from "./outline.js";
-import { headerLine, says, textOf, type Field } from "./readers.js";
+import { headerLine, says, type Field } from "./readers.js";
 import { scenarios, type ScenariosView } from "./scenarios.js";
 
 export type { GoalBlock };
@@ -51,6 +51,7 @@ export interface OverviewRow {
   readonly name: string;
   readonly rank: number | null;
   readonly statement: string;
+  /** The Headline measure cell in the *compared* form. */
   readonly headlineMeasure: string;
   /**
    * The Target at the end of the Headline measure (`measure: Target`) as rules compare it
@@ -71,8 +72,7 @@ export interface RankedGoal {
   /** The rank in the overview, else the one in the block. */
   readonly rank: number | null;
   /**
-   * The Headline measure cell as rules compare it (see `Field.text`); null when the goal has
-   * no overview row.
+   * The Headline measure cell in the *compared* form; null when the goal has no overview row.
    */
   readonly headlineMeasure: string | null;
   /** The Floor field of the block; null when there is no such field. */
@@ -91,6 +91,7 @@ export interface PairRow {
   /** The number named in the Winner cell. */
   readonly winner: number | null;
   readonly winnerText: string;
+  /** The Guarantee cell in the *compared* form; empty when it says nothing. */
   readonly guarantee: string;
 }
 
@@ -201,7 +202,7 @@ function definitionsOf(
 function overviewRow(row: RowOf<typeof OVERVIEW_TABLE>): OverviewRow | null {
   const goal = ENTRY.goal.id.title.exec(plainText(row.cell("goal")));
   if (goal === null) return null;
-  const headlineMeasure = row.cell("measure");
+  const headlineMeasure = row.text("measure");
   const colon = headlineMeasure.lastIndexOf(": ");
   return {
     line: row.line,
@@ -211,7 +212,7 @@ function overviewRow(row: RowOf<typeof OVERVIEW_TABLE>): OverviewRow | null {
     rank: leadingNumber(row.cell("rank")),
     statement: row.cell("statement"),
     headlineMeasure,
-    target: colon < 0 ? null : textOf(headlineMeasure.slice(colon + 2).trim()) || null,
+    target: colon < 0 ? null : compared(headlineMeasure.slice(colon + 2)) || null,
   };
 }
 
@@ -223,7 +224,7 @@ function pairRow(row: RowOf<typeof PAIR_TABLE>): PairRow {
     pair: [...named].map((id) => Number(id[1])),
     winner: numberIn(ENTRY.goal.id, winnerText),
     winnerText,
-    guarantee: row.cell("guarantee"),
+    guarantee: row.text("guarantee"),
   };
 }
 
@@ -265,7 +266,7 @@ function rankedGoals(rows: readonly OverviewRow[], blocks: readonly GoalBlock[])
         block,
         line: written.line,
         rank: row?.rank ?? block?.blockRank ?? null,
-        headlineMeasure: row === null ? null : textOf(row.headlineMeasure),
+        headlineMeasure: row === null ? null : row.headlineMeasure,
         floor: block?.fields.floor ?? null,
         serves: block?.serves ?? [],
         q42Tags: block?.q42Tags ?? [],

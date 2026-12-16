@@ -35,11 +35,11 @@ export { edgeRows } from "./edge-rows.js";
 export { chapter, chapters, notInForm } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";
-export { englishFallbacks, isEnglish } from "./labels.js";
+export { englishFallbacks, helpTexts, isEnglish } from "./labels.js";
 export { openPoints, type OpenPoint } from "./open-points.js";
 export { listings } from "./listings.js";
 export { FORMAT_NAMES, pageMarkup } from "./markup.js";
-export { placeLine, type PageAt } from "./place.js";
+export { placeLine } from "./place.js";
 export {
   changesOf,
   fileChangesOf,
@@ -84,6 +84,6 @@ export {
   type SharedKind,
 } from "./shared-elements.js";
 export { stakeholders } from "./stakeholders.js";
-export { firstDifference, likelyTypoOf } from "./text.js";
+export { firstDifference, likelyTypoOf, type PageAt } from "./text.js";
 export { arrowsOf, context, elementKeys, isScopeShape, ownKey, viewChapters } from "./views.js";
 export { STYLE_BEGIN, STYLE_END, stripCopyHeader, TARGET_D2_VERSION } from "../diagrams/index.js";

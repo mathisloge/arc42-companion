@@ -25,7 +25,7 @@ import {
   type Entry as OutlineEntry,
   type Section as OutlineSection,
 } from "./outline.js";
-import { shownOf, type PageAt } from "./place.js";
+import { shownIn, type PageAt } from "./text.js";
 import { common, lineMap, segmentsOf } from "./sequences.js";
 
 // ---------------------------------------------------------------------------------------
@@ -275,7 +275,7 @@ function versionOf(
   return {
     page,
     outline,
-    show: page === null ? (text) => text : shownOf(at, page),
+    show: page === null ? (text) => text : shownIn(at, page),
     diagrams,
     ...reading,
   };

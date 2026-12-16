@@ -21,7 +21,6 @@ import { chapter } from "./chapters.js";
 import { gapMarkers } from "./gaps.js";
 import { perUnit } from "./memo.js";
 import { qualityGoals } from "./quality-goals.js";
-import { textOf } from "./readers.js";
 import { scenarios } from "./scenarios.js";
 
 const OPEN = "open";
@@ -74,8 +73,8 @@ function openFields(unit: DocumentationUnit): { file: string; line: number; text
   if (goals.section !== null && chapter(unit, "1.2").availability === "readable") {
     const { file } = goals.section;
     for (const goal of goals.ranked) {
-      if (goal.row !== null && isOpen(textOf(goal.row.headlineMeasure))) {
-        found.push({ file, line: goal.row.line, text: textOf(goal.row.headlineMeasure) });
+      if (goal.row !== null && isOpen(goal.row.headlineMeasure)) {
+        found.push({ file, line: goal.row.line, text: goal.row.headlineMeasure });
       }
       if (goal.floor !== null && isOpen(goal.floor.text)) {
         found.push({ file, line: goal.floor.line, text: goal.floor.text });

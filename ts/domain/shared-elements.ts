@@ -10,7 +10,7 @@
  * home, the fixed one and its aliases. Names are compared exactly, case included, after
  * markup is removed and runs of spaces are collapsed; a label by its first line.
  */
-import { linksIn, plainText, sectionsBelow, type Page } from "../document/index.js";
+import { linksIn, sectionsBelow, type Page } from "../document/index.js";
 import { ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
 import {
   CHAPTER_KEYS,
@@ -25,7 +25,7 @@ import { chapter, readableChapter } from "./chapters.js";
 import { formTables, INTERFACE_TABLE, NODE_TABLE, PARTNER_TABLE, type TableForm } from "./forms.js";
 import { diagrams } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import { textOf } from "./readers.js";
+import { compared } from "./text.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 import { ownKey } from "./views.js";
 
@@ -100,7 +100,7 @@ export interface OwnElement {
 
 /** A name as Shared element names are compared: its first line, markup removed, spaces collapsed. */
 export function sharedName(written: string): string {
-  return textOf(plainText(written.split("\n")[0] ?? "")).trim();
+  return compared(written.split("\n")[0] ?? "");
 }
 
 function parse(id: string): { kind: SharedKind; key: string } | null {

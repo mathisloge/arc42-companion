@@ -8,17 +8,18 @@
  * repeated spaces; an Avoid word that differs from its own row's term only in case is marked
  * as a casing variant.
  */
-import { plainText, rowLine } from "../document/index.js";
+import { rowLine } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { formTables, TERM_TABLE } from "./forms.js";
 import { perUnit } from "./memo.js";
-import { stripMarkup, type LineRange } from "./readers.js";
+import type { LineRange } from "./readers.js";
+import { compared, termKey } from "./text.js";
 
 /** A word as written in a Term or Avoid cell, and the form two words are compared in. */
 export interface Word {
-  /** The word as written, without anchor markup and emphasis marks. */
+  /** The word in the *compared* form. */
   readonly text: string;
-  /** Lower case, spaces collapsed. */
+  /** The word's *term key*. */
   readonly key: string;
 }
 
@@ -53,8 +54,7 @@ export interface Glossary {
 }
 
 function wordOf(written: string): Word {
-  const text = stripMarkup(plainText(written));
-  return { text, key: text.toLowerCase().replace(/\s+/gu, " ") };
+  return { text: compared(written), key: termKey(written) };
 }
 
 /** The unit's chapter 12 glossary; null when the unit maps no chapter 12. */

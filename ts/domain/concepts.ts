@@ -6,7 +6,7 @@
  * *Entries*): its section without the sections of the Concepts below it. Its *Applies to* is the outline's field named by the `concept.applies-to` Label (a
  * field line holds its fields separated by ` · `).
  */
-import { linksIn, plainText, type Page } from "../document/index.js";
+import { linksIn, type Page } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
@@ -14,7 +14,8 @@ import { ENTRY, entryKindOf } from "../entries/index.js";
 import { landingOf } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn } from "./outline.js";
-import { covers, fieldsBetween, labelForm, textOf } from "./readers.js";
+import { covers, fieldsBetween } from "./readers.js";
+import { compared, labelForm, termKey } from "./text.js";
 
 /** One entry of a concept's *Applies to* field. */
 export interface AppliesToEntry {
@@ -24,6 +25,14 @@ export interface AppliesToEntry {
   readonly block: string | null;
   /** Whether it is the Label `concept.whole-system`. */
   readonly wholeSystem: boolean;
+}
+
+/** A shape of a diagram of a Concept. */
+export interface ConceptShape {
+  readonly diagram: DrawnDiagram;
+  readonly line: number;
+  readonly label: string;
+  readonly term: string;
 }
 
 /** A Concept of chapter 8. */
@@ -36,8 +45,11 @@ export interface Concept {
   readonly anchors: readonly string[];
   /** Its *Applies to* field: the line of the field line and its entries; null without one. */
   readonly appliesTo: { readonly line: number; readonly entries: readonly AppliesToEntry[] } | null;
-  /** The D2 diagrams in its block that D2.js compiled. */
-  readonly diagrams: readonly DrawnDiagram[];
+  /**
+   * Every shape of the D2 diagrams in its block that D2.js compiled: its diagram, line and
+   * label, and the *term key* of its label, as a glossary term is compared (CR-CPT-03).
+   */
+  readonly shapes: readonly ConceptShape[];
 }
 
 /** The unit's chapter 8. */
@@ -64,7 +76,7 @@ function read(unit: DocumentationUnit): Concepts | null {
     return [
       {
         line: heading.line,
-        name: textOf(plainText(heading.text)),
+        name: compared(heading.text),
         anchors,
         appliesTo:
           field === undefined
@@ -73,7 +85,16 @@ function read(unit: DocumentationUnit): Concepts | null {
                 line: field.line,
                 entries: entriesOf(unit, page, pageName, field.value, wholeSystem),
               },
-        diagrams: drawn.filter(({ diagram }) => covers(entry, diagram.line)),
+        shapes: drawn
+          .filter(({ diagram }) => covers(entry, diagram.line))
+          .flatMap((diagram) =>
+            diagram.board.shapes.map(({ line, label }) => ({
+              diagram,
+              line,
+              label,
+              term: termKey(label),
+            })),
+          ),
       },
     ];
   });
@@ -94,7 +115,7 @@ function entriesOf(
   const entries: AppliesToEntry[] = [];
   const addTexts = (between: string): void => {
     for (const part of between.split(",")) {
-      const text = textOf(plainText(part));
+      const text = compared(part);
       if (text !== "")
         entries.push({ text, block: null, wholeSystem: labelForm(text) === wholeSystem });
     }
@@ -105,8 +126,7 @@ function entriesOf(
     const landing = landingOf(unit, file, link);
     const anchor = landing.kind === "chapter" ? landing.anchor : null;
     entries.push({
-      text:
-        textOf(link.label) || textOf(plainText(value.slice(link.start, link.end))) || link.target,
+      text: compared(link.label) || compared(value.slice(link.start, link.end)) || link.target,
       block: anchor !== null && entryKindOf(anchor) === ENTRY.block ? anchor : null,
       wholeSystem: false,
     });

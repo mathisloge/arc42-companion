@@ -22,7 +22,8 @@ import { chapter } from "./chapters.js";
 import { goalsIn, idHeadings } from "./goal-blocks.js";
 import { linksWithText } from "./landings.js";
 import { perUnit } from "./memo.js";
-import { leadWord, type Field } from "./readers.js";
+import type { Field } from "./readers.js";
+import { leadWord } from "./text.js";
 
 /** An ADR id as written and in normal form. */
 export interface AdrId {

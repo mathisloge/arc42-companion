@@ -9,7 +9,7 @@ function goalId(ranked: readonly RankedGoal[], number: number): string {
 
 /** A pair of goals has a row that decides it: a Winner and a Guarantee. */
 function decided(row: PairRow): boolean {
-  return row.winner !== null && row.guarantee.trim() !== "";
+  return row.winner !== null && row.guarantee !== "";
 }
 
 /** The path of a cycle among the goals a goal beats, closed on its first goal; null when there is none. */

@@ -8,7 +8,7 @@ import { blocksIn, chipsIn, presentationIn, type Format } from "../document/inde
 import { labelsFor } from "../labels/index.js";
 import type { DocumentationUnit, EntryFile, EntryStylesheet } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { closedValue, labelForm } from "./readers.js";
+import { closedValue, labelForm } from "./text.js";
 import { systemOf } from "./system.js";
 
 /** The Label keys of the chip fields that have a Label; their English text is the field's class name. */

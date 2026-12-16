@@ -7,14 +7,14 @@
  * comes from the row's first `node-` anchor. A *Runs* cell lists its entries separated by
  * commas, each a link or plain text; a cell that holds an Open point lists none.
  */
-import { linkTarget, plainText, replaceLinks } from "../document/index.js";
+import { linkTarget, replaceLinks } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, entryKindOf, keyOf } from "../entries/index.js";
 import { formTables, NODE_TABLE } from "./forms.js";
 import { perUnit } from "./memo.js";
 import { holdsOpenPoint } from "./gaps.js";
-import { stripMarkup } from "./readers.js";
+import { compared } from "./text.js";
 
 /** One entry of a *Runs* cell. */
 export interface RunsEntry {
@@ -53,14 +53,14 @@ function runsEntries(
   const rest = replaceLinks(written, ({ target, label, form }) => {
     const anchor = linkTarget(target, form).anchor ?? "";
     entries.push({
-      text: stripMarkup(label === "" ? target : label),
+      text: compared(label === "" ? target : label),
       anchor,
       namesBlock: entryKindOf(anchor) === ENTRY.block && anchors.has(anchor),
     });
     return ",";
   });
   for (const part of rest.split(",")) {
-    const text = stripMarkup(plainText(part));
+    const text = compared(part);
     if (text !== "") entries.push({ text, anchor: null, namesBlock: false });
   }
   return entries;

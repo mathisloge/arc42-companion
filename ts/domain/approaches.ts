@@ -19,7 +19,8 @@ import { anchorOf, landingOf, linksWithText, type Landing } from "./landings.js"
 import { perUnit } from "./memo.js";
 import { prose, type Paragraph } from "./prose.js";
 import { headingSpan } from "./outline.js";
-import { covers, fieldsBetween, labelForm, type Field } from "./readers.js";
+import { covers, fieldsBetween, type Field } from "./readers.js";
+import { labelForm } from "./text.js";
 
 /** A QG or CON id a *Serves* link points at. */
 export interface ServesId {

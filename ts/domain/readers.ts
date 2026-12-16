@@ -8,16 +8,13 @@ import {
   blocksIn,
   plainText,
   replaceLinks,
-  withoutPresentation,
   type OutlineBlock,
   type Section,
   type Row,
   type Table,
 } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
-import { stakeholderAnchorIds } from "./text.js";
-
-const MARKUP = /^[`*_ \t]+|[`*_ \t]+$/gu;
+import { compared, labelForm, stakeholderAnchorIds, stripMarkup } from "./text.js";
 
 /** The position of each named column of a table. */
 export type Columns<Name extends string = string> = ReadonlyMap<Name, number>;
@@ -34,60 +31,18 @@ export interface Field {
   /** The last line of the field: its own line, or the last line of a description-list value. */
   readonly end: number;
   readonly value: string;
-  /**
-   * The value as rules compare it: without the backticks and emphasis marks around it, each
-   * run of whitespace one space. Empty when the field says nothing.
-   */
+  /** The value in the *compared* form. Empty when the field says nothing. */
   readonly text: string;
 }
 
 /** A field at `line` to `end` holding `value`, with its text. */
 function fieldOf(line: number, end: number, value: string): Field {
-  return { line, end, value, text: textOf(value) };
-}
-
-/** A value as rules compare it: see `Field.text`. */
-export function textOf(value: string): string {
-  return stripMarkup(value).replace(/\s+/gu, " ");
-}
-
-/**
- * The field normaliser (tool-package.md, closed-vocabulary fields): a closed-vocabulary
- * value as rules compare it. Role wrappers, `<span>` tags and one leading emoji or
- * `:shortcode:` go, then links read as their text and the value reads as `Field.text`. It
- * never removes a word, so a value outside the vocabulary still fails its rule.
- */
-export function closedValue(value: string): string {
-  return textOf(plainText(withoutPresentation(value)));
-}
-
-/**
- * The word a closed-vocabulary value opens with (a status, a kind): its text before the first
- * `:` after the field normaliser, without any markup marks, lower case; empty when none.
- */
-export function leadWord(value: string): string {
-  const text = closedValue(value).replace(/[`*_]/gu, "");
-  return (text.split(":")[0] ?? "").trim().toLowerCase();
+  return { line, end, value, text: compared(value) };
 }
 
 /** The line of a table's header row. */
 export function headerLine(table: Table): number {
   return table.header.cells[0]?.line ?? 0;
-}
-
-/** A value without the backticks and emphasis marks around it. */
-export function stripMarkup(text: string): string {
-  return text.replace(MARKUP, "");
-}
-
-/**
- * A written header cell, field name or title in the form it is compared with a Label in:
- * links read as their text, the backticks, emphasis marks and spaces around it dropped, each
- * run of whitespace one space, lower case. Every comparison of a written text with a Label
- * goes through here, so recognising a form (CR-SET-06) and parsing it never disagree.
- */
-export function labelForm(written: string): string {
-  return textOf(plainText(written)).toLowerCase();
 }
 
 /** Whether a written text says the Label `key` of the unit. */

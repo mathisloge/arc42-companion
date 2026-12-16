@@ -1,11 +1,12 @@
 /**
  * Where a non-English unit writes a Label in English: a heading, a field name or a table
  * header cell on a chapter page whose text is the English text of a Label that the unit's
- * `labels:` (or its System documentation's) does not override.
+ * `labels:` (or its System documentation's) does not override. Also whether a unit is English,
+ * for every English-only rule, and a help text as CR-BP-01 compares it.
  */
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { labelForm, stripMarkup } from "./readers.js";
+import { labelForm, stripMarkup } from "./text.js";
 
 /** An English Label text a non-English unit has not recorded a Label for. */
 export interface EnglishFallback {
@@ -34,6 +35,18 @@ function positions(page: Page): { line: number; text: string }[] {
 /** Whether a unit is written in English: the primary subtag of its `language` is `en`. */
 export function isEnglish(unit: DocumentationUnit): boolean {
   return unit.labels.language.split("-")[0]?.toLowerCase() === ENGLISH;
+}
+
+/** A parenthesised aside of a help text, anywhere in it. */
+const ASIDE = /\([^()]*\)/gu;
+
+/**
+ * The help text of a chapter-map key as CR-BP-01 compares it: as written, and without its
+ * parenthesised asides (every parenthesised group, anywhere).
+ */
+export function helpTexts(unit: DocumentationUnit, key: string): readonly [string, string] {
+  const help = unit.labels.help(key);
+  return [help, help.replace(ASIDE, " ")];
 }
 
 /**

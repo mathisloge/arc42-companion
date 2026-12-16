@@ -15,13 +15,12 @@ import {
   afterInlineComment,
   blocksIn,
   isCommentLine,
-  plainText,
   toCellEnd,
   withoutWrappers,
 } from "../document/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { perUnit } from "./memo.js";
-import { labelForm, textOf } from "./readers.js";
+import { compared, labelForm } from "./text.js";
 
 const GAP_KINDS = ["not-yet-written", "not-applicable", "todo"] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
@@ -59,9 +58,9 @@ const KINDS = new Map(GAP_KINDS.map((kind) => [`arc42:${kind}`, kind]));
 
 /** A written text read against a gap form's Label: whether it opens with it, and the rest. */
 function afterLead(unit: DocumentationUnit, kind: GapKind, written: string) {
-  const text = textOf(plainText(written)).trim();
-  const lead = textOf(plainText(unit.labels.text(LEADS[kind]))).toLowerCase();
-  const opens = text.toLowerCase().startsWith(lead);
+  const text = compared(written);
+  const lead = labelForm(unit.labels.text(LEADS[kind]));
+  const opens = labelForm(written).startsWith(lead);
   const rest = opens ? text.slice(lead.length).trim() : "";
   const reason = rest.startsWith(":") ? rest.slice(1).trim() : "";
   return { opens, rest, reason, said: rest.startsWith(":") ? reason : text };
@@ -83,21 +82,21 @@ function inPlaceText(unit: DocumentationUnit, written: string): string {
  * (`[.x]#Open point:# …`, `*Open point:* …`), its whitespace runs one space.
  */
 function unwrapped(unit: DocumentationUnit, written: string): string {
-  const lead = textOf(plainText(unit.labels.text(LEADS.todo))).toLowerCase();
-  return withoutWrappers(written, (inner) => textOf(inner).toLowerCase().startsWith(lead))
+  const lead = labelForm(unit.labels.text(LEADS.todo));
+  return withoutWrappers(written, (inner) => labelForm(inner).startsWith(lead))
     .replace(/\s+/gu, " ")
     .trim();
 }
 
 /** The Open-point Label and its colon as a word in a read text; the rest of the text is captured. */
 function openPointLead(unit: DocumentationUnit): RegExp {
-  const lead = RegExp.escape(textOf(plainText(unit.labels.text(LEADS.todo))));
+  const lead = RegExp.escape(compared(unit.labels.text(LEADS.todo)));
   return new RegExp(`(?:^|[^\\p{L}])${lead}\\s*:\\s*(.*)`, "iu");
 }
 
 /** Whether a written field or table cell holds an Open point: the Open-point Label and a colon. */
 export function holdsOpenPoint(unit: DocumentationUnit, written: string): boolean {
-  return openPointLead(unit).test(textOf(plainText(written)));
+  return openPointLead(unit).test(compared(written));
 }
 
 /**

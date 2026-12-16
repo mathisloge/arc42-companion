@@ -29,17 +29,9 @@ import {
 } from "./outline.js";
 import { FITNESS_TABLE, formFields, formTables, SCENARIO_FIELDS, type FieldOf } from "./forms.js";
 import { targetQuantity, titleQuantities, type Quantity } from "./quantities.js";
-import { WITHDRAWN } from "./text.js";
+import { closedValue, labelForm, WITHDRAWN } from "./text.js";
 import { perUnit } from "./memo.js";
-import {
-  blocksOf,
-  closedValue,
-  labelForm,
-  stripMarkup,
-  textOf,
-  titleSays,
-  type Field,
-} from "./readers.js";
+import { blocksOf, titleSays, type Field } from "./readers.js";
 import { subsystemNodes, type SubsystemNode } from "./subsystem-nodes.js";
 
 const STATE = /^(open|proposed|agreed|withdrawn)\b\s*(?::\s*(.*))?$/iu;
@@ -215,7 +207,7 @@ function scenarioOf(
   const goals = goalsIn(fields.goal);
   const state = stateOf(fields.state);
   const title = match[2] ?? "";
-  const target = targetQuantity(stripMarkup(plainText(fields.target?.value ?? "")));
+  const target = targetQuantity(fields.target?.text ?? "");
   return {
     line,
     id: idOf(ENTRY.scenario.id, match[1] ?? ""),
@@ -252,7 +244,7 @@ function fitnessRowsIn(
         (id) => Number(id[1]),
       ),
       runs: row.cell("runs"),
-      failurePath: textOf(row.cell("failure-path")),
+      failurePath: row.text("failure-path"),
     })),
   );
 }

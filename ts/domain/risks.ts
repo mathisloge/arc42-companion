@@ -17,7 +17,8 @@ import { anchorNumber, ENTRY, idOf, type IdKind } from "../entries/index.js";
 import { anchorOf, landingOf, type Landing } from "./landings.js";
 import { perUnit } from "./memo.js";
 import { formFields, RISK_FIELDS, type FieldOf } from "./forms.js";
-import { blocksOf, leadWord, type Field, type Span } from "./readers.js";
+import { blocksOf, type Field, type Span } from "./readers.js";
+import { leadWord } from "./text.js";
 import { headingSpan } from "./outline.js";
 
 /** The allowed values of the closed-vocabulary fields (CR-RSK-02), Priority from high to low. */

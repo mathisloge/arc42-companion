@@ -12,14 +12,7 @@
  * A reader takes a table's rows as `FormRow`s (`formTables`, `formRows`): cells by the form's
  * column names, type-checked, and `text` as the one form a compared cell is read in.
  */
-import {
-  plainText,
-  rowLine,
-  type Cell,
-  type Page,
-  type Section,
-  type Table,
-} from "../document/index.js";
+import { rowLine, type Cell, type Page, type Section, type Table } from "../document/index.js";
 import {
   contains,
   type ChapterKey,
@@ -28,16 +21,8 @@ import {
 } from "../workspace/index.js";
 import type { Labels } from "../labels/index.js";
 import { ENTRY, entryKindIn, entryKindOf, type EntryKind } from "../entries/index.js";
-import {
-  body,
-  fieldsBetween,
-  headerLine,
-  labelForm,
-  textOf,
-  type Columns,
-  type Field,
-  type Span,
-} from "./readers.js";
+import { body, fieldsBetween, headerLine, type Columns, type Field, type Span } from "./readers.js";
+import { compared, labelForm } from "./text.js";
 
 /**
  * A table of a strict form, the one declaration both CR-SET-06 and the form's reader use.
@@ -514,7 +499,7 @@ export function formRows<Name extends string>(
       at,
       has: (name) => columns.has(name),
       cell,
-      text: (name) => textOf(plainText(cell(name))),
+      text: (name) => compared(cell(name)),
     };
   });
 }

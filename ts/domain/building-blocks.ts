@@ -7,7 +7,6 @@
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
  * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
-import { plainText } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
@@ -15,7 +14,7 @@ import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } f
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, type Entry } from "./outline.js";
-import { textOf, type Field } from "./readers.js";
+import type { Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
 
@@ -118,10 +117,7 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
       levelOne: heading.level === firstLevel,
       refined: inside.some((below) => below.heading?.level === heading.level + 1),
       fields,
-      code:
-        fields.code === undefined
-          ? null
-          : { line: fields.code.line, path: textOf(plainText(fields.code.value)) },
+      code: fields.code === undefined ? null : { line: fields.code.line, path: fields.code.text },
     };
   });
   const [first] = diagrams(unit).d2.filter((diagram) => diagram.chapter === "5");
