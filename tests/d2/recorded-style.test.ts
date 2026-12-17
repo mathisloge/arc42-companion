@@ -165,7 +165,7 @@ const readBack = (out: string): ReadBack =>
   JSON.parse(out) as ReadBack;
 
 describe("d2 read-back", () => {
-  it("prints the style line and reports each diagram not read while the style is not decided", async () => {
+  it("prints the style line, reports each diagram that includes a `.d2` file not read, and reads an include-less one as published", async () => {
     const context = `${block("context", `include::diagram-style.d2[]\n${BODY}`)}\n${block("bank", 'bank: "Bank"\n')}`;
     const root = await plainUnit(context, false);
 
@@ -181,10 +181,7 @@ describe("d2 read-back", () => {
     );
     expect(readBack(json.out)).toMatchObject({
       style: { reason: NO_FILE },
-      diagrams: [
-        { kind: "skipped", reason: NO_FILE },
-        { kind: "skipped", reason: NO_FILE },
-      ],
+      diagrams: [{ kind: "skipped", reason: NO_FILE }, { kind: "read" }],
       exit_code: 0,
     });
   });

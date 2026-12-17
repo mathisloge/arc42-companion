@@ -6,7 +6,7 @@
  * carries no style sees none. A diagram is never expanded with a style it does not carry.
  */
 import { expandStyle, hasOtherIncludes, sourceOf, sourceText } from "./body.js";
-import type { Diagram } from "./extract.js";
+import { d2Includes, type Diagram } from "./extract.js";
 import type { Style } from "./style.js";
 
 /**
@@ -55,8 +55,13 @@ export function styleSeen<W>(
 
 /** A diagram's source with the style its published form sees, or why it cannot be read so. */
 export function published<W>(diagram: Diagram, unit: UnitStyle<W>): Published | SkipReason<W> {
-  // An AsciiDoc block takes its style only from the unit's style file, which is unknown.
-  if (diagram.styleCarrier === "include" && unit.unread !== null) {
+  // An AsciiDoc block that includes a `.d2` file may take its style from the unit's style
+  // file, which is unknown; one that includes none needs no style file to publish.
+  if (
+    diagram.styleCarrier === "include" &&
+    unit.unread !== null &&
+    d2Includes(diagram).length > 0
+  ) {
     return { kind: "style", unread: unit.unread };
   }
   if (hasOtherIncludes(diagram)) return { kind: "includes" };
