@@ -130,9 +130,8 @@ test("in the terminal review_write opens no pane, runs nothing and returns at on
 
   const answer = await review($, "terminal");
 
-  expect(JSON.stringify(answer)).toContain(
-    "No review pane in the terminal: take the answer in chat.",
-  );
+  // A tool registered without an output schema answers with a string (#38).
+  expect(answer.result).toBe("No review pane in the terminal: take the answer in chat.");
   expect(seen.argvs).toEqual([]);
   expect(seen.opened).toEqual([]);
 });
@@ -140,8 +139,11 @@ test("in the terminal review_write opens no pane, runs nothing and returns at on
 test("review_write runs one `changes --json --preview` and opens the pane", async ($, on) => {
   const seen = engine(on);
 
-  await review($);
+  const answer = await review($);
 
+  expect(answer.result).toBe(
+    "The review pane shows the write. The user answers with its buttons or in the chat.",
+  );
   const cli = seen.argvs.filter((argv) => argv[0] === "npx" && argv[3] !== "--version");
   expect(cli).toEqual([
     ["npx", "--yes", `arc42-companion@${VERSION}`, "changes", ...FILES, "--json", "--preview"],

@@ -19,6 +19,9 @@ const PANE = "review-write";
 const TITLE = "Write review";
 /** What `review_write` returns where only the terminal draws (packaging §1). */
 const IN_TERMINAL = "No review pane in the terminal: take the answer in chat.";
+/** What `review_write` returns once the pane shows the write. */
+const PANE_OPEN =
+  "The review pane shows the write. The user answers with its buttons or in the chat.";
 /** The width in CSS pixels of the wider of a diagram's After and Before. */
 const WIDE = 640;
 /** The most characters an `Svg` element takes. */
@@ -274,7 +277,7 @@ export const register: Register = (on) => {
   on("tool.call", { tool: `mcp__arc42-companion__${TOOL}` }, async ($, e) => {
     const surfaces = await $.session.surfaces();
     if (!surfaces.some((surface) => surface !== "terminal")) {
-      return { result: { text: IN_TERMINAL } };
+      return { result: IN_TERMINAL };
     }
     const paths: unknown = (e as { paths?: unknown }).paths;
     if (!Array.isArray(paths) || paths.length === 0 || !paths.every((p) => typeof p === "string")) {
@@ -298,11 +301,7 @@ export const register: Register = (on) => {
     opened.clear();
     await $.ui.open({ id: PANE, title: TITLE });
     $.ui.invalidate("ui.render");
-    return {
-      result: {
-        text: "The review pane shows the write. The user answers with its buttons or in the chat.",
-      },
-    };
+    return { result: PANE_OPEN };
   }).catch((_$, e, next) =>
     next.called
       ? // oxlint-disable-next-line promise/no-callback-in-promise -- the mod API's error handler, not a Promise: `next` hands the error on
