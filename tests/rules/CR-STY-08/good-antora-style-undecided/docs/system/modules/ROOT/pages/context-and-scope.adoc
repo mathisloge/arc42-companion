@@ -1,0 +1,16 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider. While the style partial is undecided, no include is the style include, so neither block is validated.
+
+[d2,context-shop]
+----
+include::partial$d2-style.d2[]
+shop: "Shop" { class: subject }
+----
+
+[d2,context-two]
+----
+include::partial$shared-nodes.d2[]
+shop: "Shop" { class: subject
+----
