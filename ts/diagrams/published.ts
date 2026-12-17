@@ -11,14 +11,14 @@ import type { Style } from "./style.js";
 
 /**
  * What a diagram's include of the style file names, from the unit it sits in (the
- * workspace's `DiagramStyle`): the unit's style file, or, when a Subsystem documentation
- * cannot read its system's, the unit's fact of why (`W`), which this module carries and
- * never reads.
+ * workspace's `DiagramStyle`): the unit's style file, or, when the unit's style is not
+ * decided or a Subsystem documentation cannot read its system's, the unit's fact of why
+ * (`W`), which this module carries and never reads.
  */
 export interface UnitStyle<W> {
-  /** The unit's style file; null when it has none, it is undecided or it is unread. */
+  /** The unit's style file; null when it has none, it is not decided or it is unread. */
   readonly style: Style | null;
-  /** Why a Subsystem documentation's system style is unread; null when it is not. */
+  /** Why the unit has no style: not decided, or its system's unread; null when it has one. */
   readonly unread: W | null;
 }
 
@@ -55,6 +55,10 @@ export function styleSeen<W>(
 
 /** A diagram's source with the style its published form sees, or why it cannot be read so. */
 export function published<W>(diagram: Diagram, unit: UnitStyle<W>): Published | SkipReason<W> {
+  // An AsciiDoc block takes its style only from the unit's style file, which is unknown.
+  if (diagram.styleCarrier === "include" && unit.unread !== null) {
+    return { kind: "style", unread: unit.unread };
+  }
   if (hasOtherIncludes(diagram)) return { kind: "includes" };
   const carried = {
     block: diagram.styleBlock?.lines ?? null,

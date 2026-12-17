@@ -11,14 +11,17 @@
  * first remote source that leads to the System documentation in it, for every lookup of the
  * run (documentation-structure.md section 2, Local record).
  */
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { d2Includes, STYLE_FILE, type Diagram, type IsStyleTarget } from "../../diagrams/index.js";
+import { d2Includes, type Diagram } from "../../diagrams/index.js";
 import {
   followedStyle,
   readStyle,
   type DiagramStyle,
   type MissingPartial,
+  type OwnStyle,
+  type StyleRead,
 } from "../diagram-style.js";
 import { namesStylesheet, type BuildFile } from "../entry-stylesheet.js";
 import { isDirectory, isFile, posix, sameRepo, splitTarget, URL_START } from "../paths.js";
@@ -34,7 +37,7 @@ import {
   type SystemOutcome,
 } from "../reach.js";
 import type { SiteRun, SiteUnit, UnitSite } from "../site.js";
-import type { SetupRecord } from "../setup-record.js";
+import { loadRecord, RECORD_NAME, type SetupRecord } from "../setup-record.js";
 import type { Unverified } from "../unit.js";
 import {
   asciidocAttributes,
@@ -57,7 +60,7 @@ const FILE_MODULE = /^modules\/([^/]+)\//u;
 /** The module Antora names `ROOT`, which a page id leaves out. */
 const ROOT_MODULE = "ROOT";
 const PARTIAL = "partial$";
-/** The `diagram_style` that records "no style file yet" (documentation-structure.md section 2). */
+/** The `diagram_style` earlier versions wrote for "no style file yet"; it names no partial (ADR 0029). */
 const NO_STYLE_FILE = "none";
 /** The resource families an include target can name, `partial$` and `example$`. */
 const FAMILY = /(partial|example)\$/u;
@@ -74,17 +77,6 @@ interface PartialTarget {
   /** The family's folder, `partials` or `examples`. */
   readonly family: string;
   readonly name: string;
-}
-
-/** Which D2 include is the style include, and where the style file is. */
-interface StyleChoice {
-  readonly isStyle: IsStyleTarget;
-  /** The style file relative to the folder of the component that holds it; null while undecided. */
-  readonly file: string | null;
-  /** The include target of the style file; null while undecided. */
-  readonly include: string | null;
-  /** See `StyleSharing`'s `undecided`. */
-  readonly undecided: readonly string[] | null;
 }
 
 /** The repository a `system_checkout` stands in for, and the checkout. */
@@ -125,44 +117,50 @@ function partialOf(target: string, pageModule = ROOT_MODULE): PartialTarget {
 const partialFile = ({ module, family, name }: PartialTarget): string =>
   path.posix.join("modules", module, family, name);
 
-/** The target of every D2 include in the diagrams, the style include first within each. */
-function includeTargets(diagrams: readonly Diagram[]): string[] {
-  return diagrams.flatMap((diagram) => d2Includes(diagram).map(({ target }) => target));
-}
-
-/** The style choice of a unit whose style include target is `include`. */
-function choiceOf(include: string, isStyle: IsStyleTarget): StyleChoice {
-  return { isStyle, file: partialFile(partialOf(include)), include, undecided: null };
-}
+/** The style file of a component, the partial `<name>` pinned to its ROOT module (ADR 0029). */
+const stylePartial = (name: string): string => `${ENTRY_FOLDER}/${name}`;
 
 /**
- * The unit's style partial: the one the Setup record's `diagram_style` names, none for the
- * reserved `none` (no style file yet: the unit is held to no style); without that
- * field, the one `.d2` partial the diagrams include, whatever its name, and
- * `modules/ROOT/partials/diagram-style.d2` when the unit has no D2 diagram. Diagrams that
- * include several different partials, or none, leave it undecided (CR-STY-16).
+ * The style partial a unit's diagrams include, as a Setup record names it: the unit's own
+ * `diagram_style`, or a Subsystem documentation's System documentation's, in the system's
+ * component (`component`; null for the unit's own).
  */
-function chooseStyle(record: SetupRecord, diagrams: readonly Diagram[]): StyleChoice {
-  const partials = [
-    ...new Set(includeTargets(diagrams).filter((target) => target.includes(PARTIAL))),
-  ];
-  const recorded = record.diagram_style;
-  if (recorded === NO_STYLE_FILE)
-    return { isStyle: () => false, file: null, include: null, undecided: null };
-  if (recorded !== undefined) {
-    const isStyle = (target: string): boolean => partialOf(target).name === recorded;
-    return choiceOf(partials.find(isStyle) ?? `${PARTIAL}${recorded}`, isStyle);
-  }
-  const [only] = partials;
-  if (partials.length === 1 && only !== undefined) {
-    return choiceOf(only, (target) => target === only);
-  }
-  if (partials.length === 0 && !diagrams.some((diagram) => diagram.kind === "d2")) {
-    const fallback = `${PARTIAL}${STYLE_FILE}`;
-    return choiceOf(fallback, (target) => target === fallback);
-  }
-  const names = [...new Set(partials.map((target) => partialOf(target).name))].toSorted();
-  return { isStyle: () => false, file: null, include: null, undecided: names };
+interface RecordedStyle {
+  readonly component: string | null;
+  readonly name: string;
+}
+
+/** The partial a Setup record's `diagram_style` names; null when it names none, `none` included. */
+function recordedName(record: SetupRecord): string | null {
+  const name = record.diagram_style;
+  return name === undefined || name === NO_STYLE_FILE ? null : name;
+}
+
+/** The one `.d2` partial the unit's D2 diagrams include, by name; null when not exactly one. */
+function onlyIncluded(diagrams: readonly Diagram[]): string | null {
+  const names = new Set(
+    diagrams.flatMap((diagram) =>
+      d2Includes(diagram)
+        .filter(({ target }) => target.includes(PARTIAL))
+        .map(({ target }) => partialOf(target).name),
+    ),
+  );
+  const [only] = names;
+  return names.size === 1 && only !== undefined ? only : null;
+}
+
+/** The unit's own style file as its record names it (check-rules.md, STY). */
+function ownStyleOf(
+  record: SetupRecord,
+  diagrams: readonly Diagram[],
+  shown: (file: string) => string,
+): OwnStyle {
+  if (record.mode === "subsystem") return { kind: "system" };
+  if (record.diagram_style === NO_STYLE_FILE) return { kind: "recorded-none" };
+  const name = recordedName(record);
+  return name === null
+    ? { kind: "unrecorded", included: onlyIncluded(diagrams) }
+    : { kind: "file", file: stylePartial(name), shown: shown(stylePartial(name)), style: null };
 }
 
 export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<UnitSite> {
@@ -174,6 +172,8 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
   const located = once<Outcome>();
   const readOnce = once<Source[]>();
   const heldOnce = once<Held | null>();
+  const systemOnce = once<SystemOutcome | null>();
+  const recordedOnce = once<RecordedStyle | null>();
 
   /** The playbook's content sources, read once. */
   const sources = (): Promise<Source[]> =>
@@ -287,13 +287,89 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       : { state: "missing", reason: `${partialFile(partial)} does not exist` };
   }
 
+  /**
+   * Look through the playbook's other sources for a System documentation. A checkout that
+   * names a folder decides before any fetch: the system is in it, or missing. Decided once.
+   */
+  const findSystem = (): Promise<SystemOutcome | null> =>
+    systemOnce("", async () => {
+      if (record.mode !== "subsystem") return null;
+      const file = written ?? "";
+      let unreached: { folder: Unverified; line: number } | null = null;
+      let firstOther: number | null = null;
+      for await (const { source, folder: candidate } of sourceFolders(
+        checkout.state !== "folder",
+      )) {
+        if (typeof candidate !== "string") {
+          unreached ??= { folder: candidate, line: source.line };
+        } else if (candidate !== folder) {
+          firstOther ??= source.line;
+          const system = await systemUnit(candidate, path.basename(candidate));
+          if (system.state === "found") return { outcome: system, file, line: source.line };
+        }
+      }
+      if (unreached !== null) return { outcome: unreached.folder, file, line: unreached.line };
+      // The checkout is to blame only when a remote source was tried in it.
+      const remote = (await sources()).find(({ local }) => !local);
+      if (checkout.state === "folder" && remote !== undefined) {
+        return {
+          outcome: missing(
+            `${checkout.folder} holds no unit with mode system at the start paths of the playbook's remote content sources`,
+          ),
+          file,
+          line: remote.line,
+        };
+      }
+      return {
+        outcome: missing(`no content source of ${file} leads to a unit with mode system`),
+        file,
+        line: firstOther ?? 1,
+      };
+    });
+
+  /**
+   * The style partial the unit's diagrams include, as the records name it (ADR 0029): its
+   * own `diagram_style`, or a Subsystem documentation's System documentation's, in the
+   * system's component; null while the record names none or the system is not found.
+   */
+  const recordedStyle = (): Promise<RecordedStyle | null> =>
+    recordedOnce("", async () => {
+      if (record.mode !== "subsystem") {
+        const name = recordedName(record);
+        return name === null ? null : { component: null, name };
+      }
+      const system = await findSystem();
+      if (system?.outcome.state !== "found") return null;
+      const { folder: systemFolder } = system.outcome;
+      const text = await readFile(path.join(systemFolder, RECORD_NAME), "utf8");
+      const valid = loadRecord(text).valid;
+      const name = valid === null ? null : recordedName(valid);
+      const systemComponent = await componentName(systemFolder);
+      return name === null || systemComponent === null
+        ? null
+        : { component: systemComponent, name };
+    });
+
   return {
     pageFile(target) {
       const colon = target.page.lastIndexOf(":");
       return modulePage(colon < 0 ? "" : target.page.slice(0, colon), target.page.slice(colon + 1));
     },
 
-    styleTarget: (diagrams) => chooseStyle(record, diagrams).isStyle,
+    async styleTarget() {
+      const recorded = await recordedStyle();
+      if (recorded === null) return () => false;
+      // The recorded partial in any module of its component, so CR-STY-03 resolves a wrong one.
+      return (target) => {
+        const partial = partialOf(target);
+        const named = partial.component === own ? null : partial.component;
+        return (
+          partial.family === "partials" &&
+          partial.name === recorded.name &&
+          named === recorded.component
+        );
+      };
+    },
 
     resolveTarget,
 
@@ -345,44 +421,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       };
     },
 
-    /**
-     * Look through the playbook's other sources for a System documentation. A checkout that
-     * names a folder decides before any fetch: the system is in it, or missing.
-     */
-    async findSystem(): Promise<SystemOutcome | null> {
-      if (record.mode !== "subsystem") return null;
-      const file = written ?? "";
-      let unreached: { folder: Unverified; line: number } | null = null;
-      let firstOther: number | null = null;
-      for await (const { source, folder: candidate } of sourceFolders(
-        checkout.state !== "folder",
-      )) {
-        if (typeof candidate !== "string") {
-          unreached ??= { folder: candidate, line: source.line };
-        } else if (candidate !== folder) {
-          firstOther ??= source.line;
-          const system = await systemUnit(candidate, path.basename(candidate));
-          if (system.state === "found") return { outcome: system, file, line: source.line };
-        }
-      }
-      if (unreached !== null) return { outcome: unreached.folder, file, line: unreached.line };
-      // The checkout is to blame only when a remote source was tried in it.
-      const remote = (await sources()).find(({ local }) => !local);
-      if (checkout.state === "folder" && remote !== undefined) {
-        return {
-          outcome: missing(
-            `${checkout.folder} holds no unit with mode system at the start paths of the playbook's remote content sources`,
-          ),
-          file,
-          line: remote.line,
-        };
-      }
-      return {
-        outcome: missing(`no content source of ${file} leads to a unit with mode system`),
-        file,
-        line: firstOther ?? 1,
-      };
-    },
+    findSystem,
 
     leadsHere(_systemPage, target) {
       const parts = splitTarget(target).base.split(":");
@@ -390,42 +429,39 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
     },
 
     async loadStyle(diagrams, link): Promise<DiagramStyle> {
-      const choice = chooseStyle(record, diagrams);
-      const named = choice.include === null ? null : partialOf(choice.include).component;
-      const inSystem = named !== null && named !== own;
-      const ownStyle = inSystem ? null : await readStyle(folder, choice.file);
+      const recorded = await recordedStyle();
+      const ownFile = ownStyleOf(record, diagrams, (file) =>
+        posix(path.relative(run.root, path.join(folder, file))),
+      );
+      const ownRead: OwnStyle =
+        ownFile.kind === "file"
+          ? { ...ownFile, style: await readStyle(folder, ownFile.file) }
+          : ownFile;
       const system = link?.reach.state === "reached" ? link.reach.unit : null;
-      let systemStyle = null;
+      let systemStyle: StyleRead["system"] = null;
       let absentPartial = null;
       if (system !== null) {
-        const partOfSystem = inSystem && named === (await componentName(system.folder));
-        const file = partOfSystem ? choice.file : chooseStyle(system.record, []).file;
-        systemStyle = await readStyle(system.folder, file);
-        if (partOfSystem && systemStyle === null) absentPartial = choice.include;
-      }
-      const missingPartials: MissingPartial[] = [];
-      if (choice.include !== null) {
-        for (const diagram of diagrams) {
-          const target = diagram.styleInclude?.target ?? null;
-          if (target === null) continue;
-          const resolved = await resolveTarget(diagram.page, target);
-          if (resolved.state === "missing") missingPartials.push({ diagram, target });
+        // A recorded `none` names a partial like any other, and none of that name exists.
+        const named = system.record.diagram_style;
+        systemStyle =
+          named === undefined ? "unrecorded" : await readStyle(system.folder, stylePartial(named));
+        if (systemStyle === null) {
+          absentPartial =
+            diagrams.find(({ styleInclude }) => styleInclude !== null)?.styleInclude?.target ??
+            null;
         }
       }
-      const { include, undecided } = choice;
+      const missingPartials: MissingPartial[] = [];
+      for (const diagram of diagrams) {
+        const target = diagram.styleInclude?.target ?? null;
+        if (target === null) continue;
+        const resolved = await resolveTarget(diagram.page, target);
+        if (resolved.state === "missing") missingPartials.push({ diagram, target });
+      }
       const remote = (await sources()).filter(({ local }) => !local).map(({ url }) => url);
       const followed = followedStyle(
         record,
-        {
-          own: ownStyle,
-          // A system that records `diagram_style: none` has no style file, and that is no gap.
-          system:
-            systemStyle === null && system?.record.diagram_style === NO_STYLE_FILE
-              ? "none"
-              : systemStyle,
-          decided: undecided === null,
-          absentPartial,
-        },
+        { own: ownRead, system: systemStyle, absentPartial },
         link === null
           ? null
           : {
@@ -434,13 +470,21 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
               repositories: [...new Set(remote)],
             },
       );
-      const { style } = followed;
       return {
         ...followed,
-        sharing: { kind: "partial", include, undecided, missingPartials },
-        // The style file is a partial, named by the include it decided; none while undecided.
-        includeLine: () =>
-          style?.file == null || include === null ? null : `include::${include}[]`,
+        sharing: { kind: "partial", missingPartials },
+        // The recorded partial, from a page of ROOT, of another module or of a subsystem.
+        includeLine: (page) => {
+          if (followed.style === null || recorded === null) return null;
+          const module = FILE_MODULE.exec(page)?.[1] ?? ROOT_MODULE;
+          const head =
+            recorded.component !== null
+              ? `${recorded.component}:${ROOT_MODULE}:`
+              : module === ROOT_MODULE
+                ? ""
+                : `${ROOT_MODULE}:`;
+          return `include::${head}${PARTIAL}${recorded.name}[]`;
+        },
       };
     },
 

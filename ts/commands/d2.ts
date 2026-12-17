@@ -97,8 +97,9 @@ export async function pageDiagrams(
 }
 
 /**
- * A usage error saying why, when a unit's diagrams cannot be written because its system's
- * style is unread: `d2` and `d2 preview` stop with it before anything is written.
+ * A usage error saying why, when a unit has no effective style: its own style is not decided
+ * (ADR 0029), or its system's is unread. `tree`, `d2` and `d2 preview` stop with it before
+ * anything is written.
  */
 export function assertStyleReadable(style: DiagramStyle): void {
   if (style.unread !== null) throw new UsageError(unreadText(style.unread));
@@ -155,7 +156,7 @@ export async function d2(
   // The diagrams of a unit with the bridge on that sit between markers; their ids name files.
   const markers = new Map<Diagram, Bridge>();
   const bridged = unit.record.diagram_bridge ? unit.bridges : [];
-  // The bridge is on only on a plain Site, and only Antora leaves the style undecided.
+  // A unit without an effective style stopped above (assertStyleReadable).
   const bridgeStyle = bridged.length === 0 ? null : decided(style.effective);
   for (const marker of bridged) {
     if (marker.diagram === null || !diagrams.includes(marker.diagram)) continue;
@@ -279,9 +280,10 @@ async function readyAdopted(
   };
 }
 
-/** The effective style of a unit whose Diagram bridge is on, which is always decided. */
+/** The effective style of a unit that passed `assertStyleReadable`, which is always decided. */
 function decided(effective: DiagramStyle["effective"]): NonNullable<DiagramStyle["effective"]> {
-  if (effective === null) throw new Error("a unit with the Diagram bridge on has no decided style");
+  if (effective === null)
+    throw new Error("a unit that passed assertStyleReadable has no effective style");
   return effective;
 }
 

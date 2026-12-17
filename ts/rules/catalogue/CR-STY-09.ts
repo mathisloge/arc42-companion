@@ -15,20 +15,37 @@ import {
 } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 
-/** What is wrong with the style the diagram carries, at which line, if anything. */
+/** The last part of a path or include target: a file's name. */
+const nameOf = (target: string): string =>
+  target.slice(Math.max(target.lastIndexOf("/"), target.lastIndexOf("$")) + 1);
+
+/**
+ * What is wrong with the style the diagram carries, at which line, if anything. `recorded`
+ * says where the style file is named, for a block that includes another `.d2` file instead.
+ */
 function problem(
   { diagram, borrowed }: D2Diagram,
-  effective: { readonly lines: readonly string[]; readonly described: string },
+  effective: {
+    readonly lines: readonly string[];
+    readonly described: string;
+    readonly file: string | null;
+  },
+  recorded: string,
 ): { line: number; message: string } | null {
   const [first] = borrowed;
   const uses = first === undefined ? "" : `class "${first.name}" of ${effective.described}`;
   if (diagram.styleCarrier === "include") {
-    return first === undefined || diagram.styleInclude !== null
-      ? null
-      : {
-          line: diagram.source.line,
-          message: `the diagram uses ${uses} without defining it, and does not include the style file`,
-        };
+    if (first === undefined || diagram.styleInclude !== null) return null;
+    // The record disagrees with the diagram: it includes another style instead (ADR 0029).
+    const other = diagram.includes.find(({ target }) => target.endsWith(".d2"));
+    const style = nameOf(effective.file ?? "");
+    return {
+      line: diagram.source.line,
+      message:
+        other === undefined
+          ? `the diagram uses ${uses} without defining it, and does not include the style file`
+          : `Includes ${nameOf(other.target)}, not the style file ${style}${recorded}.`,
+    };
   }
   const block = diagram.styleBlock;
   if (block === null) {
@@ -45,6 +62,17 @@ function problem(
     line: index < block.lines.length ? block.begin + 1 + index : block.end,
     message: `the style block differs from ${effective.described} at its line ${index + 1}`,
   };
+}
+
+/** Where the style file is named, as the message of a block that includes another says it. */
+function recordedBy(record: {
+  readonly mode: string;
+  readonly site: { readonly kind: string };
+}): string {
+  if (record.site.kind !== "antora") return "";
+  return record.mode === "subsystem"
+    ? " that the System documentation's arc42.yml records"
+    : " that arc42.yml records";
 }
 
 export default defineRule({
@@ -72,7 +100,7 @@ export default defineRule({
       }
       // An AsciiDoc block is held to the style file only; the default style has no file to include.
       if (facts.diagram.styleCarrier === "include" && style.style === null) return [];
-      const found = problem(facts, effective);
+      const found = problem(facts, effective, recordedBy(unit.record));
       return found === null ? [] : [finding(found.message, source.at(found.line))];
     });
   },

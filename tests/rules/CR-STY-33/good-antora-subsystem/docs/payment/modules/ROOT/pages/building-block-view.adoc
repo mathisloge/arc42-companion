@@ -1,0 +1,4 @@
+[[section-building-block-view]]
+== Building Block View
+
+One block.

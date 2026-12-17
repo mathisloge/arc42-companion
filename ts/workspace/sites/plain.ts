@@ -161,7 +161,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
   return {
     pageFile: (target) => target.page,
 
-    styleTarget: () => (include) => include.endsWith(STYLE_FILE),
+    styleTarget: () => Promise.resolve((include) => include.endsWith(STYLE_FILE)),
 
     resolveTarget: (page, target, isThere) => fileBesidePage(folder, page, target, isThere),
 
@@ -227,13 +227,23 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
     },
 
     async loadStyle(_diagrams, link): Promise<DiagramStyle> {
-      const own = await readStyle(folder, styleFileOf(record));
+      const file = styleFileOf(record);
+      const own = await readStyle(folder, file);
       const system = link?.reach.state === "reached" ? link.reach.unit : null;
       const systemStyle =
         system === null ? null : await readStyle(system.folder, styleFileOf(system.record));
       const followed = followedStyle(
         record,
-        { own, system: systemStyle, decided: true, absentPartial: null },
+        {
+          own: {
+            kind: "file",
+            file,
+            shown: posix(path.relative(run.root, path.join(folder, file))),
+            style: own,
+          },
+          system: systemStyle,
+          absentPartial: null,
+        },
         link === null
           ? null
           : {

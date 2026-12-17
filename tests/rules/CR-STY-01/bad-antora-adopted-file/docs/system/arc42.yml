@@ -25,3 +25,4 @@ chapters:
   "12": absent
 labels: {}
 diagram_bridge: false
+diagram_style: diagram-style.d2

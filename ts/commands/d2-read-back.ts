@@ -1,6 +1,8 @@
 /**
  * `d2 read-back <page>`: the D2 diagrams of a page, or the one with `--id`, read back as
  * text from D2's compiled graph, for the Structure round and the drawing loop. Read-only.
+ * While the unit has no style (not decided, or its system's unread) it prints a `style:`
+ * line first, also on a page with no diagram: the read-only probe a drawing skill runs.
  * A diagram D2 rejects is reported with D2's message, the others are still read, and the
  * exit code then says the document fails. A diagram that includes other files, or whose
  * system style cannot be read, is reported "not read" with the reason, worded as the said
@@ -9,7 +11,7 @@
 import { ARROWS, readBack, type ReadBack } from "../diagrams/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
 import { plural, writeJson, type Io } from "./io.js";
-import { reasonText } from "./said.js";
+import { reasonText, unreadText } from "./said.js";
 
 /** What reading one diagram back gave: a skipped one with its reason said. */
 type Read =
@@ -41,12 +43,18 @@ function linesOf(name: string, { read }: DiagramRead): string[] {
   ];
 }
 
-function asText(name: string, version: string, results: readonly DiagramRead[]): string {
+function asText(
+  name: string,
+  version: string,
+  style: string | null,
+  results: readonly DiagramRead[],
+): string {
   const lines = results.flatMap((result) => [
     `${name}:${result.line}  ${result.id ?? `diagram ${result.position}`}`,
     ...linesOf(name, result),
   ]);
-  return `${[...lines, `D2 ${version}`].join("\n")}\n`;
+  const head = style === null ? [] : [`style: ${style}`];
+  return `${[...head, ...lines, `D2 ${version}`].join("\n")}\n`;
 }
 
 /** `d2 read-back`: read a page's diagrams back; 1 when D2 rejects one. */
@@ -55,6 +63,9 @@ export async function d2ReadBack(
   io: Io,
 ): Promise<number> {
   const { unit, name, all, diagrams } = await pageDiagrams(options, io);
+  // The probe of the unit's state (ADR 0029): said first, also on a page with no diagram.
+  const { unread } = unit.diagramStyle;
+  const style = unread === null ? null : unreadText(unread);
   const engine = await loadEngine(io);
   try {
     const results: DiagramRead[] = [];
@@ -75,9 +86,15 @@ export async function d2ReadBack(
         line,
         ...read,
       }));
-      writeJson(io, { page: name, d2: engine.version, diagrams: reports, exit_code: exitCode });
+      writeJson(io, {
+        page: name,
+        d2: engine.version,
+        style: style === null ? null : { reason: style },
+        diagrams: reports,
+        exit_code: exitCode,
+      });
     } else {
-      io.stdout.write(asText(name, engine.version, results));
+      io.stdout.write(asText(name, engine.version, style, results));
     }
     return exitCode;
   } finally {

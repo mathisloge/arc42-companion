@@ -1,0 +1,7 @@
+site:
+  title: Station
+content:
+  sources:
+    - url: '.'
+      start_paths:
+        - docs/system

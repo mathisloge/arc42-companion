@@ -212,6 +212,7 @@ it("--json gives the same as objects", async () => {
   expect(JSON.parse(result.out)).toEqual({
     page: "03-context-and-scope.md",
     d2: "0.10.1",
+    style: null,
     exit_code: 0,
     diagrams: [
       {

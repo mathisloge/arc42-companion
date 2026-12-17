@@ -230,8 +230,8 @@ export const setupRecordSchema = z
       .min(1)
       .meta({
         description:
-          "Antora only: the file name of the partial that is the unit's style file, or `none` when the unit has no style file yet; recorded by `arc42-setup` when the diagrams include more than one different `.d2` partial or none.",
-        examples: ["diagram-style.d2", "none"],
+          "Antora only: the file name of the partial in modules/ROOT/partials/ that is the unit's style file, whatever the diagrams include (ADR 0029); written by `arc42-setup` in every System or Single-repo documentation. Without it the style is not decided (CR-STY-16); a Subsystem documentation reads its System documentation's and ignores its own (CR-STY-34).",
+        examples: ["diagram-style.d2"],
       })
       .optional(),
   })

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "modules/ROOT/pages/context-and-scope.adoc",
+    "line": 6,
+    "message": "Includes d2-style.d2, not the style file diagram-style.d2 that arc42.yml records."
+  }
+]

@@ -1,0 +1,12 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+Payment talks to the card network.
+
+[d2,context-payment]
+----
+include::system:ROOT:partial$diagram-style.d2[]
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: external }
+shop -> payment-provider: "card payment" { class: key }
+----

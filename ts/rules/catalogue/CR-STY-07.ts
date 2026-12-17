@@ -30,9 +30,8 @@ export default defineRule({
       else if (diagram.kind === "other") message = `${diagram.type} diagram, not D2`;
       else if (diagram.kind === "unresolved")
         message = `D2 file ${diagram.target} cannot be resolved: ${diagram.reason}`;
-      // While the Antora style partial is undecided (CR-STY-16), no D2 diagram counts as unstyled.
-      else if (view.style.sharing.kind === "partial" && view.style.sharing.undecided !== null)
-        message = null;
+      // While the unit has no effective style (CR-STY-16, CR-STY-33), no D2 diagram counts as unstyled.
+      else if (view.style.effective === null) message = null;
       else {
         const facts = view.read(diagram);
         message = facts === undefined ? null : unstyled(facts, view.style.style);

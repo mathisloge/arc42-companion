@@ -4,17 +4,18 @@
  * which the check compares, or an include of the system component's partial, whose target
  * the check resolves. Where the style file is and how it is shared is the Site's
  * (`sites/plain.ts`, `sites/antora.ts`); this module holds what both Sites give, and decides
- * once, from what each Site knows, why a Subsystem documentation cannot read its system's
- * style (`StyleUnread`).
+ * once, from what each Site knows, whether the unit's style is decided and readable, and why
+ * not (`StyleUnread`, ADR 0029).
  *
- * A unit without a style file has no Diagram guide style: its diagrams are not held to a
- * style, and a new diagram written for it follows the default style.
+ * The style file is a recorded or fixed fact, never read from what the diagrams include. An
+ * AsciiDoc unit whose style file is not recorded or does not exist has no style: its style
+ * is not decided. A Markdown unit without one follows the default style.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { DEFAULT_STYLE_TEXT, styleOf, type Diagram, type Style } from "../diagrams/index.js";
-import { formatOf } from "../document/index.js";
+import { FORMATS, formatOf } from "../document/index.js";
 import type { SetupRecord } from "./setup-record.js";
 
 /** A diagram whose style include names a partial that does not exist. */
@@ -37,10 +38,6 @@ export type StyleSharing =
   /** Antora: the diagrams include a partial; a Subsystem documentation's names the system component's. */
   | {
       readonly kind: "partial";
-      /** The `include::` target that names the style file (`partial$diagram-style.d2`); null while undecided. */
-      readonly include: string | null;
-      /** Without `diagram_style`: the partials the D2 diagrams include when that is not exactly one (CR-STY-16), empty when they include none; null when the style file is decided. */
-      readonly undecided: readonly string[] | null;
       /**
        * Each diagram whose style include names a partial that does not exist, with the
        * include's target. A partial in a component the playbook's local sources do not reach
@@ -50,65 +47,99 @@ export type StyleSharing =
     };
 
 /**
- * Why a Subsystem documentation's diagrams cannot read its system's style (tool-package.md,
- * *The system's style, unread*): the first case that applies, as facts; `commands` words it.
+ * Why a unit has no effective style, as facts; `commands` words it (tool-package.md, *The
+ * unit's style, not decided* and *The system's style, unread*). The first three say the
+ * unit's own style is not decided (check-rules.md, STY); the others say a Subsystem
+ * documentation cannot read its system's, the first case that applies.
  */
 export type StyleUnread =
-  /** The unit's own style file is undecided (CR-STY-16), whether or not its system is reached. */
-  | { readonly kind: "undecided" }
+  /** Under Antora, the record of a System or Single-repo documentation, or an Antora candidate, has no `diagram_style` (CR-STY-16). */
+  | {
+      readonly kind: "unrecorded";
+      /** The one `.d2` partial the unit's D2 diagrams include, by name, for the finding to suggest; null when not exactly one. */
+      readonly included: string | null;
+    }
+  /** The record holds `diagram_style: none`, which names no partial (CR-STY-33). */
+  | { readonly kind: "recorded-none" }
+  /** An AsciiDoc unit's style file does not exist (CR-STY-33); `file` relative to the working directory. */
+  | { readonly kind: "no-file"; readonly file: string }
   /** `system_checkout` names no folder, as written, and no other local step reaches the system. */
   | { readonly kind: "checkout-no-folder"; readonly value: string }
   /** A local step finds the System documentation missing; the resolution's own reason. */
   | { readonly kind: "missing"; readonly reason: string }
   /** `system_checkout` is unset and only a fetch of these repositories would reach the system. */
   | { readonly kind: "not-local"; readonly repositories: readonly string[] }
+  /** Under Antora, the reached System documentation records no `diagram_style`. */
+  | { readonly kind: "system-unrecorded" }
   /** The diagrams include a partial of the system's component that it does not hold, as written. */
   | { readonly kind: "no-partial"; readonly target: string }
-  /** The System documentation is reached and has no style file. */
+  /** The System documentation is reached and the style file it names does not exist. */
   | { readonly kind: "no-style-file" };
 
-/** The style a unit's diagrams follow, or why a Subsystem documentation cannot read its system's. */
+/** The kinds of `StyleUnread` that say the unit's own style is not decided. */
+const NOT_DECIDED = new Set<StyleUnread["kind"]>(["unrecorded", "recorded-none", "no-file"]);
+
+/** Whether `unread` says the unit's own style is not decided, rather than its system's unread. */
+export const notDecided = (unread: StyleUnread): boolean => NOT_DECIDED.has(unread.kind);
+
+/** The style a unit's diagrams follow, or why it has none. */
 type Followed =
   | {
       /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none. */
       readonly style: Style | null;
       /**
-       * The unit's effective style (check-rules.md, STY): `style`, else the default style.
-       * What a copied style block is written, refreshed and compared with, and what a
-       * Diagram bridge is hashed with.
+       * The unit's effective style (check-rules.md, STY): `style`, else, in a Markdown unit,
+       * the default style. What a copied style block is written, refreshed and compared
+       * with, and what a Diagram bridge is hashed with.
        */
       readonly effective: Style;
       readonly unread: null;
     }
   | {
       /**
-       * The effective style is not decided: the style file is undecided (CR-STY-16), or a
-       * Subsystem documentation cannot read its system's style (`unread`: why; null for any
-       * other unit). No copied style block is written or compared, no bridge hashed.
+       * No effective style, and `unread` says why: the unit's own style is not decided, or a
+       * Subsystem documentation cannot read its system's. No copied style block is written
+       * or compared, no bridge hashed, and `tree` and `d2` stop.
        */
       readonly style: null;
       readonly effective: null;
-      readonly unread: StyleUnread | null;
+      readonly unread: StyleUnread;
     };
 
 /** The style side of a unit, read once when the workspace opens. */
 export type DiagramStyle = Followed & {
   readonly sharing: StyleSharing;
-  /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style file. */
+  /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style. */
   includeLine(page: string): string | null;
 };
 
+/** The unit's own style file, as its Site names it (check-rules.md, STY). */
+export type OwnStyle =
+  /**
+   * A file the record or the Site fixes: `file` relative to the unit folder, `shown` to the
+   * working directory; `style` null when it does not exist.
+   */
+  | {
+      readonly kind: "file";
+      readonly file: string;
+      readonly shown: string;
+      readonly style: Style | null;
+    }
+  /** Under Antora, no `diagram_style`; see `StyleUnread`. */
+  | { readonly kind: "unrecorded"; readonly included: string | null }
+  /** Under Antora, `diagram_style: none`. */
+  | { readonly kind: "recorded-none" }
+  /** An Antora Subsystem documentation: its style file is its system's. */
+  | { readonly kind: "system" };
+
 /** What a Site read of a unit's style files. */
 export interface StyleRead {
-  /** The unit's own style file, as read; null when it has none. */
-  readonly own: Style | null;
+  readonly own: OwnStyle;
   /**
-   * Its reached System documentation's style file, as read; null when there is none, and
-   * `none` when that system records that it has none (`diagram_style: none`).
+   * Its reached System documentation's style file, as read; null when it is not reached or
+   * the file does not exist, and `unrecorded` when, under Antora, its record names none.
    */
-  readonly system: Style | "none" | null;
-  /** Whether the unit's own style file is decided (CR-STY-16). */
-  readonly decided: boolean;
+  readonly system: Style | "unrecorded" | null;
   /** The include target of a partial of the reached system's component that it does not hold; null for none. */
   readonly absentPartial: string | null;
 }
@@ -147,7 +178,6 @@ export function relativeInclude(page: string, file: string): string | null {
 /** Why a Subsystem documentation cannot read its system's style: the first case that applies. */
 function unreadOf(read: StyleRead, route: SystemRoute): StyleUnread {
   const { reach } = route;
-  if (!read.decided) return { kind: "undecided" };
   if (reach.state !== "reached") {
     if (route.checkoutNoFolder !== null) {
       return { kind: "checkout-no-folder", value: route.checkoutNoFolder };
@@ -156,29 +186,57 @@ function unreadOf(read: StyleRead, route: SystemRoute): StyleUnread {
       ? { kind: "missing", reason: reach.reason }
       : { kind: "not-local", repositories: route.repositories };
   }
+  if (read.system === "unrecorded") return { kind: "system-unrecorded" };
   return read.absentPartial === null
     ? { kind: "no-style-file" }
     : { kind: "no-partial", target: read.absentPartial };
 }
 
+/** How the diagrams of a unit's format carry the style (ADR 0006). */
+const carrierOf = (record: SetupRecord): string | undefined =>
+  FORMATS.find(({ name }) => name === record.format)?.styleCarrier;
+
+/** Why the unit's own style is not decided; null when it is (check-rules.md, STY). */
+function notDecidedOf(record: SetupRecord, own: OwnStyle): StyleUnread | null {
+  switch (own.kind) {
+    case "unrecorded":
+      return { kind: "unrecorded", included: own.included };
+    case "recorded-none":
+      return { kind: "recorded-none" };
+    case "file":
+      // A format whose diagrams take the style only through an include needs the file (ADR 0029).
+      return own.style === null && carrierOf(record) === "include"
+        ? { kind: "no-file", file: own.shown }
+        : null;
+    case "system":
+      return null;
+    default:
+      return own satisfies never;
+  }
+}
+
 /**
  * The style a unit's diagrams follow from what its Site read: its own file and its system's.
- * An undecided style file decides no style and no effective style. A Subsystem documentation
- * that follows none learns why from `route`, the way its Site found to its System
- * documentation, unless its system records that it has none; a unit with none (`route` null:
- * any unit but a Subsystem documentation) follows the default style.
+ * The one place that decides whether a unit's style is decided and readable (ADR 0029): an
+ * own style that is not decided comes first; then a Subsystem documentation without a file of
+ * its own reads its system's, and learns why it cannot from `route`, the way its Site found
+ * to its System documentation; any other unit (`route` null) follows the default style.
  */
 export function followedStyle(
   record: SetupRecord,
   read: StyleRead,
   route: SystemRoute | null,
 ): Followed {
-  const subsystem = record.mode === "subsystem";
-  const system = subsystem && read.system !== "none" ? read.system : null;
-  const style = read.decided ? (read.own ?? system) : null;
-  if (style !== null) return { style, effective: style, unread: null };
-  const held = subsystem && route !== null && (!read.decided || read.system !== "none");
-  if (held) return { style: null, effective: null, unread: unreadOf(read, route) };
-  if (!read.decided) return { style: null, effective: null, unread: null };
-  return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
+  const undecided = notDecidedOf(record, read.own);
+  if (undecided !== null) return { style: null, effective: null, unread: undecided };
+  const own = read.own.kind === "file" ? read.own.style : null;
+  if (own !== null) return { style: own, effective: own, unread: null };
+  if (record.mode === "subsystem" && route !== null) {
+    const { system } = read;
+    if (system !== null && system !== "unrecorded") {
+      return { style: system, effective: system, unread: null };
+    }
+    return { style: null, effective: null, unread: unreadOf(read, route) };
+  }
+  return { style: null, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
 }
