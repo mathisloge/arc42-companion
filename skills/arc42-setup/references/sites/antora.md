@@ -83,7 +83,7 @@ nav:
 ## 4. Diagram style
 
 - **System or Single-repo documentation:** the style file is the partial in `modules/ROOT/partials/` that `diagram_style` records, never the one the diagrams happen to include. Start writes `diagram-style.d2`, a byte-for-byte copy of `companion/diagram-style.d2`, with or without the Diagram guide. Antora cannot link to a partial, so the Diagram guide's first line reads: "Every diagram is D2 inside its page and uses only the classes of the partial `diagram-style.d2`, included with `include::partial$diagram-style.d2[]`."
-- **Subsystem documentation:** no copy. Each diagram includes the partial the system records, `include::<system component>:ROOT:partial$<system's diagram_style>[]`; `arc42-check` checks that it exists (CR-STY-03). While the system records none, the subsystem's style is not decided: hand off "`arc42-setup` in the System documentation: Revise, record the style file".
+- **Subsystem documentation:** no copy. Each diagram includes the partial the system records, `include::<system component>:ROOT:partial$<system's diagram_style>[]`; `arc42-check` checks that it exists (CR-STY-03). While the system records none, the subsystem's style is not decided: hand off "`arc42-setup` in <system>: Revise, <message>", quoting the `style:` message of `d2 read-back` (`companion/skill-behaviour.md`, Write by the conventions).
 
 ## 5. Renderer
 
