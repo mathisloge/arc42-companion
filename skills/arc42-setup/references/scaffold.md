@@ -491,7 +491,7 @@ A System documentation scaffolded for a Subsystem documentation that comes first
 **The subsystem points at the shell:**
 
 - Plain Site: `system:` holds this repository's remote URL, its default branch and the shell's folder. A shell in another local repository: that repository's URL and branch, and `arc42.local.yml` with `system_checkout` naming the checkout (Site reference section 2).
-- Antora: the playbook goes at the root of the shell's repository with one content source per unit (Site reference section 6); the subsystem's `site.playbook` names it, and a subsystem in another repository gets its preview playbook.
+- Antora: the playbook goes at the root of the shell's repository with one content source per unit (Site reference section 6); the subsystem's `site.playbook` names it, and a subsystem in another repository gets its preview playbook and `arc42.local.yml` with `system_checkout` naming the shell's checkout (Site reference section 2).
 - The subsystem's chapter 5 up-link, up-link stubs and 1.4 link lead to the shell's pages (section 6).
 
 **Presentation:** with `styled`, the shell is the System documentation of `presentation.md`: its folder gets the stylesheet files and the generator's hook (section 6 there); a subsystem with its own site build gets the exact copy.

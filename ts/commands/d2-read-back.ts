@@ -2,12 +2,19 @@
  * `d2 read-back <page>`: the D2 diagrams of a page, or the one with `--id`, read back as
  * text from D2's compiled graph, for the Structure round and the drawing loop. Read-only.
  * A diagram D2 rejects is reported with D2's message, the others are still read, and the
- * exit code then says the document fails. A diagram whose system style cannot be read is a
- * usage error, as for `d2`.
+ * exit code then says the document fails. A diagram that includes other files, or whose
+ * system style cannot be read, is reported "not read" with the reason, worded as the said
+ * model words a preview's (`said.ts`), and leaves the exit code alone.
  */
 import { ARROWS, readBack, type ReadBack } from "../diagrams/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
-import { plural, UsageError, writeJson, type Io } from "./io.js";
+import { plural, writeJson, type Io } from "./io.js";
+import { reasonText } from "./said.js";
+
+/** What reading one diagram back gave: a skipped one with its reason said. */
+type Read =
+  | Exclude<ReadBack<unknown>, { kind: "skipped" }>
+  | { readonly kind: "skipped"; readonly reason: string };
 
 /** One diagram read back: where it sits on the page and what was read. */
 interface DiagramRead {
@@ -15,12 +22,11 @@ interface DiagramRead {
   /** Its place among the page's D2 diagrams, from 1. */
   readonly position: number;
   readonly line: number;
-  readonly read: ReadBack;
+  readonly read: Read;
 }
 
 function linesOf(name: string, { read }: DiagramRead): string[] {
-  // A diagram skipped for its style never gets here: that is a usage error, as for `d2`.
-  if (read.kind === "skipped") return ["  not read, it includes other files"];
+  if (read.kind === "skipped") return [`  not read, ${read.reason}`];
   if (read.kind === "rejected") {
     return read.problems.map(({ line, message }) => `  ${name}:${line}  d2: ${message}`);
   }
@@ -54,14 +60,11 @@ export async function d2ReadBack(
     const results: DiagramRead[] = [];
     for (const diagram of diagrams) {
       const read = await readBack(engine, diagram, unit.diagramStyle);
-      if (read.kind === "skipped" && read.reason === "style") {
-        throw new UsageError("the system's diagram style cannot be read; see system_checkout");
-      }
       results.push({
         id: diagram.id,
         position: all.indexOf(diagram) + 1,
         line: diagram.line,
-        read,
+        read: read.kind === "skipped" ? { kind: "skipped", reason: reasonText(read.why) } : read,
       });
     }
     const exitCode = results.some(({ read }) => read.kind === "rejected") ? 1 : 0;

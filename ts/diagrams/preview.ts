@@ -7,8 +7,7 @@
 import type { D2 } from "./d2.js";
 import type { Diagram } from "./extract.js";
 import { readGraph } from "./read-back.js";
-import { checkDiagram, type UnitStyle } from "./validate.js";
-import { hasOtherIncludes } from "./body.js";
+import { expanded, validated, type SkipReason, type UnitStyle } from "./validate.js";
 
 /** The colour an added or changed edge or shape is drawn in. */
 const MARK = "#d6336c";
@@ -20,8 +19,8 @@ const GHOST_STYLE = `style: {stroke: "${GHOST}"; stroke-dash: 4; font-color: "${
 export const ARROWS = { directed: "→", undirected: "—", "two-way": "↔" } as const;
 const CONNECTIONS = { directed: "->", undirected: "--", "two-way": "<->" } as const;
 
-/** What previewing one diagram gave. */
-export type Preview =
+/** What previewing one diagram gave; `W` is why a unit's style is unread. */
+export type Preview<W> =
   | {
       readonly kind: "drawn";
       /** The SVG of the before; null when there is none. */
@@ -33,31 +32,22 @@ export type Preview =
     }
   /** D2 rejects the after: its errors, at lines of the page. */
   | { readonly kind: "rejected"; readonly problems: readonly { line: number; message: string }[] }
-  /** Not drawn: it includes other files, or the style it follows cannot be read. */
-  | { readonly kind: "skipped"; readonly reason: "includes" | "style" };
-
-/**
- * Why a diagram's preview was not rendered, as a fact: it was skipped (`Preview`), its page is
- * in no unit, D2.js could not load, or the rasteriser or D2 failed with its own `message`.
- */
-export type NotRendered =
-  | { readonly kind: Extract<Preview, { kind: "skipped" }>["reason"] | "no-unit" | "no-engine" }
-  | { readonly kind: "message"; readonly message: string };
+  /** Not drawn: it includes other files, or the style it follows is unread. */
+  | { readonly kind: "skipped"; readonly why: SkipReason<W> };
 
 type Read = ReturnType<typeof readGraph>;
 type Edge = Read["edges"][number];
 type Shape = Read["shapes"][number];
 
 /** A diagram compiled with its style expanded, or why it is not. */
-async function compiled(
+async function compiled<W>(
   d2: D2,
   diagram: Diagram,
-  unit: UnitStyle,
-): Promise<{ source: string; read: Read } | Exclude<Preview, { kind: "drawn" }>> {
-  const check = await checkDiagram(d2, diagram, unit);
-  if (check.kind !== "validated") {
-    return { kind: "skipped", reason: hasOtherIncludes(diagram) ? "includes" : "style" };
-  }
+  unit: UnitStyle<W>,
+): Promise<{ source: string; read: Read } | Exclude<Preview<W>, { kind: "drawn" }>> {
+  const source = expanded(diagram, unit);
+  if ("kind" in source) return { kind: "skipped", why: source };
+  const check = await validated(d2, diagram, source);
   if (check.problems.length > 0) return { kind: "rejected", problems: check.problems };
   try {
     return { source: check.source, read: readGraph(check.board ?? (await d2.graph(check.source))) };
@@ -127,7 +117,7 @@ export async function edgeCounts(
   d2: D2,
   after: Diagram | null,
   before: Diagram | null,
-  unit: UnitStyle,
+  unit: UnitStyle<unknown>,
 ): Promise<{ added: number; removed: number; changed: number } | null> {
   const edgesOf = async (diagram: Diagram | null): Promise<readonly Edge[] | null> => {
     if (diagram === null) return [];
@@ -142,12 +132,12 @@ export async function edgeCounts(
 }
 
 /** Preview one D2 diagram against its before; `before` is null when there is none. */
-export async function previewDiagram(
+export async function previewDiagram<W>(
   d2: D2,
   after: Diagram,
   before: Diagram | null,
-  unit: UnitStyle,
-): Promise<Preview> {
+  unit: UnitStyle<W>,
+): Promise<Preview<W>> {
   const now = await compiled(d2, after, unit);
   if ("kind" in now) return now;
   // A before D2 cannot read is no before: everything in the after counts as added.

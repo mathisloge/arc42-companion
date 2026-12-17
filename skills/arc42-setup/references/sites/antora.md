@@ -55,7 +55,8 @@ site:
 - `site.presentation` from the combined proposal (`../presentation.md` section 2).
 - `diagram_bridge: false`: Antora renders D2 itself (section 5).
 - `diagram_style: <file name of the partial>`, or `diagram_style: none` (no style file yet), only when the user answered the style-partial item because the diagrams include several different `.d2` partials or none (section 9); otherwise left out.
-- A Subsystem documentation has **no** `system:` key and no `arc42.local.yml`: its system pointer is the playbook's content source. `site.playbook` names the System documentation's playbook when both sit in one repository, otherwise this repository's preview playbook (section 6). In the combined proposal, item 4 also asks the component name: the unit folder's last part, kebab-case.
+- A Subsystem documentation has **no** `system:` key: its system pointer is the playbook's content source. `site.playbook` names the System documentation's playbook when both sit in one repository, otherwise this repository's preview playbook (section 6). In the combined proposal, item 4 also asks the component name: the unit folder's last part, kebab-case.
+- When the System documentation sits in another repository, item 7 also asks for a local checkout of that repository. When the user names one, write `<unit-folder>/arc42.local.yml` holding `system_checkout: <path relative to the unit folder>`, and add `<unit-folder>/arc42.local.yml` to the repository's `.gitignore`. The checkout stands in for the playbook's remote content source of that repository, so `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` read the system's style partial there without fetching. Without a checkout they cannot read it.
 
 ## 3. Navigation
 
@@ -128,7 +129,7 @@ Files outside the unit folder: the playbook or preview playbook.
 
 Every link into a unit is `xref:<component>:<module>:<page>.adoc#<anchor>[<text>]`, the module left empty for `ROOT` (`xref:system::building-block-view.adoc#bb-payment[Payment]`), in one repository and across repositories alike. A level-1 entry links to the subsystem's chapter 1 as `xref:<subsystem component>::index.adoc#section-introduction-and-goals[<name>]`; the subsystem's 1.4 links to the system's 1.4 as `xref:<system component>::index.adoc#section-documentation-conventions[label:subsystem.system-documentation, label:section.1.4]`.
 
-The System documentation is writable locally when it is a local content source of the playbook.
+The System documentation is writable locally when it is a local content source of the playbook, or in the local checkout of `arc42.local.yml` (section 2).
 
 ## 8. Attach
 
@@ -162,4 +163,4 @@ Revise, from plain (`plain.md`), AsciiDoc units only:
 - `antora.yml`, `nav.adoc` (section 3) and the playbook (section 6) are added.
 - `diagram-style.d2` moves to `modules/ROOT/partials/` and its includes change to `partial$diagram-style.d2`.
 - The Diagram bridge is removed (`plain.md` section 6, bridge off).
-- A Subsystem documentation loses `system:`, and `arc42.local.yml` and its `.gitignore` entry are deleted.
+- A Subsystem documentation loses `system:`. Its `arc42.local.yml` and the `.gitignore` entry stay when the System documentation sits in another repository (section 2); otherwise both are deleted.

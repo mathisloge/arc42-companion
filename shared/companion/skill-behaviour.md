@@ -24,7 +24,7 @@ Before asking anything, find the unit and read it.
 3. **Read the record.** It gives mode, format, site, language, the chapter map (each chapter-map key to a page and anchor, or `absent`), `labels:` and `diagram_bridge`. Reach every chapter through the chapter map. A record written before 1.1 had a key may have no `1.1` key: then 1.1 is the heading on chapter 1's page with the Label `section.1.1` (or the arc42 title in the unit's language), and `absent` only when chapter 1 has no such heading. This is no stale record.
 4. **Read 1.4** (the chapter-map entry `1.4`) before writing anything. When 1.4 links to another conventions page, follow the link and read that page too.
 
-**Reach the System documentation** (Subsystem documentation, to read the system's chapters or files) in this order: the same repository or Antora site; the local checkout `system_checkout` in `arc42.local.yml`; a read-only fetch of the system pointer with `git` or `gh`. When none works, say so and go on without it, as the skill says.
+**Reach the System documentation** (Subsystem documentation, to read the system's chapters or files) in this order: the same repository or a local content source of the Antora playbook; the local checkout `system_checkout` in `arc42.local.yml`, on either Site; a read-only fetch of the system pointer or the playbook's remote content source with `git` or `gh`. When none works, say so and go on without it, as the skill says.
 
 **Stale record.** When a chapter-map target (page or anchor) is missing, detect that one entry again, have the user confirm it, update the record, and continue. Re-detect only that entry, never the whole record.
 
@@ -60,7 +60,7 @@ adr_template: default      # optional: default | nygard | madr | path of a custo
 
 `adr_template` is the body form of chapter 9 ADRs; read it through `adr-templates.md` section 1 (absent means `default`, or in a subsystem the system's value). The detection procedure leaves it out; `arc42-setup` proposes it.
 
-A Subsystem documentation with `site.kind: plain` also has `system: { repo, branch, path }`: the System documentation's repository URL, branch, and unit folder. Machine-specific values (`system_checkout`) go into `arc42.local.yml` beside the record, which git ignores. Values are typed: write `true`, `1` and `null` unquoted, and quote the chapter-map keys.
+A Subsystem documentation with `site.kind: plain` also has `system: { repo, branch, path }`: the System documentation's repository URL, branch, and unit folder. On either Site, a Subsystem documentation whose System documentation sits in another repository names a local checkout of that repository as `system_checkout` in `arc42.local.yml` beside the record, which git ignores; without it, `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` cannot read the system's style, because they never fetch. Values are typed: write `true`, `1` and `null` unquoted, and quote the chapter-map keys.
 
 ## The Why gate
 

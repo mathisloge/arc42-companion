@@ -21,13 +21,12 @@ import {
   rasterise,
   sketchFiles,
   type D2,
-  type NotRendered,
   type Diagram,
 } from "../diagrams/index.js";
 import { diagramsOf, indexText, type DocumentationUnit } from "../workspace/index.js";
-import { loadEngine, pageDiagrams } from "./d2.js";
+import { assertStyleReadable, loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
-import { reasonText } from "./said.js";
+import { reasonText, type NotRendered } from "./said.js";
 
 /**
  * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to
@@ -129,7 +128,7 @@ export async function sketch(
   const preview = await previewDiagram(engine, after, before, unit.diagramStyle);
   const none = { id: key, line: after.line, png: null, svg_before: null, svg_after: null };
   if (preview.kind === "skipped") {
-    return { ...none, changes: [], rendered: false, reason: { kind: preview.reason } };
+    return { ...none, changes: [], rendered: false, reason: preview.why };
   }
   if (preview.kind === "rejected") {
     return { ...none, changes: [], rendered: false, problems: preview.problems };
@@ -162,6 +161,7 @@ export async function d2Preview(
   io: Io,
 ): Promise<number> {
   const { unit, name, all, diagrams, before } = await targetOf(options, io);
+  assertStyleReadable(unit.diagramStyle);
   const matched = matchBefore(all, before);
   const engine = await loadEngine(io);
   try {
@@ -169,9 +169,7 @@ export async function d2Preview(
     for (const diagram of diagrams) {
       const key = diagramKey(all, diagram);
       const old = matched.get(diagram) ?? null;
-      const preview = await sketch(engine, { key, after: diagram, before: old }, unit, io);
-      if (preview.reason?.kind === "style") throw new UsageError(reasonText(preview.reason));
-      previews.push(preview);
+      previews.push(await sketch(engine, { key, after: diagram, before: old }, unit, io));
     }
     const exitCode = previews.some(({ problems }) => problems !== undefined) ? 1 : 0;
     if (options.json) {

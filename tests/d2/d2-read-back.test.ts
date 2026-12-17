@@ -2,7 +2,7 @@
  * `arc42-companion d2 read-back <page>`: the diagrams of a page read back as text from
  * D2's compiled graph, so the architect confirms what was drawn. Read-only, through `run`.
  */
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { expect, it } from "vitest";
@@ -188,18 +188,10 @@ it("a diagram that includes other files is not read and fails nothing", async ()
       "",
     ].join("\n"),
   );
-});
-
-it("a diagram whose system's style cannot be read is a usage error, as for d2: exit 2", async () => {
-  const root = await newRoot();
-  const from = "../rules/CR-STY-08/good-subsystem-style-unreadable";
-  await cp(path.join(import.meta.dirname, from), root, { recursive: true });
-
-  const result = await readBack(root, ["docs/payment/03-context-and-scope.md"]);
-
-  expect(result.code).toBe(2);
-  expect(result.out).toBe("");
-  expect(result.err).toContain("the system's diagram style cannot be read");
+  expect(JSON.parse((await readBack(root, [page, "--json"])).out)).toMatchObject({
+    diagrams: [{ id: "context-shop", kind: "skipped", reason: "it includes other files" }],
+    exit_code: 0,
+  });
 });
 
 it("a D2.js that cannot load is an environment error: exit 2", async () => {

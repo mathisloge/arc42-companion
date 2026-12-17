@@ -6,7 +6,10 @@
  * the style file as a partial, a Subsystem documentation's the system component's (ADR 0006).
  *
  * Another unit is found, in this order: a local content source of the playbook, then a
- * shallow fetch of a remote one (check-rules.md section 2).
+ * remote one read from a Subsystem documentation's `system_checkout`, then a shallow fetch of
+ * a remote one (check-rules.md section 2). The checkout stands in for the repository of the
+ * first remote source that leads to the System documentation in it, for every lookup of the
+ * run (documentation-structure.md section 2, Local record).
  */
 import path from "node:path";
 
@@ -18,10 +21,11 @@ import {
   type MissingPartial,
 } from "../diagram-style.js";
 import { namesStylesheet, type BuildFile } from "../entry-stylesheet.js";
-import { isDirectory, isFile, posix, splitTarget, URL_START } from "../paths.js";
+import { isDirectory, isFile, posix, sameRepo, splitTarget, URL_START } from "../paths.js";
 import {
   fileBesidePage,
   found,
+  localCheckoutOf,
   missing,
   once,
   systemUnit,
@@ -81,6 +85,14 @@ interface StyleChoice {
   readonly include: string | null;
   /** See `StyleSharing`'s `undecided`. */
   readonly undecided: readonly string[] | null;
+}
+
+/** The repository a `system_checkout` stands in for, and the checkout. */
+interface Held {
+  /** The checkout's folder, absolute. */
+  readonly folder: string;
+  /** The `url` of the remote content source that leads to the System documentation in it. */
+  readonly url: string;
 }
 
 /** A page's path in its component: `modules/<module>/pages/<page>`, `ROOT` when no module is named. */
@@ -158,23 +170,63 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
   const own = await componentName(folder);
   const written = record.site.playbook;
   const playbook = written === undefined || written === null ? null : path.resolve(folder, written);
+  const checkout = await localCheckoutOf(folder, record);
   const located = once<Outcome>();
+  const readOnce = once<Source[]>();
+  const heldOnce = once<Held | null>();
 
-  /** The root folder of a content source of the playbook. */
-  function sourceRoot(source: Source): Promise<Outcome> {
+  /** The playbook's content sources, read once. */
+  const sources = (): Promise<Source[]> =>
+    readOnce("", () => (playbook === null ? Promise.resolve([]) : playbookSources(playbook)));
+
+  /**
+   * What `system_checkout` stands in for: the first remote content source, in playbook order,
+   * whose start paths, resolved in the checkout, lead to a unit with `mode: system`; null when
+   * the checkout names no folder or no remote source leads there. Decided once.
+   */
+  const held = (): Promise<Held | null> =>
+    heldOnce("", async () => {
+      if (checkout.state !== "folder") return null;
+      for (const source of (await sources()).filter(({ local }) => !local)) {
+        for (const start of await startFolders(checkout.folder, source.startPaths)) {
+          if (start === folder) continue;
+          if ((await systemUnit(start, path.basename(start))).state === "found") {
+            return { folder: checkout.folder, url: source.url };
+          }
+        }
+      }
+      return null;
+    });
+
+  /** The root folder of a local content source; a remote one is fetched. */
+  async function sourceRoot(source: Source): Promise<Outcome> {
     if (!source.local || playbook === null) return run.reach.fetch(source.url, source.branch);
     const root = path.resolve(path.dirname(playbook), source.url);
-    return isDirectory(root).then((yes) =>
-      yes ? found(root) : missing(`${source.url} does not exist`),
-    );
+    return (await isDirectory(root)) ? found(root) : missing(`${source.url} does not exist`);
   }
 
-  /** The folders of the playbook's content sources, local sources first. */
-  async function* sourceFolders(): AsyncGenerator<{ source: Source; folder: string | Unverified }> {
-    if (playbook === null) return;
-    const sources = await playbookSources(playbook);
-    for (const source of sources.toSorted((a, b) => Number(!a.local) - Number(!b.local))) {
-      const root = await sourceRoot(source);
+  /**
+   * The folders of the playbook's content sources, in the resolution order: the local sources
+   * where they are; the remote sources of the repository the checkout stands in for, read
+   * from it; then, unless `fetch` is false, the other remote sources, fetched.
+   */
+  async function* sourceFolders(
+    fetch = true,
+  ): AsyncGenerator<{ source: Source; folder: string | Unverified }> {
+    const checkedOut = await held();
+    const inCheckout = (source: Source): boolean =>
+      checkedOut !== null && !source.local && sameRepo(source.url, checkedOut.url);
+    const all = await sources();
+    const ordered = [
+      ...all.filter(({ local }) => local),
+      ...all.filter(inCheckout),
+      ...(fetch ? all.filter((source) => !source.local && !inCheckout(source)) : []),
+    ];
+    for (const source of ordered) {
+      const root =
+        checkedOut !== null && inCheckout(source)
+          ? found(checkedOut.folder)
+          : await sourceRoot(source);
       if (root.state === "unverified") yield { source, folder: root };
       else if (root.state === "found") {
         for (const start of await startFolders(root.folder, source.startPaths)) {
@@ -289,13 +341,18 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       };
     },
 
-    /** Look through the playbook's other sources for a System documentation. */
+    /**
+     * Look through the playbook's other sources for a System documentation. A checkout that
+     * names a folder decides before any fetch: the system is in it, or missing.
+     */
     async findSystem(): Promise<SystemOutcome | null> {
       if (record.mode !== "subsystem") return null;
       const file = written ?? "";
       let unreached: { folder: Unverified; line: number } | null = null;
       let firstOther: number | null = null;
-      for await (const { source, folder: candidate } of sourceFolders()) {
+      for await (const { source, folder: candidate } of sourceFolders(
+        checkout.state !== "folder",
+      )) {
         if (typeof candidate !== "string") {
           unreached ??= { folder: candidate, line: source.line };
         } else if (candidate !== folder) {
@@ -305,6 +362,17 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
         }
       }
       if (unreached !== null) return { outcome: unreached.folder, file, line: unreached.line };
+      // The checkout is to blame only when a remote source was tried in it.
+      const remote = (await sources()).find(({ local }) => !local);
+      if (checkout.state === "folder" && remote !== undefined) {
+        return {
+          outcome: missing(
+            `${checkout.folder} holds no unit with mode system at the start paths of the playbook's remote content sources`,
+          ),
+          file,
+          line: remote.line,
+        };
+      }
       return {
         outcome: missing(`no content source of ${file} leads to a unit with mode system`),
         file,
@@ -317,17 +385,19 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       return parts.length === XREF_PARTS && componentOf(parts[0] ?? "") === own;
     },
 
-    async loadStyle(diagrams, system): Promise<DiagramStyle> {
+    async loadStyle(diagrams, link): Promise<DiagramStyle> {
       const choice = chooseStyle(record, diagrams);
       const named = choice.include === null ? null : partialOf(choice.include).component;
       const inSystem = named !== null && named !== own;
       const ownStyle = inSystem ? null : await readStyle(folder, choice.file);
+      const system = link?.reach.state === "reached" ? link.reach.unit : null;
       let systemStyle = null;
+      let absentPartial = null;
       if (system !== null) {
-        const systemName = inSystem ? await componentName(system.folder) : null;
-        const file =
-          inSystem && named === systemName ? choice.file : chooseStyle(system.record, []).file;
+        const partOfSystem = inSystem && named === (await componentName(system.folder));
+        const file = partOfSystem ? choice.file : chooseStyle(system.record, []).file;
         systemStyle = await readStyle(system.folder, file);
+        if (partOfSystem && systemStyle === null) absentPartial = choice.include;
       }
       const missingPartials: MissingPartial[] = [];
       if (choice.include !== null) {
@@ -339,10 +409,21 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
         }
       }
       const { include, undecided } = choice;
-      const { style, effective } = followedStyle(record, ownStyle, systemStyle, undecided === null);
+      const remote = (await sources()).filter(({ local }) => !local).map(({ url }) => url);
+      const followed = followedStyle(
+        record,
+        { own: ownStyle, system: systemStyle, decided: undecided === null, absentPartial },
+        link === null
+          ? null
+          : {
+              reach: link.reach,
+              checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
+              repositories: [...new Set(remote)],
+            },
+      );
+      const { style } = followed;
       return {
-        style,
-        effective,
+        ...followed,
         sharing: { kind: "partial", include, undecided, missingPartials },
         // The style file is a partial, named by the include it decided; none while undecided.
         includeLine: () =>

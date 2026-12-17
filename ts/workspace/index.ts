@@ -75,7 +75,7 @@ export { CHAPTER_KEYS, RECORD_NAME, type ChapterKey };
 export { commentFiles, commentIn, pageLineOf, type CommentFile } from "./comment-files.js";
 export { anchorAt, contains, sectionAt, type Page };
 export { chapterAnchor, type ChapterSection } from "./chapters.js";
-export type { DiagramStyle } from "./diagram-style.js";
+export type { DiagramStyle, StyleUnread } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
 export { gitFetcher, type Fetcher };
 export type {

@@ -1,9 +1,10 @@
 /**
  * Reaching another unit, as every Site does it: the outcomes of the resolution order
- * (check-rules.md section 2) and the read-only shallow fetch, once per repository and branch
- * per run, through the `Fetcher` unless `--offline`. Which folders a Site looks in before
- * fetching (a unit of the run, `arc42.local.yml`, a local Antora content source) is the
- * Site's own (`sites/`). If no step works, the target is `unverified`, which is never a pass.
+ * (check-rules.md section 2), the `system_checkout` of the Local record `arc42.local.yml`,
+ * and the read-only shallow fetch, once per repository and branch per run, through the
+ * `Fetcher` unless `--offline`. Where a Site looks before fetching (a unit of the run, the
+ * checkout, a local Antora content source) and in which order is the Site's own (`sites/`).
+ * If no step works, the target is `unverified`, which is never a pass.
  *
  * All of it happens in the load phase; the outcomes are plain data afterwards.
  */
@@ -11,9 +12,11 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
+import { parse } from "yaml";
+
 import type { Fetcher } from "./fetcher.js";
 import { isDirectory, isFile, posix } from "./paths.js";
-import { loadRecord, RECORD_NAME } from "./setup-record.js";
+import { loadRecord, RECORD_NAME, type SetupRecord } from "./setup-record.js";
 import type { Missing, Unverified } from "./unit.js";
 
 /** The other unit's folder is on disk. */
@@ -86,6 +89,45 @@ export async function systemUnit(folder: string, shown: string): Promise<Outcome
     return missing(`${shown} is a unit with mode ${record.mode}, not system`);
   }
   return found(folder);
+}
+
+/** The Local record beside a unit's `arc42.yml` (documentation-structure.md section 2). */
+const LOCAL_RECORD = "arc42.local.yml";
+
+/** A Subsystem documentation's `system_checkout`: a local checkout of its System documentation's repository. */
+export type LocalCheckout =
+  | { readonly state: "unset" }
+  /** The key is written, and names no folder: it is not used. */
+  | { readonly state: "no-folder"; readonly value: string }
+  | { readonly state: "folder"; readonly folder: string };
+
+/**
+ * The `system_checkout` of a Subsystem documentation's Local record, relative to its folder
+ * (a leading `~` or `~/` is the home folder); unset for any other unit, and when the file, or
+ * a string under the key, is missing.
+ */
+export async function localCheckoutOf(folder: string, record: SetupRecord): Promise<LocalCheckout> {
+  const unset = { state: "unset" } as const;
+  if (record.mode !== "subsystem") return unset;
+  const text = await readFile(path.join(folder, LOCAL_RECORD), "utf8").catch(() => null);
+  if (text === null) return unset;
+  let data: unknown;
+  try {
+    data = parse(text, { version: "1.1" });
+  } catch {
+    return unset;
+  }
+  const value =
+    typeof data === "object" && data !== null && "system_checkout" in data
+      ? data.system_checkout
+      : null;
+  if (typeof value !== "string") return unset;
+  // `~` is the home folder; `~name` (another user's) is not looked up, and "" names no folder.
+  const home = value === "~" || value.startsWith("~/") ? os.homedir() + value.slice(1) : value;
+  const checkout = path.resolve(folder, home);
+  return home !== "" && !home.startsWith("~") && (await isDirectory(checkout))
+    ? { state: "folder", folder: checkout }
+    : { state: "no-folder", value };
 }
 
 /** Memoise an async lookup by a string key, so each target is resolved once per run. */

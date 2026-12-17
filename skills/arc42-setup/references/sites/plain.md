@@ -34,7 +34,7 @@ site:
 - Either format.
 - `site.presentation` from the combined proposal (`../presentation.md` section 2).
 - `diagram_bridge` from the bridge offer (section 6); no `diagram_style`.
-- A Subsystem documentation adds the system pointer after `language:`. In the combined proposal it is item 7: the repository URL, branch and folder of the System documentation's unit, and a local checkout of that repository if there is one.
+- A Subsystem documentation adds the system pointer after `language:`. In the combined proposal it is item 7: the repository URL, branch and folder of the System documentation's unit, and, when that repository is another one, a local checkout of it. Without a checkout, `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` cannot read the system's style file, because they never fetch.
 
   ```yaml
   system:
@@ -122,5 +122,5 @@ Revise, from Antora (`antora.md`):
 - An ADR folder `ROOT/<folder>` moves back with the pages: `adr_pages: ROOT/adr` becomes `adr`, and the links to its pages become relative paths (`arc42-decisions` `form.md` section 7).
 - The style partial moves back beside the 1.4 page as `diagram-style.d2` with its includes changed to match. A partial under another name is renamed, since the plain name is fixed; the rename is in the diff. `diagram_style` is removed.
 - A `README.adoc` navigation page (section 3); `antora.yml` and `nav.adoc` are deleted; the unit's content source is removed from the playbook.
-- A Subsystem documentation gets `system: { repo, branch, path }` (section 2), proposed from the System documentation's content source in the playbook and confirmed in R1, and `arc42.local.yml` with its `.gitignore` entry when the user names a local checkout.
+- A Subsystem documentation gets `system: { repo, branch, path }` (section 2), proposed from the System documentation's content source in the playbook and confirmed in R1. Its `arc42.local.yml` and the `.gitignore` entry stay; a unit without one gets them when the System documentation sits in another repository and the user names a local checkout of it (section 2).
 - Then offer the bridge (section 6).

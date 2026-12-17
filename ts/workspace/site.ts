@@ -23,7 +23,7 @@ import type { DiagramStyle } from "./diagram-style.js";
 import type { BuildFile } from "./entry-stylesheet.js";
 import type { Outcome, Reach, ResolvedTarget, SystemOutcome } from "./reach.js";
 import type { ChapterTarget, RecordFile, SetupRecord } from "./setup-record.js";
-import type { AdrFolder, DocumentationUnit, SiteAttributes, UnitTitle } from "./unit.js";
+import type { AdrFolder, SiteAttributes, SystemLink, UnitTitle } from "./unit.js";
 
 /** A unit as its Site opens it: before its pages are read. */
 export interface SiteUnit {
@@ -97,8 +97,12 @@ export interface UnitSite {
    * folder) leads to this unit, a Subsystem documentation whose pages are `ownPages`.
    */
   leadsHere(systemPage: string, target: string, ownPages: ReadonlyMap<string, Page>): boolean;
-  /** The unit's diagram style; `system` is its System documentation when the resolution reached it. */
-  loadStyle(diagrams: readonly Diagram[], system: DocumentationUnit | null): Promise<DiagramStyle>;
+  /**
+   * The unit's diagram style; `system` is a Subsystem documentation's System documentation as
+   * the resolution order left it (null for any other unit), so the style says why it cannot
+   * read the system's when it cannot.
+   */
+  loadStyle(diagrams: readonly Diagram[], system: SystemLink | null): Promise<DiagramStyle>;
   /** The folder where the unit's style file and entry stylesheet sit, relative to the unit folder ("" for the unit folder). */
   readonly entryFolder: string;
   /** The build file the check can read for the entry stylesheet (CR-STY-31); null when there is none. */

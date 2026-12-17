@@ -146,7 +146,7 @@ export async function resolveUnit(run: Run, site: UnitSite, unit: UnitBase): Pro
     crossLinks: Object.freeze(crossLinks),
     system,
     labels,
-    diagramStyle: await site.loadStyle(unit.diagrams, reached),
+    diagramStyle: await site.loadStyle(unit.diagrams, system),
   });
 }
 

@@ -25,31 +25,46 @@ export type D2Check =
   /** D2.js could not load. */
   | { readonly kind: "unavailable" };
 
-/** What a diagram is validated against, from the unit it sits in (the workspace's `DiagramStyle`). */
-export interface UnitStyle {
-  /** The unit's style file; null when it has none or cannot be read. */
-  readonly style: Style | null;
-  /** The style a diagram that follows the Diagram guide is expanded with; null when it cannot be read. */
-  readonly effective: Style | null;
+/**
+ * What a diagram is validated against, from the unit it sits in (the workspace's
+ * `DiagramStyle`): its style file and the style a diagram that follows the Diagram guide is
+ * expanded with, or, when that style cannot be read, the unit's fact of why (`W`), which this
+ * module carries and never reads.
+ */
+export type UnitStyle<W> =
+  | {
+      /** The unit's style file; null when it has none or it is undecided. */
+      readonly style: Style | null;
+      readonly effective: Style;
+      readonly unread: null;
+    }
+  | { readonly style: null; readonly effective: null; readonly unread: W };
+
+/** Why a diagram is not expanded: it includes other files, or the style it follows is unread (`W`: why). */
+export type SkipReason<W> =
+  { readonly kind: "includes" } | { readonly kind: "style"; readonly unread: W };
+
+/** A diagram's source with its style expanded, and how many style lines went in. */
+interface Expanded {
+  readonly text: string;
+  readonly styleLines: number;
 }
 
-/** The style a diagram is expanded with, or null when it is expanded with none. */
-function styleFor(diagram: Diagram, { style, effective }: UnitStyle): Style | null | "unreadable" {
+/** The source of a diagram with its style expanded, or why it is not expanded. */
+export function expanded<W>(diagram: Diagram, unit: UnitStyle<W>): Expanded | SkipReason<W> {
+  if (hasOtherIncludes(diagram)) return { kind: "includes" };
   const follows = diagram.styleBlock !== null || diagram.styleInclude !== null;
-  if (!follows) return style;
-  return effective ?? "unreadable";
+  if (!follows) return expandStyle(sourceOf(diagram), unit.style);
+  if (unit.effective === null) return { kind: "style", unread: unit.unread };
+  return expandStyle(sourceOf(diagram), unit.effective);
 }
 
-/** Validate one D2 diagram; `d2` is null when D2.js could not load. */
-export async function checkDiagram(
-  d2: D2 | null,
+/** Validate an expanded diagram with D2.js, which compiles it when it is valid. */
+export async function validated(
+  d2: D2,
   diagram: Diagram,
-  unit: UnitStyle,
-): Promise<D2Check> {
-  if (d2 === null) return { kind: "unavailable" };
-  const style = styleFor(diagram, unit);
-  if (hasOtherIncludes(diagram) || style === "unreadable") return { kind: "skipped" };
-  const { text, styleLines } = expandStyle(sourceOf(diagram), style);
+  { text, styleLines }: Expanded,
+): Promise<Extract<D2Check, { kind: "validated" }>> {
   const problems = await d2.validate(text);
   let board: Board | null = null;
   if (problems.length === 0) {
@@ -67,4 +82,15 @@ export async function checkDiagram(
     })),
     source: text,
   };
+}
+
+/** Validate one D2 diagram; `d2` is null when D2.js could not load. */
+export async function checkDiagram<W>(
+  d2: D2 | null,
+  diagram: Diagram,
+  unit: UnitStyle<W>,
+): Promise<D2Check> {
+  if (d2 === null) return { kind: "unavailable" };
+  const source = expanded(diagram, unit);
+  return "kind" in source ? { kind: "skipped" } : validated(d2, diagram, source);
 }

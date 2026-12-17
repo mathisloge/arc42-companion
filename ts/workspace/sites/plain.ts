@@ -14,11 +14,7 @@
  * Another unit is found, in this order: a unit of the run, the `system_checkout` of
  * `arc42.local.yml`, a shallow fetch of the pointer (check-rules.md section 2).
  */
-import { readFile } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
-
-import { parse } from "yaml";
 
 import { STYLE_FILE } from "../../diagrams/index.js";
 import { anchorAt, FORMATS, type Page, type PageLink } from "../../document/index.js";
@@ -39,6 +35,7 @@ import {
   fileBesidePage,
   found,
   inside,
+  localCheckoutOf,
   once,
   systemUnit,
   type Outcome,
@@ -75,28 +72,6 @@ interface Classified {
   readonly page: string;
 }
 
-/** The `system_checkout` folder of a unit's `arc42.local.yml`, when it names a folder. */
-async function localCheckoutOf(folder: string): Promise<string | null> {
-  const text = await readFile(path.join(folder, "arc42.local.yml"), "utf8").catch(() => null);
-  if (text === null) return null;
-  let data: unknown;
-  try {
-    data = parse(text, { version: "1.1" });
-  } catch {
-    return null;
-  }
-  const value =
-    typeof data === "object" && data !== null && "system_checkout" in data
-      ? data.system_checkout
-      : null;
-  if (typeof value !== "string") return null;
-  // `~` is the home folder; `~name` (another user's) is not looked up.
-  const home = value === "~" || value.startsWith("~/") ? os.homedir() + value.slice(1) : value;
-  if (home.startsWith("~")) return null;
-  const checkout = path.resolve(folder, home);
-  return (await isDirectory(checkout)) ? checkout : null;
-}
-
 /** The style file of a plain unit: `diagram-style.d2` beside its 1.4 page. */
 function styleFileOf(record: SetupRecord): string {
   const target = record.chapters["1.4"];
@@ -121,7 +96,7 @@ function repoPath(systemFolder: string, pageName: string, target: string): strin
 
 export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitSite> {
   const { folder, record, recordFile } = unit;
-  const localCheckout = await localCheckoutOf(folder);
+  const checkout = await localCheckoutOf(folder, record);
   const resolved = once<Outcome>();
   const pointer = record.system ?? null;
 
@@ -132,8 +107,8 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       (other) => subpath !== "" && other !== folder && posix(other).endsWith(`/${subpath}`),
     );
     if (here !== undefined) return found(here);
-    if (pointer !== null && sameRepo(named.repo, pointer.repo) && localCheckout !== null) {
-      return inside(localCheckout, subpath, `the local checkout ${localCheckout}`);
+    if (pointer !== null && sameRepo(named.repo, pointer.repo) && checkout.state === "folder") {
+      return inside(checkout.folder, subpath, `the local checkout ${checkout.folder}`);
     }
     const fetched = await run.reach.fetch(named.repo, named.branch);
     if (fetched.state !== "found") return fetched;
@@ -251,14 +226,25 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       return ownPages.has(file); // the subsystem sits at its repository's root
     },
 
-    async loadStyle(_diagrams, system): Promise<DiagramStyle> {
+    async loadStyle(_diagrams, link): Promise<DiagramStyle> {
       const own = await readStyle(folder, styleFileOf(record));
+      const system = link?.reach.state === "reached" ? link.reach.unit : null;
       const systemStyle =
         system === null ? null : await readStyle(system.folder, styleFileOf(system.record));
-      const { style, effective } = followedStyle(record, own, systemStyle, true);
+      const followed = followedStyle(
+        record,
+        { own, system: systemStyle, decided: true, absentPartial: null },
+        link === null
+          ? null
+          : {
+              reach: link.reach,
+              checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
+              repositories: pointer === null ? [] : [pointer.repo],
+            },
+      );
+      const { style } = followed;
       return {
-        style,
-        effective,
+        ...followed,
         sharing: { kind: "copy", own, system: systemStyle },
         includeLine: (page) => (style?.file == null ? null : relativeInclude(page, style.file)),
       };

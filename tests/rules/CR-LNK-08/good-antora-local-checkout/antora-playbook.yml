@@ -1,0 +1,15 @@
+site:
+  title: Shop
+content:
+  sources:
+    - url: '.'
+      start_paths:
+        - docs/payment
+    - url: https://github.com/example/shop-system
+      branches: v2
+      start_paths:
+        - docs/station
+    - url: https://github.com/example/shop-system.git
+      branches: main
+      start_paths:
+        - docs/system
