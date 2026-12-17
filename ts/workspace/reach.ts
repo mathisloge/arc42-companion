@@ -122,10 +122,10 @@ export async function localCheckoutOf(folder: string, record: SetupRecord): Prom
       ? data.system_checkout
       : null;
   if (typeof value !== "string") return unset;
-  // `~` is the home folder; `~name` (another user's) is not looked up.
+  // `~` is the home folder; `~name` (another user's) is not looked up, and "" names no folder.
   const home = value === "~" || value.startsWith("~/") ? os.homedir() + value.slice(1) : value;
   const checkout = path.resolve(folder, home);
-  return !home.startsWith("~") && (await isDirectory(checkout))
+  return home !== "" && !home.startsWith("~") && (await isDirectory(checkout))
     ? { state: "folder", folder: checkout }
     : { state: "no-folder", value };
 }

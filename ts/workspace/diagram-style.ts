@@ -70,11 +70,10 @@ export type StyleUnread =
   | { readonly kind: "no-style-file" };
 
 /** The style a unit's diagrams follow, or why a Subsystem documentation cannot read its system's. */
-type Followed = {
-  /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none, it cannot be read, or it is undecided. */
-  readonly style: Style | null;
-} & (
+type Followed =
   | {
+      /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none, or it is undecided. */
+      readonly style: Style | null;
       /**
        * The style a diagram that follows the Diagram guide is expanded, written and hashed
        * with: `style`, else the default style.
@@ -84,10 +83,10 @@ type Followed = {
     }
   | {
       /** A Subsystem documentation whose system's style cannot be read: its diagrams are not validated, refreshed or hashed. */
+      readonly style: null;
       readonly effective: null;
       readonly unread: StyleUnread;
-    }
-);
+    };
 
 /** The style side of a unit, read once when the workspace opens. */
 export type DiagramStyle = Followed & {
@@ -164,5 +163,5 @@ export function followedStyle(record: SetupRecord, read: StyleRead, route: Syste
   const style = read.decided ? (read.own ?? (subsystem ? read.system : null)) : null;
   if (style !== null) return { style, effective: style, unread: null };
   if (!subsystem) return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
-  return { style, effective: null, unread: unreadOf(read, route) };
+  return { style: null, effective: null, unread: unreadOf(read, route) };
 }

@@ -6,7 +6,7 @@
  * the system's repository sits beside it, outside the run.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -247,6 +247,31 @@ describe("d2 stops with the first why that applies and writes nothing", () => {
       stopped(`${SHOP_PARTIAL} does not exist in the System documentation`),
     );
   });
+
+  it("an undecided style file comes first also when the system is not reached", async () => {
+    const root = await newRoot();
+    await antoraSubsystem(root, {
+      diagrams: [
+        antoraDiagram("context-payment", SHOP_PARTIAL),
+        antoraDiagram("context-bank", "shop:ROOT:partial$other-style.d2"),
+      ],
+    });
+
+    expect(await d2On(root, ANTORA_PAGE)).toEqual(
+      stopped(
+        "this unit's diagrams name no one style file; set diagram_style in arc42.yml (CR-STY-16)",
+      ),
+    );
+  });
+
+  it("an Antora system_checkout that names no folder is named as written", async () => {
+    const root = await newRoot();
+    await antoraSubsystem(root, { local: "~/../no-such-checkout-here" });
+
+    expect(await d2On(root, ANTORA_PAGE)).toEqual(
+      stopped("system_checkout ~/../no-such-checkout-here in arc42.local.yml is no folder"),
+    );
+  });
 });
 
 describe("system_checkout reaches the system's style without a fetch", () => {
@@ -274,6 +299,50 @@ describe("system_checkout reaches the system's style without a fetch", () => {
     expect(validated(result.out)).toEqual([true]);
     expect(readBack.code).toBe(0);
     expect(readBack.out).toContain("  Payment [payment] → Bank [bank]: charges\n");
+  });
+
+  it("under Antora, the first remote source that leads to the system in the checkout is its repository", async () => {
+    const root = await newRoot();
+    await antoraSubsystem(root, { local: "../../../shop-system" });
+    await antoraSystem(root, true);
+    // A remote source of another repository comes first; its start path leads nowhere there.
+    const playbook = path.join(root, "work", "antora-playbook.yml");
+    const text = await readFile(playbook, "utf8");
+    await writeFile(
+      playbook,
+      text.replace(
+        `    - url: ${SYSTEM_REPO}.git`,
+        `    - url: https://github.com/example/station\n      start_paths:\n        - docs/station\n    - url: ${SYSTEM_REPO}.git`,
+      ),
+    );
+
+    const result = await run(root, "d2", ANTORA_PAGE, "--json");
+
+    expect(result.code).toBe(0);
+    expect(validated(result.out)).toEqual([true]);
+  });
+
+  it("under Antora, a local content source that holds the system comes before the checkout", async () => {
+    const root = await newRoot();
+    await antoraSubsystem(root, { local: "../../../shop-system" });
+    await mkdir(path.join(root, "shop-system"));
+    await antoraSystem(root, true);
+    // The system moves into the working directory as a local source; the checkout is left empty.
+    await cp(path.join(root, "shop-system", "docs"), path.join(root, "work", "docs"), {
+      recursive: true,
+    });
+    await rm(path.join(root, "shop-system", "docs"), { recursive: true });
+    const playbook = path.join(root, "work", "antora-playbook.yml");
+    const text = await readFile(playbook, "utf8");
+    await writeFile(
+      playbook,
+      text.replace("        - docs/payment\n", "        - docs/payment\n        - docs/system\n"),
+    );
+
+    const result = await run(root, "d2", ANTORA_PAGE, "--json");
+
+    expect(result.code).toBe(0);
+    expect(validated(result.out)).toEqual([true]);
   });
 });
 

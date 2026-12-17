@@ -362,14 +362,15 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
         }
       }
       if (unreached !== null) return { outcome: unreached.folder, file, line: unreached.line };
-      if (checkout.state === "folder") {
-        const remote = (await sources()).find(({ local }) => !local);
+      // The checkout is to blame only when a remote source was tried in it.
+      const remote = (await sources()).find(({ local }) => !local);
+      if (checkout.state === "folder" && remote !== undefined) {
         return {
           outcome: missing(
             `${checkout.folder} holds no unit with mode system at the start paths of the playbook's remote content sources`,
           ),
           file,
-          line: remote?.line ?? 1,
+          line: remote.line,
         };
       }
       return {
@@ -413,7 +414,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
         record,
         { own: ownStyle, system: systemStyle, decided: undecided === null, absentPartial },
         {
-          reach: playbook === null ? null : (link?.reach ?? null),
+          reach: link?.reach ?? null,
           checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
           repositories: [...new Set(remote)],
         },
