@@ -28,11 +28,19 @@ import { assertStyleReadable, loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
 import { reasonText, type NotRendered } from "./said.js";
 
+/** One of D2's errors: its message at a line of `file`, relative to the working directory. */
+export interface PreviewProblem {
+  readonly file: string;
+  readonly line: number;
+  readonly message: string;
+}
+
 /**
  * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to
- * the working directory.
+ * the working directory. Not rendered, it carries why (`reason`), or D2's `problems` when D2
+ * rejects it, never both and never neither.
  */
-export interface DiagramPreview {
+export type DiagramPreview = {
   /** The diagram's id, or `<page-stem>-<n>` for one without: its files' name. */
   readonly id: string;
   readonly line: number;
@@ -40,38 +48,48 @@ export interface DiagramPreview {
   readonly svg_before: string | null;
   readonly svg_after: string | null;
   readonly changes: readonly string[];
-  readonly rendered: boolean;
-  /** Why it was not rendered; absent when it was, or when D2 rejected it (`problems`). */
-  readonly reason?: NotRendered;
-  /** D2's errors when it rejects the diagram, at lines of the page. */
-  readonly problems?: readonly { line: number; message: string }[];
   /**
    * The SVG documents written for its after and before, from their `<svg` on, so a reader
    * opens no file of `sketch/`; absent where none was written.
    */
   readonly drawn?: { readonly after: string; readonly before: string | null };
-}
+} & (
+  | { readonly rendered: true }
+  | { readonly rendered: false; readonly reason: NotRendered }
+  | { readonly rendered: false; readonly problems: readonly PreviewProblem[] }
+);
 
-/** A diagram's preview as `d2 preview --json` names a diagram, its reason said. */
-export function previewReport({ reason, drawn: _drawn, ...preview }: DiagramPreview) {
-  return reason === undefined ? preview : { ...preview, reason: reasonText(reason) };
+/**
+ * A diagram's preview as `d2 preview --json` names a diagram: its reason said, its problems
+ * as `{ line, message }`, each at a line of the file the diagram's text comes from.
+ */
+export function previewReport({ drawn: _drawn, ...preview }: DiagramPreview) {
+  if ("reason" in preview) return { ...preview, reason: reasonText(preview.reason) };
+  if ("problems" in preview) {
+    const problems = preview.problems.map(({ line, message }) => ({ line, message }));
+    return { ...preview, problems };
+  }
+  return preview;
 }
 
 /** An SVG document from its `<svg` on. */
 const fromSvg = (text: string): string => text.slice(Math.max(0, text.indexOf("<svg")));
 
 /**
- * The details `d2 preview` prints below a diagram's header, for the page shown as `name`: D2's
- * problems, the PNG's path, the change lines, and why it was not rendered.
+ * The details `d2 preview` prints below a diagram's header: D2's problems, each at its file
+ * as `name` names it, the PNG's path, the change lines, and why it was not rendered.
  */
-export function previewDetails(name: string, preview: DiagramPreview): string[] {
+export function previewDetails(
+  preview: DiagramPreview,
+  name: (file: string) => string = (file) => file,
+): string[] {
   return [
-    ...(preview.problems ?? []).map(({ line, message }) => `${name}:${line}  d2: ${message}`),
+    ...("problems" in preview ? preview.problems : []).map(
+      ({ file, line, message }) => `${name(file)}:${line}  d2: ${message}`,
+    ),
     ...(preview.png === null ? [] : [preview.png]),
     ...preview.changes,
-    ...(preview.reason === undefined
-      ? []
-      : [`preview: not rendered (${reasonText(preview.reason)})`]),
+    ...("reason" in preview ? [`preview: not rendered (${reasonText(preview.reason)})`] : []),
   ];
 }
 
@@ -112,10 +130,15 @@ async function targetOf(
   return { unit, name, all, diagrams, before };
 }
 
-function asText(name: string, previews: readonly DiagramPreview[]): string {
+/** The previews of a page `name`, every file named relative to the unit folder as `name` is. */
+function asText(
+  name: string,
+  previews: readonly DiagramPreview[],
+  inUnit: (file: string) => string,
+): string {
   const lines = previews.flatMap((preview) => [
     `${name}:${preview.line}  ${preview.id}`,
-    ...previewDetails(name, preview).map((detail) => `  ${detail}`),
+    ...previewDetails(preview, inUnit).map((detail) => `  ${detail}`),
   ]);
   return `${lines.join("\n")}\n`;
 }
@@ -140,7 +163,11 @@ export async function sketch(
     return { ...none, changes: [], rendered: false, reason: preview.why };
   }
   if (preview.kind === "rejected") {
-    return { ...none, changes: [], rendered: false, problems: preview.problems };
+    const problems = preview.problems.map(({ file, ...problem }) => ({
+      ...problem,
+      file: shown(path.join(unit.folder, file)),
+    }));
+    return { ...none, changes: [], rendered: false, problems };
   }
   // The page relative to where the workspace folder sits: the repository root, or outside a
   // repository the working directory, which `unit.name` is relative to.
@@ -188,11 +215,13 @@ export async function d2Preview(
       const old = matched.get(diagram) ?? null;
       previews.push(await sketch(engine, { key, after: diagram, before: old }, unit, io));
     }
-    const exitCode = previews.some(({ problems }) => problems !== undefined) ? 1 : 0;
+    const exitCode = previews.some((preview) => "problems" in preview) ? 1 : 0;
     if (options.json) {
       writeJson(io, { page: name, diagrams: previews.map(previewReport), exit_code: exitCode });
     } else {
-      io.stdout.write(asText(name, previews));
+      const inUnit = (file: string): string =>
+        path.relative(unit.folder, path.resolve(io.cwd, file)).split(path.sep).join("/");
+      io.stdout.write(asText(name, previews, inUnit));
     }
     return exitCode;
   } finally {

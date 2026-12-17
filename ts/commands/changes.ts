@@ -175,7 +175,7 @@ function itemLines(said: SaidItem<DiagramPreview>, shown: string): string[] {
   return [
     `- ${cutLine(said.headline)} · ${placeText(said.place, shown)}`,
     // A diagram's details, as `d2 preview` prints them below its header.
-    ...indent(said.preview === null ? [] : previewDetails(shown, said.preview)),
+    ...indent(said.preview === null ? [] : previewDetails(said.preview)),
     ...indent(said.runs.map((run) => `- ${cutLine(run)}`)),
     ...indent(
       said.units.map((unit) => `- ${cutLine(unit.headline)} · ${placeText(unit.place, shown)}`),

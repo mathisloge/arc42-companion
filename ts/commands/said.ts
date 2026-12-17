@@ -49,14 +49,13 @@ export type NotRendered =
  * A diagram's preview as the said model takes it: what it words (its id, whether it was
  * rendered and why not) and carries for the layouts. `d2 preview`'s `DiagramPreview` is one.
  */
-export interface Previewed {
-  readonly id: string;
-  readonly rendered: boolean;
-  /** Why it was not rendered; absent when it was, or when D2 rejected it. */
-  readonly reason?: NotRendered;
-  /** D2's problems when it rejects the diagram. */
-  readonly problems?: readonly unknown[];
-}
+export type Previewed = { readonly id: string } & (
+  | { readonly rendered: true }
+  /** Why it was not rendered. */
+  | { readonly rendered: false; readonly reason: NotRendered }
+  /** D2 rejects it, with these problems. */
+  | { readonly rendered: false; readonly problems: readonly unknown[] }
+);
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -436,8 +435,8 @@ function entryHeadline(item: EntryChange, text: string | null): Line {
 const REJECTED = "D2 rejects it";
 
 /** Why a preview was not rendered, said: its reason, or that D2 rejects it. */
-const notRenderedText = ({ reason, problems }: Previewed): string =>
-  `Not rendered: ${reason === undefined ? (problems === undefined ? "" : REJECTED) : reasonText(reason)}`;
+const notRenderedText = (preview: Previewed & { readonly rendered: false }): string =>
+  `Not rendered: ${"reason" in preview ? reasonText(preview.reason) : REJECTED}`;
 
 /** A diagram preview's captions. */
 const captionsOf = (preview: Previewed): Captions => ({

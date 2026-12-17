@@ -88,10 +88,13 @@ function previewBlocks(said: SaidItem<DiagramPreview>, at: At): ReviewBlock[] {
     drawn.length === 0 && captions.notRendered !== null
       ? [{ kind: "text", text: captions.notRendered, tone: "plain" } as const]
       : [];
-  const problems = (preview.problems ?? []).map(({ line, message }) => ({
-    text: message,
-    place: placeIn(at, { line, side: "new" }),
-  }));
+  // A problem is in the diagram's source file: the page, or the adopted `.d2` file.
+  const problems = ("problems" in preview ? preview.problems : []).map(
+    ({ file, line, message }) => ({
+      text: message,
+      place: placeIn({ file: at.file === null ? null : file }, { line, side: "new" }),
+    }),
+  );
   const changes = preview.changes.map((text) => ({ text, place: null }));
   return [...drawn, ...notRendered, ...untitledList(problems), ...untitledList(changes)];
 }

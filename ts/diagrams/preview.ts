@@ -21,6 +21,13 @@ export const ARROWS = { directed: "→", undirected: "—", "two-way": "↔" } a
 const CONNECTIONS = { directed: "->", undirected: "--", "two-way": "<->" } as const;
 
 /** What previewing one diagram gave; `W` is why a unit's style is unread. */
+/** One of D2's errors: its message at a line of `file`, relative to the unit folder. */
+export interface Problem {
+  readonly file: string;
+  readonly line: number;
+  readonly message: string;
+}
+
 export type Preview<W> =
   | {
       readonly kind: "drawn";
@@ -31,8 +38,8 @@ export type Preview<W> =
       /** One line per changed edge, then per changed shape: `+ A → B: label`. */
       readonly changes: readonly string[];
     }
-  /** D2 rejects the after: its errors, at lines of the page. */
-  | { readonly kind: "rejected"; readonly problems: readonly { line: number; message: string }[] }
+  /** D2 rejects the after: its errors, each at a line of the file it counts in. */
+  | { readonly kind: "rejected"; readonly problems: readonly Problem[] }
   /** Not drawn: it includes other files, or the style it follows is unread. */
   | { readonly kind: "skipped"; readonly why: SkipReason<W> };
 
@@ -49,12 +56,16 @@ async function compiled<W>(
   const source = published(diagram, unit);
   if ("kind" in source) return { kind: "skipped", why: source };
   const check = await validated(d2, diagram, source);
-  if (check.problems.length > 0) return { kind: "rejected", problems: check.problems };
+  if (check.problems.length > 0) {
+    // D2's lines count in the diagram's source: its page, or the adopted D2 file it draws.
+    const file = diagram.source.file;
+    return { kind: "rejected", problems: check.problems.map((each) => ({ ...each, file })) };
+  }
   try {
     return { source: check.source, read: readGraph(check.board ?? (await d2.graph(check.source))) };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { kind: "rejected", problems: [{ line: diagram.line, message }] };
+    return { kind: "rejected", problems: [{ file: diagram.page, line: diagram.line, message }] };
   }
 }
 
