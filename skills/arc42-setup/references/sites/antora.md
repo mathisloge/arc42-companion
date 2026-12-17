@@ -26,7 +26,7 @@ The unit folder is the component's root, one of its content source's start paths
   modules/ROOT/nav.adoc
   modules/ROOT/pages/index.adoc            # chapter 1 with 1.1-1.4, the start page
   modules/ROOT/pages/<page-slug>.adoc      # chapters 2-12, slugs from scaffold.md section 1
-  modules/ROOT/partials/diagram-style.d2   # System or Single-repo documentation with the Diagram guide
+  modules/ROOT/partials/diagram-style.d2   # System or Single-repo documentation, always (section 4)
 ```
 
 - The chapter map names each page by its Antora page id: `index.adoc` for keys 1, 1.1, 1.2, 1.3, 1.4; `<page-slug>.adoc` for the others (`building-block-view.adoc`, `quality-requirements.adoc` for 10, 10.1, 10.2). A page in another module carries it: `adr:014-quality-model-q42.adoc`.
@@ -54,7 +54,7 @@ site:
 - `format: asciidoc`.
 - `site.presentation` from the combined proposal (`../presentation.md` section 2).
 - `diagram_bridge: false`: Antora renders D2 itself (section 5).
-- `diagram_style: <file name of the partial>`, or `diagram_style: none` (no style file yet), only when the user answered the style-partial item because the diagrams include several different `.d2` partials or none (section 9); otherwise left out.
+- `diagram_style: <file name of the style partial in modules/ROOT/partials/>` in every System or Single-repo documentation: `diagram-style.d2` from Start, the answer of the style-partial item from Adopt and Revise (section 9). A Subsystem documentation holds none: it is ignored there (CR-STY-34).
 - A Subsystem documentation has **no** `system:` key: its system pointer is the playbook's content source. `site.playbook` names the System documentation's playbook when both sit in one repository, otherwise this repository's preview playbook (section 6). In the combined proposal, item 4 also asks the component name: the unit folder's last part, kebab-case.
 - When the System documentation sits in another repository, item 7 also asks for a local checkout of that repository. When the user names one, write `<unit-folder>/arc42.local.yml` holding `system_checkout: <path relative to the unit folder>`, and add `<unit-folder>/arc42.local.yml` to the repository's `.gitignore`. The checkout stands in for the playbook's remote content source of that repository, so `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` read the system's style partial there without fetching. Without a checkout they cannot read it.
 
@@ -82,8 +82,8 @@ nav:
 
 ## 4. Diagram style
 
-- **System or Single-repo documentation:** the style file is `modules/ROOT/partials/diagram-style.d2`, a byte-for-byte copy of `companion/diagram-style.d2`. Antora cannot link to a partial, so the Diagram guide's first line reads: "Every diagram is D2 inside its page and uses only the classes of the partial `diagram-style.d2`, included with `include::partial$diagram-style.d2[]`."
-- **Subsystem documentation:** no copy. Each diagram includes the system component's partial, `include::<system component>:ROOT:partial$diagram-style.d2[]`; `arc42-check` checks that it exists (CR-STY-03).
+- **System or Single-repo documentation:** the style file is the partial in `modules/ROOT/partials/` that `diagram_style` records, never the one the diagrams happen to include. Start writes `diagram-style.d2`, a byte-for-byte copy of `companion/diagram-style.d2`, with or without the Diagram guide. Antora cannot link to a partial, so the Diagram guide's first line reads: "Every diagram is D2 inside its page and uses only the classes of the partial `diagram-style.d2`, included with `include::partial$diagram-style.d2[]`."
+- **Subsystem documentation:** no copy. Each diagram includes the partial the system records, `include::<system component>:ROOT:partial$<system's diagram_style>[]`; `arc42-check` checks that it exists (CR-STY-03). While the system records none, the subsystem's style is not decided: hand off "`arc42-setup` in the System documentation: Revise, record the style file".
 
 ## 5. Renderer
 
@@ -148,11 +148,17 @@ Besides the level-1 entry, the subsystem's content source in the system's playbo
 
 **Start paths.** A content source's start paths are its `start_paths`, else its `start_path`, else the repository root; when both keys are set, only `start_paths` counts. `start_paths` is a string, a comma-separated string (`start_paths: docs, more-docs` is two entries; a comma inside braces is not a separator) or an array. Resolve the entries in order against the source's repository, as Antora does: a glob (`docs/*`) matches folders one level deep, braces (`docs/{system,payment}`) expand, and an entry starting with `!` (`'!docs/*-draft'`) drops the folders the entries before it matched. Never read `docs, more-docs` as one folder, and never skip a `!` entry.
 
-**Style partial.** The style file is the one `.d2` partial the unit's D2 diagrams include, recorded nowhere. When they include several different `.d2` partials, or none, the combined proposal (and in Revise, item 7 of R1) lists the candidates: the included partials, else the `.d2` files under `partials/`. The candidates always end with **none yet** and "add `diagram-style.d2`".
+**Style partial** (System or Single-repo documentation; ADR 0029). The record names the style file; the diagrams' includes never decide it. Adopt's combined proposal always holds one style-partial item, and Revise offers the same item whenever CR-STY-16 (no `diagram_style`) or CR-STY-33 (`none`, or a partial that does not exist) reports the unit.
 
-- **Proposed:** **none yet** when every candidate partial is a whole diagram, meaning a `d2::` block macro on one of the unit's pages renders it (`d2::partial$quality-tree.d2[svg]`) rather than a diagram including it; otherwise the partial holding the `classes`. Example: "Style partial: 1 **none yet** (both partials are whole diagrams rendered by `d2::` macros; they keep their own classes, proposed), 2 `quality-tree.d2`, 3 `solution-overview.d2`, 4 add `diagram-style.d2`?" Or: "Style partial: 1 `d2-style.d2` (holds the classes, proposed), 2 `shared-nodes.d2`, 3 none yet, 4 add `diagram-style.d2`?"
-- **Recorded:** a partial as `diagram_style: <file name>`; none yet as `diagram_style: none`, so the unit is held to no style, like a plain unit without a style file. Add `diagram-style.d2` is the Diagram guide's answer (SKILL.md step 4). In Revise only the `diagram_style` line is added or changed. Until one is recorded, `arc42-check` reports CR-STY-16 and holds no diagram to a style.
-- **A Diagram guide accepted later in a `none` unit** (Start offer 2, A3 or R1 item 4) writes `modules/ROOT/partials/diagram-style.d2` and changes the record to `diagram_style: diagram-style.d2` in the same diff. The CR-STY-01 findings this raises on the adopted diagrams are not yours: each goes into the hand-off as a Sharpen item of the chapter's owner.
+- **One included partial:** when the unit's D2 diagrams include exactly one `.d2` partial, propose it: "Style partial: `d2-style.d2` (every diagram includes it)".
+- **Otherwise** list the candidates and "add `diagram-style.d2` (the default style)". A candidate is a `.d2` partial of the unit's component, in any module, that no `d2::` block macro of the unit renders as a whole diagram (`d2::partial$quality-tree.d2[svg]` is a whole diagram, never a style). Propose the candidate that holds `classes`, else "add". Example: "Style partial: 1 `d2-style.d2` (holds the classes, proposed), 2 `shared-nodes.d2`, 3 add `diagram-style.d2` (the default style)?" Or, with only whole-diagram partials: "Style partial: **add `diagram-style.d2`** with the default style (`quality-tree.d2` and `solution-overview.d2` are whole diagrams rendered by `d2::` macros, so neither is a style; proposed)".
+- **Recorded:** the answer as `diagram_style: <file name>`; "add" also writes `modules/ROOT/partials/diagram-style.d2` (section 4). Every answer names a file: there is no "none". In Revise only the `diagram_style` line of the record changes.
+- **Outside ROOT.** The style partial sits in `modules/ROOT/partials/`. When the chosen partial sits in another module, the item's action is "move `<module>:partial$<name>` to `modules/ROOT/partials/<name>` and rewrite its includes on <pages>", naming every page it rewrites. Every `include::` of that partial on the unit's pages becomes `include::partial$<name>[]` on a ROOT page and `include::ROOT:partial$<name>[]` on a page of another module; no page includes the old place afterwards.
+  - **A name taken in ROOT:** when `modules/ROOT/partials/<name>` exists, ask for a new name and propose `<module>-<name>`; the move, the rewrites and `diagram_style` use it.
+  - **Subsystems:** a subsystem including `<system component>:<module>:partial$<name>` would break. Rewrite each one in reach to `<system component>:ROOT:partial$<name>` in the same write; each one out of reach gets the hand-off line "`arc42-setup` in <subsystem>: Revise, rewrite the style include to `<system component>:ROOT:partial$<name>`".
+  - **Undo:** the old path is a file of the write, so a **no** in its Write review restores the old file and deletes the new one.
+- **Existing diagrams:** recording or writing a style file can raise CR-STY-01 and CR-STY-09 on diagrams the unit already has. Leave them; the hand-off names the repair per page (SKILL.md, Hand-off list).
+- **A Subsystem documentation** gets no item; a `diagram_style` line in its record is removed in Revise (CR-STY-34).
 
 ## 10. Moving to Antora
 
@@ -161,6 +167,6 @@ Revise, from plain (`plain.md`), AsciiDoc units only:
 - Each chapter page moves unchanged to `modules/ROOT/pages/<page-slug>.adoc`, chapter 1 to `index.adoc` (section 1); the chapter map's pages and `site:` change with it.
 - An ADR folder inside the unit folder moves with the pages into `modules/ROOT/pages/`, its pages unchanged: `adr_pages: adr` becomes `ROOT/adr`, and the links to its pages become `xref:adr/<page>.adoc#adr-<n>[]` (`arc42-decisions` `form.md` section 7).
 - `antora.yml`, `nav.adoc` (section 3) and the playbook (section 6) are added.
-- `diagram-style.d2` moves to `modules/ROOT/partials/` and its includes change to `partial$diagram-style.d2`.
+- `diagram-style.d2` moves to `modules/ROOT/partials/`, its includes change to `partial$diagram-style.d2`, and a System or Single-repo documentation records it as `diagram_style: diagram-style.d2`. A unit without `diagram-style.d2` gets the style-file item (section 9) in the same run.
 - The Diagram bridge is removed (`plain.md` section 6, bridge off).
 - A Subsystem documentation loses `system:`. Its `arc42.local.yml` and the `.gitignore` entry stay when the System documentation sits in another repository (section 2); otherwise both are deleted.

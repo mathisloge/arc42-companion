@@ -163,7 +163,7 @@ label:chapter.not-yet-written.
 … marker and help of 1.4, or the guides (below)
 ```
 
-**1.4 with guides.** When the user accepts a guide, write it into 1.4 (the Writing guide in the one style the user chose) in place of 1.4's marker and help, and remove chapter 1's own marker too (the chapter now has content). Guide text: `companion/default-conventions.md`. The style file goes where the Site puts it (Site reference section 4). When the user declines both guides, 1.4 keeps its marker and help.
+**1.4 with guides.** When the user accepts a guide, write it into 1.4 (the Writing guide in the one style the user chose) in place of 1.4's marker and help, and remove chapter 1's own marker too (the chapter now has content). Guide text: `companion/default-conventions.md`. The style file goes where the Site puts it (Site reference section 4); an AsciiDoc unit gets it with or without the guides. When the user declines both guides, 1.4 keeps its marker and help.
 
 Chapter 10: the same shape with `label:chapter.10`, then 10.1 and 10.2.
 
@@ -482,6 +482,7 @@ A System documentation scaffolded for a Subsystem documentation that comes first
 - `mode: system`; the subsystem's `format`, Site and `site.presentation` (one system uses one format and one Site); `language` as confirmed.
 - The full chapter map of section 2, every key mapped.
 - `labels:` with the Label texts of a non-English unit (the subsystem keeps none and reads the shell's), `adr_template: default`, and `trackers:` with the prefixes accepted in offer 7, so the subsystem inherits them and writes none of its own.
+- In AsciiDoc, `diagram-style.d2` with the default style (Site reference section 4), and under Antora `diagram_style: diagram-style.d2`, so the subsystem copies or includes it.
 - `diagram_bridge: false` on a plain Site: the shell has no diagram yet; the bridge is offered when the system gets one (`arc42-setup` Revise).
 
 **The shell's pages:** every chapter in the page form (sections 3 and 4) with the fill-in forms of section 5 in their comments, every chapter Not yet written, and the navigation (Site reference section 3) titled with the system's title from the proposal. No guide, bridge or agent-pointer offer is made for the shell: its 1.4 stays Not yet written until the user revises the shell, and the subsystem's 1.4 still links to it. Its 1.1 stays Not yet written too: the Why gate applies to the subsystem being set up, and `arc42-purpose` writes the shell's Why when someone works on the system.

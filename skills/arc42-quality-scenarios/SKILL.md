@@ -154,11 +154,12 @@ Each goal section ends with its Fitness functions table (chapter-10-form section
 2. **System documentation:** add or update the subsystem nodes and their text links named in subsystem hand-offs (chapter-10-form section 3).
 3. Write the chapter 10 page and every procedure destination page unstaged, run steps 4 and 5 when they are due, and take all of it through one Write review (`skill-behaviour.md`, Write review): the regenerated tree and the bridge SVG are files of the same write.
 4. After a goal's closing pass and at the end, through the run command (`references/companion/run-command.md`), run `tree <unit-folder> --write`; CR-QS-06, and CR-BP-03 on a 10.1 that holds no tree yet, are expected in between. When step 2 had to add subsystem nodes to a 10.1 that held no block yet, add them now and run `tree --write` again. Not in a Subsystem documentation, and not while the unit records 10.1 `absent` (`skill-behaviour.md`, Nothing into an `absent` chapter): then hand off "`arc42-setup`: Revise, scaffold 10.1 for the quality tree".
+   **While the unit's style is not decided** (CR-STY-16, CR-STY-33), `tree` stops with a usage error that starts `the diagram style is not decided:` and names the rule and `arc42-setup`. Then leave 10.1 as it is, write no tree of your own, and add one hand-off item: "`arc42-setup`: Revise, <message>", quoting `tree`'s message. CR-QS-06 decides nothing meanwhile and reports the stale tree to this skill once the style is recorded, so no second item is needed.
 5. **Diagram bridge on:** wrap the 10.1 block in the bridge markers with id `quality-tree` the first time (chapter-10-form section 3), then run `d2 <chapter 10 page>` and fix every validate error.
 6. Check by owner, as "Write and verify" in `skill-behaviour.md` says: fix in chapter 10 each finding of this unit whose `owner` is `arc42-quality-scenarios` (CR-QS-10: rewrite the title with the Target's number and unit) and run the check again. CR-QS-08 and CR-QS-09 report `open` scenarios: they go into the hand-off.
 7. When no form of the run command works, follow its fallback: the chapter is written, the tree was not regenerated and nothing was checked; say so and give the install line.
 
-**Done when** every ranked and further goal has at least one non-withdrawn scenario; every scenario is well-formed (CR-QS-01) and its title carries its Target (CR-QS-10); every ranked goal has one Headline scenario equal to 1.2; every scenario sits in a fitness function row with a failure path; the tree is regenerated; each write went through its Write review; the hand-off list is printed.
+**Done when** every ranked and further goal has at least one non-withdrawn scenario; every scenario is well-formed (CR-QS-01) and its title carries its Target (CR-QS-10); every ranked goal has one Headline scenario equal to 1.2; every scenario sits in a fitness function row with a failure path; the tree is regenerated, or, while the unit's style is not decided, the hand-off holds step 4's `arc42-setup` item; each write went through its Write review; the hand-off list is printed.
 
 ## Subsystem
 
@@ -176,7 +177,7 @@ The unit has `mode: subsystem`; it defines no goals (ADR 0002).
 
 In the form and order of `references/companion/hand-off.md`, with the items of this skill that apply:
 
-- `arc42-setup`: "Revise, scaffold 10.2" with the settled scenario titles, when the unit records 10.2 `absent` (chapter 10 `absent`: "Revise, scaffold chapter 10"); "Revise, scaffold 10.1 for the quality tree", when it records 10.1 `absent`.
+- `arc42-setup`: "Revise, scaffold 10.2" with the settled scenario titles, when the unit records 10.2 `absent` (chapter 10 `absent`: "Revise, scaffold chapter 10"); "Revise, scaffold 10.1 for the quality tree", when it records 10.1 `absent`; "Revise, <message>", quoting `tree`'s message, while the unit's style is not decided (step 8.4).
 - `arc42-constraints`: goals the challenge round found to be constraints, each with its source.
 - `arc42-quality-goals`: Headline number changes the user wants; new ranked-goal candidates; goals a subsystem should list.
 - `arc42-quality-goals` in the System documentation: each concern no system goal covers yet, with the intent its Open point holds, when run in a Subsystem documentation.

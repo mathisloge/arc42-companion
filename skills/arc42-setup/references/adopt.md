@@ -85,9 +85,9 @@ Pages or sections holding writing, naming or diagram rules (`diagram-conventions
 2. **Move**: 1.4 holds the text of those pages; the old pages stay untouched, and the hand-off names them for the user to delete.
 3. Neither: 1.4 as it is, or the default guide offers (Start offers 1 and 2) when there is no 1.4 content at all.
 
-A 1.4 that does not exist yet is a missing section (section 5). An existing style file under another name (`partials/d2-style.d2`) keeps its name and its includes; the Diagram guide offer then does not add a second style file.
+A 1.4 that does not exist yet is a missing section (section 5). An existing Antora style partial under another name (`partials/d2-style.d2`) keeps its name, recorded as `diagram_style`; the Diagram guide offer then does not add a second style file.
 
-A Site may ask more about the style file (Site reference section 9): Antora asks which partial it is when the diagrams include several, or none, and offers **none yet**.
+Every AsciiDoc unit gets a style file, and the Site's style-file item settles it (Site reference section 9): under Antora one style-partial item, always, with no "none" answer; on a plain Site, writing a missing `diagram-style.d2` as a fixed item.
 
 **Diagram guide with adopted diagram sources.** When the unit keeps adopted diagram sources (D2 files rendered through `d2::` macros, or another notation such as Structurizr, PlantUML or Mermaid), the Diagram guide you write opens with one sentence that names them as kept and edited in place, in place of the default first sentence: "New diagrams are D2 inside their page and use only the classes of the partial `diagram-style.d2`; the adopted diagrams in `partials/quality-tree.d2`, `partials/solution-overview.d2` and the Structurizr views stay where they are and are edited in place." Without adopted sources, the default sentence stays.
 

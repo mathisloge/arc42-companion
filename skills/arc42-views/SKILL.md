@@ -37,10 +37,11 @@ Each View chapter has one reference file with its form (both formats), its Entry
 
 1. Follow "Orient without questions" in `skill-behaviour.md` (find the unit, read `arc42.yml` or run the detection procedure, read 1.4 with its Diagram guide and legend).
 2. Run "The Why gate": without the Why in 1.1, hand off to `arc42-purpose` and stop. Start no sweep before the gate passed.
-3. Through the chapter map, read 1.1, 1.2, 1.3, chapter 2, chapters 3, 5, 6 and 7 (their diagrams, Entries, anchors and keys), chapter 9 and chapter 12. In a Subsystem documentation, also read the System documentation's chapters 3, 5 and 7, reached as `skill-behaviour.md` says.
-4. **Brownfield** (the repository holds code beyond the documentation): start the background evidence sweep of `references/companion/evidence-sweep.md` with its category 8. Hold its results back until the architect's intake is on the table (step 2.4); it is never the intake.
-5. Run "Resume first" for chapters 3, 5, 6 and 7. Then load the glossary as "Load the glossary" says.
-6. Choose the mode for the chapter the user names (ask which, proposing the first View chapter that is Not yet written, when they named none):
+3. **Probe the style.** Through the run command, run `d2 read-back <chapter 1 page>`: the style is the unit's, so any page tells. When the output starts with a `style:` line, `d2` would stop on every diagram, and a View chapter's Entries hang on its diagram. End the run here: change no file, ask nothing, and print the hand-off with one item that quotes the line's message for its owner (`skill-behaviour.md`, Write by the conventions).
+4. Through the chapter map, read 1.1, 1.2, 1.3, chapter 2, chapters 3, 5, 6 and 7 (their diagrams, Entries, anchors and keys), chapter 9 and chapter 12. In a Subsystem documentation, also read the System documentation's chapters 3, 5 and 7, reached as `skill-behaviour.md` says.
+5. **Brownfield** (the repository holds code beyond the documentation): start the background evidence sweep of `references/companion/evidence-sweep.md` with its category 8. Hold its results back until the architect's intake is on the table (step 2.4); it is never the intake.
+6. Run "Resume first" for chapters 3, 5, 6 and 7. Then load the glossary as "Load the glossary" says.
+7. Choose the mode for the chapter the user names (ask which, proposing the first View chapter that is Not yet written, when they named none):
 
    | Found | Mode |
    |---|---|
@@ -50,7 +51,7 @@ Each View chapter has one reference file with its form (both formats), its Entry
    | the chapter holds Entries in its strict form | **Update** |
    | the chapter is written but not in its strict form (CR-SET-06) | **Update**, restructure first ("Update and Sharpen", A chapter not in its strict form) |
 
-**Done when** the Why is found, the Open points of chapters 3, 5, 6 and 7 were offered (or none exist), the mode and the chapter are chosen, the keys already used in the unit are known, the glossary is loaded (or its fallback is planned), and in brownfield the sweep is running (or its fallback is planned).
+**Done when** the Why is found and the probe printed no `style:` line (with one, the run ended at step 3), the Open points of chapters 3, 5, 6 and 7 were offered (or none exist), the mode and the chapter are chosen, the keys already used in the unit are known, the glossary is loaded (or its fallback is planned), and in brownfield the sweep is running (or its fallback is planned).
 
 ## 1. Intake, architect first
 
@@ -274,7 +275,7 @@ Follow "Write and verify" in `skill-behaviour.md`, with the chapter's strict for
 
 Every run ends with it, a one-element edit included. Read `references/companion/hand-off.md` (Form) before you print it: under the heading "Hand-off", one plain line per item, `- <owner>: <what>`, no numbers, no bold, a quoted item text below copied word for word. In this order, with the items of this skill that apply:
 
-- `arc42-setup`: a class the style file lacks, with its proposed legend row; "Revise, scaffold 1.4 with the Diagram guide", once, when a diagram went without its Notation line ("Diagrams"); "Revise, scaffold chapter N" with what you would have written, for a View chapter the unit records `absent` (`skill-behaviour.md`, Nothing into an `absent` chapter).
+- `arc42-setup`: a class the style file lacks, with its proposed legend row; "Revise, scaffold 1.4 with the Diagram guide", once, when a diagram went without its Notation line ("Diagrams"); "Revise, scaffold chapter N" with what you would have written, for a View chapter the unit records `absent` (`skill-behaviour.md`, Nothing into an `absent` chapter); "Revise, <message>", quoting the `style:` line, when the probe of Orient step 3 ended the run.
 - `arc42-quality-scenarios`: a runtime scenario that shows a goal no scenario measures yet.
 - `arc42-setup` in a subsystem: its new title after its level-1 entry was renamed.
 - `arc42-views` in the System documentation: partners and interfaces with no home yet, renames of Shared elements asked for in a subsystem.
