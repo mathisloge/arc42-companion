@@ -365,12 +365,31 @@ it("an adopted D2 file whose style block has no end marker is left unwritten", a
   expect(await read(root, file)).toBe(text);
 });
 
-it("a fence whose style block has no end marker is left unwritten", async () => {
-  const context = `${CONTEXT_HEAD}\n\`\`\`d2\n# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n\`\`\`\n`;
-  const { root, page } = await unit(context);
+it("a fence whose style block has no end marker is left unwritten, and the page's other diagrams are still readied", async () => {
+  const unterminated = `\`\`\`d2\n# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n\`\`\`\n`;
+  const other = fence(STALE_STYLE, 'pay:   "Pay" { class: external }\n');
+  const { root, page } = await unit(`${CONTEXT_HEAD}\n${unterminated}\n${other}`);
 
   const result = await d2(root, [page]);
 
-  expect(result.out).toContain("diagram  left alone, its style block has no end marker\n");
-  expect(await read(root, page)).toBe(context);
+  expect(result.code).toBe(0);
+  expect(result.out).toContain(
+    "03-context-and-scope.md:6  diagram  left alone, its style block has no end marker\n",
+  );
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${unterminated}\n${fence(STYLE, 'pay: "Pay" {class: external}\n')}`,
+  );
+});
+
+it("an end marker with no begin before it is an ordinary comment", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(null, '# arc42:style end\nshop: "Shop" {class: subject}\n')}`,
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${fence(STYLE, '# arc42:style end\nshop: "Shop" {class: subject}\n')}`,
+  );
 });

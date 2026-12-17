@@ -18,7 +18,6 @@
  * Both `tree` and CR-QS-06 read the tree this way, so a tree that differs from the tool's
  * output only in its subsystem nodes is not stale.
  */
-import { openingComments } from "../diagrams/index.js";
 import { plainText } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
 import { anchorOfId, ENTRY } from "../entries/index.js";
@@ -252,7 +251,8 @@ function build(
     columns: goals.length === 0 ? null : Math.min(goals.length, MOST_COLUMNS),
     children,
   };
-  // The effective style is null only for a Subsystem documentation, which has no tree.
+  // The effective style is null for a Subsystem documentation, which has no tree, and while
+  // the style is not decided: the tree then uses no class, and a written block keeps its style.
   return render(top, 0, unit.diagramStyle.effective?.classes ?? new Map());
 }
 
@@ -279,14 +279,11 @@ export const qualityTree = perUnit((unit: DocumentationUnit): QualityTree | null
     chapter.scenarios.filter((scenario) => !scenario.withdrawn),
     block?.subsystems ?? [],
   );
-  const diagram = block?.diagram ?? null;
-  // An adopted tree file keeps the comment lines that open it above the tree (`tree --write`).
-  const body =
-    diagram === null
-      ? []
-      : diagram.body.slice(
-          diagram.source.adopted ? openingComments(diagram.body.map(({ text }) => text)) : 0,
-        );
+  // A style block with no end marker leaves the tree's source unknown: CR-QS-06 decides nothing.
+  const written = block?.diagram ?? null;
+  const diagram = written?.unterminated === null ? written : null;
+  // An adopted tree file keeps its opening comment lines above the tree (`tree --write`).
+  const body = diagram === null ? [] : diagram.body.slice(diagram.opening);
   const difference =
     diagram === null
       ? null

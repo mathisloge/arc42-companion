@@ -290,8 +290,6 @@ async function readyAdopted(
  */
 function leftAloneWhy(diagram: Diagram): string | null {
   if (hasOtherIncludes(diagram)) return "it includes other files";
-  if (diagram.styleBlock?.end === null) {
-    return NO_END_MARKER;
-  }
+  if (diagram.unterminated !== null) return NO_END_MARKER;
   return null;
 }

@@ -242,3 +242,21 @@ it("an id that names no diagram of the page is a usage error", async () => {
   expect(result.code).toBe(2);
   expect(result.err).toContain("no diagram with id missing");
 });
+
+it("a style block with no end marker opens no block: the fence is read as written", async () => {
+  const context = `${MD_HEAD}\n\`\`\`d2\n# arc42:style begin\n${STYLE}shop: "Shop" {class: subject}\n\`\`\`\n`;
+  const { root, page } = await unit(context);
+
+  const result = await readBack(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  diagram 1",
+      "  1 shape, 0 edges, 0 containers",
+      "  Shop [shop]",
+      "D2 0.10.1",
+      "",
+    ].join("\n"),
+  );
+});

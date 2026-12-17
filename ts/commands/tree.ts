@@ -14,13 +14,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  carriedBy,
-  openingComments,
-  styledContent,
-  textLines,
-  type Diagram,
-} from "../diagrams/index.js";
+import { carriedBy, styledContent, textLines, type Diagram } from "../diagrams/index.js";
 import { qualityTree, type TreeBlock } from "../domain/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { NO_END_MARKER } from "./d2.js";
@@ -37,8 +31,6 @@ interface Written {
   /** The line of the comment above the block, as the page now has it. */
   line: number;
   changed: boolean;
-  /** Why the tree was not written (`d2`'s wording); null when it was. */
-  leftAlone: string | null;
 }
 
 /** The format of a page of the unit. */
@@ -64,6 +56,7 @@ function blockContent(
     adopted: false,
     kept: diagram?.styleBlock?.lines ?? null,
     include: diagram?.styleInclude?.text ?? unit.diagramStyle.includeLine(page),
+    opening: 0,
   };
   return styledContent(carried, source, unit.diagramStyle).content;
 }
@@ -81,12 +74,11 @@ function adoptedContent(
   source: readonly string[],
 ): readonly string[] {
   const lines = diagram.body.map((line) => line.text);
-  const opening = openingComments(lines);
   const carried = {
     ...carriedBy(diagram),
     kept: unit.diagramStyle.effective === null ? (diagram.styleBlock?.lines ?? null) : null,
   };
-  const body = [...lines.slice(0, opening), ...source];
+  const body = [...lines.slice(0, diagram.opening), ...source];
   return styledContent(carried, body, unit.diagramStyle).content;
 }
 
@@ -139,12 +131,9 @@ async function writeTree(
 ): Promise<Written> {
   const adopted = block.diagram?.source.adopted === true ? block.diagram : null;
   const target = adopted?.source.file ?? block.file;
-  // Where an unclosed style block ends and the tree starts is unknown: a rewrite could lose lines.
-  const { diagram } = block;
-  if (diagram?.styleBlock?.end === null) {
-    const line = adopted === null ? (block.comment ?? diagram.line) : 1;
-    return { file: target, line, changed: false, leftAlone: NO_END_MARKER };
-  }
+  // A style block with no end marker is never written into (conventions-and-diagrams.md section 5).
+  const unterminated = block.diagram?.unterminated ?? null;
+  if (unterminated !== null) throw new UsageError(`${target}:${unterminated}: ${NO_END_MARKER}`);
   const file = path.join(unit.folder, target);
   const text = await readFile(file, "utf8");
   const newline = text.includes("\r\n") ? "\r\n" : "\n";
@@ -162,7 +151,7 @@ async function writeTree(
   }
   const changed = updated !== text;
   if (changed) await writeFile(file, updated);
-  return { file: target, line, changed, leftAlone: null };
+  return { file: target, line, changed };
 }
 
 /** The unit in the folder the argument names. */
@@ -209,17 +198,10 @@ export async function tree(
     throw new UsageError(`${unit.name} has no ${title} to write the tree into`);
   }
   const written = await writeTree(unit, quality.lines, quality.block);
-  const { leftAlone, ...shown } = written;
   if (options.json) {
-    writeJson(io, {
-      unit: unit.name,
-      d2,
-      ...shown,
-      ...(leftAlone === null ? {} : { left_alone: leftAlone }),
-    });
+    writeJson(io, { unit: unit.name, d2, ...written });
   } else {
-    let state = written.changed ? "updated" : "unchanged";
-    if (written.leftAlone !== null) state = `left alone, ${written.leftAlone}`;
+    const state = written.changed ? "updated" : "unchanged";
     io.stdout.write(`${written.file}:${written.line}  quality tree  ${state}\n`);
   }
   return 0;

@@ -543,15 +543,58 @@ withdrawn: the machine is not a toy.
   expect(await staleTrees(cwd)).toBe(0);
 });
 
-it("leaves a 10.1 block whose style block has no end marker unwritten", async () => {
+it("stops with a usage error on a 10.1 fence whose style block has no end marker, and CR-QS-06 decides nothing for it", async () => {
   const cwd = await work("CR-QS-06", "bad");
-  const page = (await read(cwd, MD_PAGE)).replace("# arc42:style end\n", "");
+  const stale = await read(cwd, MD_PAGE);
+  const begin = stale.split("\n").indexOf("# arc42:style begin") + 1;
+  const page = stale.replace("# arc42:style end\n", "");
   await writeFile(path.join(cwd, MD_PAGE), page);
 
   const result = await cli(cwd, "tree", UNIT, "--write");
 
-  expect(result.out).toMatch(
-    /^10-quality-requirements\.md:\d+ {2}quality tree {2}left alone, its style block has no end marker\n$/u,
+  expect(result.code).toBe(2);
+  expect(result.out).toBe("");
+  expect(result.err).toContain(
+    `10-quality-requirements.md:${begin}: its style block has no end marker\n`,
   );
   expect(await read(cwd, MD_PAGE)).toBe(page);
+  expect(await staleTrees(cwd)).toBe(0);
+});
+
+it("stops with a usage error on an adopted tree file whose style block has no end marker", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  const text = `# The quality tree.\n# arc42:style begin\n${await read(cwd, file)}`;
+  await writeFile(path.join(cwd, file), text);
+
+  const result = await cli(cwd, "tree", UNIT, "--write");
+
+  expect(result.code).toBe(2);
+  expect(result.err).toContain("quality-tree.d2:2: its style block has no end marker\n");
+  expect(await read(cwd, file)).toBe(text);
+  expect(await staleTrees(cwd)).toBe(0);
+});
+
+it("keeps blank and indented comment lines among the opening ones, up to a block comment or the style block", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  const old = await read(cwd, file);
+  const opening = "# The quality tree.\n\n  # arc42:ignore CR-STY-13 the goals link nowhere yet\n";
+  const style = await read(cwd, `${UNIT}/diagram-style.d2`);
+  // A block comment ends the opening lines, and a comment after the style block is not one of them.
+  await writeFile(path.join(cwd, file), `${opening}"""\nnot opening\n"""\n${old}`);
+  await cli(cwd, "tree", UNIT, "--write");
+  const written = await read(cwd, file);
+  expect(written.startsWith(`${opening}# arc42:style begin\n${style}# arc42:style end\n`)).toBe(
+    true,
+  );
+  expect(written).not.toContain("not opening");
+
+  const moved = written
+    .replace(`${opening}# arc42:style begin\n`, `# The quality tree.\n# arc42:style begin\n`)
+    .replace("# arc42:style end\n", "# arc42:style end\n# after the block\n");
+  await writeFile(path.join(cwd, file), moved);
+  await cli(cwd, "tree", UNIT, "--write");
+  expect(await read(cwd, file)).not.toContain("# after the block");
+  expect(await staleTrees(cwd)).toBe(0);
 });

@@ -26,7 +26,7 @@ function problem(
       ? null
       : {
           line: diagram.source.line,
-          message: `the diagram uses ${uses} without defining it, and does not include it`,
+          message: `the diagram uses ${uses} without defining it, and does not include the style file`,
         };
   }
   const block = diagram.styleBlock;
@@ -37,9 +37,6 @@ function problem(
           line: diagram.source.line,
           message: `the diagram uses ${uses} without defining it, and has no style block (${STYLE_BEGIN} … end)`,
         };
-  }
-  if (block.end === null) {
-    return { line: block.begin, message: `the style block has no ${STYLE_END} marker` };
   }
   const index = firstDifference(block.lines, effective.lines);
   if (index === null) return null;
@@ -57,9 +54,14 @@ export default defineRule({
   check({ unit, finding }) {
     const { d2, style } = diagrams(unit);
     const { effective } = style;
-    if (effective === null) return [];
     return d2.flatMap((facts) => {
-      const { source } = facts.diagram;
+      const { source, unterminated } = facts.diagram;
+      // A begin marker with no end is reported even while the effective style is not decided.
+      if (unterminated !== null) {
+        const message = `the style block has no ${STYLE_END} marker`;
+        return [finding(message, source.at(unterminated))];
+      }
+      if (effective === null) return [];
       if (facts.differingStyles !== null) {
         const held = facts.differingStyles.map(
           (adopter) => `${adopter.unit} (${adopter.effective?.described ?? "no style"})`,

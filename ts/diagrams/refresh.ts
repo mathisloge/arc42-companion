@@ -36,15 +36,6 @@ export interface Content {
 }
 
 /**
- * How many comment lines open an adopted D2 file's body (an `arc42:ignore` among them): its
- * style block follows them, and `tree --write` keeps them above the tree.
- */
-export function openingComments(body: readonly string[]): number {
-  const first = body.findIndex((line) => !line.trimStart().startsWith("#"));
-  return first < 0 ? body.length : first;
-}
-
-/**
  * The content of a D2 diagram whose style is pasted between `arc42:style` markers, around
  * its body. `kept` is the style block it carries now, kept as written while the effective
  * style is not decided, refreshed after.
@@ -52,7 +43,11 @@ export function openingComments(body: readonly string[]): number {
 function pastedContent(
   body: readonly string[],
   kept: readonly string[] | null,
-  { effective, adopted }: { readonly effective: Style | null; readonly adopted: boolean },
+  {
+    effective,
+    adopted,
+    opening,
+  }: { readonly effective: Style | null; readonly adopted: boolean; readonly opening: number },
 ): Shaped {
   let block = kept;
   if (effective !== null) {
@@ -62,7 +57,6 @@ function pastedContent(
   }
   const head = block === null ? [] : [STYLE_BEGIN, ...block, STYLE_END];
   // An adopted file's block follows the comment lines that open it (an `arc42:ignore` among them).
-  const opening = adopted ? openingComments(body) : 0;
   return {
     content: [...body.slice(0, opening), ...head, ...body.slice(opening)],
     contentLine: (line) => (line <= opening ? line : line + head.length),
@@ -79,6 +73,8 @@ export interface StyleCarried {
   readonly kept: readonly string[] | null;
   /** An include carrier's include line of the style file; null for none. */
   readonly include: string | null;
+  /** How many lines open the body as the comment lines that open an adopted file (`Diagram.opening`). */
+  readonly opening: number;
 }
 
 /** How a diagram carries its style now. */
@@ -88,6 +84,7 @@ export function carriedBy(diagram: Diagram): StyleCarried {
     adopted: diagram.source.adopted,
     kept: diagram.styleBlock?.lines ?? null,
     include: diagram.styleInclude?.text ?? null,
+    opening: diagram.opening,
   };
 }
 
@@ -101,10 +98,10 @@ export function styledContent(
   body: readonly string[],
   unit: WrittenStyle,
 ): Content {
-  const { carrier, adopted, kept, include } = carried;
+  const { carrier, adopted, kept, include, opening } = carried;
   let shaped: Shaped;
   if (carrier === "pasted") {
-    shaped = pastedContent(body, kept, { effective: unit.effective, adopted });
+    shaped = pastedContent(body, kept, { effective: unit.effective, adopted, opening });
   } else {
     const head = include === null ? [] : [include];
     shaped = {
