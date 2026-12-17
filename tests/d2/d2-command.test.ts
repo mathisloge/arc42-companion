@@ -336,3 +336,19 @@ it("while the style partial is undecided, an adopted D2 file's style block stays
   expect(result.code).toBe(0);
   expect(await read(root, file)).toBe(text);
 });
+
+it("an adopted D2 file that units with differing effective styles reference keeps its style block as it is", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const differ = "../rules/CR-STY-09/bad-adopted-file-units-differ";
+  await cp(path.join(import.meta.dirname, differ), root, { recursive: true });
+  const file = "docs/shared/context.d2";
+  const block = (await read(root, file)).split("# arc42:style end\n")[0];
+  const text = `${block}# arc42:style end\nshop: "Shop" {class: subject}\n`;
+  await writeFile(path.join(root, file), text);
+
+  const result = await d2(root, ["docs/a/03-context-and-scope.adoc"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, file)).toBe(text);
+});

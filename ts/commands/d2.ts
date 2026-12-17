@@ -27,7 +27,12 @@ import {
   type Diagram,
   type Refreshed,
 } from "../diagrams/index.js";
-import { unitOf, type DiagramStyle, type DocumentationUnit } from "../workspace/index.js";
+import {
+  differingStyles,
+  unitOf,
+  type DiagramStyle,
+  type DocumentationUnit,
+} from "../workspace/index.js";
 import { EnvironmentError, openFor, UsageError, writeJson, type Io } from "./io.js";
 import { unreadText } from "./said.js";
 
@@ -254,7 +259,10 @@ async function readyAdopted(
   unit: DocumentationUnit,
   diagram: Diagram,
 ): Promise<Omit<DiagramResult, "line">> {
-  const edit = await refreshDiagram(engine, diagram, unit.diagramStyle);
+  // A file that units with differing effective styles reference cannot carry both: its block stays.
+  const differ = differingStyles(unit, diagram.source.file) !== null;
+  const style = differ ? { ...unit.diagramStyle, effective: null } : unit.diagramStyle;
+  const edit = await refreshDiagram(engine, diagram, style);
   const target = path.join(unit.folder, diagram.source.file);
   const text = await readFile(target, "utf8");
   const newline = text.includes("\r\n") ? "\r\n" : "\n";

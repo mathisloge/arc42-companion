@@ -2,7 +2,8 @@
  * CR-STY-09 Copied style block equals the effective style: a Markdown fence and an adopted D2
  * file carry the unit's effective style between `arc42:style` markers when they use a class of
  * it they do not define; an AsciiDoc block includes the style file instead. An adopted D2 file
- * is reported once, at its first reading.
+ * is read once in the run (the diagrams view), and one that units with differing effective
+ * styles reference is reported for that alone.
  */
 import {
   diagrams,
@@ -57,12 +58,14 @@ export default defineRule({
     const { d2, style } = diagrams(unit);
     const { effective } = style;
     if (effective === null) return [];
-    const adopted = new Set<string>();
     return d2.flatMap((facts) => {
       const { source } = facts.diagram;
-      if (source.adopted) {
-        if (adopted.has(source.file)) return [];
-        adopted.add(source.file);
+      if (facts.differingStyles !== null) {
+        const held = facts.differingStyles.map(
+          (adopter) => `${adopter.unit} (${adopter.effective?.described ?? "no style"})`,
+        );
+        const message = `the file is referenced by units whose effective styles differ, so it cannot carry both: ${held.join(", ")}`;
+        return [finding(message, source.at(source.line))];
       }
       // An AsciiDoc block is held to the style file only; the default style has no file to include.
       if (facts.diagram.styleCarrier === "include" && style.style === null) return [];

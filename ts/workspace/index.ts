@@ -65,8 +65,10 @@ import {
   type SetupRecord,
 } from "./setup-record.js";
 import type {
+  Adopter,
   AdrTemplateFile,
   ChapterMapTarget,
+  CheckedUnit,
   DocumentationUnit,
   UnitBase,
   WaitingForSetup,
@@ -81,6 +83,7 @@ export type { DiagramStyle, StyleUnread } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
 export { gitFetcher, type Fetcher };
 export type {
+  Adopter,
   AdrPage,
   AdrTemplateFile,
   CrossLink,
@@ -585,7 +588,10 @@ export async function openWorkspace({
           const site = await openSite(unit, sites);
           const base = await readUnit(folder, unit, [], cache, site);
           // A System documentation is read for what the unit needs of it; its diagrams are not validated.
-          return withDiagramChecks(await resolvePeer(site, base), null);
+          const [read] = withAdopters([
+            await withDiagramChecks(await resolvePeer(site, base), null),
+          ]);
+          return read ?? null;
         })();
         peers.set(folder, peer);
       }
@@ -593,7 +599,7 @@ export async function openWorkspace({
     },
   };
   try {
-    const units: DocumentationUnit[] = [];
+    const units: CheckedUnit[] = [];
     for (const unit of found) {
       const nested = folders.filter(
         (other) => other !== unit.folder && isWithin(other, unit.folder),
@@ -606,9 +612,46 @@ export async function openWorkspace({
       );
       units.push(await withDiagramChecks(resolved, session));
     }
-    return Object.freeze({ units: Object.freeze(units) });
+    return Object.freeze({ units: Object.freeze(withAdopters(units)) });
   } finally {
     await session?.dispose();
     await reach.close();
   }
+}
+
+/**
+ * The units with the units of the run that share each of their adopted D2 files: by the
+ * file's path, every unit whose `d2::` macros name it, in report order.
+ */
+function withAdopters(units: readonly CheckedUnit[]): DocumentationUnit[] {
+  const byFile = new Map<string, Adopter[]>();
+  for (const unit of units) {
+    const files = new Set(
+      unit.diagramSources.flatMap(({ read }) =>
+        "file" in read ? [path.join(unit.folder, read.file)] : [],
+      ),
+    );
+    for (const file of files) {
+      const adopter = { unit: unit.name, effective: unit.diagramStyle.effective };
+      byFile.set(file, [...(byFile.get(file) ?? []), adopter]);
+    }
+  }
+  return units.map((unit) =>
+    Object.freeze({
+      ...unit,
+      adopters: (file: string) => byFile.get(path.join(unit.folder, file)) ?? [],
+    }),
+  );
+}
+
+/**
+ * The units that reference the adopted D2 file `file` of the unit, when their effective styles
+ * differ, so the file cannot carry both (conventions-and-diagrams.md section 5, One file,
+ * several pages); null when they agree, or while one of them is not decided.
+ */
+export function differingStyles(unit: DocumentationUnit, file: string): readonly Adopter[] | null {
+  const adopters = unit.adopters(file);
+  const texts = adopters.map(({ effective }) => effective?.text ?? null);
+  if (texts.includes(null)) return null;
+  return new Set(texts).size > 1 ? adopters : null;
 }

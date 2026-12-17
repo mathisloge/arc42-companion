@@ -233,6 +233,13 @@ export interface DocumentationUnit {
    * unit's Site and read (or why it is unresolved): the D2 source of that diagram.
    */
   readonly diagramSources: readonly DiagramSourceFile[];
+  /**
+   * The units of the run whose `d2::` macros name the adopted D2 file `file` (relative to the
+   * unit folder), in report order, this unit among them; empty for any other file. A file
+   * several units reference is checked once, in the first of them (conventions-and-diagrams.md
+   * section 5, One file, several pages).
+   */
+  adopters(file: string): readonly Adopter[];
   /** Every diagram of the unit's pages, in page order. */
   readonly diagrams: readonly Diagram[];
   /** Every Diagram bridge of the unit's pages (their `arc42:d2` markers), in page order. */
@@ -272,11 +279,21 @@ export interface DocumentationUnit {
 /** A unit as read from its folder, before its links, system pointer and diagram style are resolved. */
 export type UnitBase = Omit<
   DocumentationUnit,
-  "crossLinks" | "system" | "labels" | "diagramStyle" | "diagramChecks"
+  "crossLinks" | "system" | "labels" | "diagramStyle" | "diagramChecks" | "adopters"
 >;
 
 /** A unit whose links and System documentation are resolved, before D2.js has looked at its diagrams. */
-export type ResolvedUnit = Omit<DocumentationUnit, "diagramChecks">;
+export type ResolvedUnit = Omit<DocumentationUnit, "diagramChecks" | "adopters">;
+
+/** A unit D2.js has looked at, before the run knows which other units share its adopted D2 files. */
+export type CheckedUnit = Omit<DocumentationUnit, "adopters">;
+
+/** A unit that references an adopted D2 file, and the effective style it holds the file to. */
+export interface Adopter {
+  /** The unit folder, relative to the working directory, as reports name it. */
+  readonly unit: string;
+  readonly effective: DiagramStyle["effective"];
+}
 
 export interface Workspace {
   /** Every unit under the working directory, ordered by folder. */

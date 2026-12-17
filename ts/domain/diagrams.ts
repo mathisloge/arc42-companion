@@ -21,6 +21,9 @@ import {
 } from "../diagrams/index.js";
 import {
   chapterAt,
+  differingStyles,
+  pageLineOf,
+  type Adopter,
   contains,
   sectionAt,
   type ChapterKey,
@@ -74,6 +77,11 @@ export interface D2Diagram {
   readonly textLinksAround: readonly string[];
   /** The chapter of the unit the diagram sits in. */
   readonly chapter: ChapterKey | null;
+  /**
+   * For an adopted D2 file, the units that reference it when their effective styles differ, so
+   * it cannot carry both; null when they agree, and for any other diagram.
+   */
+  readonly differingStyles: readonly Adopter[] | null;
 }
 
 /** An edge of a compiled diagram, with what the rules read of it. */
@@ -100,7 +108,7 @@ const QUALITY_TREE = "quality-tree";
 export interface DiagramsView {
   /** Every diagram, of every kind. */
   readonly all: readonly Diagram[];
-  /** The D2 diagrams, read. */
+  /** The D2 diagrams, read; an adopted D2 file once in the run (`readHere`). */
   readonly d2: readonly D2Diagram[];
   /** A D2 diagram of `all`, read. */
   readonly read: (diagram: Diagram) => D2Diagram | undefined;
@@ -192,6 +200,7 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
         .map((link) => link.target);
     },
     chapter: chapterAt(unit, diagram.page, diagram.line),
+    differingStyles: diagram.source.adopted ? differingStyles(unit, diagram.source.file) : null,
   };
 }
 
@@ -202,9 +211,26 @@ export function edgeName({ from, to, kind }: BoardEdge): string {
   return `${from} ${ARROW[kind]} ${to}`;
 }
 
+/**
+ * Whether the unit reads this D2 diagram: an adopted D2 file is read once in the run, at its
+ * first reference (its first page in chapter-map order, in the first unit in report order
+ * that references it).
+ */
+function readHere(unit: DocumentationUnit, diagram: Diagram): boolean {
+  if (diagram.kind !== "d2") return false;
+  const { source } = diagram;
+  if (!source.adopted) return true;
+  const first = pageLineOf(unit, source.file, source.line);
+  return (
+    first?.page === diagram.page &&
+    first.line === diagram.line &&
+    unit.adopters(source.file)[0]?.unit === unit.name
+  );
+}
+
 /** The diagrams of a unit. */
 export const diagrams = perUnit((unit: DocumentationUnit): DiagramsView => {
-  const d2 = unit.diagrams.filter((d) => d.kind === "d2").map((d) => d2Diagram(unit, d));
+  const d2 = unit.diagrams.filter((d) => readHere(unit, d)).map((d) => d2Diagram(unit, d));
   const byDiagram = new Map(d2.map((facts) => [facts.diagram, facts]));
   return {
     all: unit.diagrams,
