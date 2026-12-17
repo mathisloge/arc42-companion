@@ -145,14 +145,20 @@ function asText(
 
 /**
  * Render one D2 diagram, `after`, and its `before` (null for a new diagram) into its page's
- * sketch folder as `key`, the after rasterised to PNG: what `d2 preview` and `changes
- * --preview` report for it. Never throws for the diagram itself: a diagram D2 rejects, one
- * that includes other files or whose style cannot be read (its unit's style), and one whose
- * PNG cannot be rasterised are reported with `rendered: false`.
+ * sketch folder as `key` (or as `stem`, when another sketch of the run takes `key`), the after
+ * rasterised to PNG: what `d2 preview` and `changes --preview` report for it. Never throws for
+ * the diagram itself: a diagram D2 rejects, one that includes other files or whose style cannot
+ * be read (its unit's style), and one whose PNG cannot be rasterised are reported with
+ * `rendered: false`.
  */
 export async function sketch(
   engine: D2,
-  { key, after, before }: { key: string; after: Diagram; before: Diagram | null },
+  {
+    key,
+    stem = key,
+    after,
+    before,
+  }: { key: string; stem?: string; after: Diagram; before: Diagram | null },
   unit: DocumentationUnit,
   io: Io,
 ): Promise<DiagramPreview> {
@@ -173,7 +179,7 @@ export async function sketch(
   // repository the working directory, which `unit.name` is relative to.
   const page = path.posix.join(unit.repository?.unitFolder ?? unit.name, after.page);
   const workspace = await workspaceFolder(unit.repository?.root ?? io.cwd);
-  const files = sketchFiles(workspace, page, key);
+  const files = sketchFiles(workspace, page, stem);
   await mkdir(path.dirname(files.png), { recursive: true });
   if (preview.before !== null) await writeFile(files.beforeSvg, preview.before);
   await writeFile(files.afterSvg, preview.after);

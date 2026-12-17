@@ -110,13 +110,16 @@ async function withEdges(
 
 /**
  * The changed diagrams of a file with an after side, each rendered with its before as
- * `d2 preview` does; one that cannot be rendered is reported so.
+ * `d2 preview` does; one that cannot be rendered is reported so. An adopted D2 file's own
+ * diagram is sketched as `<key>-file`, so it never overwrites the sketch of its owning page's
+ * item when the write changes both.
  */
 async function sketches(
   items: readonly Item[],
   engine: () => Promise<D2 | null>,
   after: PageAt,
   io: Io,
+  adopted: boolean,
 ): Promise<Map<Item, DiagramPreview>> {
   const previews = new Map<Item, DiagramPreview>();
   for (const item of items) {
@@ -129,7 +132,9 @@ async function sketches(
       previews.set(item, { ...none, changes: [], rendered: false, reason });
       continue;
     }
-    previews.set(item, await sketch(d2, { key, after: now, before: item.before }, after.unit, io));
+    const stem = adopted ? `${key}-file` : key;
+    const drawn = { key, stem, after: now, before: item.before };
+    previews.set(item, await sketch(d2, drawn, after.unit, io));
   }
   return previews;
 }
@@ -400,7 +405,8 @@ export async function changes(
     if (options.preview || reviewer?.wantsPreviews(sized) === true) {
       const previewed: Block[] = [];
       for (const block of blocks) {
-        const previews = await sketches(block.summary.items, engine, block.now, io);
+        const own = adopted.has(block.compared);
+        const previews = await sketches(block.summary.items, engine, block.now, io, own);
         previewed.push({ ...block, said: withPreviews(block.said, previews) });
       }
       blocks = previewed;
