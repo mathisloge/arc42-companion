@@ -47,11 +47,21 @@ export async function macroFiles(
   page: Page,
   version: FileVersion = ON_DISK,
 ): Promise<DiagramSourceFile[]> {
+  // Each file is read once: whether it is there and what it holds come from the same read.
+  const texts = new Map<string, Promise<string | null>>();
+  const once: FileVersion = {
+    lacks: version.lacks,
+    text(file) {
+      const read = texts.get(file) ?? version.text(file);
+      texts.set(file, read);
+      return read;
+    },
+  };
+  const isThere = async (file: string): Promise<boolean> => (await once.text(file)) !== null;
   const found: DiagramSourceFile[] = [];
   for (const { line, target } of d2Macros(page)) {
-    const isThere = async (file: string): Promise<boolean> => (await version.text(file)) !== null;
     const resolved = await site.resolveTarget(name, target, isThere);
-    const read = await readTarget(folder, resolved, version);
+    const read = await readTarget(folder, resolved, once);
     found.push({ page: name, line, target, read });
   }
   return found;

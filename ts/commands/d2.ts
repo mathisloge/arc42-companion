@@ -35,7 +35,7 @@ import {
   type DocumentationUnit,
 } from "../workspace/index.js";
 import { EnvironmentError, openFor, UsageError, writeJson, type Io } from "./io.js";
-import { unreadText } from "./said.js";
+import { NO_END_MARKER, unreadText } from "./said.js";
 
 /** What happened to one diagram, at lines of the page as written. */
 interface DiagramResult {
@@ -52,8 +52,6 @@ interface DiagramResult {
 }
 
 const PAGE_SUFFIX = /\.(?:md|adoc)$/u;
-/** Why a diagram whose style block has no end marker is left unwritten, by `d2` and `tree`. */
-export const NO_END_MARKER = "its style block has no end marker";
 /** A bridge id becomes the file name `diagrams/<id>.svg`. */
 const FILE_NAME = /^(?!\.+$)[^/\\\0]+$/u;
 
@@ -182,7 +180,7 @@ export async function d2(
         const result: DiagramResult = {
           id: diagram.id,
           line: diagram.line + delta,
-          file: name,
+          file: diagram.source.file,
           changed: false,
           validated: false,
           problems: [],

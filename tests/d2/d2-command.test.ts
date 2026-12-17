@@ -79,6 +79,7 @@ interface Report {
   diagrams: {
     id: string | null;
     line: number;
+    file: string;
     changed: boolean;
     validated: boolean;
     problems: { line: number; message: string }[];
@@ -424,6 +425,10 @@ it("an adopted D2 file whose style block has no end marker is left unwritten", a
     "03-context-and-scope.adoc:4  diagram  left alone, its style block has no end marker\n",
   );
   expect(await read(root, file)).toBe(text);
+  const json = jsonReport((await d2(root, [page, "--json"])).out);
+  expect(json.diagrams.map((diagram) => [diagram.file, diagram.validated])).toEqual([
+    ["context.d2", false],
+  ]);
 });
 
 it("a fence whose style block has no end marker is left unwritten, and the page's other diagrams are still readied", async () => {
