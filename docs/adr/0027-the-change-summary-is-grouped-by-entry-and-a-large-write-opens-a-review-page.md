@@ -2,6 +2,8 @@
 
 **Partly supersedes ADR 0026**: the editor's diff view opening on every host, the review-pane mod drawing in the terminal, the flat Change summary "by Entry and field", and the manual terminal check reading only the chat. Everything else in ADR 0026 stands: every write is reviewed unstaged, yes runs `git add` and no runs `git restore`, the chat holds the Change summary and never a source diff, and nothing depends on a view.
 
+**Partly superseded by ADR 0028:** the CLI lays out one review view, which the review pane and the Review page both draw; renderers decide only each block's look and their interaction, and the Review page has no collapsed sections. Everything else stands.
+
 In a brownfield restructure of chapter 10 (a page not in plugin form rewritten into quality goals with their scenarios), the review pane showed a flat list of `Added:` and `Removed:` lines:
 - the same scenario appeared as a removed table row and an added Entry;
 - a renamed id (`QS02` → `QS-02`) appeared as a Removed/Added pair;
