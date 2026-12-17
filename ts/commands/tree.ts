@@ -14,7 +14,14 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { carriedBy, linesAs, styledContent, textLines, type Diagram } from "../diagrams/index.js";
+import {
+  carriedBy,
+  linesAs,
+  openingLines,
+  styledContent,
+  textLines,
+  type Diagram,
+} from "../diagrams/index.js";
 import { qualityTree, type TreeBlock } from "../domain/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { NO_END_MARKER } from "./d2.js";
@@ -78,7 +85,7 @@ function adoptedContent(
     ...carriedBy(diagram),
     kept: unit.diagramStyle.effective === null ? (diagram.styleBlock?.lines ?? null) : null,
   };
-  const body = [...lines.slice(0, diagram.opening), ...source];
+  const body = [...lines.slice(0, openingLines(diagram)), ...source];
   return styledContent(carried, body, unit.diagramStyle).content;
 }
 

@@ -110,14 +110,6 @@ interface DiagramParts {
    * diagram (conventions-and-diagrams.md section 5, Who writes it).
    */
   readonly unterminated: number | null;
-  /**
-   * D2 only: how many lines of the body, from its first, are the opening comment lines of an
-   * adopted D2 file (an `arc42:ignore` among them): the lines before its first line that is
-   * neither blank nor a `#` comment, or before `# arc42:style begin`, whichever comes first.
-   * `tree --write` keeps them, the style block follows them, and CR-QS-06 leaves them out.
-   * 0 for any other diagram.
-   */
-  readonly opening: number;
   /** AsciiDoc D2 only: the include of the style file. */
   readonly styleInclude: StyleInclude | null;
   /** D2 only: every include among its lines, the style include too. */
@@ -257,8 +249,19 @@ function pastedFields(
   return { body, styleBlock, unterminated: null, ...fields };
 }
 
-/** The opening comment lines of an adopted file's body, up to its style block (`Diagram.opening`). */
-function openingOf({ body, styleBlock }: Pick<Diagram, "body" | "styleBlock">): number {
+/**
+ * How many lines of a diagram's body, from its first, are the opening comment lines of an
+ * adopted D2 file (an `arc42:ignore` among them): the lines before its first line that is
+ * neither blank nor a `#` comment, or before `# arc42:style begin`, whichever comes first.
+ * They are kept as written: the style block follows them, `tree --write` keeps them, and
+ * CR-QS-06 leaves them out. 0 for any other diagram.
+ */
+export function openingLines({
+  body,
+  styleBlock,
+  source,
+}: Pick<Diagram, "body" | "styleBlock" | "source">): number {
+  if (!source.adopted) return 0;
   const stop = styleBlock?.begin ?? Number.POSITIVE_INFINITY;
   const first = body.findIndex(({ number, text }) => {
     const trimmed = text.trim();
@@ -324,7 +327,6 @@ export function extractDiagrams(
     styleCarrier: page.format.styleCarrier,
     styleBlock: null,
     unterminated: null,
-    opening: 0,
     styleInclude: null,
     includes: [],
     contentFirst: 0,
@@ -368,7 +370,6 @@ export function extractDiagrams(
       diagram({ kind: "d2" }, line, line, {
         source: sourceIn(read.file, 1, Math.max(content.length, 1), true),
         ...pasted,
-        opening: openingOf(pasted),
         contentFirst: 1,
         contentLast: content.length,
       }),

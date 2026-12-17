@@ -10,7 +10,7 @@
  */
 import { borrowedClasses, expandStyle, sourceText } from "./body.js";
 import type { D2, D2Problem } from "./d2.js";
-import { STYLE_BEGIN, STYLE_END, type Diagram } from "./extract.js";
+import { openingLines, STYLE_BEGIN, STYLE_END, type Diagram } from "./extract.js";
 import { styleSeen, type Carried } from "./published.js";
 import { textLines, type Style } from "./style.js";
 import { parse } from "./syntax.js";
@@ -73,7 +73,7 @@ export interface StyleCarried {
   readonly kept: readonly string[] | null;
   /** An include carrier's include line of the style file; null for none. */
   readonly include: string | null;
-  /** How many lines open the body as the comment lines that open an adopted file (`Diagram.opening`). */
+  /** How many lines open the body as an adopted file's opening comment lines (`openingLines`). */
   readonly opening: number;
 }
 
@@ -84,7 +84,7 @@ export function carriedBy(diagram: Diagram): StyleCarried {
     adopted: diagram.source.adopted,
     kept: diagram.styleBlock?.lines ?? null,
     include: diagram.styleInclude?.text ?? null,
-    opening: diagram.opening,
+    opening: openingLines(diagram),
   };
 }
 
@@ -129,12 +129,14 @@ export async function refreshDiagram(
   diagram: Diagram,
   unit: WrittenStyle,
 ): Promise<Refreshed> {
-  const result = await d2.format(sourceText(diagram.body.map((line) => line.text)));
+  const carried = carriedBy(diagram);
+  // An adopted file's opening comment lines stay as written: only the diagram below is formatted.
+  const lines = diagram.body.map((line) => line.text);
+  const opening = lines.slice(0, carried.opening);
+  const result = await d2.format(sourceText(lines.slice(carried.opening)));
   const body =
-    result.formatted === undefined
-      ? diagram.body.map((line) => line.text)
-      : textLines(result.formatted);
-  const content = styledContent(carriedBy(diagram), body, unit);
+    result.formatted === undefined ? lines : [...opening, ...textLines(result.formatted)];
+  const content = styledContent(carried, body, unit);
   const source = sourceText(body);
   let problems: readonly D2Problem[] = result.problems ?? [];
   if (result.formatted !== undefined) {

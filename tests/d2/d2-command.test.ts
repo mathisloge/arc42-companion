@@ -243,6 +243,19 @@ it("an adopted D2 file that uses a class of the style gets the style block after
   expect(again.diagrams.map((diagram) => diagram.changed)).toEqual([false]);
 });
 
+it("an adopted D2 file's opening comment lines stay as written, blank lines among them, and a second run changes nothing", async () => {
+  const opening = "# The shop.\n\n\n# Its partners.\n";
+  const { root, page, file } = await adopted(`${opening}shop:   "Shop" { class: subject }\n`);
+
+  expect((await d2(root, [page])).code).toBe(0);
+  const written = await read(root, file);
+  expect(written).toBe(
+    `${opening}# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(written);
+});
+
 it("an adopted D2 file's stale style block is refreshed", async () => {
   const { root, page, file } = await adopted(
     `# arc42:style begin\n${STALE_STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
