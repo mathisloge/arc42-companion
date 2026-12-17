@@ -31,7 +31,7 @@ Each rule is implemented once, in the tool package's `check` subcommand ([tool-p
 - **Invalid Setup record.** When `arc42.yml` breaks its schema (CR-SET-02), the check continues on the detected values and skips CR-SET-03 for that unit.
 - **Other units.** A cross-document rule resolves the other unit in this order:
   1. the same repository: a unit of this run whose folder is the pointer's path (when several match, the first found, units with a Setup record before detected ones);
-  2. a local path in `arc42.local.yml`;
+  2. a local path in `arc42.local.yml` (`system_checkout`, on either Site; under Antora it comes after the local content sources of step 3 and stands in for the remote ones: [documentation-structure.md](documentation-structure.md#2-setup-record), Local record);
   3. a local Antora content source;
   4. a read-only shallow fetch of the pointer: a single-branch `git clone --depth 1` of the pointer's branch, with a 60 s timeout, into a temporary folder removed when the run ends.
 
