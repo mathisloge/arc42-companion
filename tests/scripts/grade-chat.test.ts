@@ -382,7 +382,7 @@ function diagramRun(message: string, ...turn: Event[]): Event[] {
         {
           role: "cli",
           args: ["d2", "preview", PAGE],
-          stdout: `${PAGE}:20  rover-deployment\n  .arc42/sketch/rover-deployment.after.png\n  + mcu → telemetry: runs\n`,
+          stdout: `${PAGE}:20  rover-deployment\n  .arc42/sketch/${PAGE}/rover-deployment.after.png\n  + mcu → telemetry: runs\n`,
         },
         ...turn,
         changesCall(summary),
@@ -400,7 +400,8 @@ const DIAGRAM_MESSAGE = (line: string): string =>
     "\n\nTelemetry",
     `\nDiagram rover-deployment: 1 edge added, 0 removed · ${link(PAGE, 20)}\n${line}\n\nTelemetry`,
   );
-const PNG = ".arc42/sketch/rover-deployment.after.png";
+/** The PNG in the page's own sketch folder. */
+const PNG = `.arc42/sketch/${PAGE}/rover-deployment.after.png`;
 const READ_PNG: Event = { role: "tool", name: "Read", input: { file_path: `ROOT/${PNG}` } };
 
 describe("AC-CHAT-05 and 07: a changed diagram", () => {
@@ -417,6 +418,28 @@ describe("AC-CHAT-05 and 07: a changed diagram", () => {
       diagramRun(DIAGRAM_MESSAGE(""), READ_PNG),
       "AC-CHAT-05",
       "message 2: diagram rover-deployment changed, but neither its preview link nor its change lines are there",
+    );
+  });
+
+  it("fails 07 on another diagram's preview read, one whose name only ends in the id", async () => {
+    const other = PNG.replace("rover-deployment", "old-rover-deployment");
+    const readOther: Event = { role: "tool", name: "Read", input: { file_path: `ROOT/${other}` } };
+
+    await expectNotHeld(
+      diagramRun(DIAGRAM_MESSAGE(`[preview](${PNG})`), readOther),
+      "AC-CHAT-07",
+      "message 2: diagram rover-deployment changed, but its preview was not read and no change line is given",
+    );
+  });
+
+  it("fails 07 on another unit's preview of the same id read, from a page of another path", async () => {
+    const other = PNG.replace(PAGE, "markdown/07-deployment-view.md");
+    const readOther: Event = { role: "tool", name: "Read", input: { file_path: `ROOT/${other}` } };
+
+    await expectNotHeld(
+      diagramRun(DIAGRAM_MESSAGE(`[preview](${PNG})`), readOther),
+      "AC-CHAT-07",
+      "message 2: diagram rover-deployment changed, but its preview was not read and no change line is given",
     );
   });
 
