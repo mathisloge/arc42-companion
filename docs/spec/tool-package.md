@@ -89,7 +89,7 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   An Entry is one item with one kind, the first that holds: renamed, then moved, then changed. A renamed Entry that also moved says so, and a renamed or moved Entry lists its changed fields as a changed one does, so no change is hidden behind its kind. The counts count each Entry once, by its kind.
 
   A rename needs a shared anchor. The same text under a new id with no shared anchor is a removal plus an addition, never guessed from similar text.
-- **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, by the longest common subsequence over its words. Words are separated by whitespace and compared without markup. A **changed run** is a longest stretch of segments that are not `same`.
+- **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, by the longest common subsequence over its words. Words are separated by whitespace and compared without markup. A **changed run** is a longest stretch of segments that are not `same`. An added Entry carries its fields after its name, and a removed one those of its old side, in page order, each with its field name and its value; its `<text>` (*The said model*) is those values joined.
 - **Nesting** follows the headings of the page:
   - **Heading inside an Entry.** An Entry whose heading sits inside another Entry's heading is that Entry's child.
   - **Group headings.** An Entry inside a group heading tied to an Entry is that Entry's child. The tie is read from the group's anchor by the *Entry kinds* table's group rule: the group `scenarios-qg-nn` in 10.2 belongs to goal `qg-nn`.
@@ -184,7 +184,7 @@ A file with no change prints `No change. · <path>` in place of its block, and a
 - **Removed or reworded.** A line `Removed or reworded`, then one list item per unit, its headline and its place. Never collapsed or left out.
 - **Cut rule.** One rule for every text in an item: an Entry's text, a changed run, a section-text unit, a removed or reworded unit. A text longer than 100 characters is cut after the last whole word that ends at or before character 100, followed by `… (<n> words more)`. Names, ids, Entry kinds, section titles and places are never cut. `--json`, the review pane and the Review page carry every text in full.
 - **No markup.** Names and values are printed as their text, never as markup (`markup` passes on every line).
-- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `included file`, `image`, `code block`, `column`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, `—` (one side of a changed run has no words), `After:`, `Before:`, `Not rendered:` and its fixed reasons, the badges, the counts' words, `No change.`, `Review page:`, the field names `Heading` and `Text` (a heading's title and an Entry's prose), the review view's title `Review of this write`, and the Review page's own words `Review: <files>` and `Answer yes or no in the chat.`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
+- **Language.** The Entry kinds and the fixed words are English in every unit language in v1, not Labels. The fixed words are `Added:`, `Removed:`, `Changed:`, `Renamed:`, `Moved:`, `Restructured:`, `Section text:`, `Removed or reworded`, `from`, `to`, `was`, `section`, `template text`, `file`, `included file`, `image`, `code block`, `column`, `line`, `lines`, `paragraph`, `paragraphs`, `added`, `Diagram`, `edge added`, `edges added`, `removed`, `changed`, `words more`, `—` (one side of a changed run has no words), `After:`, `Before:`, `Not rendered:` and its fixed reasons, the badges, the counts' words, `No change.`, `Review page:`, the field names `Heading` and `Text` (a heading's title and an Entry's prose), the review view's title `Review of this write` and its words `files` and `→`, and the Review page's own words `Review: <files>` and `Answer yes or no in the chat.`. Names, values and the place header come from the page in its own language, and `place` keeps its `new` Label.
 
 Example: the restructure of chapter 10 from the feedback that led to ADR 0027. The template paragraph is removed, five goals are added, four table rows reappear unchanged as scenarios, and QS-04's text changed. The paths are shortened here to `qr.adoc`; the output prints them in full.
 
@@ -211,63 +211,67 @@ Removed or reworded
 
 ### The review view
 
-The one layout of a write that the review pane and the Review page both draw (ADR 0028). It is built from the said model in `commands` and adds no word: every text in it is the said model's, in full. It decides which blocks there are and in which order, which start collapsed, which places can be opened, and how wide each sketch is. Its types are declared once, in a module that holds only types.
+The one layout of a write that the review pane and the Review page both draw (ADR 0028). It is built from the said model in `commands` and adds no word: every text in it is worded by the said module, in full. It decides which blocks there are and in which order, which start collapsed, which places can be opened, and how wide each sketch is. Its types are declared once, in a module that holds only types.
 
 ```text
-ReviewView = { title, write: [ { file, counts } ], blocks: [ Block ] }
+ReviewView = { title, summary, blocks: [ Block ] }
 
-Block = header | card | text | field | sketch | list
-  header = { kind: "header", text }
-  card   = { kind: "card", key, badge: { text, tone }, headline, place, collapsed, framed,
-             body: [ Block ] }
-  text   = { kind: "text", text, tone }
-  field  = { kind: "field", label, segments: [ { op: "same" | "add" | "del", text } ] }
-  sketch = { kind: "sketch", caption, svg, width, alt }
-  list   = { kind: "list", title, tone, items: [ { text, place } ] }
+Block = heading | card | text | field | sketch | list
+  heading = { kind: "heading", name, folder, counts }
+  card    = { kind: "card", key, badge: { text, tone }, entry_kind, name, place, note,
+              collapsed, framed, body: [ Block ] }
+  text    = { kind: "text", text, tone: "plain" | "removed" }
+  field   = { kind: "field", label, segments: [ { op: "same" | "add" | "del", text } ] }
+  sketch  = { kind: "sketch", caption, svg, width, alt }
+  list    = { kind: "list", title, tone: "plain" | "removed", items: [ { text, place } ] }
 
-place = { label, link: { file, line } | null }     (a list item's place may be null)
-tone  = "plain" | "added" | "removed"
+place      = { label, link: { file, line } | null }     (a list item's place may be null)
+badge tone = "added" | "removed" | "changed" | "moved"
 ```
 
 `place` here is the view's own shape, not the said model's `{ line, side }`; the view says the side through `label` and `link`.
 
 - **`title`** is `Review of this write`.
-- **`write`** has one entry per file of the write, in the order given:
-  - `file` is its path, relative to the working directory;
-  - `counts` is its `counts_line`, `No change.` for a file with no change, and `null` for a changed file with nothing to count (only a `file` item).
-- **`blocks`**, per changed file in order:
-  1. a `header` with its place header;
+- **`summary`** is one line for the whole write: `<n> files` (`1 file` for one), then ` · ` and the counts line of the counts summed over every file, worded and ordered as the counts line is: `3 files · 2 added · 2 changed · 1 moved · 1 removed`. With nothing to count it is the file count alone. A write with no change at all says `No change.`.
+- **`blocks`**, per file of the write, in the order given:
+  1. a `heading`:
+     - `name` is the file's name, `folder` its folder relative to the working directory (`null` for a file at the top);
+     - `counts` is the file's `counts_line`, `No change.` for a file with no change, and `null` for a changed file with nothing to count (only a `file` item).
   2. one `card` per item, in the said model's order;
   3. its Removed or reworded block as a `list`, when it has one.
 
-  A file with no change has no block.
-- **An item's `card`:**
-  - `badge` is its badge with its tone;
-  - `headline` is its headline, uncut;
-  - `place` and `collapsed` are as the said model says;
-  - `framed` is `true`.
-
-  Its `body`, in this order:
-  1. an added or removed Entry's text as a `text`;
-  2. one `field` per changed field, `label` the field's name;
-  3. one `card` per section-text unit (below);
-  4. a diagram's preview, where it has one (as `preview` in `--json`):
+  The file's path appears only in its heading. The view has no place header: `header` is the chat text's alone.
+- **An item's `card` head** says what it is without the verb, which the badge says:
+  - `badge` is its badge, with its tone (below);
+  - `entry_kind` and `name`: an Entry's kind (`null` when no kind fits) and name; a section's or a section-text item's section title, a diagram's key or a file's name, each with `entry_kind` `null`;
+  - `place` (below);
+  - `note`, one line under the head, or `null`:
+    - a moved Entry or section: `<from section> → <to section>`;
+    - a renamed Entry: `was <old id>`, then ` · <from section> → <to section>` when it also moved;
+    - a restructured Entry: `was <old id>, line <n>` (its old line), or `was line <n>` when the old unit had no id token;
+    - a removed section: `<n> lines`;
+    - a diagram: `<n> edges added, <m> removed`, `null` when D2.js could not count them;
+  - `collapsed` as the said model says, and `framed` `true`.
+- **An item's `card` body**, in this order:
+  1. its fields, one `field` per row, `label` the field's name as the said model names it:
+     - a changed, renamed, moved or restructured Entry: each changed field with its word segments;
+     - an added or removed Entry: each of its fields (`values` in `--json`) as one `same` segment, because the badge already says the whole Entry is added or removed;
+  2. one `card` per section-text unit (below);
+  3. a diagram's preview, where it has one (as `preview` in `--json`):
      - a `sketch` for its After when it has one, then for its Before when it has one;
      - its `Not rendered:` line as a `text`;
      - its change lines as a `list` with no title, each item with no place;
-  5. its children's cards.
+  4. its children's cards.
 - **A unit's `card`:**
-  - `framed` is `false` and `headline` is `null`;
-  - its badge, place and `collapsed` are as the said model says;
-  - its `body` is its headline as a `text`, then a template unit's paragraphs, one `text` each.
+  - its badge and place; `entry_kind`, `name` and `note` are `null`, except a template unit's `note`, `<n> paragraphs`; `framed` is `false`; `collapsed` as the said model says;
+  - its `body`: an added unit's text; a removed unit's text with the `removed` tone; a changed unit's old text with the `removed` tone, then its new text; a template unit's paragraphs, one `text` each with the `removed` tone.
 - **`key`** is a card's position: the index of its file, then of each item, child or unit on the way to it, from 0, joined by `.` (`0.2.1`). It is unique in the view, and the same write always gives the same keys.
 - **Tone.**
-  - A badge is `added` for an added Entry, section, diagram, file or unit; `removed` for a removed one and for removed template text; `plain` otherwise.
-  - A `text` or `list` is `removed` when its words exist only on the old side (a removed Entry's text, a template unit's paragraphs, the Removed or reworded block); `plain` otherwise.
-  - A headline, a place and a field are never toned: a field's segments carry their own `add` and `del`.
+  - A badge is `added` for an added Entry, section, diagram, file or unit; `removed` for a removed one and for removed template text; `moved` for a moved Entry or section; `changed` for every other badge (changed, renamed, restructured, section text, a changed diagram or file). Each renderer draws the badge's words always, in its tone's colour.
+  - A `text` or `list` is `removed` when its words exist only on the old side; `plain` otherwise. The Removed or reworded block is `removed`.
 - **`place`:**
-  - on the new side, `label` is `<path>:<line>` and `link` is `{ file, line }`, `file` relative to the working directory;
-  - on the old side, `label` is `:<line>` and `link` is `null`, because that line exists only in the old version.
+  - on the new side, `label` is `line <n>` and `link` is `{ file, line }`, `file` relative to the working directory;
+  - on the old side, `label` is `was line <n>` and `link` is `null`, because that line exists only in the old version.
 - **`sketch`:**
   - `caption` is the said model's `After: <id>` or `Before: <id>`;
   - `svg` is the SVG document `d2 preview` wrote into `.arc42/sketch/`, from its `<svg` on;
@@ -275,7 +279,8 @@ tone  = "plain" | "added" | "removed"
   - `alt` is its change lines, one per line, or its caption when it has none.
 - **A diagram without a preview** (no `--preview` and no Review page written, or a removed diagram) has no sketch, no `Not rendered:` line and no change lines in its card's body.
 - **What a renderer draws.**
-  - Every block in order. Each card's badge, its headline when it has one and its place, once at its top, then its body.
+  - Every block in order. Each card's head once at its top (badge, then `entry_kind` muted and `name` strong, its place at the right), its `note` under it, then its body.
+  - A `field` as a row: its label muted in a column of its own, its value beside it with the `add` and `del` segments marked; a long value wraps inside its own column, never under the label.
   - Every text as given and uncut.
   - No word, block, order, collapse, tone or link of its own.
 - **What each renderer decides:** each block's look on its surface, and its interaction. The pane's choices are in [packaging-and-releases.md](packaging-and-releases.md#1-repository-layout), the page's in *The Review page*.
@@ -300,7 +305,7 @@ Said  = { headline, badge, place, collapsed }
 
 Item = Said & { kind, children: [ Item ] } and, by kind:
   added | removed | changed | renamed | moved | restructured:
-      entry_kind, name, text?, was?, from?, from_section?, to_section?,
+      entry_kind, name, text?, values?: [ { field, text } ], was?, from?, from_section?, to_section?,
       fields: [ { field, place, segments: [ { op: "same" | "add" | "del", text } ] } ]
   section_added | section_removed | section_moved:  title, lines?, from_section?, to_section?
   section_text:  title, units: [ Unit ]
@@ -314,11 +319,12 @@ preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
 
 - A count of zero is `0`; `section_text_changed` is a boolean. `header`, `counts_line` and `reworded_title` are `null` where the said model has none.
 - A diagram's `captions` sit beside its `preview`: the said model's words for its after and before sketches, and `not_rendered` (`null` when it was rendered).
+- `values` is an added or removed Entry's fields after its name, in page order: `field` its name as the said model names a field (`Heading`, `Text`, `column <n>` included), `text` its value. `text` is those values joined with ` · `.
 - `entry_kind` is `null` for an Entry that no kind fits. `from` is a line on the old side. `edges_added` and `edges_removed` are `null` when D2.js could not count them.
 - `reworded[].id` is the id token that opens the unit's paragraph or row, or `null`; `text` is the unit without it.
 - A template unit's `paragraphs` are its removed paragraphs, each as its text without markup.
 - A diagram's `preview` is present only with `--preview`, or with `--open` when it wrote a Review page, and only for a diagram with an after side. It is named and filled as a diagram of `d2 preview --json`: `changes` are its change lines, and `reason` or `problems` appear as there. There is no separate list of diagrams: each preview sits in its item.
-- `review` is the review view exactly as *The review view* gives it; its field names are already snake_case. It is always present. Its sketches are there only where `files` has a `preview`, and each holds its SVG text, so neither the review pane nor any other reader needs to open a file in `.arc42/sketch/`.
+- `review` is the review view exactly as *The review view* gives it, in snake_case like the rest. It is always present. Its sketches are there only where `files` has a `preview`, and each holds its SVG text, so neither the review pane nor any other reader needs to open a file in `.arc42/sketch/`.
 - **Why both.** `files` says what changed and how each change is said: kinds, Entry kinds, names, `was`, `from`, segments, places with their sides, and counts as numbers. `review` is a layout of it and leaves out what a layout does not draw. The review pane reads only `review`. The `run` tests and any reader of facts read `files` (ADR 0028).
 - `review_page` is present only when `--open` wrote one.
 - `summary` is the text output exactly as printed without `--json`.
@@ -360,11 +366,11 @@ preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
   - Every text from a page is HTML-escaped.
   - The builder writes no HTML comment.
 - **It draws the review view** (*The review view*, ADR 0028), top to bottom:
-  1. the view's `title` as the page's heading, its `write` list (each file and its `counts`), and "Answer yes or no in the chat.";
-  2. the view's blocks, in order.
+  1. the view's `title` as the page's heading, its `summary` line, and "Answer yes or no in the chat.";
+  2. the view's blocks, in order: each file's heading, then its cards.
 - **Everything open.** The page ignores `collapsed`: every card is drawn open, and nothing is clicked. A large write is where a hidden removal is missed, and an open page can be searched and printed.
 - **Its own choices:**
-  - the look of each block: a `framed` card has a border, a badge is coloured by its tone, a field's `add` and `del` segments are highlighted, and a `removed` text or list is struck through;
+  - the look of each block: a `framed` card has a border, a badge is coloured by its tone, a field is a row of a two-column grid with its `add` and `del` segments highlighted, and a `removed` text or list is struck through;
   - a place is drawn as its `label` and never as a link, because a file URL in a browser opens the raw page at its top, and through VS Code Remote's `$BROWSER` it names a path on another machine;
   - a sketch is drawn at its `width` and shrunk to fit a narrower window;
   - its document title `Review: <files>` and its answer line, which stand in for the pane's buttons.
