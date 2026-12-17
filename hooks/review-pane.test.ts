@@ -293,6 +293,49 @@ test("a field is a row: its label muted, its value with the add and del segments
   await ui.unmount();
 });
 
+/** A drawn element: its props and its children. */
+type Drawn = { props?: Record<string, unknown>; children?: unknown[] };
+
+/** Every row that never wraps, in the drawn tree. */
+function rowsOf(node: unknown): Drawn[] {
+  if (typeof node !== "object" || node === null) return [];
+  const { props, children } = node as Drawn;
+  const own = props?.flexDirection === "row" && props.flexWrap === "nowrap" ? [node as Drawn] : [];
+  return [...own, ...(children ?? []).flatMap(rowsOf)];
+}
+
+/** A row's two parts: the one that keeps its width, and the one that grows. */
+function parts(row: Drawn | undefined, fixedLast = false): { fixed?: Drawn; grows?: Drawn } {
+  const [first, second] = (row?.children ?? []) as Drawn[];
+  return fixedLast ? { fixed: second, grows: first } : { fixed: first, grows: second };
+}
+
+test("a field, a card's head and a list item keep their row: the fixed part, and beside it the part that wraps", async ($, on) => {
+  engine(on);
+  await review($);
+
+  // A surface that wraps a row by default put a long value, or a place, on a line of its own.
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  await ui.press({ key: `show:${DIAGRAM}` });
+  const rows = rowsOf(await ui.drawn());
+  const head = parts(
+    rows.find((row) => textOf(row).includes("Glossary term Schedule")),
+    true,
+  );
+  const shapes = [
+    parts(rows.find((row) => textOf(row).startsWith("Definition"))),
+    head,
+    parts(rows.find((row) => textOf(row).startsWith("•"))),
+  ];
+
+  for (const { fixed, grows } of shapes) {
+    expect(fixed?.props).toMatchObject({ flexShrink: 0 });
+    expect(grows?.props).toMatchObject({ flexGrow: 1, flexShrink: 1, minWidth: 0 });
+  }
+  expect(textOf(head.fixed)).toBe("was line 8");
+  await ui.unmount();
+});
+
 test("a collapsed card shows its head and its old place, never a link; its toggle opens its body", async ($, on) => {
   engine(on);
   await review($);

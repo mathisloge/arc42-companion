@@ -124,6 +124,47 @@ const LOOKS: Record<Look, Record<string, unknown>> = {
 const TONES = { added: "success", removed: "error", moved: "suggestion", changed: "warning" };
 
 /**
+ * A row of `Box` that never wraps (the pane's rows wrapped by default): `fixed` keeps its
+ * width, at least `minWidth`, and `grows` takes what is left, wrapping inside it. `fixed` comes
+ * first, or last with `fixedLast`; `grows` lays out its children as a `column` or a wrapping
+ * `row`.
+ */
+function rowOf(
+  Box: ClientElements["Box"],
+  fixed: unknown,
+  grows: unknown,
+  {
+    fixedLast = false,
+    minWidth,
+    as = "column",
+  }: { fixedLast?: boolean; minWidth?: number; as?: "column" | "row" } = {},
+): unknown {
+  const kept = (
+    <Box flexShrink={0} minWidth={minWidth}>
+      {fixed}
+    </Box>
+  );
+  const rest = (
+    <Box
+      flexDirection={as}
+      flexWrap={as === "row" ? "wrap" : "nowrap"}
+      gap={as === "row" ? 1 : 0}
+      flexGrow={1}
+      flexShrink={1}
+      minWidth={0}
+    >
+      {grows}
+    </Box>
+  );
+  return (
+    <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between" gap={1}>
+      {fixedLast ? rest : kept}
+      {fixedLast ? kept : rest}
+    </Box>
+  );
+}
+
+/**
  * The drawing interface in a surface's elements; `Svg` is undefined where the surface has none.
  * A toggle opens or closes its card and draws the pane again; a link opens the file at its line.
  */
@@ -188,32 +229,16 @@ function drawWith(
           {children}
         </Box>
       ),
-    head: (start, end) => (
-      <Box flexDirection="row" justifyContent="space-between" gap={1}>
-        <Box flexDirection="row" gap={1} flexShrink={1}>
+    head: (start, end) =>
+      end === null ? (
+        <Box flexDirection="row" flexWrap="wrap" gap={1}>
           {start}
         </Box>
-        {end === null ? null : <Box flexShrink={0}>{end}</Box>}
-      </Box>
-    ),
-    field: (label, value) => (
-      <Box flexDirection="row" flexWrap="nowrap" gap={1}>
-        <Box minWidth={13} flexShrink={0}>
-          {label}
-        </Box>
-        <Box flexGrow={1} flexShrink={1} minWidth={0}>
-          {value}
-        </Box>
-      </Box>
-    ),
-    item: (content) => (
-      <Box flexDirection="row" gap={1}>
-        <Text>•</Text>
-        <Box flexDirection="column" flexShrink={1}>
-          {content}
-        </Box>
-      </Box>
-    ),
+      ) : (
+        rowOf(Box, end, start, { fixedLast: true, as: "row" })
+      ),
+    field: (label, value) => rowOf(Box, label, value, { minWidth: 13 }),
+    item: (content) => rowOf(Box, <Text>•</Text>, content),
   };
 }
 
