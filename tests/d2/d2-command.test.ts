@@ -393,6 +393,27 @@ it("an adopted D2 file that units with differing effective styles reference keep
   expect(await read(root, file)).toBe(text);
 });
 
+it("units whose styles differ only in line endings hold a shared D2 file to one style", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const same = "../rules/CR-STY-09/good-adopted-file-units-same";
+  await cp(path.join(import.meta.dirname, same), root, { recursive: true });
+  const shared = await read(root, "docs/shared/context.d2");
+  const style = shared.split("# arc42:style begin\n")[1]?.split("# arc42:style end\n")[0] ?? "";
+  expect(style).toContain("classes");
+  // The same style as the default, with CRLF line endings and no final newline.
+  await writeFile(
+    path.join(root, "docs/a/diagram-style.d2"),
+    style.trimEnd().replaceAll("\n", "\r\n"),
+  );
+
+  const io = testIo(root);
+  await run(["check", "--offline", "--json"], io);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  const { findings } = JSON.parse(io.out()) as { findings: { rule: string }[] };
+  expect(findings.filter(({ rule }) => rule === "CR-STY-09")).toEqual([]);
+});
+
 it("an adopted D2 file whose style block has no end marker is left unwritten", async () => {
   const text = `# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n`;
   const { root, page, file } = await adopted(text);

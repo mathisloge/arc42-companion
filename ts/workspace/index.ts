@@ -642,7 +642,8 @@ function withAdopters(units: readonly CheckedUnit[]): DocumentationUnit[] {
  */
 export function differingStyles(unit: DocumentationUnit, file: string): readonly Adopter[] | null {
   const adopters = unit.adopters(file);
-  const texts = adopters.map(({ effective }) => effective?.text ?? null);
+  // Compared as CR-STY-09 compares a block: line for line, line endings aside.
+  const texts = adopters.map(({ effective }) => effective?.lines.join("\n") ?? null);
   if (texts.includes(null)) return null;
   return new Set(texts).size > 1 ? adopters : null;
 }

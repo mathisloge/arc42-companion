@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/a",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "../shared/context.d2",
+    "line": 1,
+    "message": "the style block has no # arc42:style end marker"
+  }
+]
