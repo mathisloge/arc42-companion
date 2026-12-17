@@ -150,7 +150,8 @@ The package says every change once, in one internal module of `commands` ([archi
   - each item's head: its Entry kind and name, or for an item with no Entry name a title without the verb (a section's title, a diagram's key);
   - each item's `note` and a template unit's `note`;
   - the place labels `line <n>` and `was line <n>`;
-  - the field names of an added or removed Entry's `values`.
+  - the field names of an added or removed Entry's `values`;
+  - the labels of a collapsed card's toggle.
 - **Order.** Items, their children and a section-text item's units are in the new side's page order. An old-side item sits where its old place lands on the new side, so a removed Entry stays among its old neighbours. Every renderer keeps this one order.
 - **Lines by kind.** A headline's fixed opening word has a capital letter (`Added:`, `Section text:`, `Diagram`); a badge is all lower case. A count word is in the singular for one and the plural otherwise: `1 line`, `2 lines`, `1 paragraph`, `1 edge added`.
 
@@ -273,7 +274,7 @@ badge tone = "added" | "removed" | "changed" | "moved"
     - a restructured Entry: `from <old id> · line <n>`, or `from line <n>` when the old unit had no id token, as its headline's `from :<old line>`;
     - a removed section: `<n> lines`;
     - a diagram: `<n> edges added, <m> removed`, `null` when D2.js could not count them;
-  - `toggle`: `null` for a card that is always open. For a card the said model collapses, its toggle's two labels: `show`, drawn while the card is closed, and `hide`, drawn while it is open; `Show the diagram` and `Hide the diagram` for a diagram, `Show its text` and `Hide its text` for any other card.
+  - `toggle`: `null` for a card that is always open, and for a card whose `body` is empty, because a toggle must open something (a removed diagram has no sketch, and `--json` without `--preview` gives a diagram none). For a card the said model collapses that has a `body`, its toggle's two labels: `show`, drawn while the card is closed, and `hide`, drawn while it is open; `Show the diagram` and `Hide the diagram` for a diagram, `Show its text` and `Hide its text` for any other card.
 - **An item's `card` body**, in this order:
   1. its fields, one `field` per row, `label` the field's name as the said model names it:
      - a changed, renamed, moved or restructured Entry: each changed field with its word segments, tone `plain`;
