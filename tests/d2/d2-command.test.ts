@@ -262,6 +262,33 @@ it("an adopted D2 file that defines every class it uses gets no style block", as
   expect(await read(root, file)).toBe(text);
 });
 
+it("an adopted D2 file that defines every class it uses keeps its style block, refreshed", async () => {
+  const own = 'classes: {\n  subject: {shape: oval}\n}\nshop: "Shop" {class: subject}\n';
+  const { root, page, file } = await adopted(
+    `# arc42:style begin\n${STALE_STYLE}# arc42:style end\n${own}`,
+  );
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(`# arc42:style begin\n${STYLE}# arc42:style end\n${own}`);
+});
+
+it("under diagram_style: none an adopted D2 file that uses a class gets the default style's block", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const none = "../rules/CR-STY-09/good-adopted-file-style-none";
+  await cp(path.join(import.meta.dirname, none), root, { recursive: true });
+  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  const carried = await read(root, file);
+  const [block = ""] = carried.split(/(?<=# arc42:style end\n)/u);
+  expect(block).toMatch(/^# arc42:style begin\n[^]*# arc42:style end\n$/u);
+  await writeFile(path.join(root, file), carried.slice(block.length));
+
+  const result = await d2(root, ["docs/system/modules/ROOT/pages/quality-requirements.adoc"]);
+
+  expect(result.code).toBe(0);
+  expect((await read(root, file)).startsWith(block)).toBe(true);
+});
+
 it("a problem in an adopted D2 file is reported at the file's own line", async () => {
   const { root, page } = await adopted('shop: "Shop"\nshop -> {\n');
 
