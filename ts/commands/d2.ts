@@ -17,6 +17,7 @@ import path from "node:path";
 
 import {
   hasOtherIncludes,
+  linesAs,
   loadD2,
   refreshDiagram,
   renderBridge,
@@ -227,8 +228,7 @@ export async function d2(
       delta += edit.content.length - old;
     }
     if (results.some((result) => result.changed && result.file === name)) {
-      const newline = text.includes("\r\n") ? "\r\n" : "\n";
-      await writeFile(file, lines.join(newline) + (text.endsWith("\n") ? newline : ""));
+      await writeFile(file, linesAs(text, lines));
     }
     const exitCode = results.some((result) => result.problems.length > 0) ? 1 : 0;
     if (options.json) {
@@ -268,11 +268,7 @@ async function readyAdopted(
   const edit = await refreshDiagram(engine, diagram, style);
   const target = path.join(unit.folder, diagram.source.file);
   const text = await readFile(target, "utf8");
-  const newline = text.includes("\r\n") ? "\r\n" : "\n";
-  const changed = await writeIfChanged(
-    target,
-    edit.content.map((line) => `${line}${newline}`).join(""),
-  );
+  const changed = await writeIfChanged(target, linesAs(text, edit.content));
   return {
     id: diagram.id,
     file: diagram.source.file,
@@ -285,8 +281,7 @@ async function readyAdopted(
 
 /**
  * Why a diagram is left as it is, or null: it includes other files, or its style block has no
- * end marker, so where the block ends and the diagram starts is unknown and a rewrite could
- * lose the diagram (conventions-and-diagrams.md section 5, Who writes it).
+ * end marker, which no tool writes into (conventions-and-diagrams.md section 5, Who writes it).
  */
 function leftAloneWhy(diagram: Diagram): string | null {
   if (hasOtherIncludes(diagram)) return "it includes other files";

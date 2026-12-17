@@ -14,7 +14,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { carriedBy, styledContent, textLines, type Diagram } from "../diagrams/index.js";
+import { carriedBy, linesAs, styledContent, textLines, type Diagram } from "../diagrams/index.js";
 import { qualityTree, type TreeBlock } from "../domain/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { NO_END_MARKER } from "./d2.js";
@@ -136,18 +136,15 @@ async function writeTree(
   if (unterminated !== null) throw new UsageError(`${target}:${unterminated}: ${NO_END_MARKER}`);
   const file = path.join(unit.folder, target);
   const text = await readFile(file, "utf8");
-  const newline = text.includes("\r\n") ? "\r\n" : "\n";
   let line = 1;
   let updated: string;
   if (adopted === null) {
     const lines = textLines(text);
     line = place(unit, source, block, lines);
-    updated = lines.join(newline) + (text.endsWith("\n") ? newline : "");
+    updated = linesAs(text, lines);
   } else {
     // An adopted D2 file holds the tree whole; it is written in place, never moved inline.
-    updated = adoptedContent(unit, adopted, source)
-      .map((each) => `${each}${newline}`)
-      .join("");
+    updated = linesAs(text, adoptedContent(unit, adopted, source));
   }
   const changed = updated !== text;
   if (changed) await writeFile(file, updated);

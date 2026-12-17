@@ -420,3 +420,12 @@ it("an end marker with no begin before it is an ordinary comment", async () => {
     `${CONTEXT_HEAD}\n${fence(STYLE, '# arc42:style end\nshop: "Shop" {class: subject}\n')}`,
   );
 });
+
+it("an adopted D2 file without a final newline is written without one", async () => {
+  const { root, page, file } = await adopted('shop:   "Shop" { class: subject }');
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}`,
+  );
+});

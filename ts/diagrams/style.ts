@@ -26,6 +26,15 @@ export function textLines(text: string): string[] {
   return lines;
 }
 
+/**
+ * Lines written back as the text `original` was: its line ending (CRLF when it holds one),
+ * and a final newline only when it ended with one.
+ */
+export function linesAs(original: string, lines: readonly string[]): string {
+  const newline = original.includes("\r\n") ? "\r\n" : "\n";
+  return lines.join(newline) + (original.endsWith("\n") ? newline : "");
+}
+
 /** The style with this text, read from `file` (null: the default style). */
 export function styleOf(text: string, file: string | null): Style {
   const classes = new Map<string, number>();

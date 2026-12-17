@@ -598,3 +598,15 @@ it("keeps blank and indented comment lines among the opening ones, up to a block
   expect(await read(cwd, file)).not.toContain("# after the block");
   expect(await staleTrees(cwd)).toBe(0);
 });
+
+it("writes an adopted tree file without a final newline without one", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  await writeFile(path.join(cwd, file), (await read(cwd, file)).trimEnd());
+
+  await cli(cwd, "tree", UNIT, "--write");
+
+  const written = await read(cwd, file);
+  expect(written).toContain("# arc42:style end\n");
+  expect(written.endsWith("\n")).toBe(false);
+});
