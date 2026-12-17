@@ -146,7 +146,13 @@ function rowOf(
     </Box>
   );
   return (
-    <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between" gap={1}>
+    <Box
+      flexDirection="row"
+      flexWrap="nowrap"
+      alignItems="flex-start"
+      justifyContent="space-between"
+      gap={1}
+    >
       {fixedLast ? rest : kept}
       {fixedLast ? kept : rest}
     </Box>

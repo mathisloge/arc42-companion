@@ -304,10 +304,13 @@ function rowsOf(node: unknown): Drawn[] {
   return [...own, ...(children ?? []).flatMap(rowsOf)];
 }
 
-/** A row's two parts: the one that keeps its width, and the one that grows. */
-function parts(row: Drawn | undefined, fixedLast = false): { fixed?: Drawn; grows?: Drawn } {
+/** A row and its two parts: the one that keeps its width, and the one that grows. */
+function parts(
+  row: Drawn | undefined,
+  fixedLast = false,
+): { row?: Drawn; fixed?: Drawn; grows?: Drawn } {
   const [first, second] = (row?.children ?? []) as Drawn[];
-  return fixedLast ? { fixed: second, grows: first } : { fixed: first, grows: second };
+  return fixedLast ? { row, fixed: second, grows: first } : { row, fixed: first, grows: second };
 }
 
 test("a field, a card's head and a list item keep their row: the fixed part, and beside it the part that wraps", async ($, on) => {
@@ -335,7 +338,9 @@ test("a field, a card's head and a list item keep their row: the fixed part, and
     parts(rows.find((row) => textOf(row).startsWith("•"))),
   ];
 
-  for (const { fixed, grows } of shapes) {
+  for (const { row, fixed, grows } of shapes) {
+    // Each part keeps its own height: a badge beside a name of two lines stays one line tall.
+    expect(row?.props).toMatchObject({ alignItems: "flex-start" });
     expect(fixed?.props).toMatchObject({ flexShrink: 0 });
     expect(grows?.props).toMatchObject({
       flexGrow: 1,
