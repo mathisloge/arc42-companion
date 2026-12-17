@@ -413,11 +413,13 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       const followed = followedStyle(
         record,
         { own: ownStyle, system: systemStyle, decided: undecided === null, absentPartial },
-        {
-          reach: link?.reach ?? null,
-          checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
-          repositories: [...new Set(remote)],
-        },
+        link === null
+          ? null
+          : {
+              reach: link.reach,
+              checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
+              repositories: [...new Set(remote)],
+            },
       );
       const { style } = followed;
       return {

@@ -37,4 +37,4 @@ export { readBack, type ReadBack } from "./read-back.js";
 export { refreshDiagram, styleHead } from "./refresh.js";
 export { DEFAULT_STYLE_TEXT, styleOf, stripCopyHeader, textLines, type Style } from "./style.js";
 export { walk, type Statement } from "./syntax.js";
-export { checkDiagram, type D2Check } from "./validate.js";
+export { checkDiagram, type D2Check, type SkipReason } from "./validate.js";

@@ -26,7 +26,8 @@ import type {
   Word,
   Words,
 } from "../domain/index.js";
-import type { DiagramStyle, StyleUnread } from "../workspace/index.js";
+import type { SkipReason } from "../diagrams/index.js";
+import type { StyleUnread } from "../workspace/index.js";
 
 /**
  * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
@@ -34,17 +35,9 @@ import type { DiagramStyle, StyleUnread } from "../workspace/index.js";
  * or D2 failed with its own `message`.
  */
 export type NotRendered =
-  | { readonly kind: "includes" | "no-unit" | "no-engine" }
-  | { readonly kind: "style"; readonly unread: StyleUnread }
+  | SkipReason<StyleUnread>
+  | { readonly kind: "no-unit" | "no-engine" }
   | { readonly kind: "message"; readonly message: string };
-
-/**
- * Why `diagrams` skipped a diagram of a unit whose style is `style`: it includes other files,
- * or its style is the system's, which is unread (`diagrams` skips for the style only then).
- */
-export function skipped(reason: "includes" | "style", { unread }: DiagramStyle): NotRendered {
-  return reason === "style" && unread !== null ? { kind: "style", unread } : { kind: "includes" };
-}
 
 /**
  * A diagram's preview as the said model takes it: what it words (its id, whether it was
@@ -240,8 +233,6 @@ function unreadWhy(unread: StyleUnread): string {
   switch (unread.kind) {
     case "undecided":
       return "this unit's diagrams name no one style file; set diagram_style in arc42.yml (CR-STY-16)";
-    case "no-system":
-      return "arc42.yml names no System documentation";
     case "checkout-no-folder":
       return `system_checkout ${unread.value} in arc42.local.yml is no folder`;
     case "missing":

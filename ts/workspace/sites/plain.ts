@@ -234,11 +234,13 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       const followed = followedStyle(
         record,
         { own, system: systemStyle, decided: true, absentPartial: null },
-        {
-          reach: link?.reach ?? null,
-          checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
-          repositories: pointer === null ? [] : [pointer.repo],
-        },
+        link === null
+          ? null
+          : {
+              reach: link.reach,
+              checkoutNoFolder: checkout.state === "no-folder" ? checkout.value : null,
+              repositories: pointer === null ? [] : [pointer.repo],
+            },
       );
       const { style } = followed;
       return {

@@ -24,9 +24,9 @@ import {
   type Diagram,
 } from "../diagrams/index.js";
 import { diagramsOf, indexText, type DocumentationUnit } from "../workspace/index.js";
-import { loadEngine, pageDiagrams, readableStyle } from "./d2.js";
+import { assertStyleReadable, loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
-import { reasonText, skipped, type NotRendered } from "./said.js";
+import { reasonText, type NotRendered } from "./said.js";
 
 /**
  * What `d2 preview` and `changes --preview` report for one diagram; paths are relative to
@@ -128,8 +128,7 @@ export async function sketch(
   const preview = await previewDiagram(engine, after, before, unit.diagramStyle);
   const none = { id: key, line: after.line, png: null, svg_before: null, svg_after: null };
   if (preview.kind === "skipped") {
-    const reason = skipped(preview.reason, unit.diagramStyle);
-    return { ...none, changes: [], rendered: false, reason };
+    return { ...none, changes: [], rendered: false, reason: preview.why };
   }
   if (preview.kind === "rejected") {
     return { ...none, changes: [], rendered: false, problems: preview.problems };
@@ -162,8 +161,7 @@ export async function d2Preview(
   io: Io,
 ): Promise<number> {
   const { unit, name, all, diagrams, before } = await targetOf(options, io);
-  // A system style that cannot be read stops the preview before any file is written.
-  readableStyle(unit);
+  assertStyleReadable(unit.diagramStyle);
   const matched = matchBefore(all, before);
   const engine = await loadEngine(io);
   try {

@@ -9,11 +9,12 @@
 import { ARROWS, readBack, type ReadBack } from "../diagrams/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
 import { plural, writeJson, type Io } from "./io.js";
-import { reasonText, skipped } from "./said.js";
+import { reasonText } from "./said.js";
 
 /** What reading one diagram back gave: a skipped one with its reason said. */
 type Read =
-  Exclude<ReadBack, { kind: "skipped" }> | { readonly kind: "skipped"; readonly reason: string };
+  | Exclude<ReadBack<unknown>, { kind: "skipped" }>
+  | { readonly kind: "skipped"; readonly reason: string };
 
 /** One diagram read back: where it sits on the page and what was read. */
 interface DiagramRead {
@@ -63,10 +64,7 @@ export async function d2ReadBack(
         id: diagram.id,
         position: all.indexOf(diagram) + 1,
         line: diagram.line,
-        read:
-          read.kind === "skipped"
-            ? { kind: "skipped", reason: reasonText(skipped(read.reason, unit.diagramStyle)) }
-            : read,
+        read: read.kind === "skipped" ? { kind: "skipped", reason: reasonText(read.why) } : read,
       });
     }
     const exitCode = results.some(({ read }) => read.kind === "rejected") ? 1 : 0;

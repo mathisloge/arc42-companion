@@ -56,8 +56,6 @@ export type StyleSharing =
 export type StyleUnread =
   /** The unit's own style file is undecided (CR-STY-16), whether or not its system is reached. */
   | { readonly kind: "undecided" }
-  /** The unit names no System documentation: no `system` pointer, or no playbook under Antora. */
-  | { readonly kind: "no-system" }
   /** `system_checkout` names no folder, as written, and no other local step reaches the system. */
   | { readonly kind: "checkout-no-folder"; readonly value: string }
   /** A local step finds the System documentation missing; the resolution's own reason. */
@@ -107,13 +105,16 @@ export interface StyleRead {
   readonly absentPartial: string | null;
 }
 
-/** What a Subsystem documentation's Site knows of the way to its System documentation. */
+/**
+ * What a Subsystem documentation's Site knows of the way to its System documentation. `reach`
+ * is `SystemLink["reach"]` (`unit.ts`) as far as the why reads it; it is not imported from
+ * there, because `unit.ts` imports this module and the import rules allow no cycle.
+ */
 export interface SystemRoute {
-  /** How far the resolution order got; null when the unit names no System documentation. */
+  /** How far the resolution order got. */
   readonly reach:
     | { readonly state: "reached" | "unverified" }
-    | { readonly state: "missing"; readonly reason: string }
-    | null;
+    | { readonly state: "missing"; readonly reason: string };
   /** The `system_checkout` value when it names no folder; null otherwise. */
   readonly checkoutNoFolder: string | null;
   /** The repositories only a fetch reaches: the pointer's `repo`, or the playbook's remote content sources. */
@@ -139,7 +140,6 @@ export function relativeInclude(page: string, file: string): string | null {
 function unreadOf(read: StyleRead, route: SystemRoute): StyleUnread {
   const { reach } = route;
   if (!read.decided) return { kind: "undecided" };
-  if (reach === null) return { kind: "no-system" };
   if (reach.state !== "reached") {
     if (route.checkoutNoFolder !== null) {
       return { kind: "checkout-no-folder", value: route.checkoutNoFolder };
@@ -156,12 +156,19 @@ function unreadOf(read: StyleRead, route: SystemRoute): StyleUnread {
 /**
  * The style a unit's diagrams follow from what its Site read: its own file and its system's.
  * An undecided style file decides no style. A Subsystem documentation that follows none
- * learns why from `route`.
+ * learns why from `route`, the way its Site found to its System documentation; a unit with
+ * none (`route` null: any unit but a Subsystem documentation) follows the default style.
  */
-export function followedStyle(record: SetupRecord, read: StyleRead, route: SystemRoute): Followed {
+export function followedStyle(
+  record: SetupRecord,
+  read: StyleRead,
+  route: SystemRoute | null,
+): Followed {
   const subsystem = record.mode === "subsystem";
   const style = read.decided ? (read.own ?? (subsystem ? read.system : null)) : null;
   if (style !== null) return { style, effective: style, unread: null };
-  if (!subsystem) return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
+  if (!subsystem || route === null) {
+    return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
+  }
   return { style: null, effective: null, unread: unreadOf(read, route) };
 }

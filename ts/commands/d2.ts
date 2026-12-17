@@ -25,7 +25,7 @@ import {
   type Diagram,
   type Style,
 } from "../diagrams/index.js";
-import { unitOf, type DocumentationUnit } from "../workspace/index.js";
+import { unitOf, type DiagramStyle, type DocumentationUnit } from "../workspace/index.js";
 import { EnvironmentError, openFor, UsageError, writeJson, type Io } from "./io.js";
 import { unreadText } from "./said.js";
 
@@ -87,13 +87,13 @@ export async function pageDiagrams(
 }
 
 /**
- * The style a unit's diagrams are written with; a usage error saying why when it is a
- * Subsystem documentation's system style that cannot be read, so nothing is written.
+ * A usage error saying why, when a unit's diagrams cannot be written because its system's
+ * style is unread: `d2` and `d2 preview` stop with it before anything is written.
  */
-export function readableStyle(unit: DocumentationUnit): Style {
-  const { diagramStyle } = unit;
-  if (diagramStyle.effective === null) throw new UsageError(unreadText(diagramStyle.unread));
-  return diagramStyle.effective;
+export function assertStyleReadable(
+  style: DiagramStyle,
+): asserts style is Extract<DiagramStyle, { effective: Style }> {
+  if (style.effective === null) throw new UsageError(unreadText(style.unread));
 }
 
 /** Load D2.js; an environment error when it cannot load. */
@@ -142,7 +142,8 @@ export async function d2(
   io: Io,
 ): Promise<number> {
   const { file, unit, name, diagrams } = await pageDiagrams(options, io);
-  const style = readableStyle(unit);
+  assertStyleReadable(unit.diagramStyle);
+  const style = unit.diagramStyle.effective;
   // The diagrams of a unit with the bridge on that sit between markers; their ids name files.
   const markers = new Map<Diagram, Bridge>();
   for (const marker of unit.record.diagram_bridge ? unit.bridges : []) {

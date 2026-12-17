@@ -3,10 +3,9 @@
  * drawn (tool-package.md, `d2 read-back`). The diagram is compiled with its style expanded,
  * as it is validated; the page is not touched.
  */
-import { hasOtherIncludes } from "./body.js";
 import type { D2, D2Edge, D2Graph } from "./d2.js";
 import type { Diagram } from "./extract.js";
-import { checkDiagram, type UnitStyle } from "./validate.js";
+import { expanded, validated, type SkipReason, type UnitStyle } from "./validate.js";
 
 /** A shape as read back: its full key and the first line of its label. */
 export interface ShapeRead {
@@ -22,8 +21,8 @@ export interface EdgeRead {
   readonly label: string;
 }
 
-/** What reading one diagram back gave. */
-export type ReadBack =
+/** What reading one diagram back gave; `W` is why a unit's style is unread. */
+export type ReadBack<W> =
   | {
       readonly kind: "read";
       readonly counts: { shapes: number; edges: number; containers: number };
@@ -34,17 +33,20 @@ export type ReadBack =
     }
   /** D2 rejects it: its errors, at lines of the page. */
   | { readonly kind: "rejected"; readonly problems: readonly { line: number; message: string }[] }
-  /** Not read: it includes other files, or the style it follows cannot be read. */
-  | { readonly kind: "skipped"; readonly reason: "includes" | "style" };
+  /** Not read: it includes other files, or the style it follows is unread. */
+  | { readonly kind: "skipped"; readonly why: SkipReason<W> };
 
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
 
 /** Read one D2 diagram back from its compiled graph. */
-export async function readBack(d2: D2, diagram: Diagram, unit: UnitStyle): Promise<ReadBack> {
-  const check = await checkDiagram(d2, diagram, unit);
-  if (check.kind !== "validated") {
-    return { kind: "skipped", reason: hasOtherIncludes(diagram) ? "includes" : "style" };
-  }
+export async function readBack<W>(
+  d2: D2,
+  diagram: Diagram,
+  unit: UnitStyle<W>,
+): Promise<ReadBack<W>> {
+  const source = expanded(diagram, unit);
+  if ("kind" in source) return { kind: "skipped", why: source };
+  const check = await validated(d2, diagram, source);
   if (check.problems.length > 0) return { kind: "rejected", problems: check.problems };
   let graph;
   try {
