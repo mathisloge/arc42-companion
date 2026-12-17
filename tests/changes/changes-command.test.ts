@@ -302,7 +302,10 @@ describe("a diagram", () => {
     expect(io.out()).toContain(
       `Diagram 03-context-and-scope-2: 1 edge added, 1 removed · ${page}:6`,
     );
-    const png = path.join(staged.work, ".arc42", "sketch", "03-context-and-scope-2.after.png");
+    const png = path.join(
+      staged.work,
+      ".arc42/sketch/docs/asciidoc/03-context-and-scope.adoc/03-context-and-scope-2.after.png",
+    );
     expect(editor.calls).toContainEqual([png]);
   });
 });
@@ -395,6 +398,21 @@ const LINES = ["+ Rover → Lander: status", "- Lander → Rover: power"];
 /** A file of the workspace folder's `sketch/` in the staged case. */
 const sketch = (file: string): string => path.join(staged.work, ".arc42", "sketch", file);
 
+/** An AsciiDoc chapter 3 page whose only diagram is a D2 block without an id ending in `last`. */
+function adocBlock(last: string): string {
+  return [
+    "[[section-context-and-scope]]",
+    "== Context and Scope",
+    "",
+    "[d2]",
+    "----",
+    "rover -> station",
+    last,
+    "----",
+    "",
+  ].join("\n");
+}
+
 /** The context page, its diagram ending in `lander -> rover` in the index and `last` now. */
 async function changeDiagram(last = 'rover -> lander: "status"'): Promise<void> {
   await writeFile(path.join(staged.work, CONTEXT), contextPage('lander -> rover: "power"'));
@@ -410,7 +428,10 @@ describe("--preview", () => {
     await changeDiagram();
     const plain = await changes(CONTEXT);
     const diagramLine = `- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${CONTEXT}:6\n`;
-    const details = [".arc42/sketch/03-context-and-scope-1.after.png", ...LINES]
+    const details = [
+      ".arc42/sketch/docs/markdown/03-context-and-scope.md/03-context-and-scope-1.after.png",
+      ...LINES,
+    ]
       .map((detail) => `  ${detail}\n`)
       .join("");
 
@@ -419,9 +440,21 @@ describe("--preview", () => {
       code: 0,
       out: plain.out.replace(diagramLine, `${diagramLine}${details}`),
     });
-    expect(await readFile(sketch("03-context-and-scope-1.before.svg"), "utf8")).toContain("power");
-    expect(await readFile(sketch("03-context-and-scope-1.after.svg"), "utf8")).toContain("status");
-    expect(existsSync(sketch("03-context-and-scope-1.after.png"))).toBe(true);
+    expect(
+      await readFile(
+        sketch("docs/markdown/03-context-and-scope.md/03-context-and-scope-1.before.svg"),
+        "utf8",
+      ),
+    ).toContain("power");
+    expect(
+      await readFile(
+        sketch("docs/markdown/03-context-and-scope.md/03-context-and-scope-1.after.svg"),
+        "utf8",
+      ),
+    ).toContain("status");
+    expect(
+      existsSync(sketch("docs/markdown/03-context-and-scope.md/03-context-and-scope-1.after.png")),
+    ).toBe(true);
   });
 
   it("with --json writes each diagram's preview in its item as d2 preview names it, and the summary", async () => {
@@ -440,9 +473,11 @@ describe("--preview", () => {
             {
               kind: "diagram",
               preview: {
-                png: ".arc42/sketch/03-context-and-scope-1.after.png",
-                svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
-                svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
+                png: ".arc42/sketch/docs/markdown/03-context-and-scope.md/03-context-and-scope-1.after.png",
+                svg_before:
+                  ".arc42/sketch/docs/markdown/03-context-and-scope.md/03-context-and-scope-1.before.svg",
+                svg_after:
+                  ".arc42/sketch/docs/markdown/03-context-and-scope.md/03-context-and-scope-1.after.svg",
                 changes: LINES,
                 rendered: true,
               },
@@ -454,6 +489,68 @@ describe("--preview", () => {
       summary: text,
       exit_code: 0,
     });
+  });
+
+  it("renders two units' diagrams of one name into each page's own sketch folder, so neither overwrites the other", async () => {
+    await changeDiagram();
+    const asciidoc = "docs/asciidoc/03-context-and-scope.adoc";
+    await writeFile(path.join(staged.work, asciidoc), adocBlock("lander -> rover: wire"));
+    execFileSync("git", ["add", asciidoc], { cwd: staged.work, stdio: "pipe" });
+    await writeFile(path.join(staged.work, asciidoc), adocBlock("rover -> lander: radio"));
+
+    const { code, out } = await changes(CONTEXT, asciidoc, "--json", "--preview");
+
+    expect(code).toBe(0);
+    const name = "03-context-and-scope-1.after.png";
+    expect(JSON.parse(out)).toMatchObject({
+      files: [
+        {
+          items: [
+            {
+              key: "03-context-and-scope-1",
+              preview: { png: `.arc42/sketch/docs/markdown/03-context-and-scope.md/${name}` },
+            },
+          ],
+        },
+        {
+          items: [
+            {
+              key: "03-context-and-scope-1",
+              preview: { png: `.arc42/sketch/docs/asciidoc/03-context-and-scope.adoc/${name}` },
+            },
+          ],
+        },
+      ],
+    });
+    const markdownAfter = sketch(
+      "docs/markdown/03-context-and-scope.md/03-context-and-scope-1.after.svg",
+    );
+    expect(await readFile(markdownAfter, "utf8")).toContain("status");
+    const asciidocAfter = sketch(
+      "docs/asciidoc/03-context-and-scope.adoc/03-context-and-scope-1.after.svg",
+    );
+    expect(await readFile(asciidocAfter, "utf8")).toContain("radio");
+  });
+
+  it("renders a diagram whose id is another page's generated key into its own page's sketch folder", async () => {
+    const context = "docs/asciidoc/03-context-and-scope.adoc";
+    const blocks = "docs/asciidoc/05-building-block-view.adoc";
+    const named = (last: string): string =>
+      adocBlock(last)
+        .replace("section-context-and-scope", "section-building-block-view")
+        .replace("Context and Scope", "Building Block View")
+        .replace("[d2]", "[d2,03-context-and-scope-1]");
+    await writeFile(path.join(staged.work, context), adocBlock("lander -> rover: wire"));
+    await writeFile(path.join(staged.work, blocks), named("lander -> rover: wire"));
+    execFileSync("git", ["add", "."], { cwd: staged.work, stdio: "pipe" });
+    await writeFile(path.join(staged.work, context), adocBlock("rover -> lander: radio"));
+    await writeFile(path.join(staged.work, blocks), named("rover -> lander: bus"));
+
+    expect((await changes(context, blocks, "--preview")).code).toBe(0);
+
+    const name = "03-context-and-scope-1.after.svg";
+    expect(await readFile(sketch(`${context}/${name}`), "utf8")).toContain("radio");
+    expect(await readFile(sketch(`${blocks}/${name}`), "utf8")).toContain("bus");
   });
 
   it("reports a diagram it cannot rasterise as not rendered, with its change lines, and exits 0", async () => {

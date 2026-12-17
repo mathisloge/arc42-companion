@@ -14,7 +14,7 @@ section text changed
 Context and Scope — docs/03-context-and-scope.md:4
 1 diagram changed
 - Diagram 03-context-and-scope-1: 1 edge added, 1 removed · docs/03-context-and-scope.md:4
-  .arc42/sketch/03-context-and-scope-1.after.png
+  .arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.after.png
   + Rover → Lander: status
   - Lander → Rover: power
 Review page: .arc42/review/217f03485463.html
