@@ -1,7 +1,7 @@
 Context and Scope — docs/03-context-and-scope.adoc:6
 1 diagram changed
 - Diagram 03-context-and-scope-1: 2 edges added, 0 removed · docs/03-context-and-scope.adoc:6
-  .arc42/sketch/03-context-and-scope-1.after.png
+  .arc42/sketch/docs/03-context-and-scope.adoc/03-context-and-scope-1.after.png
   + Rover → Ground station: telemetry
   + Lander → Rover: power
   + Rover
@@ -11,6 +11,6 @@ Context and Scope — docs/03-context-and-scope.adoc:6
 Context and Scope — docs/03-context-and-scope.adoc:6
 1 diagram changed
 - Diagram 03-context-and-scope-1: 1 edge added, 0 removed · docs/context.d2:1
-  .arc42/sketch/03-context-and-scope-1-file.after.png
+  .arc42/sketch/docs/03-context-and-scope.adoc/03-context-and-scope-1-file.after.png
   + Lander → Rover: power
   + Lander

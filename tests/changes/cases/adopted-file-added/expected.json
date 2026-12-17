@@ -57,9 +57,9 @@
           "edges_added": 1,
           "edges_removed": 0,
           "preview": {
-            "png": ".arc42/sketch/03-context-and-scope-1-file.after.png",
+            "png": ".arc42/sketch/docs/03-context-and-scope.adoc/03-context-and-scope-1-file.after.png",
             "svg_before": null,
-            "svg_after": ".arc42/sketch/03-context-and-scope-1-file.after.svg",
+            "svg_after": ".arc42/sketch/docs/03-context-and-scope.adoc/03-context-and-scope-1-file.after.svg",
             "changes": [
               "+ Rover → Ground station: telemetry",
               "+ Rover",
@@ -149,6 +149,6 @@
       }
     ]
   },
-  "summary": "No change. · docs/03-context-and-scope.adoc\n\nContext and Scope — docs/03-context-and-scope.adoc:6\n1 diagram changed\n- Diagram 03-context-and-scope-1: 1 edge added, 0 removed · docs/context.d2:1\n  .arc42/sketch/03-context-and-scope-1-file.after.png\n  + Rover → Ground station: telemetry\n  + Rover\n  + Ground station\n",
+  "summary": "No change. · docs/03-context-and-scope.adoc\n\nContext and Scope — docs/03-context-and-scope.adoc:6\n1 diagram changed\n- Diagram 03-context-and-scope-1: 1 edge added, 0 removed · docs/context.d2:1\n  .arc42/sketch/docs/03-context-and-scope.adoc/03-context-and-scope-1-file.after.png\n  + Rover → Ground station: telemetry\n  + Rover\n  + Ground station\n",
   "exit_code": 0
 }

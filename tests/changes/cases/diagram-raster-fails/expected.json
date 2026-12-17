@@ -35,8 +35,8 @@
           "edges_removed": 1,
           "preview": {
             "png": null,
-            "svg_before": ".arc42/sketch/03-context-and-scope-1.before.svg",
-            "svg_after": ".arc42/sketch/03-context-and-scope-1.after.svg",
+            "svg_before": ".arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.before.svg",
+            "svg_after": ".arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.after.svg",
             "changes": [
               "+ Rover → Lander: status",
               "- Lander → Rover: power"
