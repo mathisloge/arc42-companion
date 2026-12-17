@@ -1,4 +1,0 @@
-[[section-introduction-and-goals]]
-== Introduction and Goals
-
-The Shop sells goods.

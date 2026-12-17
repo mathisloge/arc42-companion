@@ -8,9 +8,10 @@
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
  * worded here too. It is the only place a word of the Change summary is written: the chat
  * text, `--json` and the Review page read the said model and decide only layout, and
- * `d2 preview` takes its not-rendered reasons from here. Why a Subsystem documentation's
- * style is not decided or its system's unread is said here once (`unreadText`), for `d2`, `d2 read-back`,
- * `d2 preview` and the previews of `changes` alike. Internal to `commands`.
+ * `d2 preview` takes its not-rendered reasons from here. Why a unit's style is not decided,
+ * or a Subsystem documentation's system style is unread, is said here once (`unreadText`),
+ * for `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` alike. Internal to
+ * `commands`.
  */
 import type {
   Counts,
