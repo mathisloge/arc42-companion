@@ -96,7 +96,11 @@ function componentOf(id: string): string {
   return id.slice(id.lastIndexOf("@") + 1);
 }
 
-/** The partial a target names; `module` is the module of the page it is written on, the default. */
+/**
+ * The partial a target names. Without a component, a target without a module is in the
+ * module of the page it is written on (`pageModule`); with one (`shop::partial$x`), in
+ * that component's ROOT module, as Antora resolves it.
+ */
 function partialOf(target: string, pageModule = ROOT_MODULE): PartialTarget {
   const family = FAMILY.exec(target);
   const at = family?.index ?? -1;
@@ -106,7 +110,12 @@ function partialOf(target: string, pageModule = ROOT_MODULE): PartialTarget {
   const [component, module] = parts.length === 1 ? [null, parts[0]] : [parts[0], parts[1]];
   return {
     component: component === undefined || component === "" ? null : component,
-    module: module === undefined || module === "" ? pageModule : module,
+    module:
+      module !== undefined && module !== ""
+        ? module
+        : component !== null && component !== undefined && component !== ""
+          ? ROOT_MODULE
+          : pageModule,
     family: `${family?.[1] ?? "partial"}s`,
     name,
   };
