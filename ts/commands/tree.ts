@@ -14,7 +14,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { carriedBy, styledContent, textLines, type Diagram } from "../diagrams/index.js";
+import {
+  carriedBy,
+  openingComments,
+  styledContent,
+  textLines,
+  type Diagram,
+} from "../diagrams/index.js";
 import { qualityTree, type TreeBlock } from "../domain/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { openFor, UsageError, writeJson, type Io } from "./io.js";
@@ -72,12 +78,12 @@ function adoptedContent(
   source: readonly string[],
 ): readonly string[] {
   const lines = diagram.body.map((line) => line.text);
-  const opening = lines.findIndex((line) => !line.trimStart().startsWith("#"));
+  const opening = openingComments(lines);
   const carried = {
     ...carriedBy(diagram),
     kept: unit.diagramStyle.effective === null ? (diagram.styleBlock?.lines ?? null) : null,
   };
-  const body = [...lines.slice(0, opening < 0 ? lines.length : opening), ...source];
+  const body = [...lines.slice(0, opening), ...source];
   return styledContent(carried, body, unit.diagramStyle).content;
 }
 

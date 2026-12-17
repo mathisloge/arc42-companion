@@ -29,7 +29,14 @@ export interface Content {
   readonly style: string | null;
 }
 
-const isComment = (line: string): boolean => line.trimStart().startsWith("#");
+/**
+ * How many comment lines open an adopted D2 file's body (an `arc42:ignore` among them): its
+ * style block follows them, and `tree --write` keeps them above the tree.
+ */
+export function openingComments(body: readonly string[]): number {
+  const first = body.findIndex((line) => !line.trimStart().startsWith("#"));
+  return first < 0 ? body.length : first;
+}
 const joined = (lines: readonly string[]): string => lines.map((line) => `${line}\n`).join("");
 
 /**
@@ -50,8 +57,7 @@ function pastedContent(
   }
   const head = block === null ? [] : [STYLE_BEGIN, ...block, STYLE_END];
   // An adopted file's block follows the comment lines that open it (an `arc42:ignore` among them).
-  let opening = 0;
-  if (adopted) while (opening < body.length && isComment(body[opening] ?? "")) opening += 1;
+  const opening = adopted ? openingComments(body) : 0;
   return {
     content: [...body.slice(0, opening), ...head, ...body.slice(opening)],
     contentLine: (line) => (line <= opening ? line : line + head.length),

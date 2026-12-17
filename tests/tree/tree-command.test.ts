@@ -225,6 +225,11 @@ it("keeps the comment lines that open an adopted tree file, and replaces the res
   const written = await read(cwd, file);
   expect(written.startsWith(`${opening}# arc42:style begin\n`)).toBe(true);
   expect(written).not.toContain("highlight");
+  // The tree is still the one `tree` prints: the opening comments are no part of it.
+  const check = await cli(cwd, "check", "--offline", "--json");
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  const { findings } = JSON.parse(check.out) as { findings: { rule: string }[] };
+  expect(findings.map(({ rule }) => rule).filter((rule) => TREE_RULES.has(rule))).toEqual([]);
 });
 
 it("adds the comment and the block to a Markdown 10.1 that holds none", async () => {

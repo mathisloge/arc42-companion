@@ -18,6 +18,7 @@
  * Both `tree` and CR-QS-06 read the tree this way, so a tree that differs from the tool's
  * output only in its subsystem nodes is not stale.
  */
+import { openingComments } from "../diagrams/index.js";
 import { plainText } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
 import { anchorOfId, ENTRY } from "../entries/index.js";
@@ -279,11 +280,18 @@ export const qualityTree = perUnit((unit: DocumentationUnit): QualityTree | null
     block?.subsystems ?? [],
   );
   const diagram = block?.diagram ?? null;
+  // An adopted tree file keeps the comment lines that open it above the tree (`tree --write`).
+  const body =
+    diagram === null
+      ? []
+      : diagram.body.slice(
+          diagram.source.adopted ? openingComments(diagram.body.map(({ text }) => text)) : 0,
+        );
   const difference =
     diagram === null
       ? null
       : firstDifferingLine(
-          diagram.body.map(({ text }) => text),
+          body.map(({ text }) => text),
           lines,
         );
   return {
@@ -293,7 +301,7 @@ export const qualityTree = perUnit((unit: DocumentationUnit): QualityTree | null
       diagram === null || difference === null
         ? null
         : {
-            ...diagram.source.at(diagram.body[difference - 1]?.number ?? diagram.source.end),
+            ...diagram.source.at(body[difference - 1]?.number ?? diagram.source.end),
             sourceLine: difference,
           },
   };

@@ -35,7 +35,13 @@ export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
 export { ARROWS, edgeCounts, previewDiagram } from "./preview.js";
 export { rasterise, type Rasteriser } from "./raster.js";
 export { readBack, type ReadBack } from "./read-back.js";
-export { carriedBy, refreshDiagram, styledContent, type Refreshed } from "./refresh.js";
+export {
+  carriedBy,
+  openingComments,
+  refreshDiagram,
+  styledContent,
+  type Refreshed,
+} from "./refresh.js";
 export { DEFAULT_STYLE_TEXT, styleOf, stripCopyHeader, textLines, type Style } from "./style.js";
 export { walk, type Statement } from "./syntax.js";
 export type { SkipReason } from "./published.js";
