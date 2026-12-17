@@ -5,7 +5,7 @@
  * Markdown fence or an adopted D2 file sees its own style block as written; a diagram that
  * carries no style sees none. A diagram is never expanded with a style it does not carry.
  */
-import { expandStyle, hasOtherIncludes, sourceOf } from "./body.js";
+import { expandStyle, hasOtherIncludes, sourceOf, sourceText } from "./body.js";
 import type { Diagram } from "./extract.js";
 import type { Style } from "./style.js";
 
@@ -32,12 +32,23 @@ export interface Published {
   readonly styleLines: number;
 }
 
-/** The text of the style a diagram's published form sees; null for none. */
-function styleSeen<W>(diagram: Diagram, unit: UnitStyle<W>): string | null | SkipReason<W> {
-  if (diagram.styleBlock !== null) {
-    return diagram.styleBlock.lines.map((line) => `${line}\n`).join("");
-  }
-  if (diagram.styleInclude === null) return null;
+/** What a diagram carries of its style: its style block's lines, and whether it includes the style file. */
+export interface Carried {
+  readonly block: readonly string[] | null;
+  readonly include: boolean;
+}
+
+/**
+ * The text of the style a diagram's published form sees, from what it carries: its own style
+ * block, else the unit's style file through its include, else none (null); or, when it
+ * includes a system style that cannot be read, why (`W`).
+ */
+export function styleSeen<W>(
+  { block, include }: Carried,
+  unit: UnitStyle<W>,
+): string | null | Extract<SkipReason<W>, { kind: "style" }> {
+  if (block !== null) return sourceText(block);
+  if (!include) return null;
   if (unit.style !== null) return unit.style.text;
   return unit.unread === null ? null : { kind: "style", unread: unit.unread };
 }
@@ -45,7 +56,11 @@ function styleSeen<W>(diagram: Diagram, unit: UnitStyle<W>): string | null | Ski
 /** A diagram's source with the style its published form sees, or why it cannot be read so. */
 export function published<W>(diagram: Diagram, unit: UnitStyle<W>): Published | SkipReason<W> {
   if (hasOtherIncludes(diagram)) return { kind: "includes" };
-  const style = styleSeen(diagram, unit);
+  const carried = {
+    block: diagram.styleBlock?.lines ?? null,
+    include: diagram.styleInclude !== null,
+  };
+  const style = styleSeen(carried, unit);
   if (style !== null && typeof style !== "string") return style;
   return expandStyle(sourceOf(diagram), style);
 }

@@ -15,9 +15,14 @@ const NOT_BOARD = new Set(
   "style classes vars layers scenarios steps source-arrowhead target-arrowhead".split(" "),
 );
 
+/** Lines as D2 source text, one newline after each line. */
+export function sourceText(lines: readonly string[]): string {
+  return lines.map((line) => `${line}\n`).join("");
+}
+
 /** The D2 source of a diagram, one newline after each line. */
 export function sourceOf(diagram: Diagram): string {
-  return diagram.body.map((line) => `${line.text}\n`).join("");
+  return sourceText(diagram.body.map((line) => line.text));
 }
 
 /** Read the diagram's body; each statement's `line` is its line on the page. */

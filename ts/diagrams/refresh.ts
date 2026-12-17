@@ -8,16 +8,22 @@
  * written. The result is the new content of the fence, block or file; writing it is the
  * caller's.
  */
-import { borrowedClasses, expandStyle } from "./body.js";
+import { borrowedClasses, expandStyle, sourceText } from "./body.js";
 import type { D2, D2Problem } from "./d2.js";
 import { STYLE_BEGIN, STYLE_END, type Diagram } from "./extract.js";
-import type { UnitStyle } from "./published.js";
+import { styleSeen, type Carried } from "./published.js";
 import { textLines, type Style } from "./style.js";
 import { parse } from "./syntax.js";
 
 /** What a diagram's style is rebuilt from: the unit's style file and its effective style, null while not decided. */
-export interface WrittenStyle extends UnitStyle<unknown> {
+export interface WrittenStyle {
+  readonly style: Style | null;
   readonly effective: Style | null;
+}
+
+/** A diagram's content around its body, and what of the style it carries. */
+interface Shaped extends Omit<Content, "style"> {
+  readonly carried: Carried;
 }
 
 /** A diagram's content around its body: what goes between the delimiters, or into the file. */
@@ -37,7 +43,6 @@ export function openingComments(body: readonly string[]): number {
   const first = body.findIndex((line) => !line.trimStart().startsWith("#"));
   return first < 0 ? body.length : first;
 }
-const joined = (lines: readonly string[]): string => lines.map((line) => `${line}\n`).join("");
 
 /**
  * The content of a D2 diagram whose style is pasted between `arc42:style` markers, around
@@ -48,11 +53,11 @@ function pastedContent(
   body: readonly string[],
   kept: readonly string[] | null,
   { effective, adopted }: { readonly effective: Style | null; readonly adopted: boolean },
-): Content {
+): Shaped {
   let block = kept;
   if (effective !== null) {
     const wanted =
-      !adopted || kept !== null || borrowedClasses(parse(joined(body)), effective).length > 0;
+      !adopted || kept !== null || borrowedClasses(parse(sourceText(body)), effective).length > 0;
     block = wanted ? effective.lines : null;
   }
   const head = block === null ? [] : [STYLE_BEGIN, ...block, STYLE_END];
@@ -61,7 +66,7 @@ function pastedContent(
   return {
     content: [...body.slice(0, opening), ...head, ...body.slice(opening)],
     contentLine: (line) => (line <= opening ? line : line + head.length),
-    style: block === null ? null : joined(block),
+    carried: { block, include: false },
   };
 }
 
@@ -97,14 +102,20 @@ export function styledContent(
   unit: WrittenStyle,
 ): Content {
   const { carrier, adopted, kept, include } = carried;
-  if (carrier === "pasted")
-    return pastedContent(body, kept, { effective: unit.effective, adopted });
-  const head = include === null ? [] : [include];
-  return {
-    content: [...head, ...body],
-    contentLine: (line) => line + head.length,
-    style: include === null ? null : (unit.style?.text ?? null),
-  };
+  let shaped: Shaped;
+  if (carrier === "pasted") {
+    shaped = pastedContent(body, kept, { effective: unit.effective, adopted });
+  } else {
+    const head = include === null ? [] : [include];
+    shaped = {
+      content: [...head, ...body],
+      contentLine: (line) => line + head.length,
+      carried: { block: null, include: include !== null },
+    };
+  }
+  // A system style that cannot be read stops `d2` before anything is written.
+  const seen = styleSeen(shaped.carried, { style: unit.style, unread: null });
+  return { ...shaped, style: typeof seen === "string" ? seen : null };
 }
 
 /** A diagram readied: its new content and what D2 reported. */
@@ -121,13 +132,13 @@ export async function refreshDiagram(
   diagram: Diagram,
   unit: WrittenStyle,
 ): Promise<Refreshed> {
-  const result = await d2.format(joined(diagram.body.map((line) => line.text)));
+  const result = await d2.format(sourceText(diagram.body.map((line) => line.text)));
   const body =
     result.formatted === undefined
       ? diagram.body.map((line) => line.text)
       : textLines(result.formatted);
   const content = styledContent(carriedBy(diagram), body, unit);
-  const source = joined(body);
+  const source = sourceText(body);
   let problems: readonly D2Problem[] = result.problems ?? [];
   if (result.formatted !== undefined) {
     // D2 counts lines in the published source; the problems belong to the body.
