@@ -38,7 +38,7 @@ Each rule is implemented once, in the tool package's `check` subcommand ([tool-p
   If none works, the rule is not decided for that target, and CR-LNK-08 reports it as unverified (info), never as a pass. A repository that cannot be cloned is unverified; a repository that has no such branch is CR-LNK-02. `--offline` skips step 4.
 - **Down-links.** The system side does not crawl its subsystems. It checks down-links only as links (CR-LNK-01) and reports missing subsystems (CR-LNK-04) only for subsystems it can see. Shared element rules (CR-VIEW-01, CR-VIEW-02) run on the subsystem side, so each mismatch is reported once.
 - **Code.** CR-BP-07, CR-VIEW-08 and CR-VIEW-11 read the files git tracks in the repository that holds the unit (the top folder `git rev-parse --show-toplevel` names for the unit folder; git only reads, never writes); outside a git repository, or without git, CR-VIEW-08, CR-VIEW-11 and CR-BP-07's repository half decide nothing. Code drift is checked on demand only: CR-VIEW-11 runs only with `check --code`. CR-VIEW-08 always runs, because a missing path is a dangling reference, like a broken link.
-- **Diagrams.** Rules that read a D2 diagram's shapes, edges or keys (CR-STY-17 to CR-STY-27, the CR-VIEW rules, CR-CPT-03, CR-BP-06) read it through D2.js with its style expanded, as CR-STY-08 does. They decide nothing while D2.js cannot load (CR-STY-15), nor for a diagram that includes a file other than the style file, nor for a diagram D2 rejects (CR-STY-08 reports it). A **board** is a diagram's root board: a rule counted "per board" counts per diagram. The lifelines of a sequence diagram are not edges. A finding on an element that has no line of its own in the source sits at the diagram's first line. A diagram's chapter is the innermost chapter-map section that holds it. The quality tree (diagram id `quality-tree`) is generated and compared by CR-QS-06; CR-STY-17 to CR-STY-27 skip it.
+- **Diagrams.** Rules that read a D2 diagram's shapes, edges or keys (CR-STY-17 to CR-STY-27, the CR-VIEW rules, CR-CPT-03, CR-BP-06) read it through D2.js with the style its published form sees expanded ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Read as published), as CR-STY-08 does. They decide nothing while D2.js cannot load (CR-STY-15), nor for a diagram that includes a file other than the style file, nor for a diagram D2 rejects (CR-STY-08 reports it). A **board** is a diagram's root board: a rule counted "per board" counts per diagram. The lifelines of a sequence diagram are not edges. A finding on an element that has no line of its own in the source sits at the diagram's first line. A diagram's chapter is the innermost chapter-map section that holds it. The quality tree (diagram id `quality-tree`) is generated and compared by CR-QS-06; CR-STY-17 to CR-STY-27 skip it.
 
 ## 3. Severities, exit code, report
 
@@ -201,7 +201,7 @@ In an adopted D2 file ([conventions-and-diagrams.md](conventions-and-diagrams.md
 | CR-STY-06 | error | Diagram bridge hash current | owner of the page |
 | CR-STY-07 | info | Non-D2 and unstyled D2 diagrams | none (report only) |
 | CR-STY-08 | error | `d2 validate` passes | owner of the page |
-| CR-STY-09 | error | Markdown style block equals `diagram-style.d2` | owner of the page |
+| CR-STY-09 | error | Copied style block equals the effective style | owner of the page |
 | CR-STY-10 | error | No interactive D2 features | owner of the page |
 | CR-STY-11 | error | No theme or config other than `layout-engine` | owner of the page |
 | CR-STY-12 | error | Diagram ids unique in a unit | owner of the page |
@@ -1060,7 +1060,9 @@ Markdown units are not read. In-unit references that name a page (`xref:page.ado
 
 ### STY: style and diagrams
 
-**The unit's style file.** In a plain setup it is `diagram-style.d2` at its location ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)). Under Antora it is the partial named by the Setup record's `diagram_style`, and none when that is `none`; without that field, the one `.d2` partial the unit's diagrams include, whatever its name (CR-STY-16 when they include several different ones, or none while the unit has D2 diagrams); a subsystem's is the system component's partial it includes, and none when the system records `diagram_style: none`. A unit that has no style file (and, for a subsystem, whose system has none) is not held to a style: the rules that compare with the style file decide nothing for it.
+**The unit's style file.** In a plain setup it is `diagram-style.d2` at its location ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)). Under Antora it is the partial named by the Setup record's `diagram_style`, and none when that is `none`; without that field, the one `.d2` partial the unit's diagrams include, whatever its name (CR-STY-16 when they include several different ones, or none while the unit has D2 diagrams); a subsystem's is the system component's partial it includes, and none when the system records `diagram_style: none`. A unit that has no style file (and, for a subsystem, whose system has none) is not held to a style: the rules that compare with the style file decide nothing for it, CR-STY-09 alone excepted.
+
+**The unit's effective style** is its style file, else the default style ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)). It is not decided while the style partial is undecided (CR-STY-16), nor for a subsystem whose system's style cannot be read; a subsystem whose system records `diagram_style: none` has the default style. CR-STY-09 compares a copied style block with it, and decides nothing while it is not decided.
 
 #### CR-STY-01 D2 uses only style-file classes
 error · owner of the page
@@ -1129,18 +1131,18 @@ When a unit holds a diagram of another type than D2, an image diagram, a D2 diag
 #### CR-STY-08 `d2 validate` passes
 error · owner of the page
 
-Where a local D2 is available, when `d2 validate` fails on a diagram's source with its style expanded, `arc42-check` shall report CR-STY-08 as error with D2's message. A diagram that includes a file other than the style file is not validated.
+Where a local D2 is available, when `d2 validate` fails on a diagram's source with the style its published form sees expanded ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Read as published), `arc42-check` shall report CR-STY-08 as error with D2's message. A diagram that includes a file other than the style file is not validated.
 
 - Good: `shop -> payment-provider: "card payment" { class: key }`
 - Bad: `shop -> payment-provider: "card payment" { class: key` (unclosed map)
 
-#### CR-STY-09 Markdown style block equals the style file
+#### CR-STY-09 Copied style block equals the effective style
 error · owner of the page (ADR 0007)
 
-When the text between `# arc42:style begin` and `# arc42:style end` in a Markdown D2 fence differs from the unit's `diagram-style.d2`, or a Markdown D2 fence uses a class and has no style block, `arc42-check` shall report CR-STY-09 as error.
+When the text between `# arc42:style begin` and `# arc42:style end` in a Markdown D2 fence or an adopted D2 file ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Adopted D2 files) differs from the unit's effective style (STY, above), or a Markdown D2 fence or an adopted D2 file uses a class of the effective style that it does not define in its own `classes` outside the block and has no style block, or an AsciiDoc D2 block uses a class of the style file that it does not define itself and does not include the style file, or an adopted D2 file is referenced by units whose effective styles differ, `arc42-check` shall report CR-STY-09 as error. It decides nothing while the effective style is not decided. A finding on an adopted D2 file sits at its first line, or at the block's line that differs, once per file, owned by the owner of the first page that references it, units in report order, pages in chapter-map order.
 
-- Good: the block equals `diagram-style.d2` line for line.
-- Bad: the block still has `stroke-width: 2` after the style file changed it to `3`.
+- Good: the block equals `diagram-style.d2` line for line; or an adopted `partials/quality-tree.d2` carries the block of `diagram-style.d2`; or an adopted file defines every class it uses; or, under `diagram_style: none`, an adopted tree carries the default style's block.
+- Bad: the block still has `stroke-width: 2` after the style file changed it to `3`; or an adopted `partials/quality-tree.d2` uses `class: boundary` from the style file, defines no `boundary` itself and has no style block.
 
 #### CR-STY-10 No interactive D2 features
 error · owner of the page
