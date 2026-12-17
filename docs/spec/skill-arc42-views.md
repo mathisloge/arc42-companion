@@ -149,7 +149,7 @@ The architect sends a whiteboard photo and one line: "Customers order through th
 > 2. Customer → Shop: "orders"
 > 3. Shop → Payment provider: "card payment requests"
 >
-> [preview](/work/shop/.arc42/sketch/context-shop.after.png)
+> [preview](/work/shop/.arc42/sketch/docs/03-context-and-scope.md/context-shop.after.png)
 >
 > **Yes**, or correct a number.
 
