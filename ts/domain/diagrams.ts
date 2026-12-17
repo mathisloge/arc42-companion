@@ -5,6 +5,7 @@
  * tree stays inside this module: a rule never walks D2 syntax.
  */
 import {
+  borrowedClasses,
   classUses,
   labelsOf,
   settingsOf,
@@ -46,6 +47,12 @@ export interface D2Diagram {
   readonly interactiveKeys: readonly { line: number; word: string }[];
   /** Every use of a class (definitions are no use). */
   readonly classUses: readonly { line: number; name: string }[];
+  /**
+   * Every use of a class of the unit's effective style that the diagram does not define in
+   * its own `classes` (what needs a copied style block, CR-STY-09); none while the effective
+   * style is not decided.
+   */
+  readonly borrowed: readonly { line: number; name: string }[];
   /** Every element with a label, by its own key. */
   readonly labels: readonly { line: number; key: string; label: string }[];
   /** Every attribute set on an element of the board, outside `classes` and `vars`. */
@@ -161,11 +168,13 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
   const holder = unit.page(diagram.page);
   const start = holder === null ? null : sectionAt(holder, diagram.line).start;
   const check: D2Check = unit.diagramChecks.get(diagram) ?? { kind: "skipped" };
+  const { effective } = unit.diagramStyle;
   return {
     diagram,
     ...keyed(statements),
     interactiveKeys: interactiveKeys(statements),
     classUses: classUses(statements),
+    borrowed: effective === null ? [] : borrowedClasses(statements, effective),
     labels: labelsOf(statements),
     settings: settingsOf(statements),
     check,

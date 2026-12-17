@@ -216,21 +216,59 @@ it("a diagram that includes other files is left alone", async () => {
   expect(report.diagrams.map((diagram) => diagram.validated)).toEqual([false]);
 });
 
-it("a diagram whose source is the file a `d2::` macro names is left alone, page and file", async () => {
-  const context = "[[section-context-and-scope]]\n== Context and Scope\n\nd2::context.d2[svg]\n";
-  const { root, page } = await unit(context, "adoc");
-  const file = path.join(path.dirname(page), "context.d2");
-  await writeFile(path.join(root, file), 'shop:   "Shop" { class: subject }\n');
+const ADOPTED_PAGE = "[[section-context-and-scope]]\n== Context and Scope\n\nd2::context.d2[svg]\n";
 
-  const result = await d2(root, [page, "--json"]);
+/** A unit whose context page draws its diagram from the adopted D2 file `context.d2`. */
+async function adopted(text: string): Promise<{ root: string; page: string; file: string }> {
+  const { root, page } = await unit(ADOPTED_PAGE, "adoc");
+  const file = path.join(path.dirname(page), "context.d2");
+  await writeFile(path.join(root, file), text);
+  return { root, page, file };
+}
+
+it("an adopted D2 file that uses a class of the style gets the style block after its opening comments, and is formatted in place", async () => {
+  const { root, page, file } = await adopted(
+    '# The shop and its partners.\nshop:   "Shop" { class: subject }\n',
+  );
+
+  const result = await d2(root, [page]);
 
   expect(result.code).toBe(0);
-  expect(await read(root, page)).toBe(context);
-  expect(await read(root, file)).toBe('shop:   "Shop" { class: subject }\n');
-  expect(jsonReport(result.out).diagrams.map((diagram) => diagram.validated)).toEqual([false]);
-  expect((await d2(root, [page])).out).toContain(
-    "03-context-and-scope.adoc:4  diagram  left alone, its source is context.d2\n",
+  expect(result.out).toMatch(/^03-context-and-scope\.adoc:4 {2}diagram {2}updated\nD2 /u);
+  expect(await read(root, page)).toBe(ADOPTED_PAGE);
+  expect(await read(root, file)).toBe(
+    `# The shop and its partners.\n# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
   );
+  const again = jsonReport((await d2(root, [page, "--json"])).out);
+  expect(again.diagrams.map((diagram) => diagram.changed)).toEqual([false]);
+});
+
+it("an adopted D2 file's stale style block is refreshed", async () => {
+  const { root, page, file } = await adopted(
+    `# arc42:style begin\n${STALE_STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+});
+
+it("an adopted D2 file that defines every class it uses gets no style block", async () => {
+  const text = 'classes: {\n  subject: {shape: oval}\n}\nshop: "Shop" {class: subject}\n';
+  const { root, page, file } = await adopted(text);
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(text);
+});
+
+it("a problem in an adopted D2 file is reported at the file's own line", async () => {
+  const { root, page } = await adopted('shop: "Shop"\nshop -> {\n');
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(1);
+  expect(result.out).toMatch(/\n {2}context\.d2:2 {2}d2: /u);
 });
 
 it("under Antora a second partial next to the style partial stays, so the diagram is left alone", async () => {
@@ -250,7 +288,7 @@ it("under Antora a second partial next to the style partial stays, so the diagra
 it("a subsystem whose system's style cannot be read is a usage error, and the page stays", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
   roots.push(root);
-  const from = "../rules/CR-STY-08/good-subsystem-style-unreadable";
+  const from = "../rules/CR-STY-08/bad-subsystem-style-unreadable";
   await cp(path.join(import.meta.dirname, from), root, { recursive: true });
   const page = "docs/payment/03-context-and-scope.md";
   const before = await read(root, page);
@@ -281,4 +319,20 @@ it("the text report names each diagram, its problems and the D2 version", async 
   expect(result.out).toMatch(
     /^03-context-and-scope\.md:\d+ {2}diagram {2}unchanged\nD2 \d+\.\d+\.\d+\n$/u,
   );
+});
+
+it("while the style partial is undecided, an adopted D2 file's style block stays as written", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const undecided = "../rules/CR-STY-09/good-adopted-file-style-undecided";
+  await cp(path.join(import.meta.dirname, undecided), root, { recursive: true });
+  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  const text =
+    '# arc42:style begin\nclasses: {\n  boundary: {style.stroke-dash: 9}\n}\n# arc42:style end\ntree: "Quality" {class: boundary}\n';
+  await writeFile(path.join(root, file), text);
+
+  const result = await d2(root, ["docs/system/modules/ROOT/pages/quality-requirements.adoc"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, file)).toBe(text);
 });

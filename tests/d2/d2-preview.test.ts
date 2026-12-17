@@ -273,6 +273,48 @@ it("when rasterising fails it prints the change lines only and says so: exit 0",
   await expect(stat(sketch(root, "03-context-and-scope-1.after.png"))).rejects.toThrow(/ENOENT/u);
 });
 
+/**
+ * A unit whose chapter 3 page draws its diagram from the adopted D2 file `context.d2`: the
+ * file holds `after`, git's index `before`.
+ */
+async function adopted(before: string, after: string): Promise<{ root: string; page: string }> {
+  const { root, page } = await unit(`${ADOC_HEAD}\nd2::context.d2[svg]\n`, {
+    committed: `${ADOC_HEAD}\nd2::context.d2[svg]\n`,
+    format: "asciidoc",
+  });
+  const file = path.join(root, "docs", "system", "context.d2");
+  await writeFile(file, before);
+  git(root, "add", ".");
+  await writeFile(file, after);
+  return { root, page };
+}
+
+/** The style block of a fence or an adopted file, holding the unit's style. */
+const styleBlock = `# arc42:style begin\n${STYLE}# arc42:style end\n`;
+
+it("an adopted D2 file is previewed against the file in git's index, with the style it carries: none renders unstyled, as the site will", async () => {
+  const { root, page } = await adopted(BEFORE, AFTER);
+
+  const result = await preview(root, [page]);
+
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.adoc:6  03-context-and-scope-1",
+      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      ...CHANGES,
+      "",
+    ].join("\n"),
+  );
+  // The external class draws a dashed outline only where the style is carried.
+  const unstyled = await readFile(sketch(root, "03-context-and-scope-1.before.svg"), "utf8");
+  expect(unstyled).not.toContain("stroke-dasharray");
+
+  const styled = await adopted(`${styleBlock}${BEFORE}`, `${styleBlock}${AFTER}`);
+  expect((await preview(styled.root, [styled.page])).code).toBe(0);
+  const before = await readFile(sketch(styled.root, "03-context-and-scope-1.before.svg"), "utf8");
+  expect(before).toContain("stroke-dasharray");
+});
+
 it("--before reads the before from a file: the workspace fallback's proposed copy", async () => {
   const { root, page } = await unit(`${ADOC_HEAD}\n${block("context-shop", BEFORE)}`, {
     format: "asciidoc",

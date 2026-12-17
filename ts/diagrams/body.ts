@@ -1,6 +1,5 @@
 /** A diagram's D2 body as statements, with lines counted on the page. */
 import type { Diagram } from "./extract.js";
-import type { Style } from "./style.js";
 import { isEdge, parse, unquote, walk, type Statement } from "./syntax.js";
 
 const LIST_SEPARATORS = /[;,\n]/u;
@@ -45,6 +44,21 @@ export function classUses(statements: readonly Statement[]): { line: number; nam
     found.push(...values(statement.value).map((name) => ({ line: statement.line, name })));
   }
   return found;
+}
+
+/**
+ * Every use of a class of `style` that the text does not define in its own `classes`: what
+ * makes a Markdown fence or an adopted D2 file need its copied style block (CR-STY-09).
+ */
+export function borrowedClasses(
+  statements: readonly Statement[],
+  style: { readonly classes: ReadonlyMap<string, number> },
+): { line: number; name: string }[] {
+  const own = new Set<string>();
+  for (const [path] of walk(statements)) {
+    if (path[0] === "classes" && path[1] !== undefined) own.add(path[1]);
+  }
+  return classUses(statements).filter(({ name }) => style.classes.has(name) && !own.has(name));
 }
 
 /** Every element with a label as (page line, key, label). */
@@ -103,13 +117,13 @@ export function settingsOf(statements: readonly Statement[]): Setting[] {
   }));
 }
 
-/** The source D2 validates: the style, then the source; and the style's line count. */
+/** The source D2 reads: the style's text, then the source; and the style's line count. */
 export function expandStyle(
   source: string,
-  style: Style | null,
+  style: string | null,
 ): { text: string; styleLines: number } {
   let head = "";
-  if (style !== null) head = style.text.endsWith("\n") ? style.text : `${style.text}\n`;
+  if (style !== null && style !== "") head = style.endsWith("\n") ? style : `${style}\n`;
   return { text: head + source, styleLines: head === "" ? 0 : head.split("\n").length - 1 };
 }
 

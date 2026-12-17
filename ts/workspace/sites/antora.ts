@@ -412,7 +412,16 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       const remote = (await sources()).filter(({ local }) => !local).map(({ url }) => url);
       const followed = followedStyle(
         record,
-        { own: ownStyle, system: systemStyle, decided: undecided === null, absentPartial },
+        {
+          own: ownStyle,
+          // A system that records `diagram_style: none` has no style file, and that is no gap.
+          system:
+            systemStyle === null && system?.record.diagram_style === NO_STYLE_FILE
+              ? "none"
+              : systemStyle,
+          decided: undecided === null,
+          absentPartial,
+        },
         link === null
           ? null
           : {

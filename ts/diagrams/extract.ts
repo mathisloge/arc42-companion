@@ -5,7 +5,8 @@
  * them are diagrams and of which kind, and reads no page syntax. A Markdown fence
  * (```` ```d2 ````) and an AsciiDoc block (`[d2,<id>]`) are read into the same `Diagram`.
  * For D2 the body is the source as the author wrote it: without the pasted style block
- * (Markdown) and without the include of the style file (AsciiDoc). The image of a Diagram
+ * (Markdown, and an adopted D2 file, which carries its style as a fence does) and without the
+ * include of the style file (AsciiDoc). The image of a Diagram
  * bridge, which sits between `arc42:d2` markers, is not an image diagram. The markers
  * themselves are read as `Bridge`s (conventions-and-diagrams.md section 6).
  */
@@ -42,11 +43,11 @@ type DiagramOf =
       readonly reason: string;
     };
 
-/** The style a Markdown fence carries between its `arc42:style` markers. */
+/** The style a Markdown fence or an adopted D2 file carries between its `arc42:style` markers. */
 export interface StyleBlock {
-  /** Page line of the begin marker. */
+  /** Line of the begin marker, in the diagram's source file. */
   readonly begin: number;
-  /** Page line of the end marker; null when there is none. */
+  /** Line of the end marker; null when there is none. */
   readonly end: number | null;
   readonly lines: readonly string[];
 }
@@ -94,7 +95,13 @@ interface DiagramParts {
   readonly source: DiagramSource;
   /** D2 only: the source without the style. */
   readonly body: readonly PageLine[];
-  /** Markdown D2 only. */
+  /**
+   * D2 only: how it carries its style (ADR 0006, ADR 0007): pasted between `arc42:style`
+   * markers (a Markdown fence, an adopted D2 file whatever the page's format) or by an
+   * include of the style file (an AsciiDoc block).
+   */
+  readonly styleCarrier: Format["styleCarrier"];
+  /** D2 with a pasted carrier only. */
   readonly styleBlock: StyleBlock | null;
   /** AsciiDoc D2 only: the include of the style file. */
   readonly styleInclude: StyleInclude | null;
@@ -117,9 +124,9 @@ export interface Bridge {
   readonly id: string;
   /** The `src=` hash of the begin marker, lower case; null when it has none. */
   readonly hash: string | null;
-  /** Page line of the begin marker. */
+  /** Line of the begin marker, in the diagram's source file. */
   readonly begin: number;
-  /** Page line of the end marker; null when there is none. */
+  /** Line of the end marker; null when there is none. */
   readonly end: number | null;
   /** The first D2 diagram between the markers; null when there is none. */
   readonly diagram: Diagram | null;
@@ -213,32 +220,41 @@ function spansOf(comments: readonly Comment[]): Span[] {
 
 const within = (span: Span, line: number): boolean => span.begin < line && line < span.until;
 
+/** D2 text that carries its style pasted: the style block taken out of its body. */
+function pastedFields(
+  content: readonly PageLine[],
+): Pick<Diagram, "body" | "styleBlock" | "styleInclude" | "styleCarrier"> {
+  const fields = { styleInclude: null, styleCarrier: "pasted" } as const;
+  const begin = content.findIndex((line) => line.text.trim() === STYLE_BEGIN);
+  const opening = content[begin];
+  if (opening === undefined) return { body: content, styleBlock: null, ...fields };
+  const end = content.findIndex((line, i) => i > begin && line.text.trim() === STYLE_END);
+  const stop = end < 0 ? content.length : end;
+  const styleBlock: StyleBlock = {
+    begin: opening.number,
+    end: end < 0 ? null : (content[end]?.number ?? null),
+    lines: content.slice(begin + 1, stop).map((line) => line.text),
+  };
+  const body = [...content.slice(0, begin), ...(end < 0 ? [] : content.slice(end + 1))];
+  return { body, styleBlock, ...fields };
+}
+
 /** A D2 source block read: its style taken out of its body. */
 function d2Fields(
   block: SourceBlock,
   format: Format,
   isStyle: IsStyleTarget,
-): Pick<Diagram, "body" | "styleBlock" | "styleInclude" | "includes"> {
+): Pick<Diagram, "body" | "styleBlock" | "styleInclude" | "styleCarrier" | "includes"> {
   const content = block.content;
   if (format.styleCarrier === "pasted") {
-    const begin = content.findIndex((line) => line.text.trim() === STYLE_BEGIN);
-    if (begin < 0)
-      return { body: content, styleBlock: null, styleInclude: null, includes: block.includes };
-    const end = content.findIndex((line, i) => i > begin && line.text.trim() === STYLE_END);
-    const stop = end < 0 ? content.length : end;
-    const styleBlock: StyleBlock = {
-      begin: content[begin]?.number ?? block.line,
-      end: end < 0 ? null : (content[end]?.number ?? null),
-      lines: content.slice(begin + 1, stop).map((line) => line.text),
-    };
-    const body = [...content.slice(0, begin), ...(end < 0 ? [] : content.slice(end + 1))];
-    return { body, styleBlock, styleInclude: null, includes: block.includes };
+    return { ...pastedFields(content), includes: block.includes };
   }
   const include = block.includes.find(({ target }) => D2_FILE.test(target) && isStyle(target));
   const styleLine = content.find(({ number }) => number === include?.line);
   return {
     body: content.filter((line) => line !== styleLine),
     styleBlock: null,
+    styleCarrier: "include",
     styleInclude:
       include === undefined || styleLine === undefined
         ? null
@@ -273,6 +289,7 @@ export function extractDiagrams(
     id: null,
     source: sourceIn(name, line, end, false),
     body: [],
+    styleCarrier: page.format.styleCarrier,
     styleBlock: null,
     styleInclude: null,
     includes: [],
@@ -310,13 +327,14 @@ export function extractDiagrams(
     if ("reason" in read) {
       return [diagram({ kind: "unresolved", target, reason: read.reason }, line, line)];
     }
-    const body = textLines(read.text).map((text, index) => ({ number: index + 1, text }));
+    // Kroki receives the file as it is, so it carries its style as a Markdown fence does.
+    const content = textLines(read.text).map((text, index) => ({ number: index + 1, text }));
     return [
       diagram({ kind: "d2" }, line, line, {
-        source: sourceIn(read.file, 1, Math.max(body.length, 1), true),
-        body,
+        source: sourceIn(read.file, 1, Math.max(content.length, 1), true),
+        ...pastedFields(content),
         contentFirst: 1,
-        contentLast: body.length,
+        contentLast: content.length,
       }),
     ];
   });

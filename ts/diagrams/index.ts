@@ -4,6 +4,7 @@
  * lenient reader for D2 source. Imports only `document`: a page's Format.
  */
 export {
+  borrowedClasses,
   classUses,
   hasOtherIncludes,
   labelsOf,
@@ -34,7 +35,8 @@ export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
 export { ARROWS, edgeCounts, previewDiagram } from "./preview.js";
 export { rasterise, type Rasteriser } from "./raster.js";
 export { readBack, type ReadBack } from "./read-back.js";
-export { refreshDiagram, styleHead } from "./refresh.js";
+export { carriedBy, refreshDiagram, styledContent, type Refreshed } from "./refresh.js";
 export { DEFAULT_STYLE_TEXT, styleOf, stripCopyHeader, textLines, type Style } from "./style.js";
 export { walk, type Statement } from "./syntax.js";
-export { checkDiagram, type D2Check, type SkipReason } from "./validate.js";
+export type { SkipReason } from "./published.js";
+export { checkDiagram, type D2Check } from "./validate.js";

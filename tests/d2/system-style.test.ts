@@ -348,20 +348,33 @@ describe("system_checkout reaches the system's style without a fetch", () => {
 
 describe("the other helpers say the same why", () => {
   const notLocal = `${UNREAD}the System documentation is not on this machine and this command does not fetch ${SYSTEM_REPO}; name a local checkout of its repository as system_checkout in arc42.local.yml beside arc42.yml`;
+  const antoraNotLocal = notLocal.replace(SYSTEM_REPO, `${SYSTEM_REPO}.git`);
 
-  it("d2 read-back reports each diagram not read with it, and keeps its exit code", async () => {
+  it("d2 read-back reports each diagram that includes the system's style not read with it, and keeps its exit code", async () => {
     const root = await newRoot();
-    await plainSubsystem(root);
+    await antoraSubsystem(root);
 
-    const text = await run(root, "d2", "read-back", PLAIN_PAGE);
-    const json = await run(root, "d2", "read-back", PLAIN_PAGE, "--json");
+    const text = await run(root, "d2", "read-back", ANTORA_PAGE);
+    const json = await run(root, "d2", "read-back", ANTORA_PAGE, "--json");
 
     expect(text.code).toBe(0);
     expect(text.out).toContain(
-      `03-context-and-scope.md:4  diagram 1\n  not read, ${notLocal}\nD2 `,
+      `context-and-scope.adoc:4  context-payment\n  not read, ${antoraNotLocal}\nD2 `,
     );
     expect(JSON.parse(json.out)).toMatchObject({
-      diagrams: [{ kind: "skipped", reason: notLocal }],
+      diagrams: [{ kind: "skipped", reason: antoraNotLocal }],
+      exit_code: 0,
+    });
+  });
+
+  it("d2 read-back reads a Markdown fence with its own style block, as published, though the system's style is unread", async () => {
+    const root = await newRoot();
+    await plainSubsystem(root);
+
+    const json = await run(root, "d2", "read-back", PLAIN_PAGE, "--json");
+
+    expect(JSON.parse(json.out)).toMatchObject({
+      diagrams: [{ kind: "read", counts: { shapes: 2, edges: 1 } }],
       exit_code: 0,
     });
   });
@@ -378,17 +391,17 @@ describe("the other helpers say the same why", () => {
     expect(existsSync(path.join(root, "work", ".arc42"))).toBe(false);
   });
 
-  it("changes --preview gives the diagram no preview, with it as the not-rendered reason", async () => {
+  it("changes --preview gives a diagram that includes the system's style no preview, with it as the not-rendered reason", async () => {
     const root = await newRoot();
-    await plainSubsystem(root);
-    const page = await readFile(path.join(root, "work", PLAIN_PAGE), "utf8");
-    const copy = "proposed/03-context-and-scope.md";
+    await antoraSubsystem(root);
+    const page = await readFile(path.join(root, "work", ANTORA_PAGE), "utf8");
+    const copy = "proposed/context-and-scope.adoc";
     await write(path.join(root, "work"), { [copy]: page.replace('"charges"', '"pays"') });
 
     const result = await run(
       root,
       "changes",
-      PLAIN_PAGE,
+      ANTORA_PAGE,
       "--proposed",
       copy,
       "--json",
@@ -397,7 +410,9 @@ describe("the other helpers say the same why", () => {
 
     expect(result.code).toBe(0);
     expect(JSON.parse(result.out)).toMatchObject({
-      files: [{ items: [{ kind: "diagram", preview: { rendered: false, reason: notLocal } }] }],
+      files: [
+        { items: [{ kind: "diagram", preview: { rendered: false, reason: antoraNotLocal } }] },
+      ],
     });
   });
 });

@@ -1,58 +1,135 @@
 /**
- * Readying one D2 diagram after a skill wrote it: format the source, validate it with the
- * style expanded, and rebuild what sits around it. A Markdown fence gets its style block
- * from the style file (added when it has none); an AsciiDoc block keeps its style include.
- * The result is the new content of the fence or block; writing it is the caller's.
+ * Readying one D2 diagram after a skill or `tree` wrote it: format the source, rebuild the
+ * style it carries, and validate it as published. A Markdown fence gets its style block from
+ * the unit's effective style (added when it has none); an adopted D2 file gets or refreshes
+ * one after the comment lines that open it, when it uses a class of that style it does not
+ * define itself (conventions-and-diagrams.md section 5, Adopted D2 files); an AsciiDoc block
+ * keeps its style include. While the effective style is not decided, a style block stays as
+ * written. The result is the new content of the fence, block or file; writing it is the
+ * caller's.
  */
-import type { Format } from "../document/index.js";
-import { expandStyle, sourceOf } from "./body.js";
+import { borrowedClasses, expandStyle } from "./body.js";
 import type { D2, D2Problem } from "./d2.js";
 import { STYLE_BEGIN, STYLE_END, type Diagram } from "./extract.js";
+import type { UnitStyle } from "./published.js";
 import { textLines, type Style } from "./style.js";
+import { parse } from "./syntax.js";
+
+/** What a diagram's style is rebuilt from: the unit's style file and its effective style, null while not decided. */
+export interface WrittenStyle extends UnitStyle<unknown> {
+  readonly effective: Style | null;
+}
+
+/** A diagram's content around its body: what goes between the delimiters, or into the file. */
+export interface Content {
+  readonly content: readonly string[];
+  /** The line of `content`, from 1, that holds the body's line `line`. */
+  contentLine(line: number): number;
+  /** The text of the style the content carries, as its published form sees it; null for none. */
+  readonly style: string | null;
+}
+
+const isComment = (line: string): boolean => line.trimStart().startsWith("#");
+const joined = (lines: readonly string[]): string => lines.map((line) => `${line}\n`).join("");
+
+/**
+ * The content of a D2 diagram whose style is pasted between `arc42:style` markers, around
+ * its body. `kept` is the style block it carries now, kept as written while the effective
+ * style is not decided, refreshed after.
+ */
+function pastedContent(
+  body: readonly string[],
+  kept: readonly string[] | null,
+  { effective, adopted }: { readonly effective: Style | null; readonly adopted: boolean },
+): Content {
+  let block = kept;
+  if (effective !== null) {
+    const wanted =
+      !adopted || kept !== null || borrowedClasses(parse(joined(body)), effective).length > 0;
+    block = wanted ? effective.lines : null;
+  }
+  const head = block === null ? [] : [STYLE_BEGIN, ...block, STYLE_END];
+  // An adopted file's block follows the comment lines that open it (an `arc42:ignore` among them).
+  let opening = 0;
+  if (adopted) while (opening < body.length && isComment(body[opening] ?? "")) opening += 1;
+  return {
+    content: [...body.slice(0, opening), ...head, ...body.slice(opening)],
+    contentLine: (line) => (line <= opening ? line : line + head.length),
+    style: block === null ? null : joined(block),
+  };
+}
+
+/** How a D2 diagram carries its style, as it will be written. */
+export interface StyleCarried {
+  readonly carrier: Diagram["styleCarrier"];
+  /** Whether it is an adopted D2 file. */
+  readonly adopted: boolean;
+  /** A pasted carrier's style block as it is now; null for none. */
+  readonly kept: readonly string[] | null;
+  /** An include carrier's include line of the style file; null for none. */
+  readonly include: string | null;
+}
+
+/** How a diagram carries its style now. */
+export function carriedBy(diagram: Diagram): StyleCarried {
+  return {
+    carrier: diagram.styleCarrier,
+    adopted: diagram.source.adopted,
+    kept: diagram.styleBlock?.lines ?? null,
+    include: diagram.styleInclude?.text ?? null,
+  };
+}
+
+/**
+ * The content of a D2 diagram around its body, as it carries its style (ADR 0006): pasted
+ * (`pastedContent`), or after its include line, through which the AsciiDoc block's published
+ * form reads the unit's style file.
+ */
+export function styledContent(
+  carried: StyleCarried,
+  body: readonly string[],
+  unit: WrittenStyle,
+): Content {
+  const { carrier, adopted, kept, include } = carried;
+  if (carrier === "pasted")
+    return pastedContent(body, kept, { effective: unit.effective, adopted });
+  const head = include === null ? [] : [include];
+  return {
+    content: [...head, ...body],
+    contentLine: (line) => line + head.length,
+    style: include === null ? null : (unit.style?.text ?? null),
+  };
+}
 
 /** A diagram readied: its new content and what D2 reported. */
-export interface Refreshed {
-  /** The lines between the fence or block delimiters. */
-  readonly content: readonly string[];
-  /** The content lines before the body: the style block, or the style include. */
-  readonly bodyOffset: number;
+export interface Refreshed extends Content {
   /** The diagram's source as the page will hold it, without the style: what a Diagram bridge hashes. */
   readonly source: string;
   /** D2's errors; each line counts from 1 in the body, or is null when it names no line. */
   readonly problems: readonly D2Problem[];
 }
 
-/**
- * The lines that open a D2 block before its body, as its page's format carries the style
- * (ADR 0006): the style pasted between its markers, or the include line given (none without
- * one). No head without a style: a Subsystem documentation's block in a pasted format.
- */
-export function styleHead(
-  format: Pick<Format, "styleCarrier">,
-  style: Style | null,
-  include: string | null,
-): string[] {
-  if (format.styleCarrier === "include") return include === null ? [] : [include];
-  return style === null ? [] : [STYLE_BEGIN, ...style.lines, STYLE_END];
-}
-
-/** Format and validate a diagram's body, and rebuild its content around it. */
-export async function refreshDiagram(d2: D2, diagram: Diagram, style: Style): Promise<Refreshed> {
-  const result = await d2.format(sourceOf(diagram));
+/** Format and validate a diagram's body as published, and rebuild its content around it. */
+export async function refreshDiagram(
+  d2: D2,
+  diagram: Diagram,
+  unit: WrittenStyle,
+): Promise<Refreshed> {
+  const result = await d2.format(joined(diagram.body.map((line) => line.text)));
   const body =
     result.formatted === undefined
       ? diagram.body.map((line) => line.text)
       : textLines(result.formatted);
+  const content = styledContent(carriedBy(diagram), body, unit);
+  const source = joined(body);
   let problems: readonly D2Problem[] = result.problems ?? [];
   if (result.formatted !== undefined) {
-    // D2 counts lines in the expanded source; the problems belong to the body.
-    const { text, styleLines } = expandStyle(body.map((line) => `${line}\n`).join(""), style);
+    // D2 counts lines in the published source; the problems belong to the body.
+    const { text, styleLines } = expandStyle(source, content.style);
     problems = (await d2.validate(text)).map(({ line, message }) => ({
       line: line === null || line <= styleLines ? null : line - styleLines,
       message,
     }));
   }
-  const head = styleHead(diagram.format, style, diagram.styleInclude?.text ?? null);
-  const source = body.map((line) => `${line}\n`).join("");
-  return { content: [...head, ...body], bodyOffset: head.length, source, problems };
+  return { ...content, source, problems };
 }

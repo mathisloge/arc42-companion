@@ -86,7 +86,8 @@ async function targetOf(
   if (options.before === undefined) {
     const { file, unit, name, all, diagrams } = await pageDiagrams(options, io);
     const text = await indexText(file);
-    const before = text === null ? [] : d2Only(await diagramsOf(unit, name, text));
+    // An adopted D2 file's before is that file in the index too.
+    const before = text === null ? [] : d2Only(await diagramsOf(unit, name, text, indexText));
     return { unit, name, all, diagrams, before };
   }
   // The page is a proposed copy outside the unit: it is read as the page `--before` names.

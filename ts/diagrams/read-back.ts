@@ -1,11 +1,12 @@
 /**
  * Reading a D2 diagram back from its compiled graph, so the architect confirms what was
- * drawn (tool-package.md, `d2 read-back`). The diagram is compiled with its style expanded,
+ * drawn (tool-package.md, `d2 read-back`). The diagram is compiled as published,
  * as it is validated; the page is not touched.
  */
 import type { D2, D2Edge, D2Graph } from "./d2.js";
 import type { Diagram } from "./extract.js";
-import { expanded, validated, type SkipReason, type UnitStyle } from "./validate.js";
+import { published, type SkipReason, type UnitStyle } from "./published.js";
+import { validated } from "./validate.js";
 
 /** A shape as read back: its full key and the first line of its label. */
 export interface ShapeRead {
@@ -44,7 +45,7 @@ export async function readBack<W>(
   diagram: Diagram,
   unit: UnitStyle<W>,
 ): Promise<ReadBack<W>> {
-  const source = expanded(diagram, unit);
+  const source = published(diagram, unit);
   if ("kind" in source) return { kind: "skipped", why: source };
   const check = await validated(d2, diagram, source);
   if (check.problems.length > 0) return { kind: "rejected", problems: check.problems };

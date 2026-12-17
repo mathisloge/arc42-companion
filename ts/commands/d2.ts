@@ -1,14 +1,16 @@
 /**
  * `d2 <page>`: after a skill writes a diagram, ready the page's D2 in place. For every D2
- * diagram of the page, or the one with `--id`: a Markdown fence gets its style block
- * refreshed from the style file (added when it has none), the source is formatted, and the
- * source with its style expanded is validated, all with the embedded D2.js. The page is
- * written even when a diagram fails validation, because refreshing and formatting still
- * help; the exit code then says the document fails. In a unit with the Diagram bridge on, a
- * diagram that validates and sits between `arc42:d2` markers also gets its SVG rendered to
+ * diagram of the page, or the one with `--id`, the adopted D2 files its `d2::` macros name
+ * included: the source is formatted, the style it carries is rebuilt (a Markdown fence's
+ * style block refreshed from the unit's effective style, added when it has none; an adopted
+ * D2 file's written or refreshed when it needs one, conventions-and-diagrams.md section 5;
+ * an AsciiDoc block's include kept), and it is validated as published, all with the embedded
+ * D2.js. An adopted D2 file is written in place, never moved inline. The page is written
+ * even when a diagram fails validation, because refreshing and formatting still help; the
+ * exit code then says the document fails. In a unit with the Diagram bridge on, a diagram
+ * that validates and sits between `arc42:d2` markers also gets its SVG rendered to
  * `diagrams/<id>.svg` and the hash of its source and style written into its begin marker. A
- * diagram that includes other files, or whose source is the file a `d2::` macro names, is left
- * as it is: `check` validates such a file.
+ * diagram that includes other files is left as it is.
  */
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,7 +25,7 @@ import {
   type Bridge,
   type D2,
   type Diagram,
-  type Style,
+  type Refreshed,
 } from "../diagrams/index.js";
 import { unitOf, type DiagramStyle, type DocumentationUnit } from "../workspace/index.js";
 import { EnvironmentError, openFor, UsageError, writeJson, type Io } from "./io.js";
@@ -33,8 +35,10 @@ import { unreadText } from "./said.js";
 interface DiagramResult {
   id: string | null;
   line: number;
+  /** The file its problems' lines count in, relative to the unit folder: the page, or the adopted D2 file. */
+  file: string;
   changed: boolean;
-  /** False: it is left alone (it includes files, or its source is a file of its own). */
+  /** False: it is left alone (it includes files). */
   validated: boolean;
   problems: { line: number; message: string }[];
   /** The Diagram bridge written: its SVG (relative to the unit folder) and hash; null when none. */
@@ -90,10 +94,8 @@ export async function pageDiagrams(
  * A usage error saying why, when a unit's diagrams cannot be written because its system's
  * style is unread: `d2` and `d2 preview` stop with it before anything is written.
  */
-export function assertStyleReadable(
-  style: DiagramStyle,
-): asserts style is Extract<DiagramStyle, { effective: Style }> {
-  if (style.effective === null) throw new UsageError(unreadText(style.unread));
+export function assertStyleReadable(style: DiagramStyle): void {
+  if (style.unread !== null) throw new UsageError(unreadText(style.unread));
 }
 
 /** Load D2.js; an environment error when it cannot load. */
@@ -119,7 +121,7 @@ function asText(
     if (why !== undefined) state = `left alone, ${why}`;
     return [
       `${name}:${result.line}  ${result.id ?? "diagram"}  ${state}`,
-      ...result.problems.map(({ line, message }) => `  ${name}:${line}  d2: ${message}`),
+      ...result.problems.map(({ line, message }) => `  ${result.file}:${line}  d2: ${message}`),
       ...(result.bridge === null
         ? []
         : [`  bridge: ${result.bridge.svg}  ${result.bridge.changed ? "updated" : "unchanged"}`]),
@@ -142,12 +144,13 @@ export async function d2(
   io: Io,
 ): Promise<number> {
   const { file, unit, name, diagrams } = await pageDiagrams(options, io);
-  assertStyleReadable(unit.diagramStyle);
-  const style = unit.diagramStyle.effective;
+  const style = unit.diagramStyle;
+  assertStyleReadable(style);
   // The diagrams of a unit with the bridge on that sit between markers; their ids name files.
   const markers = new Map<Diagram, Bridge>();
   for (const marker of unit.record.diagram_bridge ? unit.bridges : []) {
     if (marker.diagram === null || !diagrams.includes(marker.diagram)) continue;
+    if (marker.diagram.source.adopted) continue; // a `d2::` macro is never inside a Diagram bridge
     if (!FILE_NAME.test(marker.id)) {
       throw new UsageError(`${name}:${marker.begin}: the bridge id ${marker.id} is no file name`);
     }
@@ -160,37 +163,40 @@ export async function d2(
     const lines = textLines(text);
     const results: DiagramResult[] = [];
     const leftAlone = new Map<DiagramResult, string>();
+    /** Each adopted D2 file readied, by its path: a file several macros name is readied once. */
+    const adopted = new Map<string, Omit<DiagramResult, "line">>();
     let delta = 0;
     for (const diagram of diagrams) {
-      const { adopted } = diagram.source;
-      if (adopted || hasOtherIncludes(diagram)) {
+      if (hasOtherIncludes(diagram)) {
         const result: DiagramResult = {
           id: diagram.id,
           line: diagram.line + delta,
+          file: name,
           changed: false,
           validated: false,
           problems: [],
           bridge: null,
         };
         results.push(result);
-        leftAlone.set(
-          result,
-          adopted ? `its source is ${diagram.source.file}` : "it includes other files",
-        );
+        leftAlone.set(result, "it includes other files");
+        continue;
+      }
+      if (diagram.source.adopted) {
+        const done =
+          adopted.get(diagram.source.file) ?? (await readyAdopted(engine, unit, diagram));
+        adopted.set(diagram.source.file, { ...done, changed: false });
+        results.push({ ...done, line: diagram.line + delta });
         continue;
       }
       const edit = await refreshDiagram(engine, diagram, style);
       const first = diagram.contentFirst + delta; // 1-based, in the page as written so far
       const old = Math.max(0, diagram.contentLast - diagram.contentFirst + 1);
-      const bodyFirst = first + edit.bodyOffset;
       const current = lines.slice(first - 1, first - 1 + old);
-      let changed =
-        edit.content.length !== current.length ||
-        edit.content.some((line, index) => line !== current[index]);
+      let changed = !sameLines(edit.content, current);
       let bridge: DiagramResult["bridge"] = null;
       const marker = markers.get(diagram);
-      if (marker !== undefined && edit.problems.length === 0) {
-        const rendered = await renderBridge(engine, style, edit.source);
+      if (marker !== undefined && style.effective !== null && edit.problems.length === 0) {
+        const rendered = await renderBridge(engine, style.effective, edit.source);
         const svg = `diagrams/${marker.id}.svg`;
         const svgChanged = await writeIfChanged(path.join(unit.folder, svg), rendered.svg);
         const at = marker.begin - 1 + delta; // the begin marker lies above the diagram
@@ -203,18 +209,16 @@ export async function d2(
       results.push({
         id: diagram.id,
         line: diagram.line + delta,
+        file: name,
         changed,
         validated: true,
-        problems: edit.problems.map(({ line, message }) => ({
-          line: line === null ? first : bodyFirst + line - 1,
-          message,
-        })),
+        problems: atLines(edit, first),
         bridge,
       });
       lines.splice(first - 1, old, ...edit.content);
       delta += edit.content.length - old;
     }
-    if (results.some((result) => result.changed)) {
+    if (results.some((result) => result.changed && result.file === name)) {
       const newline = text.includes("\r\n") ? "\r\n" : "\n";
       await writeFile(file, lines.join(newline) + (text.endsWith("\n") ? newline : ""));
     }
@@ -228,4 +232,42 @@ export async function d2(
   } finally {
     await engine.dispose();
   }
+}
+
+const sameLines = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((line, index) => line === b[index]);
+
+/** D2's problems of a readied diagram at lines of its file, whose content starts at `first`. */
+function atLines(edit: Refreshed, first: number): DiagramResult["problems"] {
+  return edit.problems.map(({ line, message }) => ({
+    line: line === null ? first : first + edit.contentLine(line) - 1,
+    message,
+  }));
+}
+
+/**
+ * Ready an adopted D2 file in place (conventions-and-diagrams.md section 5, Adopted D2
+ * files): formatted, its style block written or refreshed, validated as published.
+ */
+async function readyAdopted(
+  engine: D2,
+  unit: DocumentationUnit,
+  diagram: Diagram,
+): Promise<Omit<DiagramResult, "line">> {
+  const edit = await refreshDiagram(engine, diagram, unit.diagramStyle);
+  const target = path.join(unit.folder, diagram.source.file);
+  const text = await readFile(target, "utf8");
+  const newline = text.includes("\r\n") ? "\r\n" : "\n";
+  const changed = await writeIfChanged(
+    target,
+    edit.content.map((line) => `${line}${newline}`).join(""),
+  );
+  return {
+    id: diagram.id,
+    file: diagram.source.file,
+    changed,
+    validated: true,
+    problems: atLines(edit, 1),
+    bridge: null,
+  };
 }

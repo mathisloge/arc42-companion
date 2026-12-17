@@ -19,10 +19,12 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 import {
+  d2Macros,
   extractDiagrams,
   loadD2,
   type D2Loader,
   type Diagram,
+  type DiagramSourceFile,
   type IsStyleTarget,
 } from "../diagrams/index.js";
 import {
@@ -98,14 +100,30 @@ export function pageVersion(file: string, text: string | null): Promise<Page | n
 /**
  * The diagrams of `text` read as the unit's page `name` (relative to the unit folder), in
  * page order: another version of that page, such as git's index holds or a proposed copy.
+ * Each `d2::` macro names the file the unit resolves its target to on that page, read
+ * through `version` (absolute path → its text in that version, null for none); without it,
+ * the file as the unit read it.
  */
 export async function diagramsOf(
   unit: DocumentationUnit,
   name: string,
   text: string,
+  version?: (file: string) => Promise<string | null>,
 ): Promise<readonly Diagram[]> {
   const page = await readPage(name, text);
-  return extractDiagrams(name, page, unit.styleTarget, unit.diagramSources).diagrams;
+  const files = await Promise.all(
+    d2Macros(page).map(async ({ line, target }): Promise<DiagramSourceFile> => {
+      const known = unit.diagramSources.find((s) => s.page === name && s.target === target);
+      let read = known?.read ?? { reason: "not read" };
+      if (version !== undefined && "file" in read) {
+        const at = await version(path.join(unit.folder, read.file));
+        read =
+          at === null ? { reason: `${read.file} is not in this version` } : { ...read, text: at };
+      }
+      return { page: name, line, target, read };
+    }),
+  );
+  return extractDiagrams(name, page, unit.styleTarget, files).diagrams;
 }
 
 /** The unit that holds the file: the innermost unit folder around it. */
