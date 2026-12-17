@@ -359,12 +359,13 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
     async styleTarget() {
       const recorded = await recordedStyle();
       if (recorded === null) return () => false;
-      // The recorded partial in any module of its component, so CR-STY-03 resolves a wrong one.
-      return (target) => {
-        const partial = partialOf(target);
+      // The recorded partial in the ROOT module of its component (ADR 0029), read from the page's module.
+      return (target, page) => {
+        const partial = partialOf(target, FILE_MODULE.exec(page)?.[1]);
         const named = partial.component === own ? null : partial.component;
         return (
           partial.family === "partials" &&
+          partial.module === ROOT_MODULE &&
           partial.name === recorded.name &&
           named === recorded.component
         );

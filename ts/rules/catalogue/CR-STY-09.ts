@@ -39,12 +39,14 @@ function problem(
     // The record disagrees with the diagram: it includes another style instead (ADR 0029).
     const other = diagram.includes.find(({ target }) => target.endsWith(".d2"));
     const style = nameOf(effective.file ?? "");
+    // The style file's name in another place (`ops:partial$<name>`) is named by its target.
+    const shown = other === undefined || nameOf(other.target) !== style ? null : other.target;
     return {
       line: diagram.source.line,
       message:
         other === undefined
           ? `the diagram uses ${uses} without defining it, and does not include the style file`
-          : `Includes ${nameOf(other.target)}, not the style file ${style}${recorded}.`,
+          : `Includes ${shown ?? nameOf(other.target)}, not the style file ${style}${recorded}.`,
     };
   }
   const block = diagram.styleBlock;

@@ -70,6 +70,28 @@ async function antoraCandidate(context: string): Promise<string> {
   return root;
 }
 
+/** The Setup record of the Antora unit, `diagram-style.d2` recorded, chapter 3 on `context`. */
+function antoraRecord(context: string): string {
+  const keys = ["1.1", "1.2", "1.3", "1.4", "2", "4", "5", "6", "7", "8", "9", "10", "10.1"]
+    .concat(["10.2", "11", "12"])
+    .map((key) => `  "${key}": absent\n`)
+    .join("");
+  return `version: 1
+mode: system
+format: asciidoc
+site:
+  kind: antora
+  playbook: ../../antora-playbook.yml
+language: en
+chapters:
+  "1": { page: index.adoc, anchor: section-introduction-and-goals }
+  "3": { page: ${context}, anchor: section-context-and-scope }
+${keys}labels: {}
+diagram_bridge: false
+diagram_style: diagram-style.d2
+`;
+}
+
 const read = (root: string, file: string): Promise<string> =>
   readFile(path.join(root, file), "utf8");
 
@@ -104,6 +126,21 @@ describe("d2", () => {
     );
     // Once written, the include stays as it is.
     expect((await cli(root, "d2", PLAIN_PAGE)).out).toContain("context  unchanged");
+  });
+
+  it("writes the include of the ROOT style partial on a page of another module", async () => {
+    const root = await antoraCandidate("No diagram yet.\n");
+    const page = "docs/system/modules/ops/pages/context-and-scope.adoc";
+    await write(root, {
+      "docs/system/arc42.yml": antoraRecord("ops:context-and-scope.adoc"),
+      [page]: `${HEAD}${block("context", BODY)}`,
+    });
+
+    expect((await cli(root, "d2", page)).code).toBe(0);
+
+    expect(await read(root, page)).toBe(
+      `${HEAD}${block("context", `include::ROOT:partial$diagram-style.d2[]\n${BODY}`)}`,
+    );
   });
 
   it("leaves a block that defines every style class it uses", async () => {
