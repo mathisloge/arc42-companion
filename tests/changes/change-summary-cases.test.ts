@@ -7,8 +7,10 @@
  * - `files.json`: the files of the write, as `changes` takes them;
  * - `expected.txt`: what `changes <files>` prints;
  * - `expected.json`: what `changes <files> --json` prints, its `summary` the text above;
- * - `options.json` (optional): `{ "args": [...], "rasteriser": "fails" }`, the arguments given
- *   to every run after the files (`--preview`), and a stand-in rasteriser that fails;
+ * - `options.json` (optional): `{ "args": [...], "rasteriser": "fails", "removes": [...] }`,
+ *   the arguments given to every run after the files (`--preview`), a stand-in rasteriser
+ *   that fails, and the files the write removes from the working tree (`after/` may then be
+ *   absent);
  * - `expected-open.txt` (optional): what `changes <files> --open` prints outside VS Code, with
  *   a recording browser. When its last line is `Review page: <path>`, the browser was asked
  *   to open that page once and the page equals `expected.html`; otherwise it was asked for
@@ -35,8 +37,15 @@ const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYST
 const PAGE_LINE = /^Review page: (?<page>.+)$/u;
 const SVG_URL = /data:image\/svg\+xml;base64,(?<data>[A-Za-z0-9+/=]+)/gu;
 
-/** Stage a case: `before/` in the git index, `after/` over the working tree; run `body` in it. */
-async function staged<T>(folder: string, body: (work: string) => Promise<T>): Promise<T> {
+/**
+ * Stage a case: `before/` in the git index, `after/` over the working tree and the removed
+ * files gone from it; run `body` in it.
+ */
+async function staged<T>(
+  folder: string,
+  { removes = [] }: Options,
+  body: (work: string) => Promise<T>,
+): Promise<T> {
   const base = await mkdtemp(path.join(os.tmpdir(), "arc42-changes-"));
   const work = path.join(base, "work");
   try {
@@ -44,7 +53,10 @@ async function staged<T>(folder: string, body: (work: string) => Promise<T>): Pr
     const env = { ...GIT_ENV, GIT_CEILING_DIRECTORIES: base };
     execFileSync("git", ["init", "--quiet", "--initial-branch=main"], { cwd: work, env });
     execFileSync("git", ["add", "-A"], { cwd: work, env });
-    await cp(path.join(folder, "after"), work, { recursive: true });
+    if (existsSync(path.join(folder, "after"))) {
+      await cp(path.join(folder, "after"), work, { recursive: true });
+    }
+    for (const file of removes) await rm(path.join(work, file));
     return await body(work);
   } finally {
     await rm(base, { recursive: true, force: true });
@@ -55,6 +67,7 @@ async function staged<T>(folder: string, body: (work: string) => Promise<T>): Pr
 interface Options {
   readonly args?: readonly string[];
   readonly rasteriser?: "fails";
+  readonly removes?: readonly string[];
 }
 
 async function optionsOf(folder: string): Promise<Options> {
@@ -125,7 +138,7 @@ describe.each(cases)("the case %s", (name) => {
     const json: unknown = JSON.parse(await readFile(path.join(folder, "expected.json"), "utf8"));
 
     const options = await optionsOf(folder);
-    await staged(folder, async (work) => {
+    await staged(folder, options, async (work) => {
       expect(await changes(work, files, options)).toEqual({ code: 0, out: text });
       const written = await changes(work, [...files, "--json"], options);
       expect(written.code).toBe(0);
@@ -141,8 +154,8 @@ describe.each(cases)("the case %s", (name) => {
       const files = JSON.parse(await readFile(path.join(folder, "files.json"), "utf8")) as string[];
       const text = await readFile(expectedOpen, "utf8");
 
-      await staged(folder, async (work) => {
-        const options = await optionsOf(folder);
+      const options = await optionsOf(folder);
+      await staged(folder, options, async (work) => {
         const browser = recorder();
         const io = { ...caseIo(work, options), browser };
         expect(await run(["changes", ...files, "--open", ...(options.args ?? [])], io)).toBe(0);

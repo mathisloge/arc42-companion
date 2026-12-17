@@ -1,0 +1,76 @@
+{
+  "files": [
+    {
+      "file": "docs/context.d2",
+      "header": "Context and Scope — docs/03-context-and-scope.adoc:6",
+      "counts_line": "1 diagram changed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 1,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "diagram",
+          "headline": "Diagram 03-context-and-scope-1: 0 edges added, 1 removed",
+          "badge": "diagram removed",
+          "place": {
+            "line": 1,
+            "side": "old"
+          },
+          "collapsed": true,
+          "key": "03-context-and-scope-1",
+          "change": "removed",
+          "edges_added": 0,
+          "edges_removed": 1,
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 diagram changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "context.d2",
+        "folder": "docs",
+        "counts": "1 diagram changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "diagram removed",
+          "tone": "removed"
+        },
+        "entry_kind": null,
+        "name": "03-context-and-scope-1",
+        "place": {
+          "label": "was line 1",
+          "link": null
+        },
+        "note": "0 edges added, 1 removed",
+        "collapsed": true,
+        "body": []
+      }
+    ]
+  },
+  "summary": "Context and Scope — docs/03-context-and-scope.adoc:6\n1 diagram changed\n- Diagram 03-context-and-scope-1: 0 edges added, 1 removed · :1\n",
+  "exit_code": 0
+}

@@ -1,0 +1,6 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The rover reports to the ground station.
+
+d2::context.d2[svg]

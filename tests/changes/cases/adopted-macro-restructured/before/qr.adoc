@@ -1,0 +1,11 @@
+= Quality Requirements
+
+== [[section-quality-scenarios]]Quality Requirements
+
+d2::quality.d2[svg]
+
+|===
+| ID | Requirement | Status
+| QS02 | The system shall stop every actuator within 200 ms when a hardware error is detected
+| agreed
+|===
