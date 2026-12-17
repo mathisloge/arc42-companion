@@ -1,0 +1,137 @@
+{
+  "files": [
+    {
+      "file": "docs/03-context-and-scope.md",
+      "header": "Context and Scope — docs/03-context-and-scope.md:4",
+      "counts_line": "1 diagram changed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 1,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "diagram",
+          "headline": "Diagram 03-context-and-scope-1: changed",
+          "badge": "diagram changed",
+          "place": {
+            "line": 4,
+            "side": "new"
+          },
+          "collapsed": true,
+          "key": "03-context-and-scope-1",
+          "change": "changed",
+          "edges_added": null,
+          "edges_removed": null,
+          "preview": {
+            "png": null,
+            "svg_before": null,
+            "svg_after": null,
+            "changes": [],
+            "rendered": false,
+            "problems": [
+              {
+                "line": 9,
+                "message": "connection missing destination"
+              },
+              {
+                "line": 9,
+                "message": "maps must be terminated with }"
+              }
+            ]
+          },
+          "captions": {
+            "after": "After: 03-context-and-scope-1",
+            "before": "Before: 03-context-and-scope-1",
+            "not_rendered": "Not rendered: D2 rejects it"
+          },
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 diagram changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "03-context-and-scope.md",
+        "folder": "docs",
+        "counts": "1 diagram changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "diagram changed",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "03-context-and-scope-1",
+        "place": {
+          "label": "line 4",
+          "link": {
+            "file": "docs/03-context-and-scope.md",
+            "line": 4
+          }
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
+        "body": [
+          {
+            "kind": "text",
+            "text": "Not rendered: D2 rejects it",
+            "tone": "plain"
+          },
+          {
+            "kind": "list",
+            "title": null,
+            "tone": "plain",
+            "items": [
+              {
+                "text": "connection missing destination",
+                "place": {
+                  "label": "line 9",
+                  "link": {
+                    "file": "docs/03-context-and-scope.md",
+                    "line": 9
+                  }
+                }
+              },
+              {
+                "text": "maps must be terminated with }",
+                "place": {
+                  "label": "line 9",
+                  "link": {
+                    "file": "docs/03-context-and-scope.md",
+                    "line": 9
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Context and Scope — docs/03-context-and-scope.md:4\n1 diagram changed\n- Diagram 03-context-and-scope-1: changed · docs/03-context-and-scope.md:4\n  docs/03-context-and-scope.md:9  d2: connection missing destination\n  docs/03-context-and-scope.md:9  d2: maps must be terminated with }\n",
+  "exit_code": 0
+}

@@ -113,6 +113,165 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "10-quality-requirements.md",
+        "folder": "docs",
+        "counts": "section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Quality Requirements",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/10-quality-requirements.md",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 7",
+              "link": {
+                "file": "docs/10-quality-requirements.md",
+                "line": 7
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "QS2 | Telemetry reaches the ground station in time | agreed",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "QS2 | Telemetry reaches the ground station within 2 s | proposed",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "12-glossary.md",
+        "folder": "docs",
+        "counts": "section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Glossary",
+        "place": {
+          "label": "line 4",
+          "link": {
+            "file": "docs/12-glossary.md",
+            "line": 4
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "1.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 4",
+              "link": {
+                "file": "docs/12-glossary.md",
+                "line": 4
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Encoder | Counts the turns of one wheel.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Encoder: Counts the turns of one wheel.",
+                "tone": "plain"
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "1.0.1",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 5",
+              "link": {
+                "file": "docs/12-glossary.md",
+                "line": 5
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Ramp | The slope the rover leaves the lander by.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Ramp: The slope the rover leaves the lander by.",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Quality Requirements › QS2 — docs/10-quality-requirements.md:7\nsection text changed\n- Section text: Quality Requirements · docs/10-quality-requirements.md:7\n  - Changed: QS2 | Telemetry reaches the ground station in time | agreed → QS2 | Telemetry reaches the ground station within 2 s | proposed · docs/10-quality-requirements.md:7\n\nGlossary — docs/12-glossary.md:4\nsection text changed\n- Section text: Glossary · docs/12-glossary.md:4\n  - Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel. · docs/12-glossary.md:4\n  - Changed: Ramp | The slope the rover leaves the lander by. → Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:5\n",
   "exit_code": 0
 }

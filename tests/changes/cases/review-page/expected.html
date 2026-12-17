@@ -6,50 +6,53 @@
 <title>Review: docs/12-glossary.md, docs/08-concepts.md, docs/03-context-and-scope.md</title>
 <style>
 body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem 1.5rem 3rem; color: #1f2328; background: #fff; }
-h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+.totals { margin: 0; }
 .answer { font-weight: 600; }
-.counts { color: #59636e; margin: 0 0 .75rem; }
-.card { border: 1px solid #d1d9e0; border-radius: 6px; padding: .5rem .75rem; margin: .5rem 0; }
-.card .card { margin-left: 1rem; }
-summary { cursor: pointer; }
-.badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
-.badge[class$="added"] { background: #dafbe1; }
-.badge[class$="removed"] { background: #ffebe9; }
-.place { color: #59636e; font-size: .85rem; margin-left: .4em; }
-.fields { margin: .25rem 0 0; }
-.fields dt { font-weight: 600; }
-.fields dd { margin: 0 0 .25rem 1rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 0; }
+.muted { color: #59636e; font-weight: normal; }
+.counts { color: #59636e; font-size: .85rem; margin: 0 0 .5rem; }
+.card { margin: .5rem 0; }
+.card.item { border: 1px solid #d1d9e0; border-radius: 6px; padding: .5rem .75rem; }
+.card .card.item { margin-left: 1rem; }
+.head { display: flex; gap: .5em; align-items: baseline; }
+.head .name { flex: 1; }
+.badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; color: #fff; }
+.tone-added { background: #1a7f37; }
+.tone-removed { background: #cf222e; }
+.tone-moved { background: #8250df; }
+.tone-changed { background: #9a6700; }
+.place { color: #59636e; font-size: .85rem; white-space: nowrap; }
+.note { color: #59636e; font-size: .9rem; }
+.field { display: grid; grid-template-columns: minmax(6rem, max-content) 1fr; gap: .75rem; }
+.field .label { color: #59636e; }
+.field .value { overflow-wrap: anywhere; }
 ins { background: #dafbe1; text-decoration: none; }
 del { background: #ffebe9; }
-.units { margin: .25rem 0 0; padding-left: 1.2rem; }
+.removed { text-decoration: line-through; background: #ffebe9; }
 figure { margin: .5rem 0; }
+figcaption { font-weight: 600; }
 figure img { max-width: 100%; border: 1px solid #d1d9e0; }
-.reworded h3 { font-size: 1rem; margin: 0; }
-.changes { font-family: ui-monospace, monospace; font-size: .85rem; }
+ul { margin: .25rem 0; padding-left: 1.2rem; }
 </style>
 </head>
 <body>
 <header>
 <h1>Review of this write</h1>
-<ul class="write"><li>Glossary › Encoder — docs/12-glossary.md:6</li><li>Cross-cutting Concepts › Security — docs/08-concepts.md:6</li><li>Context and Scope — docs/03-context-and-scope.md:4</li></ul>
+<p class="totals">3 files · 1 added · 1 changed · 1 removed · 1 diagram changed · section text changed</p>
 <p class="answer">Answer yes or no in the chat.</p>
 </header>
 <main>
-<section class="file"><h2>Glossary › Encoder — docs/12-glossary.md:6</h2>
-<p class="counts">1 added · 1 changed · 1 removed</p>
-<div class="card"><div class="title"><span class="badge changed">changed</span> <span class="headline">Changed: Glossary term Encoder</span> <span class="place">docs/12-glossary.md:6</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel &amp; its &quot;direction&quot;.</ins></dd></dl></div>
-<details class="card"><summary><span class="badge removed">removed</span> <span class="headline">Removed: Glossary term Ramp</span> <span class="place">:7</span></summary><p class="text">The slope the rover leaves the lander by.</p></details>
-<div class="card"><div class="title"><span class="badge added">added</span> <span class="headline">Added: Glossary term &lt;script&gt; tag: What the page never runs: &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;.</span> <span class="place">docs/12-glossary.md:7</span></div><p class="text">What the page never runs: &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;.</p></div>
-</section>
-<section class="file"><h2>Cross-cutting Concepts › Security — docs/08-concepts.md:6</h2>
-<p class="counts">section text changed</p>
-<div class="card"><div class="title"><span class="badge section-text">section text</span> <span class="headline">Section text: Security</span> <span class="place">docs/08-concepts.md:6</span></div><ul class="units"><li><span class="badge changed">changed</span><span class="place">docs/08-concepts.md:6</span><div><span class="headline">Changed: Every command is checked. → Every command is checked if its size is &lt; 4 KiB &amp; signed.</span></div></li><li><details><summary><span class="badge removed">removed</span><span class="place">:8</span></summary><div><span class="headline">Removed: The old key is kept for a week.</span></div></details></li></ul></div>
-</section>
-<section class="file"><h2>Context and Scope — docs/03-context-and-scope.md:4</h2>
-<p class="counts">1 diagram changed</p>
-<details class="card"><summary><span class="badge diagram-changed">diagram changed</span> <span class="headline">Diagram 03-context-and-scope-1: 1 edge added, 1 removed</span> <span class="place">docs/03-context-and-scope.md:4</span></summary><figure><img alt="After: 03-context-and-scope-1" src="data:image/svg+xml;base64,…"><figcaption>After: 03-context-and-scope-1</figcaption></figure><figure><img alt="Before: 03-context-and-scope-1" src="data:image/svg+xml;base64,…"><figcaption>Before: 03-context-and-scope-1</figcaption></figure><ul class="changes"><li>+ Rover → Lander: status</li><li>- Lander → Rover: power</li></ul></details>
-</section>
+<h2>12-glossary.md <span class="muted">docs</span></h2><p class="counts">1 added · 1 changed · 1 removed</p>
+<div class="card item"><div class="head"><span class="badge tone-changed">changed</span><span class="name"><span class="muted">Glossary term</span> <strong>Encoder</strong></span><span class="place">line 6</span></div><div class="field"><span class="label">Definition</span><span class="value"><span>Counts the turns of one <del>wheel.</del> <ins>wheel &amp; its &quot;direction&quot;.</ins></span></span></div></div>
+<div class="card item"><div class="head"><span class="badge tone-removed">removed</span><span class="name"><span class="muted">Glossary term</span> <strong>Ramp</strong></span><span class="place">was line 7</span></div><div class="field"><span class="label">Definition</span><span class="value"><span class="removed">The slope the rover leaves the lander by.</span></span></div></div>
+<div class="card item"><div class="head"><span class="badge tone-added">added</span><span class="name"><span class="muted">Glossary term</span> <strong>&lt;script&gt; tag</strong></span><span class="place">line 7</span></div><div class="field"><span class="label">Definition</span><span class="value"><span>What the page never runs: &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;.</span></span></div></div>
+<h2>08-concepts.md <span class="muted">docs</span></h2><p class="counts">section text changed</p>
+<div class="card item"><div class="head"><span class="badge tone-changed">section text</span><span class="name"><strong>Security</strong></span><span class="place">line 6</span></div><div class="card unit"><div class="head"><span class="badge tone-changed">changed</span><span class="name"></span><span class="place">line 6</span></div><p class="removed">Every command is checked.</p><p>Every command is checked if its size is &lt; 4 KiB &amp; signed.</p></div><div class="card unit"><div class="head"><span class="badge tone-removed">removed</span><span class="name"></span><span class="place">was line 8</span></div><p class="removed">The old key is kept for a week.</p></div></div>
+<h2>03-context-and-scope.md <span class="muted">docs</span></h2><p class="counts">1 diagram changed</p>
+<div class="card item"><div class="head"><span class="badge tone-changed">diagram changed</span><span class="name"><strong>03-context-and-scope-1</strong></span><span class="place">line 4</span></div><div class="note">1 edge added, 1 removed</div><figure><figcaption>After: 03-context-and-scope-1</figcaption><img alt="+ Rover → Lander: status
+- Lander → Rover: power" width="640" src="data:image/svg+xml;base64,…"></figure><figure><figcaption>Before: 03-context-and-scope-1</figcaption><img alt="+ Rover → Lander: status
+- Lander → Rover: power" width="441" src="data:image/svg+xml;base64,…"></figure><ul><li><span>+ Rover → Lander: status</span> </li><li><span>- Lander → Rover: power</span> </li></ul></div>
 </main>
 </body>
 </html>

@@ -6,9 +6,12 @@
  * the Review page reviewer, which reads only change lines and item kinds, needs no second
  * pass. The domain's model carries facts for the lines with no prose (what a line brings in, a
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
- * worded here too. It is the only place a word of the Change summary is written: the chat
- * text, `--json` and the Review page read the said model and decide only layout, and
- * `d2 preview` takes its not-rendered reasons from here. Why a unit's style is not decided,
+ * worded here too, and so are the words of the review view (`view.ts`, ADR 0028): the write's
+ * totals line, each item's head without the verb and its note, the place labels, the field
+ * names of an added or removed Entry's values, and each badge's tone. It is the only place a
+ * word of the Change summary is written: the chat text, `--json` and the review view read
+ * the said model and decide only layout, and `d2 preview` takes its not-rendered reasons
+ * from here. Why a unit's style is not decided,
  * or a Subsystem documentation's system style is unread, is said here once (`unreadText`),
  * for `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` alike. Internal to
  * `commands`.
@@ -46,12 +49,13 @@ export type NotRendered =
  * A diagram's preview as the said model takes it: what it words (its id, whether it was
  * rendered and why not) and carries for the layouts. `d2 preview`'s `DiagramPreview` is one.
  */
-export interface Previewed {
-  readonly id: string;
-  readonly rendered: boolean;
-  /** Why it was not rendered; absent when it was, or when D2 rejected it. */
-  readonly reason?: NotRendered;
-}
+export type Previewed = { readonly id: string } & (
+  | { readonly rendered: true }
+  /** Why it was not rendered. */
+  | { readonly rendered: false; readonly reason: NotRendered }
+  /** D2 rejects it, with these problems. */
+  | { readonly rendered: false; readonly problems: readonly unknown[] }
+);
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -72,12 +76,22 @@ export interface Place {
   readonly side: "old" | "new";
 }
 
+/** What a badge's look says, decided from the kind of change and never from its words. */
+export type Tone = "added" | "removed" | "changed" | "moved";
+
 /** What every item and unit says: its line, its kind of change, its place, its collapse. */
 interface Said {
   readonly headline: Line;
   readonly badge: string;
+  readonly tone: Tone;
   readonly place: Place;
   readonly collapsed: boolean;
+}
+
+/** A field of an added or removed Entry, said: its name and its value. */
+export interface SaidValue {
+  readonly field: string;
+  readonly text: string;
 }
 
 /** A run of words of a changed field, said. */
@@ -99,6 +113,8 @@ export interface SaidUnit extends Said {
   readonly text: string | null;
   readonly old: string | null;
   readonly new: string | null;
+  /** A template unit's note, `<n> paragraphs`; null for any other unit. */
+  readonly note: string | null;
 }
 
 /** An item said; `P` is its diagram's preview once rendered (`withPreviews`). */
@@ -106,6 +122,15 @@ export interface SaidItem<P extends Previewed = Previewed> extends Said {
   readonly item: Item;
   /** An added or removed Entry's text: its field values after its name; null for none. */
   readonly text: string | null;
+  /** An added or removed Entry's fields after its name, each with its name; empty for none. */
+  readonly values: readonly SaidValue[];
+  /**
+   * Its head without the verb: an Entry's kind (null when no kind fits) and name; a section's
+   * or section-text item's title or a diagram's key, with no kind; a file's none.
+   */
+  readonly head: { readonly entryKind: string | null; readonly name: string | null };
+  /** One line under its head: a move's route, a rename's old id, a count; null for none. */
+  readonly note: string | null;
   /** An Entry item's changed fields; empty for other kinds. */
   readonly fields: readonly SaidField[];
   /** One line per changed run of its fields, as the chat text prints them below it. */
@@ -154,7 +179,7 @@ export interface SaidFile<P extends Previewed = Previewed> {
 }
 
 /** What a file or a write with no change says. */
-const NO_CHANGE = "No change.";
+export const NO_CHANGE = "No change.";
 /** The title of the block of old text found nowhere. */
 const REWORDED = "Removed or reworded";
 
@@ -165,12 +190,27 @@ export const writeNoChange = (files: readonly SaidFile[]): string | null =>
 /** The line naming the Review page, at `shown`. */
 export const reviewPageLine = (shown: string): string => `Review page: ${shown}`;
 
-/** The Review page's own words: its title over the files of the write, its heading, its answer. */
+/** The Review page's own words: its document title over the files of the write, its answer line. */
 export const REVIEW = {
   title: (files: readonly string[]): string => `Review: ${files.join(", ")}`,
-  heading: "Review of this write",
   answer: "Answer yes or no in the chat.",
 } as const;
+
+/** The review view's title. */
+export const VIEW_TITLE = "Review of this write";
+
+/** The labels of a collapsed card's toggle: a diagram's, and any other card's. */
+export const TOGGLE = {
+  diagram: { show: "Show the diagram", hide: "Hide the diagram" },
+  text: { show: "Show its text", hide: "Hide its text" },
+} as const;
+
+/** What joins the two ends of a route: `RoverControl → Telemetry`. */
+const ARROW = "→";
+
+/** A place's label in the review view: `line <n>`, or `was line <n>` on the old side. */
+export const placeLabel = ({ line, side }: Place): string =>
+  side === "old" ? `was line ${line}` : `line ${line}`;
 
 /** The words of context around a changed run of words. */
 const CONTEXT = 3;
@@ -311,6 +351,39 @@ function countsLine(counts: Counts): string | null {
   return parts.length === 0 ? null : parts.join(" · ");
 }
 
+/** The counts of several files summed. */
+function summed(all: readonly Counts[]): Counts {
+  const sum = (count: (counts: Counts) => number): number =>
+    all.reduce((n, counts) => n + count(counts), 0);
+  return {
+    added: sum((c) => c.added),
+    changed: sum((c) => c.changed),
+    renamed: sum((c) => c.renamed),
+    moved: sum((c) => c.moved),
+    removed: sum((c) => c.removed),
+    restructured: sum((c) => c.restructured),
+    reworded: sum((c) => c.reworded),
+    sectionsAdded: sum((c) => c.sectionsAdded),
+    sectionsRemoved: sum((c) => c.sectionsRemoved),
+    sectionsMoved: sum((c) => c.sectionsMoved),
+    diagramsChanged: sum((c) => c.diagramsChanged),
+    sectionTextChanged: all.some((c) => c.sectionTextChanged),
+  };
+}
+
+/**
+ * The review view's totals line: `<n> files`, then the counts line of the counts summed over
+ * every file; the file count alone with nothing to count; `No change.` for a write with no
+ * change at all.
+ */
+export function totalsLine(files: readonly SaidFile[]): string {
+  const none = writeNoChange(files);
+  if (none !== null) return none;
+  const counts = countsLine(summed(files.map((file) => file.counts)));
+  const total = counted(files.length, "file", "files");
+  return counts === null ? total : `${total} · ${counts}`;
+}
+
 const placeOf = ({ line, old }: { line: number; old: boolean }): Place => ({
   line,
   side: old ? "old" : "new",
@@ -364,17 +437,71 @@ function entryHeadline(item: EntryChange, text: string | null): Line {
   }
 }
 
+/** Why a diagram D2 rejects was not rendered: `d2 preview` prints D2's problems in its place. */
+const REJECTED = "D2 rejects it";
+
+/** Why a preview was not rendered, said: its reason, or that D2 rejects it. */
+const notRenderedText = (preview: Previewed & { readonly rendered: false }): string =>
+  `Not rendered: ${"reason" in preview ? reasonText(preview.reason) : REJECTED}`;
+
 /** A diagram preview's captions. */
-const captionsOf = ({ id, rendered, reason }: Previewed): Captions => ({
-  after: `After: ${id}`,
-  before: `Before: ${id}`,
-  notRendered: rendered ? null : `Not rendered: ${reason === undefined ? "" : reasonText(reason)}`,
+const captionsOf = (preview: Previewed): Captions => ({
+  after: `After: ${preview.id}`,
+  before: `Before: ${preview.id}`,
+  notRendered: preview.rendered ? null : notRenderedText(preview),
 });
 
+/** A diagram's edges added and removed; null when D2.js could not count them. */
+function edgesText({ edgesAdded, edgesRemoved }: DiagramItem): string | null {
+  if (edgesAdded === null || edgesRemoved === null) return null;
+  return `${counted(edgesAdded, "edge", "edges")} added, ${edgesRemoved} removed`;
+}
+
 /** A diagram item's headline. */
-function diagramHeadline({ key, edgesAdded, edgesRemoved }: DiagramItem): Line {
-  if (edgesAdded === null || edgesRemoved === null) return [`Diagram ${key}: changed`];
-  return [`Diagram ${key}: ${counted(edgesAdded, "edge", "edges")} added, ${edgesRemoved} removed`];
+function diagramHeadline(item: DiagramItem): Line {
+  return [`Diagram ${item.key}: ${edgesText(item) ?? "changed"}`];
+}
+
+/** A route from one section to another: `<from> → <to>`; null when there was no move. */
+const route = (from: string | null, to: string | null): string | null =>
+  from === null || to === null ? null : `${from} ${ARROW} ${to}`;
+
+/** An Entry item's note: its route, a rename's old id, or where a restructure took it from. */
+function entryNote(item: EntryChange): string | null {
+  const moved = route(item.fromSection, item.toSection);
+  switch (item.kind) {
+    case "moved":
+      return moved;
+    case "renamed":
+      return [`was ${item.was}`, ...(moved === null ? [] : [moved])].join(" · ");
+    case "restructured":
+      return item.was === null ? `from line ${item.from}` : `from ${item.was} · line ${item.from}`;
+    case "added":
+    case "removed":
+    case "changed":
+      return null;
+    default:
+      return item.kind satisfies never;
+  }
+}
+
+/**
+ * A badge's tone from the kind of change of an Entry, diagram or file: added, removed,
+ * moved, or changed for every other kind (changed, renamed, restructured).
+ */
+function toneOf(change: EntryChange["kind"]): Tone {
+  switch (change) {
+    case "added":
+    case "removed":
+    case "moved":
+      return change;
+    case "changed":
+    case "renamed":
+    case "restructured":
+      return "changed";
+    default:
+      return change satisfies never;
+  }
 }
 
 /** A unit of section text, said. */
@@ -385,6 +512,7 @@ function saidUnit(unit: TextUnit): SaidUnit {
     text: maybeText(unit.text),
     old: maybeText(unit.before),
     new: maybeText(unit.after),
+    note: null,
   };
   switch (unit.kind) {
     case "changed": {
@@ -394,13 +522,14 @@ function saidUnit(unit: TextUnit): SaidUnit {
         " → ",
         { text: texts.new ?? "" },
       ];
-      return { ...texts, headline, badge: "changed", place, collapsed: false };
+      return { ...texts, headline, badge: "changed", tone: "changed", place, collapsed: false };
     }
     case "added":
       return {
         ...texts,
         headline: [`${VERB.added}: `, { text: texts.text ?? "" }],
         badge: "added",
+        tone: "added",
         place,
         collapsed: false,
       };
@@ -409,13 +538,21 @@ function saidUnit(unit: TextUnit): SaidUnit {
         ...texts,
         headline: [`${VERB.removed}: `, { text: texts.text ?? "" }],
         badge: "removed",
+        tone: "removed",
         place,
         collapsed: true,
       };
     case "template": {
       const paragraphs = counted(unit.paragraphs?.length ?? 0, "paragraph", "paragraphs");
-      const headline = [`${VERB.removed}: template text (${paragraphs})`];
-      return { ...texts, headline, badge: "template text removed", place, collapsed: true };
+      return {
+        ...texts,
+        headline: [`${VERB.removed}: template text (${paragraphs})`],
+        badge: "template text removed",
+        tone: "removed",
+        place,
+        collapsed: true,
+        note: paragraphs,
+      };
     }
     default:
       return unit.kind satisfies never;
@@ -429,6 +566,8 @@ function saidItem(item: Item): SaidItem<never> {
     item,
     place,
     text: null,
+    values: [],
+    note: null,
     fields: [],
     runs: [],
     units: [],
@@ -444,13 +583,21 @@ function saidItem(item: Item): SaidItem<never> {
     case "moved":
     case "restructured": {
       const restructured = item.kind === "restructured";
+      const values = item.values.map(({ field, value }) => ({
+        field: fieldText(field),
+        text: textOf(value),
+      }));
       // An added or removed Entry's text: its field values, joined with ` · `.
-      const text = item.text === null ? null : item.text.map(textOf).join(" · ");
+      const text = values.length === 0 ? null : values.map((value) => value.text).join(" · ");
       return {
         ...plain,
         text,
+        values,
+        head: { entryKind: item.entryKind, name: item.name },
+        note: entryNote(item),
         headline: entryHeadline(item, text),
         badge: item.kind,
+        tone: toneOf(item.kind),
         collapsed: item.kind === "removed",
         fields: item.fields.map(({ field, line, old, segments }) => ({
           field: fieldText(field),
@@ -466,48 +613,63 @@ function saidItem(item: Item): SaidItem<never> {
     case "section_added":
       return {
         ...plain,
+        head: { entryKind: null, name: item.title },
         headline: [`${VERB.added}: section ${item.title}`],
         badge: "section added",
+        tone: "added",
         collapsed: false,
       };
-    case "section_removed":
+    case "section_removed": {
+      const lines = counted(item.lines ?? 0, "line", "lines");
       return {
         ...plain,
-        headline: [
-          `${VERB.removed}: section ${item.title} (${counted(item.lines ?? 0, "line", "lines")})`,
-        ],
+        head: { entryKind: null, name: item.title },
+        note: lines,
+        headline: [`${VERB.removed}: section ${item.title} (${lines})`],
         badge: "section removed",
+        tone: "removed",
         collapsed: false,
       };
+    }
     case "section_moved":
       return {
         ...plain,
+        head: { entryKind: null, name: item.title },
+        note: route(item.fromSection, item.toSection),
         headline: [
           `${VERB.moved}: section ${item.title} from ${item.fromSection} to ${item.toSection}`,
         ],
         badge: "section moved",
+        tone: "moved",
         collapsed: false,
       };
     case "section_text":
       return {
         ...plain,
+        head: { entryKind: null, name: item.title },
         headline: [`Section text: ${item.title}`],
         badge: "section text",
+        tone: "changed",
         collapsed: false,
         units: item.units.map(saidUnit),
       };
     case "diagram":
       return {
         ...plain,
+        head: { entryKind: null, name: item.key },
+        note: edgesText(item),
         headline: diagramHeadline(item),
         badge: `diagram ${item.change}`,
+        tone: toneOf(item.change),
         collapsed: true,
       };
     case "file": {
       return {
         ...plain,
+        head: { entryKind: null, name: null },
         headline: [`${VERB[item.change]}: file ${item.name}`],
         badge: `file ${item.change}`,
+        tone: toneOf(item.change),
         collapsed: false,
       };
     }

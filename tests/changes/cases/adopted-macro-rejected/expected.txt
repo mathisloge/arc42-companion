@@ -1,0 +1,5 @@
+Context and Scope — docs/03-context-and-scope.adoc:6
+1 diagram changed
+- Diagram 03-context-and-scope-1: changed · docs/03-context-and-scope.adoc:6
+  docs/context.d2:3  d2: connection missing destination
+  docs/context.d2:3  d2: maps must be terminated with }

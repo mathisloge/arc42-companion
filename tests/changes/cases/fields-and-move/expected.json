@@ -150,6 +150,12 @@
           "entry_kind": "Decision",
           "name": "ADR-08 Send telemetry over one radio link",
           "text": "proposed",
+          "values": [
+            {
+              "field": "Status",
+              "text": "proposed"
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -225,6 +231,12 @@
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "The slope the rover leaves the lander by."
+            }
+          ],
           "fields": [],
           "children": []
         },
@@ -240,6 +252,12 @@
           "entry_kind": "Glossary term",
           "name": "Ground station",
           "text": "Receives the telemetry on Earth.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "Receives the telemetry on Earth."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -248,6 +266,271 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "3 files · 2 added · 2 changed · 1 moved · 1 removed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "05-building-block-view.adoc",
+        "folder": "docs",
+        "counts": "1 moved"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "moved",
+          "tone": "moved"
+        },
+        "entry_kind": "Building block",
+        "name": "Motor driver",
+        "place": {
+          "label": "line 17",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 17
+          }
+        },
+        "note": "RoverControl → Telemetry",
+        "toggle": null,
+        "body": []
+      },
+      {
+        "kind": "heading",
+        "name": "09-architecture-decisions.adoc",
+        "folder": "docs",
+        "counts": "1 added · 1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Decision",
+        "name": "ADR-07 Stop every motor on any encoder fault",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "docs/09-architecture-decisions.adoc",
+            "line": 5
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Status",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "proposed"
+              },
+              {
+                "op": "add",
+                "text": "accepted"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Text",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "When one encoder reports a fault, the controller stops every motor"
+              },
+              {
+                "op": "del",
+                "text": "at once,"
+              },
+              {
+                "op": "add",
+                "text": "within 200 ms,"
+              },
+              {
+                "op": "same",
+                "text": "because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes"
+              },
+              {
+                "op": "del",
+                "text": "an hour."
+              },
+              {
+                "op": "add",
+                "text": "a day."
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Consequences",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The rover waits for an operator to restart it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "1.1",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Decision",
+        "name": "ADR-08 Send telemetry over one radio link",
+        "place": {
+          "label": "line 14",
+          "link": {
+            "file": "docs/09-architecture-decisions.adoc",
+            "line": 14
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Status",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "proposed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs",
+        "counts": "1 added · 1 changed · 1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "2.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Encoder",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Counts the turns of one"
+              },
+              {
+                "op": "del",
+                "text": "wheel."
+              },
+              {
+                "op": "add",
+                "text": "wheel and its direction."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "2.1",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Ramp",
+        "place": {
+          "label": "was line 8",
+          "link": null
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "The slope the rover leaves the lander by."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "2.2",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Ground station",
+        "place": {
+          "label": "line 9",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 9
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Receives the telemetry on Earth."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Building Block View › Motor driver — docs/05-building-block-view.adoc:17\n1 moved\n- Moved: Building block Motor driver from RoverControl to Telemetry · docs/05-building-block-view.adoc:17\n\nArchitecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5\n1 added · 1 changed\n- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5\n  - Status: proposed → accepted\n  - Text: … stops every motor at once, because a single … → … stops every motor within 200 ms, because a single …\n  - Text: … the recovery takes an hour. → … the recovery takes a day.\n  - Consequences: The rover waits for an operator to restart it. → —\n- Added: Decision ADR-08 Send telemetry over one radio link: proposed · docs/09-architecture-decisions.adoc:14\n\nGlossary › Encoder — docs/12-glossary.adoc:7\n1 added · 1 changed · 1 removed\n- Changed: Glossary term Encoder · docs/12-glossary.adoc:7\n  - Definition: … turns of one wheel. → … turns of one wheel and its direction.\n- Removed: Glossary term Ramp · :8\n- Added: Glossary term Ground station: Receives the telemetry on Earth. · docs/12-glossary.adoc:9\n",
   "exit_code": 0
 }

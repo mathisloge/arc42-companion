@@ -110,6 +110,12 @@
           "entry_kind": "Glossary term",
           "name": "Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board",
           "text": "Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the hazard cameras detect it.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the hazard cameras detect it."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -118,6 +124,166 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · 1 added · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "08-concepts.adoc",
+        "folder": "docs",
+        "counts": "section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Cross-cutting Concepts",
+        "place": {
+          "label": "line 2",
+          "link": {
+            "file": "docs/08-concepts.adoc",
+            "line": 2
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "template text removed",
+              "tone": "removed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "was line 7",
+              "link": null
+            },
+            "note": "2 paragraphs",
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
+            "body": [
+              {
+                "kind": "text",
+                "text": ".Content This section describes overall, principal regulations and solution ideas that are relevant in multiple parts of your system.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": ".Motivation Concepts form the basis for conceptual integrity of the architecture.",
+                "tone": "removed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Security",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/08-concepts.adoc",
+            "line": 6
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.1.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 6",
+              "link": {
+                "file": "docs/08-concepts.adoc",
+                "line": 6
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Every command is checked.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Every command the ground station sends is signed with the mission key, and the rover rejects any command whose signature does not verify.",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs",
+        "counts": "1 added"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board",
+        "place": {
+          "label": "line 8",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 8
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the hazard cameras detect it."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Cross-cutting Concepts — docs/08-concepts.adoc:2\nsection text changed\n- Section text: Cross-cutting Concepts · docs/08-concepts.adoc:2\n  - Removed: template text (2 paragraphs) · :7\n- Section text: Security · docs/08-concepts.adoc:6\n  - Changed: Every command is checked. → Every command the ground station sends is signed with the mission key, and the rover rejects any… (6 words more) · docs/08-concepts.adoc:6\n\nGlossary › Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board — docs/12-glossary.adoc:8\n1 added\n- Added: Glossary term Hazard avoidance and terrain classification subsystem of the autonomous navigation stack on board: Any rock, slope or crater on the planned path that the rover cannot cross safely on its own, as the… (4 words more) · docs/12-glossary.adoc:8\n",
   "exit_code": 0
 }

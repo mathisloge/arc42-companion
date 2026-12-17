@@ -1,8 +1,10 @@
 /**
- * The review-pane mod (ADR 0026, ADR 0027), through `claude plugin test`: offline, no model.
- * The hooks here stand for the engine. They answer the mod's CLI calls with what the built CLI
- * prints for the fixture's write (`review-pane.fixture.ts`, held to the CLI by
- * `tests/hooks/review-pane-fixture.test.ts`) and record the git calls, removals and prompts.
+ * The review-pane mod (ADR 0026, ADR 0027, ADR 0028), through `claude plugin test`: offline,
+ * no model. The view's layout is tested through `run` (each `changes` case's expected
+ * `--json`); these tests keep the pane's drawing and interaction. The hooks here stand for the
+ * engine. They answer the mod's CLI calls with what the built CLI prints for the fixture's
+ * write (`review-pane.fixture.ts`, held to the CLI by `tests/hooks/review-pane-fixture.test.ts`)
+ * and record the git calls, removals, prompts and toasts.
  */
 import type { On } from "claude-code";
 import { expect, test, type Engine as TestEngine } from "claude-code/testing";
@@ -13,13 +15,14 @@ const PLUGIN = "arc42-companion";
 const TOOL = `mcp__${PLUGIN}__review_write`;
 const VERSION = "0.1.0-dev.40";
 const CWD = "/repo";
+const FAILED = "The review pane could not open; review the write in the chat.";
 
 const PANE = {
   plugin: PLUGIN,
   component: "Pane",
   requestId: "review-write",
   props: {
-    title: "Write review",
+    title: "Review of this write",
     isFocused: false,
     bodyColumns: 80,
     placement: "dock",
@@ -33,16 +36,21 @@ const PANE_SURFACES = ["vscode", "desktop", "mobile"] as const;
 
 const [CONTEXT = "", BLOCKS = "", GLOSSARY = ""] = FILES;
 const CHANGE_LINE = "+ Treasurer → Mail service: send receipts";
-/** A place on the old side. */
-const old = (line: number) => ({ line, side: "old" });
-/** The button that opens the changed diagram's card. */
-const DIAGRAM_TOGGLE = `show:${CONTEXT}:diagram:15`;
+/** The cards of the fixture's view, by their keys. */
+const DIAGRAM = "0.0";
+const BOOKING = "1.1";
+const SLOT_LOCK = "1.1.0";
+const PLAYING_COURT = "2.0";
+const SCHEDULE = "2.1";
+const SLOT = "2.2";
 
 type Engine = {
   argvs: string[][];
   removed: string[];
   prompts: string[];
-  opened: string[];
+  opened: { id: string; title: string }[];
+  closed: number;
+  toasts: string[];
 };
 
 /** A process result with `stdout`. */
@@ -51,25 +59,42 @@ const ran = (stdout: string, exitCode = 0) => ({
 });
 
 /**
- * Hooks that stand for the engine: a session drawn on `surfaces`, the CLI on `npx` at the
- * plugin's version, a git that tracks `tracked`, two SVG files of the diagram, and records of
- * what the mod did; `changes --json --preview` prints `report`.
+ * Hooks that stand for the engine: a session drawn on `surfaces`, a plugin root without a
+ * build and with the `manifest` given, the CLI on `npx` at the plugin's version while
+ * `npx.up`, a git that tracks `tracked`, and records of what the mod did; `changes --json
+ * --preview` prints `report` and exits `changesExit`.
  */
 function engine(
   on: On,
-  options: { tracked?: readonly string[]; report?: string; surfaces?: readonly string[] } = {},
+  options: {
+    tracked?: readonly string[];
+    report?: string;
+    surfaces?: readonly string[];
+    changesExit?: number;
+    manifest?: string;
+    npx?: { up: boolean };
+  } = {},
 ): Engine {
-  const { tracked = FILES, report = REPORT, surfaces = ["vscode"] } = options;
-  const seen: Engine = { argvs: [], removed: [], prompts: [], opened: [] };
+  const { tracked = FILES, report = REPORT, surfaces = ["vscode"], changesExit = 0 } = options;
+  const { manifest = JSON.stringify({ name: PLUGIN, version: VERSION }), npx = { up: true } } =
+    options;
+  const seen: Engine = { argvs: [], removed: [], prompts: [], opened: [], closed: 0, toasts: [] };
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   on("session.cwd", () => ({ value: CWD }));
   on("session.surfaces", () => ({ value: surfaces }));
   on("tool.register", (_, e) => ({ value: { tool: `mcp__${PLUGIN}__${e.name}` } }));
   on("ui.open", (_, e) => {
-    seen.opened.push(e.id);
+    seen.opened.push({ id: e.id, title: e.title });
     return { value: { isPlaced: true } };
   });
-  on("ui.close", () => ({ value: undefined }));
+  on("ui.close", () => {
+    seen.closed += 1;
+    return { value: undefined };
+  });
+  on("ui.toast", (_, e) => {
+    seen.toasts.push(e.text);
+    return { value: undefined };
+  });
   on("prompt.submit", (_, e) => {
     seen.prompts.push(e.text);
     return { text: e.text };
@@ -80,12 +105,11 @@ function engine(
   });
   on("fs.read", (_, e) => {
     if (e.path.endsWith(".claude-plugin/plugin.json")) {
-      return { value: JSON.stringify({ name: PLUGIN, version: VERSION }) };
+      return { value: manifest };
     }
-    if (e.path.endsWith(".after.svg")) return { value: '<svg viewBox="0 0 738 700"></svg>' };
-    if (e.path.endsWith(".before.svg")) return { value: '<svg viewBox="0 0 631 736"></svg>' };
     return { deny: `no file ${e.path}` };
   });
+  on("fs.exists", () => ({ value: false }));
   on("process.run", (_, e) => {
     const argv = [...e.argv];
     seen.argvs.push(argv);
@@ -95,10 +119,11 @@ function engine(
       }
       return ran("");
     }
+    if (argv[0] !== "npx" || !npx.up) return ran("", 127);
     const cli = argv.slice(3);
     if (cli[0] === "--version") return ran(`${VERSION}\n`);
     if (cli[0] === "changes" && cli.at(-2) === "--json" && cli.at(-1) === "--preview") {
-      return ran(report);
+      return ran(report, changesExit);
     }
     return ran("", 2);
   });
@@ -110,11 +135,26 @@ async function review($: TestEngine, surface: string = "vscode") {
   return $.tool.call({ tool: TOOL, paths: [...FILES] });
 }
 
-/** The report with `change` applied to its parsed JSON. */
-function reportWith(change: (report: { files: Record<string, unknown>[] }) => void): string {
-  const report = JSON.parse(REPORT) as { files: Record<string, unknown>[] };
+/** The fixture's report with `change` applied to its parsed JSON. */
+function reportWith(change: (report: { review: Record<string, unknown> }) => void): string {
+  const report = JSON.parse(REPORT) as { review: Record<string, unknown> };
   change(report);
   return `${JSON.stringify(report, null, 2)}\n`;
+}
+
+/** The fixture view's block that is the card keyed `key`, to change it. */
+function cardIn(report: { review: Record<string, unknown> }, key: string): Record<string, unknown> {
+  const visit = (blocks: unknown[]): Record<string, unknown> | undefined => {
+    for (const block of blocks as Record<string, unknown>[]) {
+      if (block.key === key) return block;
+      const found = Array.isArray(block.body) ? visit(block.body) : undefined;
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  const card = visit(report.review.blocks as unknown[]);
+  if (card === undefined) throw new Error(`the fixture's view has no card ${key}`);
+  return card;
 }
 
 /** Every string a found element's children hold, nested elements included, in order. */
@@ -123,6 +163,21 @@ function textOf(node: unknown): string {
   if (typeof node !== "object" || node === null) return "";
   const { children } = node as { children?: unknown };
   return Array.isArray(children) ? children.map(textOf).join("") : "";
+}
+
+/**
+ * The runs among found texts: those that hold words, not other texts. Each line is a text of
+ * runs, so a query for a run's words finds its line too.
+ */
+function runsOf<T extends { children?: unknown[] }>(found: T[]): T[] {
+  return found.filter(
+    (text) => !(text.children ?? []).some((child) => typeof child === "object" && child !== null),
+  );
+}
+
+/** The `[label](url)` of every link drawn. */
+async function linksOf(ui: { findAll(query: object): Promise<{ props: { text?: unknown } }[]> }) {
+  return (await ui.findAll({ type: "Markdown" })).map((found) => String(found.props.text));
 }
 
 test("in the terminal review_write opens no pane, runs nothing and returns at once", async ($, on) => {
@@ -136,7 +191,7 @@ test("in the terminal review_write opens no pane, runs nothing and returns at on
   expect(seen.opened).toEqual([]);
 });
 
-test("review_write runs one `changes --json --preview` and opens the pane", async ($, on) => {
+test("review_write runs one `changes --json --preview` and opens the pane under the view's title", async ($, on) => {
   const seen = engine(on);
 
   const answer = await review($);
@@ -148,10 +203,20 @@ test("review_write runs one `changes --json --preview` and opens the pane", asyn
   expect(cli).toEqual([
     ["npx", "--yes", `arc42-companion@${VERSION}`, "changes", ...FILES, "--json", "--preview"],
   ]);
-  expect(seen.opened).toEqual(["review-write"]);
+  expect(seen.opened).toEqual([{ id: "review-write", title: "Review of this write" }]);
 });
 
-test("the files and their counts lines sit on top, then Yes and No, then the cards", async ($, on) => {
+test("the CLI is chosen once per mod load", async ($, on) => {
+  const seen = engine(on);
+
+  await review($);
+  await $.tool.call({ tool: TOOL, paths: [...FILES] });
+
+  const probes = seen.argvs.filter((argv) => argv.at(-1) === "--version");
+  expect(probes).toEqual([["npx", "--yes", `arc42-companion@${VERSION}`, "--version"]]);
+});
+
+test("the totals line sits on top, then Yes and No, then each file's heading and its cards", async ($, on) => {
   engine(on);
   await review($);
 
@@ -159,61 +224,78 @@ test("the files and their counts lines sit on top, then Yes and No, then the car
     const ui = await $.ui.mount({ ...PANE, surface });
     const all = await ui.findAll({});
     const at = (query: (found: (typeof all)[number]) => boolean) => all.findIndex(query);
-    const texts = all.filter((found) => found.type === "Text").map((found) => found.text);
-    const counts = at((found) => found.type === "Text" && found.text === "1 diagram changed");
+    const text = (wanted: string) => at((found) => found.type === "Text" && found.text === wanted);
+    const totals = text(
+      "3 files · 1 added · 2 changed · 1 renamed · 1 removed · 1 diagram changed · section text changed",
+    );
     const yes = at((found) => found.key === "yes");
     const no = at((found) => found.key === "no");
-    const card = at((found) => found.key === `${GLOSSARY}:changed:8`);
+    const headings = ["03-context-and-scope.md", "05-building-block-view.md", "12-glossary.md"].map(
+      text,
+    );
+    const cards = [DIAGRAM, BOOKING, PLAYING_COURT].map((key) => at((found) => found.key === key));
 
-    expect(texts).toContain(CONTEXT);
-    expect(texts).toContain("1 added · 1 changed · section text changed");
-    expect(texts).toContain("1 changed · 1 renamed · 1 removed");
     expect(all[yes]?.text).toBe("Yes, stage it");
     expect(all[no]?.text).toBe("No, undo it");
-    expect(counts).toBeGreaterThan(-1);
-    expect(counts).toBeLessThan(yes);
+    expect(totals).toBeGreaterThan(-1);
+    expect(totals).toBeLessThan(yes);
     expect(yes).toBeLessThan(no);
-    expect(no).toBeLessThan(card);
+    expect([no, headings[0], cards[0], headings[1], cards[1], headings[2], cards[2]]).toEqual(
+      [no, headings[0], cards[0], headings[1], cards[1], headings[2], cards[2]].toSorted(
+        (a = 0, b = 0) => a - b,
+      ),
+    );
+    expect(text("  docs/arc42")).toBeGreaterThan(-1);
+    expect(text("1 added · 1 changed · section text changed")).toBeGreaterThan(-1);
+    // A file's path shows only in its heading: no place header is drawn.
+    expect(text(`Building Block View — ${BLOCKS}:47`)).toBe(-1);
     await ui.unmount();
   }
 });
 
-test("each Entry is a card with its badge, its place once as a link and its child cards", async ($, on) => {
+test("a card's head is its badge, Entry kind and name, and its place as a link; children inside", async ($, on) => {
   engine(on);
   await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  const booking = await ui.find({ key: `${BLOCKS}:changed:58` });
-  const lock = await ui.find({ key: `${BLOCKS}:added:66` });
-  const renamed = await ui.find({ key: `${GLOSSARY}:renamed:7` });
+  const booking = await ui.find({ key: BOOKING });
+  const lock = await ui.find({ key: SLOT_LOCK });
+  const renamed = await ui.find({ key: PLAYING_COURT });
 
-  expect(booking?.props.borderStyle).toBeDefined();
-  expect(textOf(booking)).toContain("Changed");
+  expect(booking?.props.borderStyle).toBe("round");
+  expect(textOf(booking)).toContain(" changed ");
   expect(textOf(booking)).toContain("Building block Booking");
   // The child Entry's card sits inside its parent's card.
   expect(textOf(booking)).toContain("Building block Slot lock");
-  expect(textOf(lock)).toContain("Added");
+  expect(textOf(lock)).toContain(" added ");
   expect(textOf(lock)).toContain("Holds a slot for one member while the card is charged.");
-  expect(textOf(renamed)).toContain("Renamed");
+  // A rename's old id is its note, under the head.
   expect(textOf(renamed)).toContain("was term-court");
   expect(textOf(renamed)).toContain("Glossary term Playing court");
+  // A `text` query matches a part of a text: the badge is the one that is only its words.
+  const badges = runsOf(await ui.findAll({ type: "Text", text: " renamed " })).filter(
+    (found) => found.text === " renamed ",
+  );
+  expect(badges.map((badge) => badge.props.backgroundColor)).toEqual(["warning"]);
 
-  const links = (await ui.findAll({ type: "Markdown" })).map((found) => found.props.text);
-  expect(links).toContain(`[${BLOCKS}:58](file://${CWD}/${BLOCKS}#L58)`);
-  expect(links.filter((link) => String(link).includes(`${BLOCKS}:58]`))).toHaveLength(1);
+  const links = await linksOf(ui);
+  expect(links).toContain(`[line 58](file://${CWD}/${BLOCKS}#L58)`);
+  expect(links.filter((link) => link.includes(`${BLOCKS}#L58)`))).toHaveLength(1);
   await ui.unmount();
 });
 
-test("a changed field shows its words with the add and del segments highlighted", async ($, on) => {
+test("a field is a row: its label muted, its value with the add and del segments marked", async ($, on) => {
   engine(on);
   await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  const slot = await ui.find({ key: `${GLOSSARY}:changed:8` });
-  const texts = await ui.findAll({ type: "Text" });
+  const slot = await ui.find({ key: SLOT });
+  const texts = runsOf(await ui.findAll({ type: "Text" }));
   const segment = (text: string) => texts.find((found) => found.text === text);
 
-  expect(textOf(slot)).toContain("Definition: A bookable period of 60 45 minutes on one court.");
+  expect(textOf(slot)).toContain("Definition");
+  expect(textOf(slot)).toContain("A bookable period of 60 45 minutes on one court.");
+  expect(segment("Definition")?.props.dimColor).toBe(true);
   expect(segment("45")?.props.backgroundColor).toBe("diffAddedWord");
   expect(segment("60")?.props.backgroundColor).toBe("diffRemovedWord");
   expect(segment("60")?.props.strikethrough).toBe(true);
@@ -221,182 +303,236 @@ test("a changed field shows its words with the add and del segments highlighted"
   await ui.unmount();
 });
 
-test("a section-text card shows the old and the new unit", async ($, on) => {
+/** A drawn element: its props and its children. */
+type Drawn = { props?: Record<string, unknown>; children?: unknown[] };
+
+/** Every row that never wraps, in the drawn tree. */
+function rowsOf(node: unknown): Drawn[] {
+  if (typeof node !== "object" || node === null) return [];
+  const { props, children } = node as Drawn;
+  const own = props?.flexDirection === "row" && props.flexWrap === "nowrap" ? [node as Drawn] : [];
+  return [...own, ...(children ?? []).flatMap(rowsOf)];
+}
+
+/** Whether every element with a background, under `parentType`, sits inside a text. */
+function lined(node: unknown, parentType?: unknown): boolean {
+  if (typeof node !== "object" || node === null) return true;
+  const { type, props, children } = node as Drawn & { type?: unknown };
+  if (props?.backgroundColor !== undefined && parentType !== "Text") return false;
+  return (children ?? []).every((child) => lined(child, type));
+}
+
+/** A row and its two parts: the one that keeps its width, and the one that grows. */
+function parts(
+  row: Drawn | undefined,
+  fixedLast = false,
+): { row?: Drawn; fixed?: Drawn; grows?: Drawn } {
+  const [first, second] = (row?.children ?? []) as Drawn[];
+  return fixedLast ? { row, fixed: second, grows: first } : { row, fixed: first, grows: second };
+}
+
+test("a field, a card's head and a list item keep their row: the fixed part, and beside it the part that wraps", async ($, on) => {
   engine(on);
   await review($);
 
+  // A surface that wraps a row by default put a long value, or a place, on a line of its own.
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  const text = textOf(await ui.find({ key: `${BLOCKS}:section_text:47` }));
-
-  expect(text).toContain("Section text: Building Block View");
-  expect(text).toContain("neither may slow down or block a booking.");
-  expect(text).toContain("neither may block a booking.");
-  await ui.unmount();
-});
-
-test("a removed Entry starts with its content collapsed, its name and old place shown", async ($, on) => {
-  engine(on);
-  await review($);
-
-  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  const card = () => ui.find({ key: `${GLOSSARY}:removed:8` });
-
-  expect(textOf(await card())).toContain("Removed");
-  expect(textOf(await card())).toContain("Glossary term Schedule");
-  expect(textOf(await card())).toContain(":8");
-  expect(textOf(await card())).not.toContain(
-    "The page that shows every court and its free and taken slots for one day.",
+  await ui.press({ key: `show:${DIAGRAM}` });
+  const rows = rowsOf(await ui.drawn());
+  const head = parts(
+    rows.find((row) => textOf(row).includes("Glossary term Schedule")),
+    true,
   );
-  await ui.press({ key: `show:${GLOSSARY}:removed:8` });
-  expect(textOf(await card())).toContain(
-    "The page that shows every court and its free and taken slots for one day.",
-  );
-  expect(
-    (await ui.findAll({ type: "Markdown" })).filter((found) =>
-      String(found.props.text).startsWith("[:8]"),
+  // Inside the head, the name wraps beside its badge, never under it.
+  const named = parts(
+    rows.find(
+      (row) => textOf(row).includes("Glossary term Schedule") && !textOf(row).includes("was line"),
     ),
-  ).toEqual([]);
+  );
+  const shapes = [
+    parts(rows.find((row) => textOf(row).startsWith("Definition"))),
+    head,
+    named,
+    parts(rows.find((row) => textOf(row).startsWith("•"))),
+  ];
+
+  for (const { row, fixed, grows } of shapes) {
+    // Each part keeps its own height: a badge beside a name of two lines stays one line tall.
+    expect(row?.props).toMatchObject({ alignItems: "flex-start" });
+    expect(fixed?.props).toMatchObject({ flexShrink: 0 });
+    expect(grows?.props).toMatchObject({ flexGrow: 1, flexShrink: 1, minWidth: 0 });
+    // The growing part keeps the column's width, so a long word with no break breaks there.
+    expect(grows?.props?.alignItems).toBeUndefined();
+  }
+  // A background covers its words, never a line's width: it sits only on a run inside a line.
+  expect(lined(await ui.drawn())).toBe(true);
+  expect(textOf(head.fixed)).toBe("was line 8");
+  expect(textOf(named.fixed).trim()).toBe("removed");
+  expect(textOf(named.grows)).toContain("Glossary term Schedule");
   await ui.unmount();
 });
 
-test("removed and template text start collapsed; Removed or reworded is always open", async ($, on) => {
-  const report = reportWith((parsed) => {
-    const file = parsed.files[1] as { items: { kind: string; units?: unknown[] }[] };
-    file.items[0]?.units?.push(
-      {
-        kind: "removed",
-        headline: "Removed: A paragraph the write took out.",
-        badge: "removed",
-        place: old(50),
-        collapsed: true,
-        text: "A paragraph the write took out.",
-      },
-      {
-        kind: "template",
-        headline: "Removed: template text (2 paragraphs)",
-        badge: "template text removed",
-        place: old(52),
-        collapsed: true,
-        paragraphs: ["Content: what this section holds.", "Motivation: why it matters."],
-      },
-    );
-    (parsed.files[1] as { reworded_title: string }).reworded_title = "Removed or reworded";
-    (parsed.files[1] as { reworded: unknown[] }).reworded = [
-      {
-        id: null,
-        text: "Booking owns the schedule.",
-        headline: "Booking owns the schedule.",
-        place: old(53),
-      },
-    ];
-  });
-  engine(on, { report });
+test("a collapsed card shows its head and its old place, never a link; its toggle opens its body", async ($, on) => {
+  engine(on);
   await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  const shown = async () => textOf(await ui.drawn());
+  const card = async () => textOf(await ui.find({ key: SCHEDULE }));
+  const definition = "The page that shows every court and its free and taken slots for one day.";
 
-  expect(await shown()).toContain("Removed or reworded");
-  expect(await shown()).toContain("Booking owns the schedule.");
-  expect(await shown()).not.toContain("A paragraph the write took out.");
-  expect(await shown()).not.toContain("2 paragraphs");
-  expect(await shown()).toContain("template text removed");
-  await ui.press({ key: `show:${BLOCKS}:section_text:47:removed:50` });
-  await ui.press({ key: `show:${BLOCKS}:section_text:47:template:52` });
-  expect(await shown()).toContain("A paragraph the write took out.");
-  expect(await shown()).toContain("template text (2 paragraphs)");
-  expect(await shown()).toContain("Motivation: why it matters.");
-  // Old-side places are plain text, never a link into the file as it is now.
-  const links = (await ui.findAll({ type: "Markdown" })).map((found) => String(found.props.text));
-  expect(links.filter((link) => /:(?:50|52|53)\]/u.test(link))).toEqual([]);
+  expect(await card()).toContain(" removed ");
+  expect(await card()).toContain("Glossary term Schedule");
+  expect(await card()).toContain("was line 8");
+  expect(await card()).not.toContain(definition);
+  const toggle = async () => (await ui.find({ key: `show:${SCHEDULE}` })).props.label;
+  expect(await toggle()).toBe("Show its text");
+  await ui.press({ key: `show:${SCHEDULE}` });
+  expect(await card()).toContain(definition);
+  expect(await toggle()).toBe("Hide its text");
+  // Its words exist only on the old side: the removed look.
+  const removed = runsOf(await ui.findAll({ type: "Text", text: definition }));
+  expect(removed.map((found) => found.props.color)).toEqual(["error"]);
+  expect((await linksOf(ui)).filter((link) => link.startsWith("[was line"))).toEqual([]);
   await ui.unmount();
 });
 
-test("a diagram starts collapsed, then shows After before Before at one scale", async ($, on) => {
+test("a diagram starts collapsed, then shows its sketches at the view's widths and its change lines", async ($, on) => {
   engine(on);
   await review($);
 
   for (const surface of PANE_SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
     expect(await ui.findAll({ type: "Svg" })).toEqual([]);
-    await ui.press({ key: DIAGRAM_TOGGLE });
+    expect(textOf(await ui.find({ key: DIAGRAM }))).toContain("1 edge added, 0 removed");
+    await ui.press({ key: `show:${DIAGRAM}` });
     const svgs = await ui.findAll({ type: "Svg" });
+    const drawn = textOf(await ui.drawn());
 
-    // The sketches carry the captions the JSON gives them.
-    expect(textOf(await ui.drawn())).toContain("After: context-court-booking");
-    expect(textOf(await ui.drawn())).toContain("Before: context-court-booking");
-    expect(svgs.map((svg) => String(svg.props.source).includes("738"))).toEqual([true, false]);
-    // One scale: the wider (After, 738) at the fixed width, Before by the same factor.
-    expect(svgs.map((svg) => svg.props.width)).toEqual([640, Math.round((631 * 640) / 738)]);
+    expect(drawn).toContain("After: context-court-booking");
+    expect(drawn).toContain("Before: context-court-booking");
+    expect(drawn.indexOf("After:")).toBeLessThan(drawn.indexOf("Before:"));
+    expect(svgs.map((svg) => String(svg.props.source).startsWith("<svg"))).toEqual([true, true]);
+    expect(svgs.map((svg) => svg.props.width)).toEqual([640, 547]);
     expect(svgs.map((svg) => svg.props.alt)).toEqual([CHANGE_LINE, CHANGE_LINE]);
-    await ui.press({ key: DIAGRAM_TOGGLE });
+    expect(runsOf(await ui.findAll({ type: "Text", text: CHANGE_LINE }))).toHaveLength(1);
+    await ui.press({ key: `show:${DIAGRAM}` });
     expect(await ui.findAll({ type: "Svg" })).toEqual([]);
     await ui.unmount();
   }
 });
 
-test("a removed diagram shows the JSON's headline and its old place, never a link", async ($, on) => {
+test("where the surface has no Svg, or the SVG is too large for it, a sketch is its alt text", async ($, on) => {
   const report = reportWith((parsed) => {
-    const [item] = (parsed.files[0] as { items: Record<string, unknown>[] }).items;
-    if (item === undefined) throw new Error("the fixture has no diagram item");
-    Object.assign(item, {
-      headline: "Diagram context-court-booking: 0 edges added, 3 removed",
-      badge: "diagram removed",
-      place: { line: 15, side: "old" },
-      change: "removed",
-      edges_added: 0,
-      edges_removed: 3,
-    });
-    delete item.preview;
-    delete item.captions;
+    const [after] = cardIn(parsed, DIAGRAM).body as Record<string, unknown>[];
+    if (after !== undefined) after.svg = `<svg>${" ".repeat(140_000)}</svg>`;
   });
-  engine(on, { report });
+  engine(on, { report, surfaces: ["terminal", "desktop"] });
+  await review($);
+
+  const terminal = await $.ui.mount({ ...PANE, surface: "terminal" });
+  await terminal.press({ key: `show:${DIAGRAM}` });
+  expect(await terminal.findAll({ type: "Svg" })).toEqual([]);
+  // Two alt texts and the change line's list item.
+  expect(runsOf(await terminal.findAll({ type: "Text", text: CHANGE_LINE }))).toHaveLength(3);
+  await terminal.unmount();
+
+  // The card stays open: the toggles are the pane's, not one surface's.
+  const desktop = await $.ui.mount({ ...PANE, surface: "desktop" });
+  expect((await desktop.findAll({ type: "Svg" })).map((svg) => svg.props.width)).toEqual([547]);
+  await desktop.unmount();
+});
+
+test("a CLI that cannot run is not kept: the next write chooses again", async ($, on) => {
+  const npx = { up: false };
+  const seen = engine(on, { npx });
+
+  const first = await review($);
+  npx.up = true;
+  await $.tool.call({ tool: TOOL, paths: [...FILES] });
+
+  expect(first.deny).toBe("The arc42-companion CLI cannot run; no review pane.");
+  expect(seen.opened).toEqual([{ id: "review-write", title: "Review of this write" }]);
+});
+
+test("when the call throws, no pane opens and the failure toast shows", async ($, on) => {
+  const seen = engine(on, { manifest: "{" });
+
+  const answer = await review($);
+
+  expect(answer.deny).toBe(FAILED);
+  expect(seen.toasts).toEqual([FAILED]);
+  expect(seen.opened).toEqual([]);
+});
+
+test("a failed `changes` run opens no pane and says so", async ($, on) => {
+  const seen = engine(on, { report: "", changesExit: 2 });
+
+  const answer = await review($);
+
+  expect(answer.deny).toBe("changes failed: ");
+  expect(seen.toasts).toEqual(["changes failed: "]);
+  expect(seen.opened).toEqual([]);
+});
+
+test("a view of another format opens no pane, and the toast names both formats", async ($, on) => {
+  const seen = engine(on, {
+    report: reportWith((parsed) => {
+      parsed.review.format = 2;
+    }),
+  });
+
+  const answer = await review($);
+
+  const said = "The review pane draws view format 1; the CLI gave 2. Review the write in the chat.";
+  expect(seen.toasts).toEqual([said]);
+  expect(answer.deny).toBe(said);
+  expect(seen.opened).toEqual([]);
+});
+
+test("a view without a format opens no pane and says so", async ($, on) => {
+  const seen = engine(on, {
+    report: reportWith((parsed) => {
+      delete parsed.review.format;
+    }),
+  });
+
+  await review($);
+
+  expect(seen.toasts).toEqual([
+    "The review pane draws view format 1; the CLI gave a view without one. Review the write in the chat.",
+  ]);
+  expect(seen.opened).toEqual([]);
+});
+
+test("output without a review view opens no pane, as for a failed run", async ($, on) => {
+  const seen = engine(on, {
+    report: reportWith((parsed) => {
+      delete (parsed as { review?: unknown }).review;
+    }),
+  });
+
+  const answer = await review($);
+
+  expect(seen.toasts).toEqual([FAILED]);
+  expect(answer.deny).toBe(FAILED);
+  expect(seen.opened).toEqual([]);
+});
+
+test("when drawing the view throws, the pane closes and the failure toast shows", async ($, on) => {
+  const seen = engine(on, {
+    report: reportWith((parsed) => {
+      cardIn(parsed, BOOKING).body = null;
+    }),
+  });
   await review($);
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  const card = await ui.find({ key: `${CONTEXT}:diagram:15` });
-
-  expect(textOf(card)).toContain("diagram removed");
-  expect(textOf(card)).toContain("Diagram context-court-booking: 0 edges added, 3 removed");
-  expect(textOf(card)).toContain(":15");
-  const links = (await ui.findAll({ type: "Markdown" })).map((found) => String(found.props.text));
-  expect(links.filter((link) => link.includes(`${CONTEXT}:15`))).toEqual([]);
+  const drawn = textOf(await ui.drawn());
   await ui.unmount();
-});
 
-test("a diagram the CLI could not render shows the JSON's reason and its change lines", async ($, on) => {
-  const unrendered = REPORT.replaceAll(/"(?:svg_before|svg_after|png)": "[^"]*"/gu, (found) =>
-    found.replace(/"[^"]*"$/u, "null"),
-  )
-    .replace('"rendered": true', '"rendered": false')
-    .replace('"not_rendered": null', '"not_rendered": "Not rendered: it includes other files"');
-  engine(on, { report: unrendered });
-  await review($);
-
-  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await ui.press({ key: DIAGRAM_TOGGLE });
-
-  expect(await ui.findAll({ type: "Svg" })).toEqual([]);
-  expect(
-    (await ui.findAll({ type: "Text", text: "Not rendered: it includes other files" })).length,
-  ).toBe(1);
-  expect(
-    (await ui.findAll({ type: "Text", text: CHANGE_LINE })).map((found) => found.text),
-  ).toEqual([CHANGE_LINE]);
-  await ui.unmount();
-});
-
-test("without image support the diagram shows its change lines as alt text", async ($, on) => {
-  engine(on, { surfaces: ["terminal", "desktop"] });
-  await review($);
-
-  const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await ui.press({ key: DIAGRAM_TOGGLE });
-  const alts = await ui.findAll({ type: "Text", text: CHANGE_LINE });
-
-  expect(await ui.findAll({ type: "Svg" })).toEqual([]);
-  expect(alts.map((alt) => alt.text)).toEqual([CHANGE_LINE, CHANGE_LINE]);
-  await ui.unmount();
+  expect(drawn).toContain("No write to review.");
+  expect(seen.closed).toBe(1);
+  expect(seen.toasts).toEqual([FAILED]);
 });
 
 test("Yes runs `git add` on every file and starts the next turn", async ($, on) => {

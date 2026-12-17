@@ -1,216 +1,65 @@
 /**
- * The review-pane mod (ADR 0026, ADR 0027, packaging §1): an optional Claude Code extra that no
- * skill depends on. A skill calls its `review_write` tool with the paths of one write's files
- * during a git Write review. In the terminal the tool opens nothing and returns at once. On
- * every other surface the mod runs one `changes <file>… --json --preview` through the run
- * command and opens a pane beside the chat that lays out the said model of its JSON: the files
- * and their counts lines, the Yes and No buttons, then per file its header, one card per item
- * in the JSON's order (badge, headline and place, then its text, fields, units and a
- * diagram's sketches under their captions at one scale), children inside, and the Removed or
- * reworded block under its title. What the JSON marks collapsed starts collapsed. The mod
- * derives nothing: no counts line, badge, headline, block title, caption, side of a place or
- * order of its own. Yes runs `git add`, No runs `git restore` and deletes new files; both
- * start the next turn.
+ * The review-pane mod (ADR 0026, ADR 0027, ADR 0028, packaging §1): an optional Claude Code
+ * extra that no skill depends on. A skill calls its `review_write` tool with the paths of one
+ * write's files during a git Write review. In the terminal the tool opens nothing and returns
+ * at once. On every other surface the mod runs one `changes <file>… --json --preview` through
+ * the CLI `chooseCli` picks (`choose-cli.ts`) and opens a pane beside the chat that draws the
+ * output's review view (`draw-view.ts`), when its format is the pane's own. This file keeps
+ * only what needs the engine: the drawing interface in the engine's elements, the Yes and No
+ * buttons, git, and the wiring of the choice of CLI to the engine's file and process calls.
+ * Yes runs `git add`, No runs `git restore` and deletes new files; both start the next turn.
  */
-import type { EngineInterface, Register } from "claude-code";
+import type {
+  ClientElements,
+  ElementConstructor,
+  EngineInterface,
+  Register,
+  SvgProps,
+} from "claude-code";
+
+import { chooseCli } from "./choose-cli";
+import { drawView, FAILED, viewOf } from "./draw-view";
+import type { Draw, Look, ReviewView } from "./draw-view";
 
 const TOOL = "review_write";
 const PANE = "review-write";
-const TITLE = "Write review";
 /** What `review_write` returns where only the terminal draws (packaging §1). */
 const IN_TERMINAL = "No review pane in the terminal: take the answer in chat.";
 /** What `review_write` returns once the pane shows the write. */
 const PANE_OPEN =
   "The review pane shows the write. The user answers with its buttons or in the chat.";
-/** The width in CSS pixels of the wider of a diagram's After and Before. */
-const WIDE = 640;
 /** The most characters an `Svg` element takes. */
 const SVG_LIMIT = 131072;
+/** How long a CLI call may take: probing `npx` can take minutes. */
+const TIMEOUT_MS = 120_000;
 
-/** A line and its side: `new` is a line of the file now, `old` one of its earlier version. */
-type Place = { line: number; side: string };
-
-/** What every item and unit of the said model says (tool-package.md, *The said model*). */
-type Said = { headline: string; badge: string; place: Place; collapsed: boolean };
-
-/** One word segment of a changed field. */
-type Segment = { op: string; text: string };
-
-/** One changed field of an Entry. */
-type Field = { field: string; place: Place; segments: Segment[] };
-
-/** One unit of section text, or its removed template text. */
-type Unit = Said & { kind: string; paragraphs?: string[] };
-
-/** A changed diagram's sketches, paths relative to the cwd, and its change lines. */
-type Preview = { svg_before: string | null; svg_after: string | null; changes: string[] };
-
-/** A diagram preview's words: its two sketches' titles, and why it was not rendered. */
-type Captions = { after: string; before: string; not_rendered: string | null };
-
-/** One item of the said model, as `changes --json` writes it. */
-type Item = Said & {
-  kind: string;
-  children: Item[];
-  text?: string;
-  fields?: Field[];
-  units?: Unit[];
-  preview?: Preview;
-  captions?: Captions;
-};
-
-/** One file's block of the said model. */
-type FileBlock = {
-  file: string;
-  header: string | null;
-  counts_line: string | null;
-  items: Item[];
-  reworded_title: string | null;
-  reworded: { headline: string; place: Place }[];
-};
-
-/** The write under review: its files, its said model per file, its diagrams' SVG texts. */
-type Review = { files: string[]; cwd: string; blocks: FileBlock[]; svgs: Map<string, string> };
+/** The write under review: its files, the folder `changes` ran in, and its review view. */
+type Review = { files: string[]; cwd: string; view: ReviewView };
 
 let review: Review | undefined;
-/** The keys of the collapsed parts the user opened. */
+/** The keys of the collapsed cards the user opened. */
 const opened = new Set<string>();
-let runCommand: string[] | undefined;
-
 /**
- * The run command of `shared/companion/run-command.md`: `npx`, then `pnpm dlx`, then an
- * `arc42-companion` on `PATH`, the first that prints the plugin's version.
+ * The CLI to run, kept once chosen for the mod load: the root and version cannot change before
+ * a reload. A failed choice is not kept, so the next write tries again.
  */
-async function runCommandOf($: EngineInterface): Promise<string[] | undefined> {
-  if (runCommand !== undefined) return runCommand;
-  const manifest: unknown = JSON.parse(
-    await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`),
-  );
+let cli: readonly string[] | undefined;
+
+/** The CLI of the plugin's own tree (`chooseCli`), through the engine's file and process calls. */
+async function cliOf($: EngineInterface): Promise<readonly string[] | null> {
+  if (cli !== undefined) return cli;
+  const root = $.plugin.root;
+  const manifest: unknown = JSON.parse(await $.fs.read(`${root}/.claude-plugin/plugin.json`));
   const version = (manifest as { version?: unknown }).version;
-  if (typeof version !== "string") return undefined;
-  const packageSpec = `arc42-companion@${version}`;
-  for (const candidate of [
-    ["npx", "--yes", packageSpec],
-    ["pnpm", "dlx", packageSpec],
-    ["arc42-companion"],
-  ]) {
-    const probe = await $.process
-      .run([...candidate, "--version"], { timeoutMs: 120_000 })
-      .catch(() => undefined);
-    if (probe?.exitCode === 0 && probe.stdout.trim() === version) {
-      runCommand = candidate;
-      return candidate;
-    }
-  }
-  return undefined;
-}
-
-/** What `changes <file>… --json --preview` prints (tool-package.md, `--json`). */
-type ChangesReport = { files: FileBlock[]; exit_code: number };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const isPath = (value: unknown): value is string | null =>
-  value === null || typeof value === "string";
-
-const isPlace = (value: unknown): value is Place =>
-  isRecord(value) && typeof value.line === "number" && typeof value.side === "string";
-
-const isSaid = (value: unknown): value is Said =>
-  isRecord(value) &&
-  typeof value.headline === "string" &&
-  typeof value.badge === "string" &&
-  isPlace(value.place) &&
-  typeof value.collapsed === "boolean";
-
-const isCaptions = (value: unknown): value is Captions =>
-  isRecord(value) &&
-  typeof value.after === "string" &&
-  typeof value.before === "string" &&
-  isPath(value.not_rendered);
-
-function isPreview(value: unknown): value is Preview {
-  return (
-    isRecord(value) &&
-    isPath(value.svg_before) &&
-    isPath(value.svg_after) &&
-    Array.isArray(value.changes) &&
-    value.changes.every((change) => typeof change === "string")
-  );
-}
-
-function isItem(value: unknown): value is Item {
-  return (
-    isSaid(value) &&
-    typeof value.kind === "string" &&
-    Array.isArray(value.children) &&
-    value.children.every(isItem) &&
-    (value.units === undefined || (Array.isArray(value.units) && value.units.every(isSaid))) &&
-    (value.preview === undefined || isPreview(value.preview)) &&
-    (value.captions === undefined || isCaptions(value.captions))
-  );
-}
-
-function isFileBlock(value: unknown): value is FileBlock {
-  return (
-    isRecord(value) &&
-    typeof value.file === "string" &&
-    isPath(value.header) &&
-    isPath(value.counts_line) &&
-    isPath(value.reworded_title) &&
-    Array.isArray(value.items) &&
-    value.items.every(isItem) &&
-    Array.isArray(value.reworded) &&
-    value.reworded.every(
-      (unit) => isRecord(unit) && typeof unit.headline === "string" && isPlace(unit.place),
-    )
-  );
-}
-
-/** The report in `stdout`; undefined when it is not one. */
-function reportOf(stdout: string): ChangesReport | undefined {
-  let value: unknown;
-  try {
-    value = JSON.parse(stdout);
-  } catch {
-    return undefined;
-  }
-  return isRecord(value) && Array.isArray(value.files) && value.files.every(isFileBlock)
-    ? (value as ChangesReport)
-    : undefined;
-}
-
-/** The SVG document of a file, from its `<svg` on; null when it is missing. */
-async function svgOf($: EngineInterface, file: string): Promise<string | null> {
-  const text = await $.fs.read(file).catch(() => null);
-  if (typeof text !== "string") return null;
-  const start = text.indexOf("<svg");
-  return start === -1 ? null : text.slice(start);
-}
-
-/** The previews of items, their children's included, in order. */
-const previewsOf = (items: Item[]): Preview[] =>
-  items.flatMap((item) => [...(item.preview ? [item.preview] : []), ...previewsOf(item.children)]);
-
-/** The SVG texts of every preview of the write, by path. */
-async function svgsOf($: EngineInterface, report: ChangesReport): Promise<Map<string, string>> {
-  const svgs = new Map<string, string>();
-  for (const preview of previewsOf(report.files.flatMap((file) => file.items))) {
-    for (const file of [preview.svg_after, preview.svg_before]) {
-      if (file === null || svgs.has(file)) continue;
-      const svg = await svgOf($, file);
-      if (svg !== null) svgs.set(file, svg);
-    }
-  }
-  return svgs;
-}
-
-/** The width an SVG document gives in its `viewBox` or `width`, in its own units. */
-function widthOf(svg: string): number {
-  const box = /viewBox="[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)/.exec(svg);
-  const width = Number(box?.[1] ?? /width="([\d.]+)/.exec(svg)?.[1]);
-  return Number.isFinite(width) && width > 0 ? width : WIDE;
+  if (typeof version !== "string") return null;
+  const chosen = await chooseCli({
+    root,
+    version,
+    exists: (file) => $.fs.exists(file),
+    run: (argv) => $.process.run([...argv], { timeoutMs: TIMEOUT_MS }),
+  });
+  if (chosen !== null) cli = chosen;
+  return chosen;
 }
 
 /** Escapes the characters Markdown reads as markup in a link's text. */
@@ -222,6 +71,20 @@ async function settle($: EngineInterface, text: string): Promise<void> {
   opened.clear();
   await $.ui.close({ id: PANE });
   await $.prompt.submit({ text, asUser: true });
+}
+
+/** The write cannot be shown: forget it, close the pane, and say so. */
+async function fail($: EngineInterface, text: string): Promise<void> {
+  review = undefined;
+  opened.clear();
+  await $.ui.close({ id: PANE });
+  await $.ui.toast(text);
+}
+
+/** No pane for this write: say so on screen and to the model, so the answer is taken in chat. */
+async function refuse($: EngineInterface, text: string): Promise<{ deny: string }> {
+  await $.ui.toast(text);
+  return { deny: text };
 }
 
 /** Yes: stage every file of the write. */
@@ -244,6 +107,127 @@ async function undo($: EngineInterface, files: string[]): Promise<void> {
     if (ran.exitCode !== 0) return $.ui.toast(`git restore failed: ${ran.stderr.trim()}`);
   }
   await settle($, "Undone. What should change?");
+}
+
+/** Each look of the view in this surface's text props. */
+const LOOKS: Record<Look, Record<string, unknown>> = {
+  plain: {},
+  muted: { dimColor: true },
+  strong: { weight: "semibold" },
+  name: { size: "heading", weight: "bold" },
+  small: { dimColor: true, size: "footnote" },
+  removed: { color: "error" },
+  add: { backgroundColor: "diffAddedWord" },
+  del: { backgroundColor: "diffRemovedWord", strikethrough: true },
+};
+/** Each badge tone in this surface's colours. */
+const TONES = { added: "success", removed: "error", moved: "suggestion", changed: "warning" };
+
+/**
+ * A row of `Box` that never wraps (the pane's rows wrapped by default): `fixed` keeps its
+ * width, at least `minWidth`, and `grows` takes what is left, wrapping inside it. `fixed` comes
+ * first, or last with `fixedLast`; `grows` lays out its children as a column at its own width,
+ * so a long word breaks there. Each part keeps its own height, at the top of the row.
+ */
+function rowOf(
+  Box: ClientElements["Box"],
+  fixed: unknown,
+  grows: unknown,
+  { fixedLast = false, minWidth }: { fixedLast?: boolean; minWidth?: number } = {},
+): unknown {
+  const kept = (
+    <Box flexShrink={0} minWidth={minWidth}>
+      {fixed}
+    </Box>
+  );
+  const rest = (
+    <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
+      {grows}
+    </Box>
+  );
+  return (
+    <Box
+      flexDirection="row"
+      flexWrap="nowrap"
+      alignItems="flex-start"
+      justifyContent="space-between"
+      gap={1}
+    >
+      {fixedLast ? rest : kept}
+      {fixedLast ? kept : rest}
+    </Box>
+  );
+}
+
+/**
+ * The drawing interface in a surface's elements; `Svg` is undefined where the surface has none.
+ * A toggle opens or closes its card and draws the pane again; a link opens the file at its line.
+ */
+function drawWith(
+  {
+    Box,
+    Text,
+    Button,
+    Markdown,
+    Svg,
+  }: Pick<ClientElements, "Box" | "Text" | "Button" | "Markdown"> & {
+    Svg?: ElementConstructor<SvgProps>;
+  },
+  $: EngineInterface,
+  cwd: string,
+): Draw<unknown> {
+  return {
+    // Each run is a text inside the line, so a background covers its words, never the line's width.
+    text: (runs) => (
+      <Text>
+        {runs.map((run) => (
+          <Text {...LOOKS[run.look]}>{run.text}</Text>
+        ))}
+      </Text>
+    ),
+    badge: (text, tone) => (
+      <Text>
+        <Text backgroundColor={TONES[tone]} color="inverseText" size="footnote" weight="semibold">
+          {` ${text} `}
+        </Text>
+      </Text>
+    ),
+    link: (label, { file, line }) => (
+      <Markdown text={`[${escaped(label)}](${encodeURI(`file://${cwd}/${file}`)}#L${line})`} />
+    ),
+    sketch: ({ svg, width, alt }) =>
+      Svg !== undefined && svg.length <= SVG_LIMIT ? (
+        <Svg source={svg} alt={alt} width={width} />
+      ) : (
+        <Text dimColor>{alt}</Text>
+      ),
+    toggle: (key, label) => (
+      <Button
+        key={`show:${key}`}
+        label={label}
+        onPress={() => {
+          if (!opened.delete(key)) opened.add(key);
+          $.ui.invalidate("ui.render");
+        }}
+      />
+    ),
+    column: (children, { key, frame = false, spaced = false } = {}) =>
+      frame ? (
+        <Box key={key} flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
+          {children}
+        </Box>
+      ) : (
+        <Box key={key} flexDirection="column" gap={spaced ? 1 : 0}>
+          {children}
+        </Box>
+      ),
+    head: (badge, name, end) => {
+      const start = name === null ? badge : rowOf(Box, badge, name);
+      return end === null ? start : rowOf(Box, end, start, { fixedLast: true });
+    },
+    field: (label, value) => rowOf(Box, label, value, { minWidth: 13 }),
+    item: (content) => rowOf(Box, <Text>•</Text>, content),
+  };
 }
 
 export const register: Register = (on) => {
@@ -284,29 +268,24 @@ export const register: Register = (on) => {
       return { deny: "review_write takes `paths`, the files of the write." };
     }
     const files = paths as string[];
-    const cli = await runCommandOf($);
-    if (cli === undefined) return { deny: "The arc42-companion CLI cannot run; no review pane." };
-    const changes = await $.process.run([...cli, "changes", ...files, "--json", "--preview"], {
-      timeoutMs: 120_000,
+    const run = await cliOf($);
+    if (run === null) return refuse($, "The arc42-companion CLI cannot run; no review pane.");
+    const changes = await $.process.run([...run, "changes", ...files, "--json", "--preview"], {
+      timeoutMs: TIMEOUT_MS,
     });
-    if (changes.exitCode !== 0) return { deny: `changes failed: ${changes.stderr.trim()}` };
-    const report = reportOf(changes.stdout);
-    if (report === undefined) return { deny: "changes printed no report; no review pane." };
-    review = {
-      files,
-      cwd: await $.session.cwd(),
-      blocks: report.files,
-      svgs: await svgsOf($, report),
-    };
+    if (changes.exitCode !== 0) return refuse($, `changes failed: ${changes.stderr.trim()}`);
+    const found = viewOf(changes.stdout);
+    if ("failure" in found) return refuse($, found.failure);
+    review = { files, cwd: await $.session.cwd(), view: found.view };
     opened.clear();
-    await $.ui.open({ id: PANE, title: TITLE });
+    await $.ui.open({ id: PANE, title: found.view.title });
     $.ui.invalidate("ui.render");
     return { result: PANE_OPEN };
-  }).catch((_$, e, next) =>
+  }).catch(($, e, next) =>
     next.called
       ? // oxlint-disable-next-line promise/no-callback-in-promise -- the mod API's error handler, not a Promise: `next` hands the error on
         next(e)
-      : { deny: "The review pane could not open; review the write in the chat." },
+      : refuse($, FAILED),
   );
 
   on("ui.render", { component: "Pane", requestId: PANE }, ($, e) => {
@@ -317,154 +296,19 @@ export const register: Register = (on) => {
     const shown = review;
     if (shown === undefined) return <Text dimColor>No write to review.</Text>;
 
-    /** A collapsed part's button: it opens or closes the part keyed `key`. */
-    const toggle = (key: string) => (
-      <Button
-        key={`show:${key}`}
-        label={opened.has(key) ? "Hide" : "Show"}
-        onPress={() => {
-          if (!opened.delete(key)) opened.add(key);
-          $.ui.invalidate("ui.render");
-        }}
-      />
-    );
-    /** A place: a link on the new side; on the old side plain text, never a link. */
-    const place = (file: string, { line, side }: Place) =>
-      side === "new" ? (
-        <Markdown
-          text={`[${escaped(`${file}:${line}`)}](${encodeURI(`file://${shown.cwd}/${file}`)}#L${line})`}
-        />
-      ) : (
-        <Text dimColor>{`:${line}`}</Text>
-      );
-    /** A badge as the said model gives it. */
-    // oxlint-disable-next-line unicorn/consistent-function-scoping -- its JSX tags are this surface's elements from `$.ui.resolve`
-    const badge = (label: string) => (
-      <Text bold inverse>
-        {` ${label} `}
-      </Text>
-    );
-    /** A changed field: its words, the `add` and `del` segments highlighted. */
-    // oxlint-disable-next-line unicorn/consistent-function-scoping -- its JSX tags are this surface's elements from `$.ui.resolve`
-    const segments = (field: Field) => (
-      <Text>
-        {`${field.field}: `}
-        {field.segments.flatMap((segment, index) => [
-          index === 0 ? "" : " ",
-          segment.op === "add" ? (
-            <Text backgroundColor="diffAddedWord">{segment.text}</Text>
-          ) : segment.op === "del" ? (
-            <Text backgroundColor="diffRemovedWord" strikethrough>
-              {segment.text}
-            </Text>
-          ) : (
-            <Text>{segment.text}</Text>
-          ),
-        ])}
-      </Text>
-    );
+    const draw = drawWith({ Box, Text, Button, Markdown, Svg }, $, shown.cwd);
 
-    const picture = (label: string, svg: string | null, width: number, alt: string) =>
-      svg === null ? null : (
-        <Box flexDirection="column">
-          <Text bold>{label}</Text>
-          {Svg !== undefined && svg.length <= SVG_LIMIT ? (
-            <Svg source={svg} alt={alt} width={width} />
-          ) : (
-            <Text dimColor>{alt}</Text>
-          )}
-        </Box>
-      );
-
-    /** A diagram's preview: After, then Before, at one scale; its change lines where neither draws. */
-    const preview = (sketch: Preview, captions: Captions) => {
-      const alt = sketch.changes.join("\n");
-      const [after, before] = [sketch.svg_after, sketch.svg_before].map((file) =>
-        file === null ? null : (shown.svgs.get(file) ?? null),
-      );
-      if (after === null && before === null)
-        return [
-          captions.not_rendered === null ? null : <Text>{captions.not_rendered}</Text>,
-          <Text dimColor>{alt}</Text>,
-        ];
-      const widths = [after, before].map((svg) => (svg === null ? 0 : widthOf(svg)));
-      const scale = WIDE / Math.max(...widths, 1);
-      return [
-        picture(captions.after, after ?? null, Math.round((widths[0] ?? 0) * scale), alt),
-        picture(captions.before, before ?? null, Math.round((widths[1] ?? 0) * scale), alt),
-      ];
-    };
-
-    /** A unit: its badge and place, then its headline and paragraphs, behind a button if collapsed. */
-    const unitOf = (file: string, cardKey: string, unit: Unit) => {
-      const key = `${cardKey}:${unit.kind}:${unit.place.line}`;
-      const open = !unit.collapsed || opened.has(key);
-      return (
-        <Box key={key} flexDirection="column">
-          <Box flexDirection="row">{badge(unit.badge)}</Box>
-          {place(file, unit.place)}
-          {unit.collapsed ? toggle(key) : null}
-          {open ? <Text>{unit.headline}</Text> : null}
-          {open ? (unit.paragraphs ?? []).map((text) => <Text dimColor>{text}</Text>) : null}
-        </Box>
-      );
-    };
-
-    /** One item's card: badge, headline and place, then the rest, its children's cards inside. */
-    const card = (file: string, item: Item): unknown => {
-      const key = `${file}:${item.kind}:${item.place.line}`;
-      const open = !item.collapsed || opened.has(key);
-      return (
-        <Box key={key} flexDirection="column" borderStyle="round" paddingX={1}>
-          <Box flexDirection="row">
-            {badge(item.badge)}
-            <Text bold> {item.headline}</Text>
-          </Box>
-          {place(file, item.place)}
-          {item.collapsed ? toggle(key) : null}
-          {open && item.text !== undefined ? <Text>{item.text}</Text> : null}
-          {open ? (item.fields ?? []).map(segments) : null}
-          {open ? (item.units ?? []).map((unit) => unitOf(file, key, unit)) : null}
-          {open && item.preview !== undefined && item.captions !== undefined
-            ? preview(item.preview, item.captions)
-            : null}
-          {open ? item.children.map((child) => card(file, child)) : null}
-        </Box>
-      );
-    };
-
-    return (
-      <Box flexDirection="column">
-        {shown.blocks.map((block) => (
-          <Box flexDirection="column">
-            <Text bold>{block.file}</Text>
-            {block.counts_line === null ? null : <Text dimColor>{block.counts_line}</Text>}
-          </Box>
-        ))}
-        <Box flexDirection="row">
-          <Button key="yes" label="Yes, stage it" onPress={() => stage($, shown.files)} />
-          <Button key="no" label="No, undo it" onPress={() => undo($, shown.files)} />
-        </Box>
-        {shown.blocks.map((block) =>
-          block.header === null ? null : (
-            <Box flexDirection="column">
-              <Text bold>{block.header}</Text>
-              {block.items.map((item) => card(block.file, item))}
-              {block.reworded_title === null ? null : (
-                <Box flexDirection="column" borderStyle="round" paddingX={1}>
-                  <Text bold>{block.reworded_title}</Text>
-                  {block.reworded.map((unit) => (
-                    <Box flexDirection="column">
-                      <Text>{unit.headline}</Text>
-                      {place(block.file, unit.place)}
-                    </Box>
-                  ))}
-                </Box>
-              )}
-            </Box>
-          ),
-        )}
+    const answer = (
+      <Box flexDirection="row" gap={1}>
+        <Button key="yes" label="Yes, stage it" onPress={() => stage($, shown.files)} />
+        <Button key="no" label="No, undo it" onPress={() => undo($, shown.files)} />
       </Box>
     );
+    try {
+      return drawView(shown.view, draw, { opened, answer });
+    } catch {
+      void fail($, FAILED);
+      return <Text dimColor>No write to review.</Text>;
+    }
   });
 };

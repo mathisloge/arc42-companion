@@ -1,0 +1,14 @@
+= Quality Requirements
+
+== [[section-quality-scenarios]]Quality Requirements
+
+[#scenarios-qg-01.arc42-entry.arc42-goal]
+=== QG-01 Safe error handling
+
+[#qs-02.arc42-entry.arc42-scenario]
+==== QS-02
+
+[horizontal.arc42-fields]
+Response:: The system shall stop every actuator within 200 ms when a hardware error is detected
+Goal:: xref:index.adoc#qg-01[QG-01]
+State:: agreed

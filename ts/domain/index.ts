@@ -41,6 +41,7 @@ export { listings } from "./listings.js";
 export { FORMAT_NAMES, pageMarkup } from "./markup.js";
 export { placeLine } from "./place.js";
 export {
+  adoptedChangesOf,
   changesOf,
   fileChangesOf,
   type Counts,

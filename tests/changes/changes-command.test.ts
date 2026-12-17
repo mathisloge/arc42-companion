@@ -90,6 +90,13 @@ describe("a write over several files", () => {
         copy(decisions),
       ),
     ).toEqual({ code: 0, out: summary, err: "" });
+    const args = ["--proposed", copy(glossary), "--proposed", copy(decisions), "--json"];
+    const { out } = await changes(glossary, decisions, ...args);
+    // The view names each file itself, never its copy, and links nothing: the new side exists
+    // only in the copy until the yes.
+    expect(out).toContain('"name": "12-glossary.md",\n        "folder": "docs/markdown"');
+    expect(out).not.toContain(".arc42/proposed");
+    expect(out).not.toMatch(/"link": \{/u);
   });
 
   it("names a file that did not change", async () => {
@@ -356,6 +363,33 @@ describe("--json", () => {
           reworded: [],
         },
       ],
+      review: {
+        format: 1,
+        title: "Review of this write",
+        totals: "1 file · 1 diagram changed",
+        blocks: [
+          {
+            kind: "heading",
+            name: "03-context-and-scope.md",
+            folder: "docs/markdown",
+            counts: "1 diagram changed",
+          },
+          {
+            kind: "card",
+            key: "0.0",
+            level: "item",
+            badge: { text: "diagram changed", tone: "changed" },
+            entry_kind: null,
+            name: "03-context-and-scope-1",
+            place: { label: "line 6", link: { file: CONTEXT, line: 6 } },
+            note: "1 edge added, 1 removed",
+            // Without a preview a diagram's card has no sketch, no Not rendered line and no change
+            // lines, so no toggle: a toggle must open something.
+            toggle: null,
+            body: [],
+          },
+        ],
+      },
       summary: text,
       exit_code: 0,
     });

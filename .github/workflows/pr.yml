@@ -119,3 +119,5 @@ jobs:
       - run: npm install --global @anthropic-ai/claude-code
       - name: claude plugin validate passes and lists every skill folder
         run: node scripts/smoke-test-plugin.mjs .
+      - name: The review-pane mod's tests pass (claude plugin test, offline, no model)
+        run: node scripts/test-mod.mjs .

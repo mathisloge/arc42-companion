@@ -184,6 +184,208 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "3 files · 2 changed · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "08-concepts.adoc",
+        "folder": "docs",
+        "counts": "section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Persistence",
+        "place": {
+          "label": "line 9",
+          "link": {
+            "file": "docs/08-concepts.adoc",
+            "line": 9
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "added",
+              "tone": "added"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 9",
+              "link": {
+                "file": "docs/08-concepts.adoc",
+                "line": 9
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "code block (1 line)",
+                "tone": "plain"
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "0.0.1",
+            "level": "unit",
+            "badge": {
+              "text": "added",
+              "tone": "added"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 14",
+              "link": {
+                "file": "docs/08-concepts.adoc",
+                "line": 14
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "code block (2 lines)",
+                "tone": "plain"
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "0.0.2",
+            "level": "unit",
+            "badge": {
+              "text": "added",
+              "tone": "added"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 19",
+              "link": {
+                "file": "docs/08-concepts.adoc",
+                "line": 19
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "included file persistence-details.adoc",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "09-architecture-decisions.adoc",
+        "folder": "docs",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Decision",
+        "name": "ADR-07 Stop every motor on any encoder fault",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "docs/09-architecture-decisions.adoc",
+            "line": 5
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Text",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "When one encoder reports a fault, the controller stops every motor at once."
+              },
+              {
+                "op": "add",
+                "text": "image stop-sequence.png"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "2.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Encoder",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "column 3",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "hardware"
+              },
+              {
+                "op": "add",
+                "text": "sensor"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Cross-cutting Concepts › Persistence — docs/08-concepts.adoc:9\nsection text changed\n- Section text: Persistence · docs/08-concepts.adoc:9\n  - Added: code block (1 line) · docs/08-concepts.adoc:9\n  - Added: code block (2 lines) · docs/08-concepts.adoc:14\n  - Added: included file persistence-details.adoc · docs/08-concepts.adoc:19\n\nArchitecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5\n1 changed\n- Changed: Decision ADR-07 Stop every motor on any encoder fault · docs/09-architecture-decisions.adoc:5\n  - Text: … motor at once. → … motor at once. image stop-sequence.png\n\nGlossary › Encoder — docs/12-glossary.adoc:7\n1 changed\n- Changed: Glossary term Encoder · docs/12-glossary.adoc:7\n  - column 3: hardware → sensor\n",
   "exit_code": 0
 }

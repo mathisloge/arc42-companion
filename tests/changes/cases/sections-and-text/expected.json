@@ -127,6 +127,214 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 section added · 1 section removed · 1 section moved · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "08-concepts.md",
+        "folder": "docs",
+        "counts": "1 section added · 1 section removed · 1 section moved · section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Security",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/08-concepts.md",
+            "line": 6
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 6",
+              "link": {
+                "file": "docs/08-concepts.md",
+                "line": 6
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Security is important. We follow security best practices.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Security is important. We follow the OWASP top ten.",
+                "tone": "plain"
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "0.0.1",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 11",
+              "link": {
+                "file": "docs/08-concepts.md",
+                "line": 11
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Updates | Applied monthly.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Updates | Applied every week.",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
+        "level": "item",
+        "badge": {
+          "text": "section removed",
+          "tone": "removed"
+        },
+        "entry_kind": null,
+        "name": "Logging",
+        "place": {
+          "label": "was line 13",
+          "link": null
+        },
+        "note": "3 lines",
+        "toggle": null,
+        "body": []
+      },
+      {
+        "kind": "card",
+        "key": "0.2",
+        "level": "item",
+        "badge": {
+          "text": "section moved",
+          "tone": "moved"
+        },
+        "entry_kind": null,
+        "name": "Persistence",
+        "place": {
+          "label": "line 17",
+          "link": {
+            "file": "docs/08-concepts.md",
+            "line": 17
+          }
+        },
+        "note": "Cross-cutting Concepts → Cross-cutting Concepts",
+        "toggle": null,
+        "body": []
+      },
+      {
+        "kind": "card",
+        "key": "0.3",
+        "level": "item",
+        "badge": {
+          "text": "section added",
+          "tone": "added"
+        },
+        "entry_kind": null,
+        "name": "Retries",
+        "place": {
+          "label": "line 21",
+          "link": {
+            "file": "docs/08-concepts.md",
+            "line": 21
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": []
+      },
+      {
+        "kind": "card",
+        "key": "0.4",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Retries",
+        "place": {
+          "label": "line 23",
+          "link": {
+            "file": "docs/08-concepts.md",
+            "line": 23
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.4.0",
+            "level": "unit",
+            "badge": {
+              "text": "added",
+              "tone": "added"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 23",
+              "link": {
+                "file": "docs/08-concepts.md",
+                "line": 23
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Every call to the ground station is retried twice.",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Cross-cutting Concepts › Security — docs/08-concepts.md:6\n1 section added · 1 section removed · 1 section moved · section text changed\n- Section text: Security · docs/08-concepts.md:6\n  - Changed: Security is important. We follow security best practices. → Security is important. We follow the OWASP top ten. · docs/08-concepts.md:6\n  - Changed: Updates | Applied monthly. → Updates | Applied every week. · docs/08-concepts.md:11\n- Removed: section Logging (3 lines) · :13\n- Moved: section Persistence from Cross-cutting Concepts to Cross-cutting Concepts · docs/08-concepts.md:17\n- Added: section Retries · docs/08-concepts.md:21\n- Section text: Retries · docs/08-concepts.md:23\n  - Added: Every call to the ground station is retried twice. · docs/08-concepts.md:23\n",
   "exit_code": 0
 }

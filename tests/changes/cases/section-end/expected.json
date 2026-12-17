@@ -38,6 +38,37 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 section removed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "08-concepts.md",
+        "folder": "docs",
+        "counts": "1 section removed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section removed",
+          "tone": "removed"
+        },
+        "entry_kind": null,
+        "name": "Logging",
+        "place": {
+          "label": "was line 4",
+          "link": null
+        },
+        "note": "4 lines",
+        "toggle": null,
+        "body": []
+      }
+    ]
+  },
   "summary": "Cross-cutting Concepts › Power — docs/08-concepts.md:4\n1 section removed\n- Removed: section Logging (4 lines) · :4\n",
   "exit_code": 0
 }
