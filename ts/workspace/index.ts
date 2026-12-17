@@ -23,6 +23,7 @@ import {
   loadD2,
   type D2Loader,
   type Diagram,
+  type DiagramSourceFile,
   type IsStyleTarget,
 } from "../diagrams/index.js";
 import {
@@ -40,7 +41,8 @@ import { adrPagesOf, readAdrFolder } from "./adr-pages.js";
 import { chapterAnchor, chapterOf } from "./chapters.js";
 import { D2Session, withDiagramChecks } from "./diagram-checks.js";
 import { pageLineOf } from "./comment-files.js";
-import { readDiagramSources } from "./diagram-sources.js";
+import { macroFiles, readDiagramSources } from "./diagram-sources.js";
+export { IN_INDEX } from "./diagram-sources.js";
 import { readEntryFiles } from "./entry-stylesheet.js";
 import { gitFetcher, type Fetcher } from "./fetcher.js";
 import { attributesAt, readIncludes } from "./includes.js";
@@ -63,9 +65,12 @@ import {
   type SetupRecord,
 } from "./setup-record.js";
 import type {
+  Adopter,
   AdrTemplateFile,
   ChapterMapTarget,
+  CheckedUnit,
   DocumentationUnit,
+  FileVersion,
   UnitBase,
   WaitingForSetup,
   Workspace,
@@ -79,6 +84,7 @@ export type { DiagramStyle, StyleUnread } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
 export { gitFetcher, type Fetcher };
 export type {
+  Adopter,
   AdrPage,
   AdrTemplateFile,
   CrossLink,
@@ -98,14 +104,18 @@ export function pageVersion(file: string, text: string | null): Promise<Page | n
 /**
  * The diagrams of `text` read as the unit's page `name` (relative to the unit folder), in
  * page order: another version of that page, such as git's index holds or a proposed copy.
+ * Each `d2::` macro names the file its target resolves to on that page through the unit's
+ * Site, read in `version` (on disk without one).
  */
 export async function diagramsOf(
   unit: DocumentationUnit,
   name: string,
   text: string,
+  version?: FileVersion,
 ): Promise<readonly Diagram[]> {
   const page = await readPage(name, text);
-  return extractDiagrams(name, page, unit.styleTarget, unit.diagramSources).diagrams;
+  const files = await unit.macroFiles(name, page, version);
+  return extractDiagrams(name, page, unit.styleTarget, files).diagrams;
 }
 
 /** The unit that holds the file: the innermost unit folder around it. */
@@ -125,17 +135,40 @@ export function unitOf(
  */
 export function chapterAt(unit: DocumentationUnit, file: string, line: number): ChapterKey | null {
   const at = pageLineOf(unit, file, line);
-  if (at === null) return null;
-  if (unit.adrPages.some((adr) => adr.file === at.page)) return "9";
+  return at === null ? null : chapterOfPageLine(unit, at.page, at.line);
+}
+
+/** The innermost chapter of the unit's map that holds line `line` of the page `page`. */
+function chapterOfPageLine(
+  unit: Pick<DocumentationUnit, "chapter" | "adrPages">,
+  page: string,
+  line: number,
+): ChapterKey | null {
+  if (unit.adrPages.some((adr) => adr.file === page)) return "9";
   let best: { start: number; key: ChapterKey } | null = null;
   for (const key of CHAPTER_KEYS) {
     const chapter = unit.chapter(key);
-    if (chapter?.pageName !== at.page || !contains(chapter.section, at.line)) continue;
+    if (chapter?.pageName !== page || !contains(chapter.section, line)) continue;
     if (best === null || chapter.section.start > best.start) {
       best = { start: chapter.section.start, key };
     }
   }
   return best?.key ?? null;
+}
+
+/**
+ * The `d2::` macros in chapter-map order (a macro outside every chapter last), page order
+ * within a chapter: the first one that names an adopted D2 file is where that file sits.
+ */
+function inChapterMapOrder(
+  unit: Pick<DocumentationUnit, "chapter" | "adrPages">,
+  sources: readonly DiagramSourceFile[],
+): DiagramSourceFile[] {
+  const rank = ({ page, line }: DiagramSourceFile): number => {
+    const key = chapterOfPageLine(unit, page, line);
+    return key === null ? CHAPTER_KEYS.length : CHAPTER_KEYS.indexOf(key);
+  };
+  return sources.toSorted((a, b) => rank(a) - rank(b));
 }
 
 const SKIPPED_FOLDERS = new Set(["node_modules"]);
@@ -451,7 +484,9 @@ async function readUnit(
     chapterPageName: (target: ChapterTarget) => site.pageFile(target),
     chapterTargets,
     chapter,
-    diagramSources,
+    diagramSources: inChapterMapOrder({ chapter, adrPages }, diagramSources),
+    macroFiles: (pageName, parsed, version) =>
+      macroFiles({ folder, site }, pageName, parsed, version),
     diagrams: extracted.flatMap(({ diagrams }) => diagrams),
     bridges: extracted.flatMap(({ bridges }) => bridges),
     styleTarget,
@@ -544,7 +579,10 @@ export async function openWorkspace({
           const site = await openSite(unit, sites);
           const base = await readUnit(folder, unit, [], cache, site);
           // A System documentation is read for what the unit needs of it; its diagrams are not validated.
-          return withDiagramChecks(await resolvePeer(site, base), null);
+          const [read] = withAdopters([
+            await withDiagramChecks(await resolvePeer(site, base), null),
+          ]);
+          return read ?? null;
         })();
         peers.set(folder, peer);
       }
@@ -552,7 +590,7 @@ export async function openWorkspace({
     },
   };
   try {
-    const units: DocumentationUnit[] = [];
+    const units: CheckedUnit[] = [];
     for (const unit of found) {
       const nested = folders.filter(
         (other) => other !== unit.folder && isWithin(other, unit.folder),
@@ -565,9 +603,47 @@ export async function openWorkspace({
       );
       units.push(await withDiagramChecks(resolved, session));
     }
-    return Object.freeze({ units: Object.freeze(units) });
+    return Object.freeze({ units: Object.freeze(withAdopters(units)) });
   } finally {
     await session?.dispose();
     await reach.close();
   }
+}
+
+/**
+ * The units with the units of the run that share each of their adopted D2 files: by the
+ * file's path, every unit whose `d2::` macros name it, in report order.
+ */
+function withAdopters(units: readonly CheckedUnit[]): DocumentationUnit[] {
+  const byFile = new Map<string, Adopter[]>();
+  for (const unit of units) {
+    const files = new Set(
+      unit.diagramSources.flatMap(({ read }) =>
+        "file" in read ? [path.join(unit.folder, read.file)] : [],
+      ),
+    );
+    for (const file of files) {
+      const adopter = { unit: unit.name, effective: unit.diagramStyle.effective };
+      byFile.set(file, [...(byFile.get(file) ?? []), adopter]);
+    }
+  }
+  return units.map((unit) =>
+    Object.freeze({
+      ...unit,
+      adopters: (file: string) => byFile.get(path.join(unit.folder, file)) ?? [],
+    }),
+  );
+}
+
+/**
+ * The units that reference the adopted D2 file `file` of the unit, when their effective styles
+ * differ, so the file cannot carry both (conventions-and-diagrams.md section 5, One file,
+ * several pages); null when they agree, or while one of them is not decided.
+ */
+export function differingStyles(unit: DocumentationUnit, file: string): readonly Adopter[] | null {
+  const adopters = unit.adopters(file);
+  // Compared as CR-STY-09 compares a block: line for line, line endings aside.
+  const texts = adopters.map(({ effective }) => effective?.lines.join("\n") ?? null);
+  if (texts.includes(null)) return null;
+  return new Set(texts).size > 1 ? adopters : null;
 }

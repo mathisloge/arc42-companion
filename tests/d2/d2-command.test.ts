@@ -79,6 +79,7 @@ interface Report {
   diagrams: {
     id: string | null;
     line: number;
+    file: string;
     changed: boolean;
     validated: boolean;
     problems: { line: number; message: string }[];
@@ -216,21 +217,126 @@ it("a diagram that includes other files is left alone", async () => {
   expect(report.diagrams.map((diagram) => diagram.validated)).toEqual([false]);
 });
 
-it("a diagram whose source is the file a `d2::` macro names is left alone, page and file", async () => {
-  const context = "[[section-context-and-scope]]\n== Context and Scope\n\nd2::context.d2[svg]\n";
-  const { root, page } = await unit(context, "adoc");
+const ADOPTED_PAGE = "[[section-context-and-scope]]\n== Context and Scope\n\nd2::context.d2[svg]\n";
+
+/** A unit whose context page draws its diagram from the adopted D2 file `context.d2`. */
+async function adopted(text: string): Promise<{ root: string; page: string; file: string }> {
+  const { root, page } = await unit(ADOPTED_PAGE, "adoc");
   const file = path.join(path.dirname(page), "context.d2");
-  await writeFile(path.join(root, file), 'shop:   "Shop" { class: subject }\n');
+  await writeFile(path.join(root, file), text);
+  return { root, page, file };
+}
+
+it("an adopted D2 file that uses a class of the style gets the style block after its opening comments, and is formatted in place", async () => {
+  const { root, page, file } = await adopted(
+    '# The shop and its partners.\nshop:   "Shop" { class: subject }\n',
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(result.out).toMatch(/^03-context-and-scope\.adoc:4 {2}diagram {2}updated\nD2 /u);
+  expect(await read(root, page)).toBe(ADOPTED_PAGE);
+  expect(await read(root, file)).toBe(
+    `# The shop and its partners.\n# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+  const again = jsonReport((await d2(root, [page, "--json"])).out);
+  expect(again.diagrams.map((diagram) => diagram.changed)).toEqual([false]);
+});
+
+it("an adopted D2 file is formatted whole, its block after the opening comment lines, and a second run changes nothing", async () => {
+  const { root, page, file } = await adopted(
+    '# The shop.\n\n\n# Its partners.\nshop:   "Shop" { class: subject }\n',
+  );
+
+  expect((await d2(root, [page])).code).toBe(0);
+  const written = await read(root, file);
+  // D2 formats the opening comment lines too: it keeps one blank line of the three.
+  expect(written).toBe(
+    `# The shop.\n\n# Its partners.\n# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(written);
+});
+
+it("a comment after an adopted D2 file's style block stays after it", async () => {
+  const { root, page, file } = await adopted(
+    `# The shop.\n# arc42:style begin\n${STALE_STYLE}# arc42:style end\n# Its partners.\nshop: "Shop" {class: subject}\n`,
+  );
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(
+    `# The shop.\n# arc42:style begin\n${STYLE}# arc42:style end\n# Its partners.\nshop: "Shop" {class: subject}\n`,
+  );
+});
+
+it("an adopted D2 file's stale style block is refreshed", async () => {
+  const { root, page, file } = await adopted(
+    `# arc42:style begin\n${STALE_STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+});
+
+it("an adopted D2 file that defines every class it uses gets no style block", async () => {
+  const text = 'classes: {\n  subject: {shape: oval}\n}\nshop: "Shop" {class: subject}\n';
+  const { root, page, file } = await adopted(text);
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(text);
+});
+
+it("an adopted D2 file that defines every class it uses keeps its style block, refreshed", async () => {
+  const own = 'classes: {\n  subject: {shape: oval}\n}\nshop: "Shop" {class: subject}\n';
+  const { root, page, file } = await adopted(
+    `# arc42:style begin\n${STALE_STYLE}# arc42:style end\n${own}`,
+  );
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(`# arc42:style begin\n${STYLE}# arc42:style end\n${own}`);
+});
+
+it("under diagram_style: none an adopted D2 file that uses a class gets the default style's block", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const none = "../rules/CR-STY-09/good-adopted-file-style-none";
+  await cp(path.join(import.meta.dirname, none), root, { recursive: true });
+  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  const carried = await read(root, file);
+  const [block = ""] = carried.split(/(?<=# arc42:style end\n)/u);
+  expect(block).toMatch(/^# arc42:style begin\n[^]*# arc42:style end\n$/u);
+  await writeFile(path.join(root, file), carried.slice(block.length));
+
+  const result = await d2(root, ["docs/system/modules/ROOT/pages/quality-requirements.adoc"]);
+
+  expect(result.code).toBe(0);
+  expect((await read(root, file)).startsWith(block)).toBe(true);
+});
+
+it("a problem D2 cannot format past, under an adopted file's opening comments, is reported at the file's own line", async () => {
+  const { root, page, file } = await adopted(
+    '# a\n\n\n# b\nshop: "Shop" { class: subject }\npay: {\n',
+  );
 
   const result = await d2(root, [page, "--json"]);
 
-  expect(result.code).toBe(0);
-  expect(await read(root, page)).toBe(context);
-  expect(await read(root, file)).toBe('shop:   "Shop" { class: subject }\n');
-  expect(jsonReport(result.out).diagrams.map((diagram) => diagram.validated)).toEqual([false]);
-  expect((await d2(root, [page])).out).toContain(
-    "03-context-and-scope.adoc:4  diagram  left alone, its source is context.d2\n",
-  );
+  const written = (await read(root, file)).split("\n");
+  const line = written.indexOf("pay: {") + 1;
+  expect(line).toBeGreaterThan(4);
+  const [diagram] = jsonReport(result.out).diagrams;
+  expect(diagram?.problems.map((problem) => problem.line)).toContain(line);
+});
+
+it("a problem in an adopted D2 file is reported at the file's own line", async () => {
+  const { root, page } = await adopted('shop: "Shop"\nshop -> {\n');
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(1);
+  expect(result.out).toMatch(/\n {2}context\.d2:2 {2}d2: /u);
 });
 
 it("under Antora a second partial next to the style partial stays, so the diagram is left alone", async () => {
@@ -250,7 +356,7 @@ it("under Antora a second partial next to the style partial stays, so the diagra
 it("a subsystem whose system's style cannot be read is a usage error, and the page stays", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
   roots.push(root);
-  const from = "../rules/CR-STY-08/good-subsystem-style-unreadable";
+  const from = "../rules/CR-STY-08/bad-subsystem-style-unreadable";
   await cp(path.join(import.meta.dirname, from), root, { recursive: true });
   const page = "docs/payment/03-context-and-scope.md";
   const before = await read(root, page);
@@ -280,5 +386,166 @@ it("the text report names each diagram, its problems and the D2 version", async 
 
   expect(result.out).toMatch(
     /^03-context-and-scope\.md:\d+ {2}diagram {2}unchanged\nD2 \d+\.\d+\.\d+\n$/u,
+  );
+});
+
+it("while the style partial is undecided, an adopted D2 file's style block stays as written", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const undecided = "../rules/CR-STY-09/good-adopted-file-style-undecided";
+  await cp(path.join(import.meta.dirname, undecided), root, { recursive: true });
+  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  const text =
+    '# arc42:style begin\nclasses: {\n  boundary: {style.stroke-dash: 9}\n}\n# arc42:style end\ntree: "Quality" {class: boundary}\n';
+  await writeFile(path.join(root, file), text);
+
+  const result = await d2(root, ["docs/system/modules/ROOT/pages/quality-requirements.adoc"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, file)).toBe(text);
+});
+
+it("a problem in a kept style block is reported at the block's begin marker", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const undecided = "../rules/CR-STY-09/good-adopted-file-style-undecided";
+  await cp(path.join(import.meta.dirname, undecided), root, { recursive: true });
+  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  const text =
+    '# The tree.\n# arc42:style begin\nclasses: {\n# arc42:style end\ntree: "Quality" {class: boundary}\n';
+  await writeFile(path.join(root, file), text);
+
+  const page = "docs/system/modules/ROOT/pages/quality-requirements.adoc";
+  const report = jsonReport((await d2(root, [page, "--json"])).out);
+
+  expect(report.diagrams.flatMap(({ problems }) => problems.map(({ line }) => line))).toEqual([2]);
+  expect(await read(root, file)).toBe(text);
+});
+
+it("a stale style block D2 cannot parse is replaced before formatting: the body is formatted, its problems at its own lines, and a second run changes nothing", async () => {
+  const stale = "# arc42:style begin\nclasses: {\n# arc42:style end\n";
+  const { root, page, file } = await adopted(`${stale}shop:   "Shop" { class: subject }\n`);
+
+  expect((await d2(root, [page])).code).toBe(0);
+  const written = await read(root, file);
+  expect(written).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(written);
+
+  await writeFile(path.join(root, file), `${stale}shop:   "Shop" { class: subject }\npay: {\n`);
+  const broken = jsonReport((await d2(root, [page, "--json"])).out);
+  const lines = (await read(root, file)).split("\n");
+  expect(broken.diagrams[0]?.problems.map(({ line }) => line)).toContain(
+    lines.indexOf("pay: {") + 1,
+  );
+});
+
+it("an adopted D2 file that units with differing effective styles reference keeps its style block as it is", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const differ = "../rules/CR-STY-09/bad-adopted-file-units-differ";
+  await cp(path.join(import.meta.dirname, differ), root, { recursive: true });
+  const file = "docs/shared/context.d2";
+  const block = (await read(root, file)).split("# arc42:style end\n")[0];
+  const text = `${block}# arc42:style end\nshop: "Shop" {class: subject}\n`;
+  await writeFile(path.join(root, file), text);
+
+  const result = await d2(root, ["docs/a/03-context-and-scope.adoc"]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, file)).toBe(text);
+});
+
+it("units whose styles differ only in line endings hold a shared D2 file to one style", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const same = "../rules/CR-STY-09/good-adopted-file-units-same";
+  await cp(path.join(import.meta.dirname, same), root, { recursive: true });
+  const shared = await read(root, "docs/shared/context.d2");
+  const style = shared.split("# arc42:style begin\n")[1]?.split("# arc42:style end\n")[0] ?? "";
+  expect(style).toContain("classes");
+  // The same style as the default, with CRLF line endings and no final newline.
+  await writeFile(
+    path.join(root, "docs/a/diagram-style.d2"),
+    style.trimEnd().replaceAll("\n", "\r\n"),
+  );
+
+  const io = testIo(root);
+  await run(["check", "--offline", "--json"], io);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  const { findings } = JSON.parse(io.out()) as { findings: { rule: string }[] };
+  expect(findings.filter(({ rule }) => rule === "CR-STY-09")).toEqual([]);
+});
+
+it("an adopted D2 file whose style block has no end marker is left unwritten", async () => {
+  const text = `# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n`;
+  const { root, page, file } = await adopted(text);
+
+  const result = await d2(root, [page]);
+
+  expect(result.out).toContain(
+    "03-context-and-scope.adoc:4  diagram  left alone, its style block has no end marker\n",
+  );
+  expect(await read(root, file)).toBe(text);
+  const json = jsonReport((await d2(root, [page, "--json"])).out);
+  expect(json.diagrams.map((diagram) => [diagram.file, diagram.validated])).toEqual([
+    ["context.d2", false],
+  ]);
+});
+
+it("a fence whose style block has no end marker is left unwritten, and the page's other diagrams are still readied", async () => {
+  const unterminated = `\`\`\`d2\n# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n\`\`\`\n`;
+  const other = fence(STALE_STYLE, 'pay:   "Pay" { class: external }\n');
+  const { root, page } = await unit(`${CONTEXT_HEAD}\n${unterminated}\n${other}`);
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(result.out).toContain(
+    "03-context-and-scope.md:6  diagram  left alone, its style block has no end marker\n",
+  );
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${unterminated}\n${fence(STYLE, 'pay: "Pay" {class: external}\n')}`,
+  );
+});
+
+it("an end marker with no begin before it is an ordinary comment", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(null, '# arc42:style end\nshop: "Shop" {class: subject}\n')}`,
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${fence(STYLE, '# arc42:style end\nshop: "Shop" {class: subject}\n')}`,
+  );
+});
+
+it("an adopted D2 file without a final newline is written without one", async () => {
+  const { root, page, file } = await adopted('shop:   "Shop" { class: subject }');
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}`,
+  );
+});
+
+it("trailing blank lines of the style file or of a style block are no difference", async () => {
+  const { root, page } = await unit(
+    `${CONTEXT_HEAD}\n${fence(`${STYLE}\n`, 'shop: "Shop" {class: subject}\n')}`,
+  );
+  await writeFile(path.join(root, "docs/system/diagram-style.d2"), `${STYLE}\n\n`);
+
+  const io = testIo(root);
+  await run(["check", "--offline", "--json"], io);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  const { findings } = JSON.parse(io.out()) as { findings: { rule: string }[] };
+  expect(findings.filter(({ rule }) => rule === "CR-STY-09")).toEqual([]);
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, page)).toBe(
+    `${CONTEXT_HEAD}\n${fence(STYLE, 'shop: "Shop" {class: subject}\n')}`,
   );
 });

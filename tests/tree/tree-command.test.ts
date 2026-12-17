@@ -184,9 +184,10 @@ it("writes the tree into 10.1 of an AsciiDoc page and keeps the style include", 
   );
 });
 
-it("writes the tree in place into the D2 file a `d2::` macro in 10.1 names, and leaves the page", async () => {
+it("writes the tree in place into the D2 file a `d2::` macro in 10.1 names, with the unit's style block, and leaves the page", async () => {
   const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
   const page = await read(cwd, ADOC_PAGE);
+  const style = await read(cwd, `${UNIT}/diagram-style.d2`);
   const result = await cli(cwd, "tree", UNIT, "--write");
   expect(result).toEqual({ code: 0, out: "quality-tree.d2:1  quality tree  updated\n", err: "" });
   expect(await read(cwd, ADOC_PAGE)).toBe(page);
@@ -196,8 +197,35 @@ it("writes the tree in place into the D2 file a `d2::` macro in 10.1 names, and 
     "docs/system/10-quality-requirements.adoc",
   );
   const tree = good.split("include::diagram-style.d2[]\n")[1]?.split("----\n")[0];
-  expect(await read(cwd, `${UNIT}/quality-tree.d2`)).toBe(tree);
+  const written = await read(cwd, `${UNIT}/quality-tree.d2`);
+  // Kroki receives the file as it is: it carries the style itself.
+  expect(written).toBe(`# arc42:style begin\n${style}# arc42:style end\n${tree}`);
 
+  const again = await cli(cwd, "tree", UNIT, "--write");
+  expect(again.out).toBe("quality-tree.d2:1  quality tree  unchanged\n");
+  expect(await read(cwd, `${UNIT}/quality-tree.d2`)).toBe(written);
+  const check = await cli(cwd, "check", "--offline", "--json");
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  const { findings } = JSON.parse(check.out) as { findings: { rule: string }[] };
+  expect(findings.map(({ rule }) => rule).filter((rule) => TREE_RULES.has(rule))).toEqual([]);
+});
+
+it("keeps the comment lines that open an adopted tree file, and replaces the rest", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  const old = await read(cwd, file);
+  const opening = "# arc42:ignore CR-STY-13 the goals link nowhere yet\n# The quality tree.\n";
+  await writeFile(
+    path.join(cwd, file),
+    `${opening}classes: {\n  highlight: {style.bold: true}\n}\n${old}`,
+  );
+
+  await cli(cwd, "tree", UNIT, "--write");
+
+  const written = await read(cwd, file);
+  expect(written.startsWith(`${opening}# arc42:style begin\n`)).toBe(true);
+  expect(written).not.toContain("highlight");
+  // The tree is still the one `tree` prints: the opening comments are no part of it.
   const check = await cli(cwd, "check", "--offline", "--json");
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
   const { findings } = JSON.parse(check.out) as { findings: { rule: string }[] };
@@ -513,4 +541,72 @@ withdrawn: the machine is not a toy.
   await cli(cwd, "tree", UNIT, "--write");
   expect(await read(cwd, MD_PAGE)).toBe(original + tombstone);
   expect(await staleTrees(cwd)).toBe(0);
+});
+
+it("stops with a usage error on a 10.1 fence whose style block has no end marker, and CR-QS-06 decides nothing for it", async () => {
+  const cwd = await work("CR-QS-06", "bad");
+  const stale = await read(cwd, MD_PAGE);
+  const begin = stale.split("\n").indexOf("# arc42:style begin") + 1;
+  const page = stale.replace("# arc42:style end\n", "");
+  await writeFile(path.join(cwd, MD_PAGE), page);
+
+  const result = await cli(cwd, "tree", UNIT, "--write");
+
+  expect(result.code).toBe(2);
+  expect(result.out).toBe("");
+  expect(result.err).toContain(
+    `10-quality-requirements.md:${begin}: its style block has no end marker\n`,
+  );
+  expect(await read(cwd, MD_PAGE)).toBe(page);
+  expect(await staleTrees(cwd)).toBe(0);
+});
+
+it("stops with a usage error on an adopted tree file whose style block has no end marker", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  const text = `# The quality tree.\n# arc42:style begin\n${await read(cwd, file)}`;
+  await writeFile(path.join(cwd, file), text);
+
+  const result = await cli(cwd, "tree", UNIT, "--write");
+
+  expect(result.code).toBe(2);
+  expect(result.err).toContain("quality-tree.d2:2: its style block has no end marker\n");
+  expect(await read(cwd, file)).toBe(text);
+  expect(await staleTrees(cwd)).toBe(0);
+});
+
+it("keeps blank and indented comment lines among the opening ones, up to a block comment or the style block", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  const old = await read(cwd, file);
+  const opening = "# The quality tree.\n\n  # arc42:ignore CR-STY-13 the goals link nowhere yet\n";
+  const style = await read(cwd, `${UNIT}/diagram-style.d2`);
+  // A block comment ends the opening lines, and a comment after the style block is not one of them.
+  await writeFile(path.join(cwd, file), `${opening}"""\nnot opening\n"""\n${old}`);
+  await cli(cwd, "tree", UNIT, "--write");
+  const written = await read(cwd, file);
+  expect(written.startsWith(`${opening}# arc42:style begin\n${style}# arc42:style end\n`)).toBe(
+    true,
+  );
+  expect(written).not.toContain("not opening");
+
+  const moved = written
+    .replace(`${opening}# arc42:style begin\n`, `# The quality tree.\n# arc42:style begin\n`)
+    .replace("# arc42:style end\n", "# arc42:style end\n# after the block\n");
+  await writeFile(path.join(cwd, file), moved);
+  await cli(cwd, "tree", UNIT, "--write");
+  expect(await read(cwd, file)).not.toContain("# after the block");
+  expect(await staleTrees(cwd)).toBe(0);
+});
+
+it("writes an adopted tree file without a final newline without one", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  await writeFile(path.join(cwd, file), (await read(cwd, file)).trimEnd());
+
+  await cli(cwd, "tree", UNIT, "--write");
+
+  const written = await read(cwd, file);
+  expect(written).toContain("# arc42:style end\n");
+  expect(written.endsWith("\n")).toBe(false);
 });

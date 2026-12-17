@@ -228,10 +228,24 @@ export interface DocumentationUnit {
   /** The Labels of the unit: the English ones, with its System documentation's `labels:` and then its own on top. */
   readonly labels: Labels;
   /**
-   * Every `d2::` diagram macro of the unit's pages with the file it names, resolved by the
+   * Every `d2::` diagram macro of the unit's pages, in chapter-map order (page order within a
+   * chapter, a macro outside every chapter last), with the file it names, resolved by the
    * unit's Site and read (or why it is unresolved): the D2 source of that diagram.
    */
   readonly diagramSources: readonly DiagramSourceFile[];
+  /**
+   * The `d2::` macros of a version of the page `name` (relative to the unit folder), such as
+   * git's index holds, in line order, each with the file its target resolves to on that page
+   * through the unit's Site, read in `version` (on disk without one).
+   */
+  macroFiles(name: string, page: Page, version?: FileVersion): Promise<DiagramSourceFile[]>;
+  /**
+   * The units of the run whose `d2::` macros name the adopted D2 file `file` (relative to the
+   * unit folder), in report order, this unit among them; empty for any other file. A file
+   * several units reference is checked once, in the first of them (conventions-and-diagrams.md
+   * section 5, One file, several pages).
+   */
+  adopters(file: string): readonly Adopter[];
   /** Every diagram of the unit's pages, in page order. */
   readonly diagrams: readonly Diagram[];
   /** Every Diagram bridge of the unit's pages (their `arc42:d2` markers), in page order. */
@@ -271,11 +285,30 @@ export interface DocumentationUnit {
 /** A unit as read from its folder, before its links, system pointer and diagram style are resolved. */
 export type UnitBase = Omit<
   DocumentationUnit,
-  "crossLinks" | "system" | "labels" | "diagramStyle" | "diagramChecks"
+  "crossLinks" | "system" | "labels" | "diagramStyle" | "diagramChecks" | "adopters"
 >;
 
 /** A unit whose links and System documentation are resolved, before D2.js has looked at its diagrams. */
-export type ResolvedUnit = Omit<DocumentationUnit, "diagramChecks">;
+export type ResolvedUnit = Omit<DocumentationUnit, "diagramChecks" | "adopters">;
+
+/** A unit D2.js has looked at, before the run knows which other units share its adopted D2 files. */
+export type CheckedUnit = Omit<DocumentationUnit, "adopters">;
+
+/**
+ * Where a diagram file's text is read: `text` gives a file's text (absolute path) in that
+ * version, null for none, and `lacks` says why there is none (`<file> <lacks>`).
+ */
+export interface FileVersion {
+  text(file: string): Promise<string | null>;
+  readonly lacks: string;
+}
+
+/** A unit that references an adopted D2 file, and the effective style it holds the file to. */
+export interface Adopter {
+  /** The unit folder, relative to the working directory, as reports name it. */
+  readonly unit: string;
+  readonly effective: DiagramStyle["effective"];
+}
 
 export interface Workspace {
   /** Every unit under the working directory, ordered by folder. */

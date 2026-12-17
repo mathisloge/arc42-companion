@@ -250,6 +250,9 @@ function unreadWhy(unread: StyleUnread): string {
   }
 }
 
+/** Why a fence or adopted D2 file whose style block has no end marker is left unwritten, by `d2` and `tree`. */
+export const NO_END_MARKER = "its style block has no end marker";
+
 /**
  * The system's style unread, said: what `d2` and `d2 preview` stop with, `d2 read-back`
  * reports a diagram not read for, and a preview of `changes` is not rendered for.

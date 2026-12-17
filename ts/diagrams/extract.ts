@@ -5,7 +5,8 @@
  * them are diagrams and of which kind, and reads no page syntax. A Markdown fence
  * (```` ```d2 ````) and an AsciiDoc block (`[d2,<id>]`) are read into the same `Diagram`.
  * For D2 the body is the source as the author wrote it: without the pasted style block
- * (Markdown) and without the include of the style file (AsciiDoc). The image of a Diagram
+ * (Markdown, and an adopted D2 file, which carries its style as a fence does) and without the
+ * include of the style file (AsciiDoc). The image of a Diagram
  * bridge, which sits between `arc42:d2` markers, is not an image diagram. The markers
  * themselves are read as `Bridge`s (conventions-and-diagrams.md section 6).
  */
@@ -42,12 +43,12 @@ type DiagramOf =
       readonly reason: string;
     };
 
-/** The style a Markdown fence carries between its `arc42:style` markers. */
+/** The style a Markdown fence or an adopted D2 file carries between its `arc42:style` markers. */
 export interface StyleBlock {
-  /** Page line of the begin marker. */
+  /** Line of the begin marker, in the diagram's source file. */
   readonly begin: number;
-  /** Page line of the end marker; null when there is none. */
-  readonly end: number | null;
+  /** Line of the end marker. */
+  readonly end: number;
   readonly lines: readonly string[];
 }
 
@@ -94,8 +95,21 @@ interface DiagramParts {
   readonly source: DiagramSource;
   /** D2 only: the source without the style. */
   readonly body: readonly PageLine[];
-  /** Markdown D2 only. */
+  /**
+   * D2 only: how it carries its style (ADR 0006, ADR 0007): pasted between `arc42:style`
+   * markers (a Markdown fence, an adopted D2 file whatever the page's format) or by an
+   * include of the style file (an AsciiDoc block).
+   */
+  readonly styleCarrier: Format["styleCarrier"];
+  /** D2 with a pasted carrier only. */
   readonly styleBlock: StyleBlock | null;
+  /**
+   * D2 with a pasted carrier only: the line of a `# arc42:style begin` with no
+   * `# arc42:style end` after it, in the source file; null when there is none. Such a marker
+   * opens no block, so the body is the source as written, and no tool writes into the
+   * diagram (conventions-and-diagrams.md section 5, Who writes it).
+   */
+  readonly unterminated: number | null;
   /** AsciiDoc D2 only: the include of the style file. */
   readonly styleInclude: StyleInclude | null;
   /** D2 only: every include among its lines, the style include too. */
@@ -117,11 +131,11 @@ export interface Bridge {
   readonly id: string;
   /** The `src=` hash of the begin marker, lower case; null when it has none. */
   readonly hash: string | null;
-  /** Page line of the begin marker. */
+  /** Line of the begin marker, in the diagram's source file. */
   readonly begin: number;
-  /** Page line of the end marker; null when there is none. */
+  /** Line of the end marker; null when there is none. */
   readonly end: number | null;
-  /** The first D2 diagram between the markers; null when there is none. */
+  /** The first inline D2 diagram between the markers (a `d2::` macro's file is none); null when there is none. */
   readonly diagram: Diagram | null;
 }
 
@@ -213,32 +227,81 @@ function spansOf(comments: readonly Comment[]): Span[] {
 
 const within = (span: Span, line: number): boolean => span.begin < line && line < span.until;
 
+/** D2 text that carries its style pasted: the style block taken out of its body. */
+function pastedFields(
+  content: readonly PageLine[],
+): Pick<Diagram, "body" | "styleBlock" | "unterminated" | "styleInclude" | "styleCarrier"> {
+  const fields = { styleInclude: null, styleCarrier: "pasted" } as const;
+  const unstyled = { body: content, styleBlock: null, ...fields };
+  const begin = content.findIndex((line) => line.text.trim() === STYLE_BEGIN);
+  const opening = content[begin];
+  if (opening === undefined) return { ...unstyled, unterminated: null };
+  const end = content.findIndex((line, i) => i > begin && line.text.trim() === STYLE_END);
+  const closing = content[end];
+  // A begin marker with no end after it opens no block: the source is read as written.
+  if (closing === undefined) return { ...unstyled, unterminated: opening.number };
+  const styleBlock: StyleBlock = {
+    begin: opening.number,
+    end: closing.number,
+    lines: content.slice(begin + 1, end).map((line) => line.text),
+  };
+  const body = [...content.slice(0, begin), ...content.slice(end + 1)];
+  return { body, styleBlock, unterminated: null, ...fields };
+}
+
+/**
+ * How many of an adopted D2 file's lines, from its first, are its opening comment lines (an
+ * `arc42:ignore` among them): the lines before its first line that is neither blank nor a `#`
+ * comment, or before `# arc42:style begin`, whichever comes first. The style block follows
+ * them, `tree --write` keeps them, and CR-QS-06 leaves them out.
+ */
+export function openingLines(lines: readonly string[]): number {
+  const first = lines.findIndex((line) => {
+    const trimmed = line.trim();
+    return trimmed === STYLE_BEGIN || (trimmed !== "" && !trimmed.startsWith("#"));
+  });
+  return first < 0 ? lines.length : first;
+}
+
+const texts = (lines: readonly PageLine[]): string[] => lines.map(({ text }) => text);
+
+/** A D2 diagram's lines as written: its body with its style block in place. */
+function writtenLines({ body, styleBlock }: Pick<Diagram, "body" | "styleBlock">): string[] {
+  if (styleBlock === null) return texts(body);
+  return [
+    ...texts(body.filter(({ number }) => number < styleBlock.begin)),
+    STYLE_BEGIN,
+    ...styleBlock.lines,
+    STYLE_END,
+    ...texts(body.filter(({ number }) => number > styleBlock.end)),
+  ];
+}
+
+/** How many lines of a diagram's body open it as an adopted file's opening comment lines; 0 for any other diagram. */
+export function openingOf(diagram: Pick<Diagram, "body" | "styleBlock" | "source">): number {
+  return diagram.source.adopted ? openingLines(writtenLines(diagram)) : 0;
+}
+
 /** A D2 source block read: its style taken out of its body. */
 function d2Fields(
   block: SourceBlock,
   format: Format,
   isStyle: IsStyleTarget,
-): Pick<Diagram, "body" | "styleBlock" | "styleInclude" | "includes"> {
+): Pick<
+  Diagram,
+  "body" | "styleBlock" | "unterminated" | "styleInclude" | "styleCarrier" | "includes"
+> {
   const content = block.content;
   if (format.styleCarrier === "pasted") {
-    const begin = content.findIndex((line) => line.text.trim() === STYLE_BEGIN);
-    if (begin < 0)
-      return { body: content, styleBlock: null, styleInclude: null, includes: block.includes };
-    const end = content.findIndex((line, i) => i > begin && line.text.trim() === STYLE_END);
-    const stop = end < 0 ? content.length : end;
-    const styleBlock: StyleBlock = {
-      begin: content[begin]?.number ?? block.line,
-      end: end < 0 ? null : (content[end]?.number ?? null),
-      lines: content.slice(begin + 1, stop).map((line) => line.text),
-    };
-    const body = [...content.slice(0, begin), ...(end < 0 ? [] : content.slice(end + 1))];
-    return { body, styleBlock, styleInclude: null, includes: block.includes };
+    return { ...pastedFields(content), includes: block.includes };
   }
   const include = block.includes.find(({ target }) => D2_FILE.test(target) && isStyle(target));
   const styleLine = content.find(({ number }) => number === include?.line);
   return {
     body: content.filter((line) => line !== styleLine),
     styleBlock: null,
+    unterminated: null,
+    styleCarrier: "include",
     styleInclude:
       include === undefined || styleLine === undefined
         ? null
@@ -273,7 +336,9 @@ export function extractDiagrams(
     id: null,
     source: sourceIn(name, line, end, false),
     body: [],
+    styleCarrier: page.format.styleCarrier,
     styleBlock: null,
+    unterminated: null,
     styleInclude: null,
     includes: [],
     contentFirst: 0,
@@ -310,13 +375,15 @@ export function extractDiagrams(
     if ("reason" in read) {
       return [diagram({ kind: "unresolved", target, reason: read.reason }, line, line)];
     }
-    const body = textLines(read.text).map((text, index) => ({ number: index + 1, text }));
+    // Kroki receives the file as it is, so it carries its style as a Markdown fence does.
+    const content = textLines(read.text).map((text, index) => ({ number: index + 1, text }));
+    const pasted = pastedFields(content);
     return [
       diagram({ kind: "d2" }, line, line, {
-        source: sourceIn(read.file, 1, Math.max(body.length, 1), true),
-        body,
+        source: sourceIn(read.file, 1, Math.max(content.length, 1), true),
+        ...pasted,
         contentFirst: 1,
-        contentLast: body.length,
+        contentLast: content.length,
       }),
     ];
   });
@@ -327,7 +394,9 @@ export function extractDiagrams(
     hash: span.hash,
     begin: span.begin,
     end: span.end,
-    diagram: diagrams.find((d) => d.kind === "d2" && within(span, d.line)) ?? null,
+    // A `d2::` macro is never inside a Diagram bridge: its file is no diagram of the bridge.
+    diagram:
+      diagrams.find((d) => d.kind === "d2" && !d.source.adopted && within(span, d.line)) ?? null,
   }));
   return { diagrams, bridges };
 }

@@ -70,20 +70,25 @@ export type StyleUnread =
 /** The style a unit's diagrams follow, or why a Subsystem documentation cannot read its system's. */
 type Followed =
   | {
-      /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none, or it is undecided. */
+      /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none. */
       readonly style: Style | null;
       /**
-       * The style a diagram that follows the Diagram guide is expanded, written and hashed
-       * with: `style`, else the default style.
+       * The unit's effective style (check-rules.md, STY): `style`, else the default style.
+       * What a copied style block is written, refreshed and compared with, and what a
+       * Diagram bridge is hashed with.
        */
       readonly effective: Style;
       readonly unread: null;
     }
   | {
-      /** A Subsystem documentation whose system's style cannot be read: its diagrams are not validated, refreshed or hashed. */
+      /**
+       * The effective style is not decided: the style file is undecided (CR-STY-16), or a
+       * Subsystem documentation cannot read its system's style (`unread`: why; null for any
+       * other unit). No copied style block is written or compared, no bridge hashed.
+       */
       readonly style: null;
       readonly effective: null;
-      readonly unread: StyleUnread;
+      readonly unread: StyleUnread | null;
     };
 
 /** The style side of a unit, read once when the workspace opens. */
@@ -97,8 +102,11 @@ export type DiagramStyle = Followed & {
 export interface StyleRead {
   /** The unit's own style file, as read; null when it has none. */
   readonly own: Style | null;
-  /** Its reached System documentation's style file, as read; null when there is none. */
-  readonly system: Style | null;
+  /**
+   * Its reached System documentation's style file, as read; null when there is none, and
+   * `none` when that system records that it has none (`diagram_style: none`).
+   */
+  readonly system: Style | "none" | null;
   /** Whether the unit's own style file is decided (CR-STY-16). */
   readonly decided: boolean;
   /** The include target of a partial of the reached system's component that it does not hold; null for none. */
@@ -155,9 +163,10 @@ function unreadOf(read: StyleRead, route: SystemRoute): StyleUnread {
 
 /**
  * The style a unit's diagrams follow from what its Site read: its own file and its system's.
- * An undecided style file decides no style. A Subsystem documentation that follows none
- * learns why from `route`, the way its Site found to its System documentation; a unit with
- * none (`route` null: any unit but a Subsystem documentation) follows the default style.
+ * An undecided style file decides no style and no effective style. A Subsystem documentation
+ * that follows none learns why from `route`, the way its Site found to its System
+ * documentation, unless its system records that it has none; a unit with none (`route` null:
+ * any unit but a Subsystem documentation) follows the default style.
  */
 export function followedStyle(
   record: SetupRecord,
@@ -165,10 +174,11 @@ export function followedStyle(
   route: SystemRoute | null,
 ): Followed {
   const subsystem = record.mode === "subsystem";
-  const style = read.decided ? (read.own ?? (subsystem ? read.system : null)) : null;
+  const system = subsystem && read.system !== "none" ? read.system : null;
+  const style = read.decided ? (read.own ?? system) : null;
   if (style !== null) return { style, effective: style, unread: null };
-  if (!subsystem || route === null) {
-    return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
-  }
-  return { style: null, effective: null, unread: unreadOf(read, route) };
+  const held = subsystem && route !== null && (!read.decided || read.system !== "none");
+  if (held) return { style: null, effective: null, unread: unreadOf(read, route) };
+  if (!read.decided) return { style: null, effective: null, unread: null };
+  return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
 }

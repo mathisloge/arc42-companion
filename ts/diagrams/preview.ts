@@ -7,7 +7,8 @@
 import type { D2 } from "./d2.js";
 import type { Diagram } from "./extract.js";
 import { readGraph } from "./read-back.js";
-import { expanded, validated, type SkipReason, type UnitStyle } from "./validate.js";
+import { published, type SkipReason, type UnitStyle } from "./published.js";
+import { validated } from "./validate.js";
 
 /** The colour an added or changed edge or shape is drawn in. */
 const MARK = "#d6336c";
@@ -39,13 +40,13 @@ type Read = ReturnType<typeof readGraph>;
 type Edge = Read["edges"][number];
 type Shape = Read["shapes"][number];
 
-/** A diagram compiled with its style expanded, or why it is not. */
+/** A diagram compiled as published, or why it is not. */
 async function compiled<W>(
   d2: D2,
   diagram: Diagram,
   unit: UnitStyle<W>,
 ): Promise<{ source: string; read: Read } | Exclude<Preview<W>, { kind: "drawn" }>> {
-  const source = expanded(diagram, unit);
+  const source = published(diagram, unit);
   if ("kind" in source) return { kind: "skipped", why: source };
   const check = await validated(d2, diagram, source);
   if (check.problems.length > 0) return { kind: "rejected", problems: check.problems };

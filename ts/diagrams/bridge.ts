@@ -49,6 +49,6 @@ export async function renderBridge(
   style: Style,
   source: string,
 ): Promise<{ svg: string; hash: string }> {
-  const svg = await d2.render(expandStyle(source, style).text);
+  const svg = await d2.render(expandStyle(source, style.text).text);
   return { svg: svg.endsWith("\n") ? svg : `${svg}\n`, hash: bridgeHash(style.text, source) };
 }

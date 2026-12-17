@@ -10,7 +10,7 @@ import {
   type D2Loader,
   type Diagram,
 } from "../diagrams/index.js";
-import type { DocumentationUnit, ResolvedUnit } from "./unit.js";
+import type { CheckedUnit, ResolvedUnit } from "./unit.js";
 
 /** D2.js for a run: loaded when the first D2 diagram needs it, stopped when the workspace is open. */
 export class D2Session {
@@ -58,6 +58,6 @@ async function checkDiagrams(
 export async function withDiagramChecks(
   unit: ResolvedUnit,
   session: D2Session | null,
-): Promise<DocumentationUnit> {
+): Promise<CheckedUnit> {
   return Object.freeze({ ...unit, diagramChecks: await checkDiagrams(unit, session) });
 }

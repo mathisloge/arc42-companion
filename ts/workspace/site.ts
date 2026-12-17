@@ -67,9 +67,14 @@ export interface UnitSite {
   /**
    * The file an include or macro target on a page names (`page` relative to the unit
    * folder): `partial$…` under Antora, a path relative to the page on a plain Site. One
-   * method serves the style file's include and the `d2::` diagram macros.
+   * method serves the style file's include and the `d2::` diagram macros. `isThere` says
+   * whether a file (absolute) exists in the version the page is read in; on disk without it.
    */
-  resolveTarget(page: string, target: string): Promise<ResolvedTarget>;
+  resolveTarget(
+    page: string,
+    target: string,
+    isThere?: (file: string) => Promise<boolean>,
+  ): Promise<ResolvedTarget>;
   /**
    * Where the ADR folder `adr_pages` names keeps its pages: a folder relative to the unit
    * folder on a plain Site; under Antora a module's `pages/` folder, or a folder inside it

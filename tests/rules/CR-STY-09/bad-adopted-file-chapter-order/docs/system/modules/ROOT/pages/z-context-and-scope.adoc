@@ -1,0 +1,16 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+[d2,context-shop]
+----
+include::partial$diagram-style.d2[]
+shop: "Shop" { class: subject }
+payment-provider: "Payment provider" { class: external }
+shop -> payment-provider: "card payment" { class: key }
+----
+
+The quality tree again, as an overview:
+
+d2::partial$quality-tree.d2[svg]

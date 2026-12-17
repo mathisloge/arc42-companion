@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/a",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "../shared/context.d2",
+    "line": 1,
+    "message": "the file is referenced by units whose effective styles differ, so it cannot carry both: docs/a (the style file diagram-style.d2), docs/b (the default style)"
+  }
+]

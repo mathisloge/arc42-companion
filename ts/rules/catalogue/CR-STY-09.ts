@@ -1,51 +1,79 @@
-/** CR-STY-09 Markdown style block equals the style file. */
+/**
+ * CR-STY-09 Copied style block equals the effective style: a Markdown fence and an adopted D2
+ * file carry the unit's effective style between `arc42:style` markers when they use a class of
+ * it they do not define; an AsciiDoc block includes the style file instead. An adopted D2 file
+ * is read once in the run (the diagrams view), and one that units with differing effective
+ * styles reference is reported for that alone.
+ */
 import {
   diagrams,
   firstDifference,
   STYLE_BEGIN,
   STYLE_END,
+  withoutTrailingBlanks,
   type D2Diagram,
 } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 
-/** What is wrong with the diagram's style block, at which line, if anything. */
+/** What is wrong with the style the diagram carries, at which line, if anything. */
 function problem(
-  { diagram, classUses }: D2Diagram,
-  style: { lines: readonly string[]; described: string },
+  { diagram, borrowed }: D2Diagram,
+  effective: { readonly lines: readonly string[]; readonly described: string },
 ): { line: number; message: string } | null {
-  const block = diagram.styleBlock;
-  if (block === null) {
-    return classUses.length === 0
+  const [first] = borrowed;
+  const uses = first === undefined ? "" : `class "${first.name}" of ${effective.described}`;
+  if (diagram.styleCarrier === "include") {
+    return first === undefined || diagram.styleInclude !== null
       ? null
       : {
           line: diagram.source.line,
-          message: `the diagram uses classes but has no style block (${STYLE_BEGIN} … end)`,
+          message: `the diagram uses ${uses} without defining it, and does not include the style file`,
         };
   }
-  if (block.end === null) {
-    return { line: block.begin, message: `the style block has no ${STYLE_END} marker` };
+  const block = diagram.styleBlock;
+  if (block === null) {
+    return first === undefined
+      ? null
+      : {
+          line: diagram.source.line,
+          message: `the diagram uses ${uses} without defining it, and has no style block (${STYLE_BEGIN} … end)`,
+        };
   }
-  const index = firstDifference(block.lines, style.lines);
+  const index = firstDifference(withoutTrailingBlanks(block.lines), effective.lines);
   if (index === null) return null;
   return {
     line: index < block.lines.length ? block.begin + 1 + index : block.end,
-    message: `the style block differs from ${style.described} at its line ${index + 1}`,
+    message: `the style block differs from ${effective.described} at its line ${index + 1}`,
   };
 }
 
 export default defineRule({
   id: "CR-STY-09",
   severity: "error",
-  title: "Markdown style block equals `diagram-style.d2`",
+  title: "Copied style block equals the effective style",
   owner: OWNER_OF_THE_PAGE,
   check({ unit, finding }) {
     const { d2, style } = diagrams(unit);
-    if (style.style === null) return [];
-    const wanted = style.style;
+    const { effective } = style;
     return d2.flatMap((facts) => {
-      if (facts.diagram.format.styleCarrier !== "pasted") return [];
-      const found = problem(facts, wanted);
-      return found === null ? [] : [finding(found.message, facts.diagram.source.at(found.line))];
+      const { source, unterminated } = facts.diagram;
+      // A begin marker with no end is reported even while the effective style is not decided.
+      if (unterminated !== null) {
+        const message = `the style block has no ${STYLE_END} marker`;
+        return [finding(message, source.at(unterminated))];
+      }
+      if (effective === null) return [];
+      if (facts.differingStyles !== null) {
+        const held = facts.differingStyles.map(
+          (adopter) => `${adopter.unit} (${adopter.effective?.described ?? "no style"})`,
+        );
+        const message = `the file is referenced by units whose effective styles differ, so it cannot carry both: ${held.join(", ")}`;
+        return [finding(message, source.at(source.line))];
+      }
+      // An AsciiDoc block is held to the style file only; the default style has no file to include.
+      if (facts.diagram.styleCarrier === "include" && style.style === null) return [];
+      const found = problem(facts, effective);
+      return found === null ? [] : [finding(found.message, source.at(found.line))];
     });
   },
 });

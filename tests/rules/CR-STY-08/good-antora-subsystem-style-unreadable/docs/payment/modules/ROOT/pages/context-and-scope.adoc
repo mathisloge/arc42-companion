@@ -1,0 +1,12 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+Payment charges the bank. The system's style partial is not read offline, so the block that includes it is not validated: what it renders is unknown.
+
+[d2,context-payment]
+----
+include::shop:ROOT:partial$diagram-style.d2[]
+payment: "Payment" {class: subject
+bank: "Bank" {class: external}
+payment -> bank: "charges"
+----

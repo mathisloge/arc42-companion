@@ -1,0 +1,6 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider. This unit names no style partial yet, so it holds the shared file to no style.
+
+d2::../../../../shared/context.d2[svg]

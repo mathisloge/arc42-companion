@@ -87,5 +87,6 @@ export {
 } from "./shared-elements.js";
 export { stakeholders } from "./stakeholders.js";
 export { firstDifference, likelyTypoOf, type PageAt } from "./text.js";
+export { withoutTrailingBlanks } from "../diagrams/index.js";
 export { arrowsOf, context, elementKeys, isScopeShape, ownKey, viewChapters } from "./views.js";
 export { STYLE_BEGIN, STYLE_END, stripCopyHeader, TARGET_D2_VERSION } from "../diagrams/index.js";
