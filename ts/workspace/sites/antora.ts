@@ -260,8 +260,12 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
    * other target relative to that file. A partial of a component the playbook's sources do
    * not reach is unverified.
    */
-  async function resolveTarget(page: string, target: string): Promise<ResolvedTarget> {
-    if (!FAMILY.test(target)) return fileBesidePage(folder, page, target);
+  async function resolveTarget(
+    page: string,
+    target: string,
+    isThere: (file: string) => Promise<boolean> = isFile,
+  ): Promise<ResolvedTarget> {
+    if (!FAMILY.test(target)) return fileBesidePage(folder, page, target, isThere);
     const pageModule = FILE_MODULE.exec(page)?.[1];
     const partial = partialOf(target, pageModule);
     let base = folder;
@@ -278,7 +282,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       base = outcome.folder;
     }
     const file = path.join(base, partialFile(partial));
-    return (await isFile(file))
+    return (await isThere(file))
       ? { state: "found", file }
       : { state: "missing", reason: `${partialFile(partial)} does not exist` };
   }

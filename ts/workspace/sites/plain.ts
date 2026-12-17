@@ -163,7 +163,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     styleTarget: () => (include) => include.endsWith(STYLE_FILE),
 
-    resolveTarget: (page, target) => fileBesidePage(folder, page, target),
+    resolveTarget: (page, target, isThere) => fileBesidePage(folder, page, target, isThere),
 
     async adrFolder(named) {
       const pages = path.resolve(folder, named);

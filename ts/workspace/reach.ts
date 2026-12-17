@@ -51,14 +51,18 @@ export const found = (folder: string): Found => ({ state: "found", folder });
 export type ResolvedTarget =
   { readonly state: "found"; readonly file: string } | Missing | Unverified;
 
-/** The file `target` names relative to `page`, a page of the unit in `folder`; `missing` when there is none. */
+/**
+ * The file `target` names relative to `page`, a page of the unit in `folder`; `missing` when
+ * there is none (`isThere`, on disk by default).
+ */
 export async function fileBesidePage(
   folder: string,
   page: string,
   target: string,
+  isThere: (file: string) => Promise<boolean> = isFile,
 ): Promise<ResolvedTarget> {
   const file = path.resolve(folder, path.dirname(page), target);
-  return (await isFile(file))
+  return (await isThere(file))
     ? { state: "found", file }
     : { state: "missing", reason: `${posix(path.relative(folder, file))} does not exist` };
 }

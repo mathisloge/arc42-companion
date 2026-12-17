@@ -19,7 +19,6 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 import {
-  d2Macros,
   extractDiagrams,
   loadD2,
   type D2Loader,
@@ -42,7 +41,8 @@ import { adrPagesOf, readAdrFolder } from "./adr-pages.js";
 import { chapterAnchor, chapterOf } from "./chapters.js";
 import { D2Session, withDiagramChecks } from "./diagram-checks.js";
 import { pageLineOf } from "./comment-files.js";
-import { readDiagramSources } from "./diagram-sources.js";
+import { macroFiles, readDiagramSources } from "./diagram-sources.js";
+export { IN_INDEX } from "./diagram-sources.js";
 import { readEntryFiles } from "./entry-stylesheet.js";
 import { gitFetcher, type Fetcher } from "./fetcher.js";
 import { attributesAt, readIncludes } from "./includes.js";
@@ -70,6 +70,7 @@ import type {
   ChapterMapTarget,
   CheckedUnit,
   DocumentationUnit,
+  FileVersion,
   UnitBase,
   WaitingForSetup,
   Workspace,
@@ -103,29 +104,17 @@ export function pageVersion(file: string, text: string | null): Promise<Page | n
 /**
  * The diagrams of `text` read as the unit's page `name` (relative to the unit folder), in
  * page order: another version of that page, such as git's index holds or a proposed copy.
- * Each `d2::` macro names the file the unit resolves its target to on that page, read
- * through `version` (absolute path → its text in that version, null for none); without it,
- * the file as the unit read it.
+ * Each `d2::` macro names the file its target resolves to on that page through the unit's
+ * Site, read in `version` (on disk without one).
  */
 export async function diagramsOf(
   unit: DocumentationUnit,
   name: string,
   text: string,
-  version?: (file: string) => Promise<string | null>,
+  version?: FileVersion,
 ): Promise<readonly Diagram[]> {
   const page = await readPage(name, text);
-  const files = await Promise.all(
-    d2Macros(page).map(async ({ line, target }): Promise<DiagramSourceFile> => {
-      const known = unit.diagramSources.find((s) => s.page === name && s.target === target);
-      let read = known?.read ?? { reason: "not read" };
-      if (version !== undefined && "file" in read) {
-        const at = await version(path.join(unit.folder, read.file));
-        read =
-          at === null ? { reason: `${read.file} is not in this version` } : { ...read, text: at };
-      }
-      return { page: name, line, target, read };
-    }),
-  );
+  const files = await unit.macroFiles(name, page, version);
   return extractDiagrams(name, page, unit.styleTarget, files).diagrams;
 }
 
@@ -496,6 +485,8 @@ async function readUnit(
     chapterTargets,
     chapter,
     diagramSources: inChapterMapOrder({ chapter, adrPages }, diagramSources),
+    macroFiles: (pageName, parsed, version) =>
+      macroFiles({ folder, site }, pageName, parsed, version),
     diagrams: extracted.flatMap(({ diagrams }) => diagrams),
     bridges: extracted.flatMap(({ bridges }) => bridges),
     styleTarget,
