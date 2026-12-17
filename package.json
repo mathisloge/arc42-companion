@@ -25,7 +25,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/bundle-font.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "oxlint --type-aware --deny-warnings && depcruise ts tests",
+    "lint": "oxlint --type-aware --deny-warnings && depcruise ts tests hooks",
     "format": "prettier --check .",
     "test": "pnpm build && vitest run",
     "knip": "knip",

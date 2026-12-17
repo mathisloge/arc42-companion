@@ -43,6 +43,9 @@ it("runs `claude plugin test` on the manifest and hooks/ alone, and passes its e
   expect((await readFile(path.join(root, "calls.log"), "utf8")).split("\n")).toEqual([
     "plugin test",
     "./.claude-plugin/plugin.json",
+    "./hooks/choose-cli.test.ts",
+    "./hooks/choose-cli.ts",
+    "./hooks/draw-view.ts",
     "./hooks/hooks.json",
     "./hooks/register.tsx",
     "./hooks/review-pane.fixture.ts",

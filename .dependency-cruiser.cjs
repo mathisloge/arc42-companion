@@ -2,7 +2,8 @@
  * The import rules of docs/architecture.md ("Modules" and "Guardrails in CI"): a module
  * imports only the modules its arrows reach, directly or through other modules; nothing
  * imports back up; no cycles; a Check rule in rules/catalogue/ imports only `rules` and
- * `domain`; tests reach the package only through `cli`.
+ * `domain`; tests reach the package only through `cli`; the review-pane mod (`hooks/`) reaches
+ * it only through a type-only import of the review view's types, which import nothing.
  */
 
 /**
@@ -78,6 +79,30 @@ module.exports = {
       severity: "error",
       from: { path: "^ts/" },
       to: { path: "^(ts/[^/]+$|tests/)" },
+    },
+    {
+      name: "hooks-reach-only-the-view-types",
+      comment:
+        "The review-pane mod reaches the tool package only through the review view's types (docs/architecture.md, hooks/; ADR 0028).",
+      severity: "error",
+      from: { path: "^hooks/" },
+      to: { path: "^ts/", pathNot: "^ts/commands/review-view\\.ts$" },
+    },
+    {
+      name: "hooks-import-the-view-types-by-type",
+      comment:
+        "The mod imports the view's types with `import type`, erased before it runs, so the installed plugin needs no ts/ (ADR 0028).",
+      severity: "error",
+      from: { path: "^hooks/" },
+      to: { path: "^ts/commands/review-view\\.ts$", dependencyTypesNot: ["type-only"] },
+    },
+    {
+      name: "view-types-import-nothing",
+      comment:
+        "The module of the review view's types holds only types and imports nothing (ADR 0028).",
+      severity: "error",
+      from: { path: "^ts/commands/review-view\\.ts$" },
+      to: {},
     },
     {
       name: "tests-through-run",

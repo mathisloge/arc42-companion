@@ -1,8 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["ts/cli/bin.ts", "ts/rules/catalogue/CR-*.ts", "tests/**/*.test.ts", "scripts/*.mjs"],
-  "project": ["ts/**/*.ts", "tests/**/*.ts", "scripts/*.mjs"],
+  "entry": [
+    "ts/cli/bin.ts",
+    "ts/rules/catalogue/CR-*.ts",
+    "tests/**/*.test.ts",
+    "scripts/*.mjs",
+    "hooks/register.tsx",
+    "hooks/*.test.ts"
+  ],
+  "project": ["ts/**/*.ts", "tests/**/*.ts", "scripts/*.mjs", "hooks/*.{ts,tsx}"],
   "ignoreBinaries": ["uvx"],
-  "ignoreDependencies": ["source-sans"],
+  "ignoreDependencies": ["source-sans", "claude-code"],
   "ignoreExportsUsedInFile": true
 }
