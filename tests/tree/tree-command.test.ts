@@ -542,3 +542,16 @@ withdrawn: the machine is not a toy.
   expect(await read(cwd, MD_PAGE)).toBe(original + tombstone);
   expect(await staleTrees(cwd)).toBe(0);
 });
+
+it("leaves a 10.1 block whose style block has no end marker unwritten", async () => {
+  const cwd = await work("CR-QS-06", "bad");
+  const page = (await read(cwd, MD_PAGE)).replace("# arc42:style end\n", "");
+  await writeFile(path.join(cwd, MD_PAGE), page);
+
+  const result = await cli(cwd, "tree", UNIT, "--write");
+
+  expect(result.out).toMatch(
+    /^10-quality-requirements\.md:\d+ {2}quality tree {2}left alone, its style block has no end marker\n$/u,
+  );
+  expect(await read(cwd, MD_PAGE)).toBe(page);
+});

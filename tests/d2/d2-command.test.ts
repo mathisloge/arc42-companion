@@ -352,3 +352,25 @@ it("an adopted D2 file that units with differing effective styles reference keep
   expect(result.code).toBe(0);
   expect(await read(root, file)).toBe(text);
 });
+
+it("an adopted D2 file whose style block has no end marker is left unwritten", async () => {
+  const text = `# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n`;
+  const { root, page, file } = await adopted(text);
+
+  const result = await d2(root, [page]);
+
+  expect(result.out).toContain(
+    "03-context-and-scope.adoc:4  diagram  left alone, its style block has no end marker\n",
+  );
+  expect(await read(root, file)).toBe(text);
+});
+
+it("a fence whose style block has no end marker is left unwritten", async () => {
+  const context = `${CONTEXT_HEAD}\n\`\`\`d2\n# arc42:style begin\n${STYLE}shop:   "Shop" { class: subject }\n\`\`\`\n`;
+  const { root, page } = await unit(context);
+
+  const result = await d2(root, [page]);
+
+  expect(result.out).toContain("diagram  left alone, its style block has no end marker\n");
+  expect(await read(root, page)).toBe(context);
+});

@@ -43,7 +43,7 @@ interface DiagramResult {
   /** The file its problems' lines count in, relative to the unit folder: the page, or the adopted D2 file. */
   file: string;
   changed: boolean;
-  /** False: it is left alone (it includes files). */
+  /** False: it is left alone (`leftAloneWhy`). */
   validated: boolean;
   problems: { line: number; message: string }[];
   /** The Diagram bridge written: its SVG (relative to the unit folder) and hash; null when none. */
@@ -51,6 +51,8 @@ interface DiagramResult {
 }
 
 const PAGE_SUFFIX = /\.(?:md|adoc)$/u;
+/** Why a diagram whose style block has no end marker is left unwritten, by `d2` and `tree`. */
+export const NO_END_MARKER = "its style block has no end marker";
 /** A bridge id becomes the file name `diagrams/<id>.svg`. */
 const FILE_NAME = /^(?!\.+$)[^/\\\0]+$/u;
 
@@ -172,7 +174,8 @@ export async function d2(
     const adopted = new Map<string, Omit<DiagramResult, "line">>();
     let delta = 0;
     for (const diagram of diagrams) {
-      if (hasOtherIncludes(diagram)) {
+      const why = leftAloneWhy(diagram);
+      if (why !== null) {
         const result: DiagramResult = {
           id: diagram.id,
           line: diagram.line + delta,
@@ -183,7 +186,7 @@ export async function d2(
           bridge: null,
         };
         results.push(result);
-        leftAlone.set(result, "it includes other files");
+        leftAlone.set(result, why);
         continue;
       }
       if (diagram.source.adopted) {
@@ -278,4 +281,17 @@ async function readyAdopted(
     problems: atLines(edit, 1),
     bridge: null,
   };
+}
+
+/**
+ * Why a diagram is left as it is, or null: it includes other files, or its style block has no
+ * end marker, so where the block ends and the diagram starts is unknown and a rewrite could
+ * lose the diagram (conventions-and-diagrams.md section 5, Who writes it).
+ */
+function leftAloneWhy(diagram: Diagram): string | null {
+  if (hasOtherIncludes(diagram)) return "it includes other files";
+  if (diagram.styleBlock?.end === null) {
+    return NO_END_MARKER;
+  }
+  return null;
 }
