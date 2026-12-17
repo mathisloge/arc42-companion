@@ -1157,7 +1157,7 @@ When the text between `# arc42:style begin` and `# arc42:style end` in a Markdow
 
 - Good: the block equals `diagram-style.d2` line for line; or an adopted `partials/quality-tree.d2` carries the block of `diagram-style.d2`; or an adopted file defines every class it uses; or, in a Markdown unit with no style file, a fence carries the default style's block.
 - Bad: the block still has `stroke-width: 2` after the style file changed it to `3`; or an adopted `partials/quality-tree.d2` uses `class: boundary` from the style file, defines no `boundary` itself and has no style block; or a fence's `# arc42:style begin` has no `# arc42:style end` after it.
-- Bad (the record disagrees with the diagrams, ADR 0029): under Antora with `diagram_style: diagram-style.d2`, a block includes `partial$d2-style.d2` instead and uses `class: subject` → "Includes d2-style.d2, not the style file diagram-style.d2 that arc42.yml records." When the block includes another `.d2` partial, the message names it and the recorded one (case `bad-includes-other-partial`).
+- Bad (the record disagrees with the diagrams, ADR 0029): under Antora with `diagram_style: diagram-style.d2`, a block includes `partial$d2-style.d2` instead and uses `class: subject` → "Includes d2-style.d2, not the style file diagram-style.d2 that arc42.yml records." When the block includes another `.d2` partial, the message names it and the recorded one (case `bad-includes-other-partial`). In a plain unit the message ends at the style file's name (`… not the style file diagram-style.d2.`); in a Subsystem documentation it ends `… that the System documentation's arc42.yml records.`
 
 #### CR-STY-10 No interactive D2 features
 error · owner of the page
