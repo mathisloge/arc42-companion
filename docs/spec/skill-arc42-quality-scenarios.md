@@ -44,11 +44,11 @@ Model-invoked. The description names the job (measurable quality scenarios, fitn
 5. **Procedure out.** A long Measure is cut to what is measured, the unit, the statistic and the sample. The skill proposes where the procedure moves and links it through `See`. It never deletes procedure text without a destination.
 6. **Further goals.** The skill may create one, with the next free QG id across 1.2, chapter 10 and withdrawn goals. In a late unit the new goal first passes the challenge round of [skill-arc42-quality-goals.md](skill-arc42-quality-goals.md#4-late-goals-the-challenge-round) (ADR 0011).
 7. **Fitness functions.** Each goal section ends with its table; every non-withdrawn scenario appears in at least one row; every row has a failure path.
-8. **Tree.** After the last goal's closing pass, run `arc42-companion tree <unit-folder> --write` to regenerate 10.1; with the Diagram bridge on, then run the `d2` subcommand on the page, because `tree` leaves the bridge's SVG and hash alone. In a System documentation, first add or update the subsystem nodes named in subsystem hand-offs (section 5). Then print the hand-off list.
+8. **Tree.** After the last goal's closing pass, run `arc42-companion tree <unit-folder> --write` to regenerate 10.1; with the Diagram bridge on, then run the `d2` subcommand on the page, because `tree` leaves the bridge's SVG and hash alone. In a System documentation, first add or update the subsystem nodes named in subsystem hand-offs (section 5). **While the unit's style is not decided** (CR-STY-16, CR-STY-33), `tree` stops with a usage error that names the rule and `arc42-setup` ([tool-package.md](tool-package.md#package), The unit's style, not decided). The skill then leaves 10.1 as it is, writes no tree of its own, and adds one hand-off item: "`arc42-setup`: Revise, record the diagram style (<rule id>)". CR-QS-06 decides nothing meanwhile; once the style is recorded, it reports a stale tree to this skill, so no second item is needed. Then print the hand-off list.
 
 **Generic answers** (ADR 0019). A Response such as "the system handles it gracefully", an Environment such as "normal conditions" or a Source such as "a user" fails the swap test: the skill names what is missing (what the system does, under which load, triggered by whom) and proposes a concrete version once. A number without a fact is never invented: it stays `proposed` from the evidence, or `open` with what it waits on; any other stage without a fact becomes an Open point.
 
-**Done when** every ranked and further goal has at least one non-withdrawn scenario; every scenario is well-formed (CR-QS-01); every ranked goal has one Headline scenario equal to 1.2; every scenario sits in a fitness function row with a failure path; the tree is regenerated; each Entry's write went through its Write review; the hand-off list is printed.
+**Done when** every ranked and further goal has at least one non-withdrawn scenario; every scenario is well-formed (CR-QS-01); every ranked goal has one Headline scenario equal to 1.2; every scenario sits in a fitness function row with a failure path; the tree is regenerated, or, while the unit's style is not decided, the hand-off holds step 8's `arc42-setup` item; each Entry's write went through its Write review; the hand-off list is printed.
 
 ## 4. Findings
 
@@ -243,7 +243,8 @@ See:: xref:runtime-view.adoc#link-loss[Runtime: link loss]
   - for `arc42-risks`: `open` Headline scenarios and scenarios in no fitness function, one line each, *cause → consequence, source link*;
   - for the user: `open` scenarios and what each waits on; new pages that received moved procedures;
   - for `arc42-quality-scenarios` in the System documentation (subsystem runs): subsystems to link in the tree;
-  - for `arc42-decisions`: a draft ADR when a further goal was created in a late unit, in the chapter 9 form with the body of the unit's effective ADR template ([documentation-structure.md](documentation-structure.md#chapter-9-adr-strict)).
+  - for `arc42-decisions`: a draft ADR when a further goal was created in a late unit, in the chapter 9 form with the body of the unit's effective ADR template ([documentation-structure.md](documentation-structure.md#chapter-9-adr-strict));
+  - for `arc42-setup`, while the unit's style is not decided: "Revise, record the diagram style (<rule id>)" (section 3, step 8).
 
 ## 9. Owned Check rules
 

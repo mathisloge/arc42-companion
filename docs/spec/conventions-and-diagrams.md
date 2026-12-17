@@ -98,8 +98,10 @@ Both styles keep the five sections in the same order. A skill that writes prose 
 The Diagram guide is the one diagram style of a system: the style file `diagram-style.d2` plus a legend.
 
 **Location.**
-- Under Antora: a partial of the unit's component. `arc42-setup` writes `modules/ROOT/partials/diagram-style.d2`. An adopted unit keeps its own partial under its own name: the unit's style file is the partial its diagrams include, whatever its name. When the diagrams include more than one different `.d2` partial, or none, `arc42-setup` asks the user which partial is the style file and records it as `diagram_style`; `none` records that the unit has no style file yet, for an adopted unit whose `.d2` partials are whole diagrams ([skill-arc42-setup.md](skill-arc42-setup.md#2-modes), Style partial under Antora).
+- Under Antora: the partial of the unit's component that the Setup record's `diagram_style` names (ADR 0029). The record is the only source, and the diagrams' includes never decide it. `arc42-setup` writes `modules/ROOT/partials/diagram-style.d2` and records it. An adopted unit may keep its own partial under its own name, and setup records that name ([skill-arc42-setup.md](skill-arc42-setup.md#2-modes), Style file). Without the field the style file is not decided (CR-STY-16). A Subsystem documentation's style file is the partial its System documentation's record names, in the system's component (section 4).
 - Otherwise: `diagram-style.d2`, in the same folder as the 1.4 page, or in the unit folder when 1.4 is `absent`. The name is fixed.
+
+**Every AsciiDoc unit has a style file** (ADR 0029). An AsciiDoc diagram takes the style only through `include::` (section 5), so a unit without the file would publish its diagrams unstyled. `arc42-setup` writes the style file in every AsciiDoc unit, whether or not the user takes the Diagram guide; the Diagram guide offer covers the guide and the legend in 1.4. An AsciiDoc unit whose style file does not exist is CR-STY-33, and `tree` and `d2` stop there until `arc42-setup` writes it ([tool-package.md](tool-package.md#package), The unit's style, not decided). A Markdown unit needs no file: its fences paste the default style when it has none.
 
 **Contents.** The style file is the only source of D2 `classes`, and the only place that sets the layout engine and themes. Nothing else in a diagram sets them, except a per-diagram `layout-engine` override (section 5).
 
@@ -171,7 +173,7 @@ ADR 0006. One Writing guide and one Diagram guide per system.
   # Do not edit here. Change the system's file and refresh this copy.
   ```
 
-- **Antora:** the subsystem includes the system component's partial, `include::system:ROOT:partial$diagram-style.d2[]`; `arc42-check` verifies only that the target exists.
+- **Antora:** the subsystem includes the system component's partial that the System documentation's `diagram_style` names, `include::system:ROOT:partial$diagram-style.d2[]`; `arc42-check` verifies only that the target exists (CR-STY-03). The subsystem's own record holds no `diagram_style`. While the system's record holds none, the subsystem's style is not decided either.
 - Subsystems add no classes or writing rules of their own. A missing class is added to the system's style file and the copies are refreshed.
 
 ## 5. Writing D2
@@ -193,7 +195,7 @@ shop -> payment-provider: "card payment" { class: key }
 (Plain AsciiDoc includes the style file by relative path instead of `partial$`.)
 
 **Adopted D2 files.** An adopted AsciiDoc page may reference a D2 source file through a Kroki block macro: `d2::partial$quality-tree.d2[svg]` under Antora, or a path relative to the page. The check reads that file as the diagram's source: every D2 rule applies to it, its findings point at the file's own lines, and its classes are compared with the style file as for an inline block. Kroki receives the file as it is, with no AsciiDoc include resolved, so the file is self-contained like a Markdown fence:
-- **Style block.** When the file uses a class of the unit's effective style (its style file, else the default style of [section 3](#3-diagram-guide-and-style-file)) that it does not define in its own `classes` outside the block, it carries that style's text between `# arc42:style begin` and `# arc42:style end`, after the comment lines that open the file and before everything else (CR-STY-09). D2 merges a class the file defines again with the block's, the file's own keys winning, so a hand-made file keeps its look where it differs from the style. A file that defines every class it uses needs no block; `d2` neither adds nor removes one.
+- **Style block.** When the file uses a class of the unit's effective style (its style file, which every AsciiDoc unit has, [section 3](#3-diagram-guide-and-style-file)) that it does not define in its own `classes` outside the block, it carries that style's text between `# arc42:style begin` and `# arc42:style end`, after the comment lines that open the file and before everything else (CR-STY-09). D2 merges a class the file defines again with the block's, the file's own keys winning, so a hand-made file keeps its look where it differs from the style. A file that defines every class it uses needs no block; `d2` neither adds nor removes one.
 - **Who writes it.** `d2 <page>` and `tree --write` write and refresh the block, and leave it alone while the effective style is not decided ([check-rules.md](check-rules.md#sty-style-and-diagrams)). **An unterminated block:** a `# arc42:style begin` with no `# arc42:style end` after it, in an adopted file or a Markdown fence, opens no block. Readers take the source as written: line positions, CR-STY-21, Read as published and the Markdown hash. The tools write nothing into that file or fence:
   - `d2` prints its line as `<file>:<line>  <id>  left alone, its style block has no end marker`, still formats and validates the page's other diagrams, and its exit code does not change for it;
   - `tree --write` stops with `<file>:<line>: its style block has no end marker` as a usage error;
@@ -299,7 +301,7 @@ The shared reference copied into every skill carries these steps for any page it
 
 1. Read 1.4 (through the chapter map) before writing. Follow a link from 1.4 to an existing conventions page.
 2. Write prose by the Writing guide, or by the defaults in section 2 when there is none.
-3. Draw only with classes from the style file, or the defaults in section 3 when there is none, and put the legend link under every diagram; when that 1.4 is recorded `absent`, write no legend link and hand off to `arc42-setup` (section 3, No 1.4, no legend link).
+3. Draw only with classes from the style file, or, in a Markdown unit without one, the defaults in section 3, and put the legend link under every diagram; when that 1.4 is recorded `absent`, write no legend link and hand off to `arc42-setup` (section 3, No 1.4, no legend link). **While the unit's style is not decided** (CR-STY-16, CR-STY-33), `d2` and `tree` stop with a usage error. The skill then writes no diagram, keeps the rest of its run, and adds one item to its hand-off: "`arc42-setup`: Revise, record the diagram style" (in a subsystem, "`arc42-setup` in <system>: …"). This differs from a CLI that cannot run (section 5, After writing a diagram), where the skill still writes the source: here the source would have no style file to include.
 4. Write ids and links as the Writing guide says, every link as *(document, page, anchor)*.
 
 ## 8. Shared references for drawing
