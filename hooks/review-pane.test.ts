@@ -165,6 +165,16 @@ function textOf(node: unknown): string {
   return Array.isArray(children) ? children.map(textOf).join("") : "";
 }
 
+/**
+ * The runs among found texts: those that hold words, not other texts. Each line is a text of
+ * runs, so a query for a run's words finds its line too.
+ */
+function runsOf<T extends { children?: unknown[] }>(found: T[]): T[] {
+  return found.filter(
+    (text) => !(text.children ?? []).some((child) => typeof child === "object" && child !== null),
+  );
+}
+
 /** The `[label](url)` of every link drawn. */
 async function linksOf(ui: { findAll(query: object): Promise<{ props: { text?: unknown } }[]> }) {
   return (await ui.findAll({ type: "Markdown" })).map((found) => String(found.props.text));
@@ -263,7 +273,7 @@ test("a card's head is its badge, Entry kind and name, and its place as a link; 
   expect(textOf(renamed)).toContain("was term-court");
   expect(textOf(renamed)).toContain("Glossary term Playing court");
   // A `text` query matches a part of a text: the badge is the one that is only its words.
-  const badges = (await ui.findAll({ type: "Text", text: " renamed " })).filter(
+  const badges = runsOf(await ui.findAll({ type: "Text", text: " renamed " })).filter(
     (found) => found.text === " renamed ",
   );
   expect(badges.map((badge) => badge.props.backgroundColor)).toEqual(["warning"]);
@@ -280,7 +290,7 @@ test("a field is a row: its label muted, its value with the add and del segments
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
   const slot = await ui.find({ key: SLOT });
-  const texts = await ui.findAll({ type: "Text" });
+  const texts = runsOf(await ui.findAll({ type: "Text" }));
   const segment = (text: string) => texts.find((found) => found.text === text);
 
   expect(textOf(slot)).toContain("Definition");
@@ -302,6 +312,14 @@ function rowsOf(node: unknown): Drawn[] {
   const { props, children } = node as Drawn;
   const own = props?.flexDirection === "row" && props.flexWrap === "nowrap" ? [node as Drawn] : [];
   return [...own, ...(children ?? []).flatMap(rowsOf)];
+}
+
+/** Whether every element with a background, under `parentType`, sits inside a text. */
+function lined(node: unknown, parentType?: unknown): boolean {
+  if (typeof node !== "object" || node === null) return true;
+  const { type, props, children } = node as Drawn & { type?: unknown };
+  if (props?.backgroundColor !== undefined && parentType !== "Text") return false;
+  return (children ?? []).every((child) => lined(child, type));
 }
 
 /** A row and its two parts: the one that keeps its width, and the one that grows. */
@@ -342,16 +360,15 @@ test("a field, a card's head and a list item keep their row: the fixed part, and
     // Each part keeps its own height: a badge beside a name of two lines stays one line tall.
     expect(row?.props).toMatchObject({ alignItems: "flex-start" });
     expect(fixed?.props).toMatchObject({ flexShrink: 0 });
-    expect(grows?.props).toMatchObject({
-      flexGrow: 1,
-      flexShrink: 1,
-      minWidth: 0,
-      // A removed value's background hugs its words, never the whole column.
-      alignItems: "flex-start",
-    });
+    expect(grows?.props).toMatchObject({ flexGrow: 1, flexShrink: 1, minWidth: 0 });
+    // The growing part keeps the column's width, so a long word with no break breaks there.
+    expect(grows?.props?.alignItems).toBeUndefined();
   }
+  // A background covers its words, never a line's width: it sits only on a run inside a line.
+  expect(lined(await ui.drawn())).toBe(true);
   expect(textOf(head.fixed)).toBe("was line 8");
   expect(textOf(named.fixed).trim()).toBe("removed");
+  expect(textOf(named.grows)).toContain("Glossary term Schedule");
   await ui.unmount();
 });
 
@@ -373,7 +390,7 @@ test("a collapsed card shows its head and its old place, never a link; its toggl
   expect(await card()).toContain(definition);
   expect(await toggle()).toBe("Hide its text");
   // Its words exist only on the old side: the removed look.
-  const removed = await ui.findAll({ type: "Text", text: definition });
+  const removed = runsOf(await ui.findAll({ type: "Text", text: definition }));
   expect(removed.map((found) => found.props.color)).toEqual(["error"]);
   expect((await linksOf(ui)).filter((link) => link.startsWith("[was line"))).toEqual([]);
   await ui.unmount();
@@ -397,7 +414,7 @@ test("a diagram starts collapsed, then shows its sketches at the view's widths a
     expect(svgs.map((svg) => String(svg.props.source).startsWith("<svg"))).toEqual([true, true]);
     expect(svgs.map((svg) => svg.props.width)).toEqual([640, 547]);
     expect(svgs.map((svg) => svg.props.alt)).toEqual([CHANGE_LINE, CHANGE_LINE]);
-    expect((await ui.findAll({ type: "Text", text: CHANGE_LINE })).length).toBe(1);
+    expect(runsOf(await ui.findAll({ type: "Text", text: CHANGE_LINE }))).toHaveLength(1);
     await ui.press({ key: `show:${DIAGRAM}` });
     expect(await ui.findAll({ type: "Svg" })).toEqual([]);
     await ui.unmount();
@@ -416,7 +433,7 @@ test("where the surface has no Svg, or the SVG is too large for it, a sketch is 
   await terminal.press({ key: `show:${DIAGRAM}` });
   expect(await terminal.findAll({ type: "Svg" })).toEqual([]);
   // Two alt texts and the change line's list item.
-  expect((await terminal.findAll({ type: "Text", text: CHANGE_LINE })).length).toBe(3);
+  expect(runsOf(await terminal.findAll({ type: "Text", text: CHANGE_LINE }))).toHaveLength(3);
   await terminal.unmount();
 
   // The card stays open: the toggles are the pane's, not one surface's.

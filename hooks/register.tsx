@@ -126,8 +126,8 @@ const TONES = { added: "success", removed: "error", moved: "suggestion", changed
 /**
  * A row of `Box` that never wraps (the pane's rows wrapped by default): `fixed` keeps its
  * width, at least `minWidth`, and `grows` takes what is left, wrapping inside it. `fixed` comes
- * first, or last with `fixedLast`; `grows` lays out its children as a column, each at its own
- * width.
+ * first, or last with `fixedLast`; `grows` lays out its children as a column at its own width,
+ * so a long word breaks there. Each part keeps its own height, at the top of the row.
  */
 function rowOf(
   Box: ClientElements["Box"],
@@ -141,7 +141,7 @@ function rowOf(
     </Box>
   );
   const rest = (
-    <Box flexDirection="column" alignItems="flex-start" flexGrow={1} flexShrink={1} minWidth={0}>
+    <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
       {grows}
     </Box>
   );
@@ -177,23 +177,20 @@ function drawWith(
   cwd: string,
 ): Draw<unknown> {
   return {
-    text: (runs) =>
-      runs.length === 1 && runs[0] !== undefined ? (
-        <Text {...LOOKS[runs[0].look]}>{runs[0].text}</Text>
-      ) : (
-        <Text>
-          {runs.map((run) => (
-            <Text {...LOOKS[run.look]}>{run.text}</Text>
-          ))}
-        </Text>
-      ),
+    // Each run is a text inside the line, so a background covers its words, never the line's width.
+    text: (runs) => (
+      <Text>
+        {runs.map((run) => (
+          <Text {...LOOKS[run.look]}>{run.text}</Text>
+        ))}
+      </Text>
+    ),
     badge: (text, tone) => (
-      <Text
-        backgroundColor={TONES[tone]}
-        color="inverseText"
-        size="footnote"
-        weight="semibold"
-      >{` ${text} `}</Text>
+      <Text>
+        <Text backgroundColor={TONES[tone]} color="inverseText" size="footnote" weight="semibold">
+          {` ${text} `}
+        </Text>
+      </Text>
     ),
     link: (label, { file, line }) => (
       <Markdown text={`[${escaped(label)}](${encodeURI(`file://${cwd}/${file}`)}#L${line})`} />
