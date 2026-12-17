@@ -226,6 +226,7 @@ In an adopted D2 file ([conventions-and-diagrams.md](conventions-and-diagrams.md
 | CR-STY-31 | info | `styled` but the stylesheet is not referenced | `arc42-setup` |
 | CR-STY-32 | error | Subsystem stylesheet copy matches | `arc42-setup` |
 | CR-STY-33 | warning | AsciiDoc unit has no style file | `arc42-setup` |
+| CR-STY-34 | info | Subsystem records a diagram style it ignores | `arc42-setup` |
 | CR-GLO-01 | error | One row per term | `arc42-glossary` |
 | CR-GLO-02 | error | An avoided word is not a term | `arc42-glossary` |
 | CR-GLO-03 | warning | Terms in alphabetical order | `arc42-glossary` |
@@ -251,11 +252,10 @@ When `arc42-check` detects an arc42 unit in a folder that holds no `arc42.yml`, 
 #### CR-SET-02 Setup record matches its schema
 error · `arc42-setup`
 
-When an `arc42.yml` does not validate against the Setup record schema, `arc42-check` shall report CR-SET-02 as error. The schema covers the optional `adr_template` (`default`, `nygard`, `madr`, or a relative path); CR-SET-10 checks the file a path names. A subsystem that inherits `adr_template` from a System documentation out of reach uses `default`, which is no Finding. `diagram_style` is allowed only under Antora in a System or Single-repo documentation; a Subsystem documentation reads its system's (ADR 0029). A missing `diagram_style` is no schema problem: it is CR-STY-16.
+When an `arc42.yml` does not validate against the Setup record schema, `arc42-check` shall report CR-SET-02 as error. The schema covers the optional `adr_template` (`default`, `nygard`, `madr`, or a relative path); CR-SET-10 checks the file a path names. A subsystem that inherits `adr_template` from a System documentation out of reach uses `default`, which is no Finding. A missing `diagram_style` is no schema problem (CR-STY-16), nor is one in a Subsystem documentation (CR-STY-34).
 
 - Good: `mode: system`
 - Bad: `mode: umbrella`
-- Bad: `mode: subsystem` with `diagram_style: diagram-style.d2` (case `bad-subsystem-diagram-style`).
 
 #### CR-SET-03 Every chapter-map target exists
 error · `arc42-setup`
@@ -1064,13 +1064,18 @@ Markdown units are not read. In-unit references that name a page (`xref:page.ado
 ### STY: style and diagrams
 
 **The unit's style file** (ADR 0029). It is a recorded or fixed fact, never read from what the diagrams include ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)):
-- **Plain setup:** `diagram-style.d2` at its location; in a Subsystem documentation, its copy there.
-- **Antora, System or Single-repo documentation:** the partial of its component that the Setup record's `diagram_style` names. It is not decided while the record has no `diagram_style` (CR-STY-16).
-- **Antora, Subsystem documentation:** the partial that its System documentation's record names, in the system's component. It is not decided while that record has no `diagram_style`, nor while the system's style cannot be read.
+- **Plain setup:** `diagram-style.d2` at its location; in a Subsystem documentation, its copy there. A unit on detected values (CR-SET-01) is a plain unit, and this is its style file too.
+- **Antora, System or Single-repo documentation:** the partial `modules/ROOT/partials/<name>` of its component, `<name>` being the Setup record's `diagram_style`.
+- **Antora, Subsystem documentation:** the partial its System documentation's record names, in the system's component. Its own record's `diagram_style` is ignored (CR-STY-34).
 
-A unit **has no style file** when the file named above does not exist; `diagram_style: none` names no partial. An AsciiDoc unit with no style file is CR-STY-33, and its style file is then not decided. A Markdown unit with no style file is not held to a style: the rules that compare with the style file decide nothing for it, CR-STY-09 alone excepted.
+**Not decided** is a state of the unit, whatever the check reports:
+- under Antora, when the record of the System or Single-repo documentation has no `diagram_style` (an Antora candidate, which has no record, included);
+- in an AsciiDoc unit, when the style file named above does not exist (`diagram_style: none` names no partial);
+- in an Antora Subsystem documentation, when its system's style file is not decided or cannot be read.
 
-**The unit's effective style** is its style file; for a Markdown unit with none, the default style ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)). It is not decided while the style file is not decided. Then the rules that compare with the style file decide nothing, CR-STY-09 and CR-QS-06 among them, and `tree` and `d2` stop with a usage error ([tool-package.md](tool-package.md#package), The unit's style, not decided). Nothing a tool writes changes whether the style is decided: only the Setup record and the style file decide it. CR-STY-09 compares a copied style block with the effective style.
+CR-STY-16 and CR-STY-33 report the first two cases. The check reports them on every unit it runs rules on, a detected plain unit included. An Antora candidate gets only CR-SET-01 (section 2), and its style is not decided all the same. A Markdown unit is always decided: with no style file it has the default style, and the rules that compare with the style file decide nothing for it, CR-STY-09 alone excepted.
+
+**The unit's effective style** is its style file; for a Markdown unit with none, the default style ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)). While the unit's style is not decided, it has no effective style. Then the rules that compare with the style file decide nothing, CR-STY-09 and CR-QS-06 among them. `tree`, `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` behave as [tool-package.md](tool-package.md#package) (The unit's style, not decided) says. Nothing a tool writes changes whether the style is decided: only the Setup record and the style file decide it. CR-STY-09 compares a copied style block with the effective style.
 
 #### CR-STY-01 D2 uses only style-file classes
 error · owner of the page
@@ -1206,10 +1211,11 @@ When the embedded D2.js cannot load, `arc42-check` shall report CR-STY-15 once p
 #### CR-STY-16 Antora unit records no diagram style
 warning · `arc42-setup` (ADR 0029) · applies only under Antora, to a System or Single-repo documentation
 
-When the Setup record of a System or Single-repo documentation under Antora has no `diagram_style`, `arc42-check` shall report CR-STY-16 once for the unit as warning, whatever its diagrams include, D2 diagrams or none. The finding sits at `arc42.yml:1`. Its message tells the user to run `arc42-setup`. When the unit's D2 diagrams include exactly one `.d2` partial, the message suggests that partial; otherwise it suggests none. While it is reported, the unit's style file is not decided (STY, above). A Subsystem documentation is not checked: it reads its system's record, and the system's own finding reports the gap. A unit running on detected values (CR-SET-01) is not checked.
+When the Setup record of a System or Single-repo documentation under Antora has no `diagram_style`, `arc42-check` shall report CR-STY-16 once for the unit as warning, whatever its diagrams include, D2 diagrams or none. The finding sits at `arc42.yml:1`. Its message tells the user to run `arc42-setup`. When the unit's D2 diagrams include exactly one `.d2` partial, the message suggests that partial; otherwise it suggests none. It reports the state STY (above) calls not decided; it does not make it. A Subsystem documentation is not checked: it reads its system's record, and the system's own finding reports the gap; a `diagram_style` in its own record is CR-STY-34. An Antora candidate (section 2, No Setup record) gets only CR-SET-01, and its style is not decided all the same, so `tree` and `d2` stop on it too.
 
 - Good: `diagram_style: diagram-style.d2` is recorded, and `modules/ROOT/partials/diagram-style.d2` exists (case `good-recorded`).
 - Good: a Subsystem documentation's record has no `diagram_style`, and its System documentation records one (case `good-subsystem`).
+- Good: an Antora candidate with no `arc42.yml` → only CR-SET-01 (case `good-antora-candidate`).
 - Bad: every diagram includes `partial$d2-style.d2`, and no `diagram_style` → "No diagram style recorded; the diagrams include d2-style.d2: run arc42-setup to record it as diagram_style." (case `bad-no-record-one-partial`).
 - Bad: diagrams include `partial$d2-style.d2` and `partial$shared-nodes.d2`, and no `diagram_style` → "No diagram style recorded: run arc42-setup to record diagram_style." (case `bad-no-record-several-partials`).
 - Bad: no D2 diagram, and no `diagram_style` → the same finding (case `bad-no-record-no-diagrams`). So does a unit whose only D2 diagram is a quality tree that includes nothing (case `bad-no-record-tree-includes-nothing`). Before ADR 0029, writing that tree changed the decision; now `tree` stops until the style is recorded.
@@ -1348,19 +1354,27 @@ When a Subsystem documentation holds `arc42-entries.css` or `arc42-entries.js` w
 warning · `arc42-setup` (ADR 0029) · applies only to a unit with `format: asciidoc`
 
 An AsciiDoc diagram takes its style only through `include::`, so an AsciiDoc unit without a style file publishes its diagrams unstyled ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file), Every AsciiDoc unit has a style file). When the style file of an AsciiDoc unit (STY, above) does not exist, `arc42-check` shall report CR-STY-33 once for the unit as warning, naming the missing file.
-- **Plain setup:** the missing file is `diagram-style.d2` at its location, a Subsystem documentation's copy included. The finding sits at `arc42.yml:1`.
-- **Antora:** the missing file is the partial that `diagram_style` names, when no `modules/<module>/partials/` folder of the unit's component holds a file of that name. The finding sits at the `diagram_style` line. A recorded `none`, which earlier versions wrote for "no style file yet", names no partial and is reported with a message of its own that names the Revise step.
+- **Plain setup:** the missing file is `diagram-style.d2` at its location, a Subsystem documentation's copy included. The finding sits at `arc42.yml:1`. A unit on detected values (CR-SET-01) is checked as a plain unit; its finding sits at its chapter 1 heading, as other unit-wide findings do (section 3).
+- **Antora:** the missing file is `modules/ROOT/partials/<name>` of the unit's component, `<name>` being `diagram_style`. The finding sits at the `diagram_style` line. A recorded `none`, which earlier versions wrote for "no style file yet", names no partial and is reported with a message of its own that names the Revise step.
 
-Its message tells the user to run `arc42-setup`, which writes the file (in a plain subsystem, the copy of its system's) and, under Antora, records it. While it is reported, the unit's style file is not decided. Some units are not checked:
+Its message tells the user to run `arc42-setup`, which writes the file (in a plain subsystem, the copy of its system's) and, under Antora, records it. It reports the state STY (above) calls not decided; it does not make it. Some units are not checked:
 - an Antora unit with no `diagram_style`, which CR-STY-16 reports;
-- an Antora Subsystem documentation, whose style file is its system's: CR-STY-03 resolves its include, and the system's own finding reports a missing partial;
-- a unit running on detected values (CR-SET-01).
+- an Antora Subsystem documentation, whose style file is its system's: CR-STY-03 resolves its include, and the system's own finding reports a missing partial (case `good-antora-subsystem`);
+- an Antora candidate, which gets only CR-SET-01.
 
 - Good: plain AsciiDoc, `docs/arc42/diagram-style.d2` beside the 1.4 page (case `good-plain`); or Antora, `diagram_style: diagram-style.d2` and `modules/ROOT/partials/diagram-style.d2` (case `good-antora`).
 - Good: a Markdown unit with no `diagram-style.d2`: its fences paste the default style (case `good-markdown-no-style-file`).
-- Bad: plain AsciiDoc with no `diagram-style.d2` → "No style file: docs/arc42/diagram-style.d2 does not exist; run arc42-setup to write it." (case `bad-plain`). So does a plain AsciiDoc Subsystem documentation without its copy (case `bad-plain-subsystem-no-copy`).
+- Bad: plain AsciiDoc with no `diagram-style.d2` → "No style file: docs/arc42/diagram-style.d2 does not exist; run arc42-setup to write it." (case `bad-plain`). So does a plain AsciiDoc Subsystem documentation without its copy (case `bad-plain-subsystem-no-copy`), and a detected plain AsciiDoc unit with no `arc42.yml`, at its chapter 1 heading beside CR-SET-01 (case `bad-detected-unit`).
 - Bad: `diagram_style: d2-style.d2` and no such partial → "No style file: no partial d2-style.d2 in this component; run arc42-setup." (case `bad-antora-missing-partial`).
-- Bad: `diagram_style: none` → "diagram_style: none is no longer a value: an AsciiDoc unit needs a style file; run arc42-setup Revise to write diagram-style.d2." (case `bad-antora-none`).
+- Bad: `diagram_style: none` → "diagram_style: none is no longer a value: an AsciiDoc unit needs a style file; run arc42-setup Revise to record the style partial." (case `bad-antora-none`).
+
+#### CR-STY-34 Subsystem records a diagram style it ignores
+info · `arc42-setup` (ADR 0029) · applies only under Antora, to a Subsystem documentation
+
+When the Setup record of a Subsystem documentation under Antora holds `diagram_style`, `arc42-check` shall report CR-STY-34 as info at that line: the value is ignored, because a subsystem's style file is its system's (STY, above). Records written before ADR 0029 may hold it. The schema still accepts it, so the record stays valid; `arc42-setup` Revise removes the line.
+
+- Good: a subsystem record with no `diagram_style` (case `good`).
+- Bad: `mode: subsystem` with `diagram_style: d2-style.d2` → "diagram_style is ignored in a Subsystem documentation: its style file is the system's. Run arc42-setup Revise to remove it." (case `bad`).
 
 ### GLO: glossary
 
