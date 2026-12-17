@@ -14,6 +14,7 @@ import type {
   ReviewList,
   ReviewPlace,
   ReviewSketch,
+  ReviewToggle,
   ReviewView,
   Tone,
 } from "./review-view.js";
@@ -134,7 +135,7 @@ function unitCard(said: SaidUnit, key: string, at: At): ReviewCard {
     name: null,
     place: placeIn(at, said.place),
     note: said.note,
-    toggle: said.collapsed ? TOGGLE.text : null,
+    toggle: toggleOf(said.collapsed, body, TOGGLE.text),
     body,
   };
 }
@@ -158,6 +159,13 @@ function fieldBlocks(said: SaidItem<DiagramPreview>): ReviewBlock[] {
   }));
 }
 
+/** A collapsed card's toggle; none for an open card, nor for an empty body: a toggle must open something. */
+const toggleOf = (
+  collapsed: boolean,
+  body: readonly ReviewBlock[],
+  labels: ReviewToggle,
+): ReviewToggle | null => (collapsed && body.length > 0 ? labels : null);
+
 /** An item's card: its head, then its fields, its units, its preview and its children. */
 function itemCard(said: SaidItem<DiagramPreview>, key: string, at: At): ReviewCard {
   // A card's key counts the cards of its parent's body: its units first, then its children.
@@ -165,6 +173,7 @@ function itemCard(said: SaidItem<DiagramPreview>, key: string, at: At): ReviewCa
   const children = said.children.map((child, index) =>
     itemCard(child, `${key}.${units.length + index}`, at),
   );
+  const body = [...fieldBlocks(said), ...units, ...previewBlocks(said, at), ...children];
   return {
     kind: "card",
     key,
@@ -174,8 +183,12 @@ function itemCard(said: SaidItem<DiagramPreview>, key: string, at: At): ReviewCa
     name: said.head.name,
     place: placeIn(at, said.place),
     note: said.note,
-    toggle: said.collapsed ? (said.item.kind === "diagram" ? TOGGLE.diagram : TOGGLE.text) : null,
-    body: [...fieldBlocks(said), ...units, ...previewBlocks(said, at), ...children],
+    toggle: toggleOf(
+      said.collapsed,
+      body,
+      said.item.kind === "diagram" ? TOGGLE.diagram : TOGGLE.text,
+    ),
+    body,
   };
 }
 

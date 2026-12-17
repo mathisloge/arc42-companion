@@ -69,10 +69,7 @@
           }
         },
         "note": "1 edge added, 0 removed",
-        "toggle": {
-          "show": "Show the diagram",
-          "hide": "Hide the diagram"
-        },
+        "toggle": null,
         "body": []
       }
     ]

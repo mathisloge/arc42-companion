@@ -432,10 +432,7 @@
           }
         },
         "note": "1 edge added, 1 removed",
-        "toggle": {
-          "show": "Show the diagram",
-          "hide": "Hide the diagram"
-        },
+        "toggle": null,
         "body": []
       }
     ]
