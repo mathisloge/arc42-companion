@@ -266,7 +266,7 @@ export function openingLines(lines: readonly string[]): number {
 const texts = (lines: readonly PageLine[]): string[] => lines.map(({ text }) => text);
 
 /** A D2 diagram's lines as written: its body with its style block in place. */
-export function writtenLines({ body, styleBlock }: Pick<Diagram, "body" | "styleBlock">): string[] {
+function writtenLines({ body, styleBlock }: Pick<Diagram, "body" | "styleBlock">): string[] {
   if (styleBlock === null) return texts(body);
   return [
     ...texts(body.filter(({ number }) => number < styleBlock.begin)),

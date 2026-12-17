@@ -10,14 +10,7 @@
  */
 import { borrowedClasses, expandStyle, sourceText } from "./body.js";
 import type { D2, D2Problem } from "./d2.js";
-import {
-  openingLines,
-  openingOf,
-  STYLE_BEGIN,
-  STYLE_END,
-  writtenLines,
-  type Diagram,
-} from "./extract.js";
+import { openingLines, openingOf, STYLE_BEGIN, STYLE_END, type Diagram } from "./extract.js";
 import { styleSeen, type Carried } from "./published.js";
 import { textLines, type Style } from "./style.js";
 import { parse } from "./syntax.js";
@@ -80,7 +73,10 @@ export interface StyleCarried {
   readonly kept: readonly string[] | null;
   /** An include carrier's include line of the style file; null for none. */
   readonly include: string | null;
-  /** How many lines open the body as an adopted file's opening comment lines (`openingOf`). */
+  /**
+   * How many lines open the body as an adopted file's opening comment lines: as written
+   * (`openingOf`); `refreshDiagram` counts them again on the formatted lines.
+   */
   readonly opening: number;
 }
 
@@ -126,7 +122,7 @@ export function styledContent(
 export interface Refreshed extends Content {
   /** The diagram's source as the page will hold it, without the style: what a Diagram bridge hashes. */
   readonly source: string;
-  /** D2's errors; each line counts from 1 in the body, or is null when it names no line. */
+  /** D2's errors; each line counts from 1 in `content`, or is null when it names no line. */
   readonly problems: readonly D2Problem[];
 }
 
@@ -143,14 +139,12 @@ function apart(lines: readonly string[], adopted: boolean): { body: string[]; op
   return { body, opening: openingLines(lines) };
 }
 
-/** The body line (from 1) that a line of the diagram's text as written is; null for a style block line. */
-function bodyLineOf(diagram: Diagram, adopted: boolean, line: number): number | null {
-  const block = diagram.styleBlock;
-  if (!adopted || block === null) return line;
-  const before = diagram.body.filter(({ number }) => number < block.begin).length;
-  const length = block.lines.length + 2;
-  if (line <= before) return line;
-  return line <= before + length ? null : line - length;
+/** The lines (from 1) of the style block's markers in a content; 0 for none. */
+function blockLines(content: readonly string[], adopted: boolean): { begin: number; end: number } {
+  if (!adopted) return { begin: 0, end: 0 };
+  const begin = content.indexOf(STYLE_BEGIN) + 1;
+  const end = begin === 0 ? 0 : content.indexOf(STYLE_END, begin) + 1;
+  return { begin, end };
 }
 
 /** Format and validate a diagram's body as published, and rebuild its content around it. */
@@ -160,28 +154,32 @@ export async function refreshDiagram(
   unit: WrittenStyle,
 ): Promise<Refreshed> {
   const carried = carriedBy(diagram);
-  // An adopted file is formatted whole, as it stands, its style block in place: D2 counts its
-  // lines as the file holds them, and its opening comment lines are formatted too.
-  const written = carried.adopted ? writtenLines(diagram) : diagram.body.map(({ text }) => text);
-  const result = await d2.format(sourceText(written));
-  const formatted =
-    result.formatted === undefined ? null : apart(textLines(result.formatted), carried.adopted);
-  const body = formatted?.body ?? diagram.body.map(({ text }) => text);
-  const opening = formatted?.opening ?? carried.opening;
+  const unformatted = diagram.body.map(({ text }) => text);
+  // The content as it will be written, its style block already the one written: D2 never
+  // sees a block that is about to be replaced.
+  const planned = styledContent(carried, unformatted, unit);
+  // An adopted file is formatted whole, its block in place, so D2 counts its lines as the file
+  // will hold them and formats its opening comment lines too; a fence formats its body.
+  const result = await d2.format(sourceText(carried.adopted ? planned.content : unformatted));
+  if (result.formatted === undefined) {
+    const { begin, end } = blockLines(planned.content, carried.adopted);
+    const problems = result.problems.map(({ line, message }) => {
+      if (line === null || !carried.adopted) {
+        return { line: line === null ? null : planned.contentLine(line), message };
+      }
+      // A problem inside the style block sits at its begin marker.
+      return { line: line >= begin && line <= end ? begin : line, message };
+    });
+    return { ...planned, source: sourceText(unformatted), problems };
+  }
+  const { body, opening } = apart(textLines(result.formatted), carried.adopted);
   const content = styledContent({ ...carried, opening }, body, unit);
   const source = sourceText(body);
-  // D2 could not format it: its lines count in the text as written, which holds the block.
-  let problems: readonly D2Problem[] = (result.problems ?? []).map(({ line, message }) => ({
-    line: line === null ? null : bodyLineOf(diagram, carried.adopted, line),
+  // D2 counts lines in the published source; the problems belong to the body.
+  const { text, styleLines } = expandStyle(source, content.style);
+  const problems = (await d2.validate(text)).map(({ line, message }) => ({
+    line: line === null || line <= styleLines ? null : content.contentLine(line - styleLines),
     message,
   }));
-  if (formatted !== null) {
-    // D2 counts lines in the published source; the problems belong to the body.
-    const { text, styleLines } = expandStyle(source, content.style);
-    problems = (await d2.validate(text)).map(({ line, message }) => ({
-      line: line === null || line <= styleLines ? null : line - styleLines,
-      message,
-    }));
-  }
   return { ...content, source, problems };
 }

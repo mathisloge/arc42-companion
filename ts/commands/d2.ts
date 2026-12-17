@@ -248,7 +248,7 @@ const sameLines = (a: readonly string[], b: readonly string[]): boolean =>
 /** D2's problems of a readied diagram at lines of its file, whose content starts at `first`. */
 function atLines(edit: Refreshed, first: number): DiagramResult["problems"] {
   return edit.problems.map(({ line, message }) => ({
-    line: line === null ? first : first + edit.contentLine(line) - 1,
+    line: line === null ? first : first + line - 1,
     message,
   }));
 }

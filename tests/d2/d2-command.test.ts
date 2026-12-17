@@ -405,6 +405,43 @@ it("while the style partial is undecided, an adopted D2 file's style block stays
   expect(await read(root, file)).toBe(text);
 });
 
+it("a problem in a kept style block is reported at the block's begin marker", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
+  roots.push(root);
+  const undecided = "../rules/CR-STY-09/good-adopted-file-style-undecided";
+  await cp(path.join(import.meta.dirname, undecided), root, { recursive: true });
+  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  const text =
+    '# The tree.\n# arc42:style begin\nclasses: {\n# arc42:style end\ntree: "Quality" {class: boundary}\n';
+  await writeFile(path.join(root, file), text);
+
+  const page = "docs/system/modules/ROOT/pages/quality-requirements.adoc";
+  const report = jsonReport((await d2(root, [page, "--json"])).out);
+
+  expect(report.diagrams.flatMap(({ problems }) => problems.map(({ line }) => line))).toEqual([2]);
+  expect(await read(root, file)).toBe(text);
+});
+
+it("a stale style block D2 cannot parse is replaced before formatting: the body is formatted, its problems at its own lines, and a second run changes nothing", async () => {
+  const stale = "# arc42:style begin\nclasses: {\n# arc42:style end\n";
+  const { root, page, file } = await adopted(`${stale}shop:   "Shop" { class: subject }\n`);
+
+  expect((await d2(root, [page])).code).toBe(0);
+  const written = await read(root, file);
+  expect(written).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
+  );
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(written);
+
+  await writeFile(path.join(root, file), `${stale}shop:   "Shop" { class: subject }\npay: {\n`);
+  const broken = jsonReport((await d2(root, [page, "--json"])).out);
+  const lines = (await read(root, file)).split("\n");
+  expect(broken.diagrams[0]?.problems.map(({ line }) => line)).toContain(
+    lines.indexOf("pay: {") + 1,
+  );
+});
+
 it("an adopted D2 file that units with differing effective styles reference keeps its style block as it is", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
   roots.push(root);
