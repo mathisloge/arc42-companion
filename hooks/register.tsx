@@ -126,18 +126,14 @@ const TONES = { added: "success", removed: "error", moved: "suggestion", changed
 /**
  * A row of `Box` that never wraps (the pane's rows wrapped by default): `fixed` keeps its
  * width, at least `minWidth`, and `grows` takes what is left, wrapping inside it. `fixed` comes
- * first, or last with `fixedLast`; `grows` lays out its children as a `column` or a wrapping
- * `row`.
+ * first, or last with `fixedLast`; `grows` lays out its children as a column, each at its own
+ * width.
  */
 function rowOf(
   Box: ClientElements["Box"],
   fixed: unknown,
   grows: unknown,
-  {
-    fixedLast = false,
-    minWidth,
-    as = "column",
-  }: { fixedLast?: boolean; minWidth?: number; as?: "column" | "row" } = {},
+  { fixedLast = false, minWidth }: { fixedLast?: boolean; minWidth?: number } = {},
 ): unknown {
   const kept = (
     <Box flexShrink={0} minWidth={minWidth}>
@@ -145,14 +141,7 @@ function rowOf(
     </Box>
   );
   const rest = (
-    <Box
-      flexDirection={as}
-      flexWrap={as === "row" ? "wrap" : "nowrap"}
-      gap={as === "row" ? 1 : 0}
-      flexGrow={1}
-      flexShrink={1}
-      minWidth={0}
-    >
+    <Box flexDirection="column" alignItems="flex-start" flexGrow={1} flexShrink={1} minWidth={0}>
       {grows}
     </Box>
   );
@@ -229,14 +218,10 @@ function drawWith(
           {children}
         </Box>
       ),
-    head: (start, end) =>
-      end === null ? (
-        <Box flexDirection="row" flexWrap="wrap" gap={1}>
-          {start}
-        </Box>
-      ) : (
-        rowOf(Box, end, start, { fixedLast: true, as: "row" })
-      ),
+    head: (badge, name, end) => {
+      const start = name === null ? badge : rowOf(Box, badge, name);
+      return end === null ? start : rowOf(Box, end, start, { fixedLast: true });
+    },
     field: (label, value) => rowOf(Box, label, value, { minWidth: 13 }),
     item: (content) => rowOf(Box, <Text>•</Text>, content),
   };

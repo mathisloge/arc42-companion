@@ -322,17 +322,31 @@ test("a field, a card's head and a list item keep their row: the fixed part, and
     rows.find((row) => textOf(row).includes("Glossary term Schedule")),
     true,
   );
+  // Inside the head, the name wraps beside its badge, never under it.
+  const named = parts(
+    rows.find(
+      (row) => textOf(row).includes("Glossary term Schedule") && !textOf(row).includes("was line"),
+    ),
+  );
   const shapes = [
     parts(rows.find((row) => textOf(row).startsWith("Definition"))),
     head,
+    named,
     parts(rows.find((row) => textOf(row).startsWith("•"))),
   ];
 
   for (const { fixed, grows } of shapes) {
     expect(fixed?.props).toMatchObject({ flexShrink: 0 });
-    expect(grows?.props).toMatchObject({ flexGrow: 1, flexShrink: 1, minWidth: 0 });
+    expect(grows?.props).toMatchObject({
+      flexGrow: 1,
+      flexShrink: 1,
+      minWidth: 0,
+      // A removed value's background hugs its words, never the whole column.
+      alignItems: "flex-start",
+    });
   }
   expect(textOf(head.fixed)).toBe("was line 8");
+  expect(textOf(named.fixed).trim()).toBe("removed");
   await ui.unmount();
 });
 

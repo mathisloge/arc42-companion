@@ -53,8 +53,8 @@ export interface Draw<N> {
     children: readonly N[],
     options?: { readonly key?: string; readonly frame?: boolean; readonly spaced?: boolean },
   ): N;
-  /** A card's head: `start` at the left, wrapping; `end` at the right. */
-  head(start: readonly N[], end: N | null): N;
+  /** A card's head: its badge; beside it its name, wrapping in a column of its own; `end` at the right. */
+  head(badge: N, name: N | null, end: N | null): N;
   /** A field row: its label in a column of its own, its value beside it, wrapping there. */
   field(label: N, value: N): N;
   /** One item of a list. */
@@ -78,10 +78,8 @@ function cardOf<N>(card: ReviewCard, draw: Draw<N>, opened: ReadonlySet<string>)
     ...(card.name === null ? [] : [{ text: card.name, look: "strong" as const }]),
   ];
   const head = draw.head(
-    [
-      draw.badge(card.badge.text, card.badge.tone),
-      ...(named.length === 0 ? [] : [draw.text(named)]),
-    ],
+    draw.badge(card.badge.text, card.badge.tone),
+    named.length === 0 ? null : draw.text(named),
     card.place === null ? null : placeOf(card.place, draw),
   );
   const open = card.toggle === null || opened.has(card.key);
