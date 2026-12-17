@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "modules/ROOT/partials/context.d2",
+    "line": 1,
+    "message": "the diagram uses class \"subject\" of the default style without defining it, and has no style block (# arc42:style begin … end)"
+  }
+]

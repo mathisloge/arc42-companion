@@ -5,6 +5,6 @@
     "owner": "arc42-views",
     "file": "03-context-and-scope.md",
     "line": 6,
-    "message": "the diagram uses classes but has no style block (# arc42:style begin … end)"
+    "message": "the diagram uses class \"subject\" of the style file diagram-style.d2 without defining it, and has no style block (# arc42:style begin … end)"
   }
 ]

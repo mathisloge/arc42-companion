@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.adoc",
+    "line": 6,
+    "message": "the diagram uses class \"subject\" of the style file diagram-style.d2 without defining it, and does not include it"
+  }
+]

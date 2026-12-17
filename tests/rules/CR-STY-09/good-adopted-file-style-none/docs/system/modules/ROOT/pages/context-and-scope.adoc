@@ -1,0 +1,6 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The Shop talks to the payment provider.
+
+d2::partial$solution-overview.d2[svg]
