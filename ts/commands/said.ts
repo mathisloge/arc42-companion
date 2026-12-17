@@ -17,11 +17,13 @@ import type {
   DiagramItem,
   EntryChange,
   Fact,
+  FieldChange,
   FieldName,
   FileSummary,
   Item,
   Reworded,
   Segment,
+  Span,
   TextUnit,
   Word,
   Words,
@@ -303,41 +305,30 @@ const placeOf = ({ line, old }: { line: number; old: boolean }): Place => ({
   side: old ? "old" : "new",
 });
 
-/** The words of a run, said. */
-const runWords = ({ words }: Segment): string[] => words.map(wordText);
+/**
+ * One side of a run, said: its changed words with up to three words of context on each side,
+ * all taken from that side's own words, and `…` where words are skipped; `—` when it holds
+ * no word at all.
+ */
+function runSide(words: Words, { from, to }: Span): Line {
+  const start = Math.max(0, from - CONTEXT);
+  const end = Math.min(words.length, to + CONTEXT);
+  const text = words.slice(start, end).map(wordText).join(" ");
+  if (text === "") return [NONE];
+  return [start > 0 ? "… " : "", { text }, end < words.length ? " …" : ""];
+}
 
 /**
- * The lines of a changed field: one per changed run of words, with up to three words of
- * context on each side. A field of a restructured Entry holds only added words (text found
- * nowhere on the old side) and says `<field>: added <run>`.
+ * The lines of a changed field: one per changed run, `<field>: <old side> → <new side>`. A
+ * field of a restructured Entry holds only added words (text found nowhere on the old side)
+ * and says `<field>: added <new side>`.
  */
-function runLines(field: string, segments: readonly Segment[], restructured: boolean): Line[] {
-  const lines: Line[] = [];
-  for (const [index, segment] of segments.entries()) {
-    // A run starts at a changed segment after a same one, or at the start.
-    if (segment.op === "same" || (segments[index - 1]?.op ?? "same") !== "same") continue;
-    let end = index;
-    while ((segments[end + 1]?.op ?? "same") !== "same") end += 1;
-    const run = segments.slice(index, end + 1);
-    const lead = segments.slice(0, index).flatMap(runWords);
-    const trail = segments.slice(end + 1).flatMap(runWords);
-    const before = lead.slice(-CONTEXT);
-    const after = trail.slice(0, CONTEXT);
-    const side = (op: Segment["op"]): Line => {
-      const changed = run.filter((part) => part.op === op).flatMap(runWords);
-      const text = [...before, ...changed, ...after].join(" ");
-      if (text === "") return [NONE];
-      const open = lead.length > before.length ? "… " : "";
-      const close = trail.length > after.length ? " …" : "";
-      return [open, { text }, close];
-    };
-    lines.push(
-      restructured
-        ? [`${field}: added `, ...side("add")]
-        : [`${field}: `, ...side("del"), " → ", ...side("add")],
-    );
-  }
-  return lines;
+function runLines(field: string, change: FieldChange, restructured: boolean): Line[] {
+  return change.runs.map(({ before, after }) =>
+    restructured
+      ? [`${field}: added `, ...runSide(change.after, after)]
+      : [`${field}: `, ...runSide(change.before, before), " → ", ...runSide(change.after, after)],
+  );
 }
 
 /** An Entry item's headline. */
@@ -455,8 +446,8 @@ function saidItem(item: Item): SaidItem<never> {
           place: placeOf({ line, old }),
           segments: segments.map(({ op, words }) => ({ op, text: textOf(words) })),
         })),
-        runs: item.fields.flatMap(({ field, segments }) =>
-          runLines(fieldText(field), segments, restructured),
+        runs: item.fields.flatMap((change) =>
+          runLines(fieldText(change.field), change, restructured),
         ),
         children: item.children.map(saidItem),
       };

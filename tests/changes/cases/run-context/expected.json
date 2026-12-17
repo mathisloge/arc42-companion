@@ -1,0 +1,202 @@
+{
+  "files": [
+    {
+      "file": "docs/05-building-block-view.adoc",
+      "header": "Building Block View › Watchdog — docs/05-building-block-view.adoc:5",
+      "counts_line": "4 changed",
+      "change_lines": 11,
+      "counts": {
+        "added": 0,
+        "changed": 4,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Watchdog",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Watchdog",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Stops the motors and the arm when no"
+                },
+                {
+                  "op": "add",
+                  "text": "drive command, a setpoint in a"
+                },
+                {
+                  "op": "same",
+                  "text": "Command"
+                },
+                {
+                  "op": "del",
+                  "text": "frame"
+                },
+                {
+                  "op": "add",
+                  "text": "frame,"
+                },
+                {
+                  "op": "same",
+                  "text": "arrives for 1.1 s."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Motor driver",
+          "badge": "changed",
+          "place": {
+            "line": 11,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Motor driver",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 14,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Turns speed commands into motor"
+                },
+                {
+                  "op": "del",
+                  "text": "currents."
+                },
+                {
+                  "op": "add",
+                  "text": "currents within 5 ms."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Arm controller",
+          "badge": "changed",
+          "place": {
+            "line": 17,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Arm controller",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 20,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Holds the arm still while the rover drives."
+                },
+                {
+                  "op": "same",
+                  "text": "Moves the arm on a command from the ground station."
+                },
+                {
+                  "op": "add",
+                  "text": "Holds the arm still while the rover stops."
+                },
+                {
+                  "op": "same",
+                  "text": "Reports its angle once per second."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Encoder reader",
+          "badge": "changed",
+          "place": {
+            "line": 23,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Encoder reader",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 26,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Reads"
+                },
+                {
+                  "op": "del",
+                  "text": "both"
+                },
+                {
+                  "op": "same",
+                  "text": "encoders every"
+                },
+                {
+                  "op": "del",
+                  "text": "10"
+                },
+                {
+                  "op": "add",
+                  "text": "5"
+                },
+                {
+                  "op": "same",
+                  "text": "ms."
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "summary": "Building Block View › Watchdog — docs/05-building-block-view.adoc:5\n4 changed\n- Changed: Building block Watchdog · docs/05-building-block-view.adoc:5\n  - Responsibility: … arm when no Command frame arrives … → … arm when no drive command, a setpoint in a Command frame, arrives …\n  - Responsibility: … when no Command frame arrives for 1.1 … → … in a Command frame, arrives for 1.1 …\n- Changed: Building block Motor driver · docs/05-building-block-view.adoc:11\n  - Responsibility: … commands into motor currents. → … commands into motor currents within 5 ms.\n- Changed: Building block Arm controller · docs/05-building-block-view.adoc:17\n  - Responsibility: Holds the arm still while the rover drives. Moves the arm … → Moves the arm …\n  - Responsibility: … the ground station. Reports its angle … → … the ground station. Holds the arm still while the rover stops. Reports its angle …\n- Changed: Building block Encoder reader · docs/05-building-block-view.adoc:23\n  - Responsibility: Reads both encoders every 10 … → Reads encoders every 5 …\n  - Responsibility: … both encoders every 10 ms. → Reads encoders every 5 ms.\n",
+  "exit_code": 0
+}

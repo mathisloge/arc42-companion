@@ -1,0 +1,26 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-watchdog]]
+=== Watchdog
+
+[horizontal]
+Responsibility:: Stops the motors and the arm when no Command frame arrives for 1.1 s.
+
+[[bb-motor-driver]]
+=== Motor driver
+
+[horizontal]
+Responsibility:: Turns speed commands into motor currents.
+
+[[bb-arm-controller]]
+=== Arm controller
+
+[horizontal]
+Responsibility:: Holds the arm still while the rover drives. Moves the arm on a command from the ground station. Reports its angle once per second.
+
+[[bb-encoder-reader]]
+=== Encoder reader
+
+[horizontal]
+Responsibility:: Reads both encoders every 10 ms.

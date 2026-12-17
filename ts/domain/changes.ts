@@ -61,13 +61,37 @@ export interface Segment {
   readonly words: Words;
 }
 
-/** A changed field of an Entry: its words as segments. */
+/** A stretch of one side's words: from `from` up to, not including, `to`. */
+export interface Span {
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * A changed run: a longest stretch of segments that are not `same`, as the span of the words
+ * it holds on each side. A side with no words in the run has an empty span where they would
+ * be, so the words around it on that side are that side's own.
+ */
+export interface Run {
+  readonly before: Span;
+  readonly after: Span;
+}
+
+/**
+ * A changed field of an Entry: its words on each side, as segments, and its changed runs. A
+ * restructured Entry's field has no old side of its own: `before` holds its words not marked
+ * added (those found on the old side, and id tokens), no reader uses it, and every run has an
+ * empty `before` span.
+ */
 export interface FieldChange {
   readonly field: FieldName;
   /** Its line: on the new side, or on the old side (`old`) for a field the new side no longer has. */
   readonly line: number;
   readonly old: boolean;
+  readonly before: Words;
+  readonly after: Words;
   readonly segments: readonly Segment[];
+  readonly runs: readonly Run[];
 }
 
 /** Where an item lives: its line on its side, and where it sorts among the new side's lines. */
@@ -792,12 +816,42 @@ function textOf(entry: Entry): readonly Words[] | null {
   return shown.length === 0 ? null : shown;
 }
 
+/**
+ * A changed field from its segments: each side's words, and each changed run as a span of
+ * both sides. The one place a run is cut, so no reader of a run can mix the two sides.
+ */
+function fieldChange(
+  place: Pick<FieldChange, "field" | "line" | "old">,
+  segments: readonly Segment[],
+): FieldChange {
+  const before: Word[] = [];
+  const after: Word[] = [];
+  const runs: Run[] = [];
+  let start: { before: number; after: number } | null = null;
+  const close = (): void => {
+    if (start === null) return;
+    runs.push({
+      before: { from: start.before, to: before.length },
+      after: { from: start.after, to: after.length },
+    });
+    start = null;
+  };
+  for (const { op, words } of segments) {
+    if (op === "same") close();
+    else start ??= { before: before.length, after: after.length };
+    if (op !== "add") before.push(...words);
+    if (op !== "del") after.push(...words);
+  }
+  close();
+  return { ...place, before, after, segments, runs };
+}
+
 /** The fields of an Entry that differ between its two versions. */
 function changedFields(was: Entry, now: Entry): FieldChange[] {
   const changed: FieldChange[] = [];
   if (!now.row && was.name !== now.name) {
     const segments = segmentsOf(wordsOf(was.name), wordsOf(now.name), keyOf);
-    changed.push({ field: TITLE, line: now.line, old: false, segments });
+    changed.push(fieldChange({ field: TITLE, line: now.line, old: false }, segments));
   }
   const keys = [
     ...now.fields.keys(),
@@ -808,13 +862,13 @@ function changedFields(was: Entry, now: Entry): FieldChange[] {
     const a = earlier?.value ?? [];
     const b = now.fields.get(key);
     if (textKey(a) === textKey(b?.value ?? [])) continue;
-    changed.push({
+    const place = {
       field: b?.name ?? earlier?.name ?? key,
       // A field the new side no longer has is placed on the old side, where it was.
       line: b?.line ?? earlier?.line ?? now.line,
       old: b === undefined && earlier !== undefined,
-      segments: segmentsOf(a, b?.value ?? [], keyOf),
-    });
+    };
+    changed.push(fieldChange(place, segmentsOf(a, b?.value ?? [], keyOf)));
   }
   return changed;
 }
@@ -922,7 +976,7 @@ function restructure(
         if (last?.op === op) segments[segments.length - 1] = { op, words: [...last.words, word] };
         else segments.push({ op: op === "add" ? "add" : "same", words: [word] });
       }
-      fields.push({ field: name, line, old: false, segments });
+      fields.push(fieldChange({ field: name, line, old: false }, segments));
     }
     taken.set(entry, { from: unit.line, was: unit.id, fields });
   }
