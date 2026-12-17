@@ -228,7 +228,8 @@ export interface DocumentationUnit {
   /** The Labels of the unit: the English ones, with its System documentation's `labels:` and then its own on top. */
   readonly labels: Labels;
   /**
-   * Every `d2::` diagram macro of the unit's pages with the file it names, resolved by the
+   * Every `d2::` diagram macro of the unit's pages, in chapter-map order (page order within a
+   * chapter, a macro outside every chapter last), with the file it names, resolved by the
    * unit's Site and read (or why it is unresolved): the D2 source of that diagram.
    */
   readonly diagramSources: readonly DiagramSourceFile[];

@@ -143,17 +143,40 @@ export function unitOf(
  */
 export function chapterAt(unit: DocumentationUnit, file: string, line: number): ChapterKey | null {
   const at = pageLineOf(unit, file, line);
-  if (at === null) return null;
-  if (unit.adrPages.some((adr) => adr.file === at.page)) return "9";
+  return at === null ? null : chapterOfPageLine(unit, at.page, at.line);
+}
+
+/** The innermost chapter of the unit's map that holds line `line` of the page `page`. */
+function chapterOfPageLine(
+  unit: Pick<DocumentationUnit, "chapter" | "adrPages">,
+  page: string,
+  line: number,
+): ChapterKey | null {
+  if (unit.adrPages.some((adr) => adr.file === page)) return "9";
   let best: { start: number; key: ChapterKey } | null = null;
   for (const key of CHAPTER_KEYS) {
     const chapter = unit.chapter(key);
-    if (chapter?.pageName !== at.page || !contains(chapter.section, at.line)) continue;
+    if (chapter?.pageName !== page || !contains(chapter.section, line)) continue;
     if (best === null || chapter.section.start > best.start) {
       best = { start: chapter.section.start, key };
     }
   }
   return best?.key ?? null;
+}
+
+/**
+ * The `d2::` macros in chapter-map order (a macro outside every chapter last), page order
+ * within a chapter: the first one that names an adopted D2 file is where that file sits.
+ */
+function inChapterMapOrder(
+  unit: Pick<DocumentationUnit, "chapter" | "adrPages">,
+  sources: readonly DiagramSourceFile[],
+): DiagramSourceFile[] {
+  const rank = ({ page, line }: DiagramSourceFile): number => {
+    const key = chapterOfPageLine(unit, page, line);
+    return key === null ? CHAPTER_KEYS.length : CHAPTER_KEYS.indexOf(key);
+  };
+  return sources.toSorted((a, b) => rank(a) - rank(b));
 }
 
 const SKIPPED_FOLDERS = new Set(["node_modules"]);
@@ -469,7 +492,7 @@ async function readUnit(
     chapterPageName: (target: ChapterTarget) => site.pageFile(target),
     chapterTargets,
     chapter,
-    diagramSources,
+    diagramSources: inChapterMapOrder({ chapter, adrPages }, diagramSources),
     diagrams: extracted.flatMap(({ diagrams }) => diagrams),
     bridges: extracted.flatMap(({ bridges }) => bridges),
     styleTarget,
