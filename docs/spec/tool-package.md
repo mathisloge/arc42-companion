@@ -21,7 +21,7 @@ The contract of the `arc42-companion` tool package and CLI: every step a script 
   - `<target> does not exist in the System documentation`, when the diagrams include a partial of the system's component that it does not hold;
   - `the System documentation has no diagram style file`.
 
-  `d2` and `d2 preview` stop with it as a usage error and write nothing. `d2 read-back` reports each diagram "not read" with it as the reason and keeps its exit code. A diagram of `changes` gets no preview, with it as the not-rendered reason.
+  `d2` and `d2 preview` stop with it as a usage error and write nothing. `d2 read-back` reports each diagram "not read" with it as the reason and keeps its exit code. A diagram of `changes` is not rendered (`rendered: false`), with it as the reason.
 - **One implementation per rule.** The check, the tree builder, the D2 helper and the Harbor structural graders share the same parsers and models. Graders call the CLI with `--json` and filter the findings to the rules a skill owns; the chat grader calls `place` and `markup` rather than parsing pages itself. Skills never call `--json` (ADR 0026).
 - **Setup record schema.** The JSON Schema of `arc42.yml` is generated from its zod schema and shipped for editor validation at `schema/arc42.schema.json` in the package. CI fails when the committed file differs from the zod schema.
 - **Test seam.** The CLI is the only test seam of the package: every Check rule, render and validation is tested through its subcommands against good and bad documents. The spec names no seam below the CLI.
@@ -56,7 +56,7 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
 
 ## The Change summary
 
-`changes <file>… [--proposed <copy>]… [--open] [--preview]` prints what one write changed, grouped by Entry (ADR 0026, ADR 0027). The package works out one model: what changed (*The model*) and how each change is said (*The said model*). The text output lays out the said model itself, with its cut rule and indentation. The review pane ([packaging-and-releases.md](packaging-and-releases.md#1-repository-layout)) and the Review page both draw one layout built from it, the review view (*The review view*, ADR 0028). A renderer decides only how each kind of block looks on its surface and its interaction. It never decides what changed, how it is said or how it is laid out: no wording, badge, side, order, count, block, collapse or link of its own. So the views cannot disagree.
+`changes <file>… [--proposed <copy>]… [--open] [--preview]` prints what one write changed, grouped by Entry (ADR 0026, ADR 0027). The package works out one model: what changed (*The model*) and how each change is said (*The said model*). The text output lays out the said model itself, with its cut rule and indentation. The review pane ([packaging-and-releases.md](packaging-and-releases.md#1-repository-layout)) and the Review page both draw one layout built from it, the review view (*The review view*, ADR 0028). A renderer decides only the means its surface draws each kind of block with, what its surface cannot draw, and its interaction. It never decides what changed, how it is said or how it is laid out: no wording, badge, side, order, count, block, collapse or link of its own. So the views cannot disagree.
 
 ### Sides
 
@@ -102,7 +102,13 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
 - **Section text.** Prose and table rows of a section that belong to no Entry. It is compared line by line: one unit per paragraph or table row, as its text without markup (a row as its cells joined by ` | `).
 - **Template text.** Old-side text inside a help block (the region the Format reads as help). When removed, it is one unit per section that carries its removed paragraphs. The text output counts them and never lists them; `--json`, the review pane and the Review page carry them in full.
 - **Diagrams.** Per file, paired with their earlier version by key as `d2 preview` pairs them. A diagram is not an Entry. A diagram that is added, removed or changed is one item, counted against an empty side when it was added or removed.
-- **Files that are no page.** A file of the write that is no page (no Format reads it, such as a stylesheet) is one `file` item: added, removed or changed. Nothing inside it is compared.
+- **Adopted D2 files.** A file of the write that a `d2::` macro of a unit's page names ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Adopted D2 files) is reviewed as that page's diagram, not as a `file` item.
+  - **Its page** is the one that owns it by the rule of "One file, several pages" there: the first page that names it, units in report order, pages in chapter-map order. Its key, its unit and its style are that page's (`<page-stem>-<n>`, as `d2 preview` names it).
+  - **Its sides** are those of `d2 preview`: before is the file in the git index (with `--proposed`, the file itself), after is the file as it is (or its copy).
+  - **Its item** is one `diagram` item in the file's own block, placed at the file's line 1, so its place and the view's `link.file` name the D2 file. The block's `header` is the place header of the macro that names it on its page.
+  - **Never twice.** A diagram whose source is an adopted file is an item of that file's block only. Its page's block never lists it, also when the page is in the write.
+  - A D2 file that no page of a unit names is no page, as below.
+- **Files that are no page.** A file of the write that is no page (no Format reads it, such as a stylesheet) and is no adopted D2 file is one `file` item: added, removed or changed. Nothing inside it is compared.
 - **Chapters not in plugin form** ([documentation-structure.md](documentation-structure.md)):
   - **Both sides in plugin form:** Entries as above.
   - **A restructure** (ADR 0017): the old side is not in plugin form and the new side is.
@@ -132,6 +138,12 @@ The package says every change once, in one internal module of `commands` ([archi
   - `collapsed`: whether it starts collapsed;
   - an item's `children`, in order;
   - a diagram's words for its preview, where it has one: `After: <id>` and `Before: <id>` for its two sketches, `Not rendered: <reason>` when it was not rendered, and the details `d2 preview` prints below its header.
+- **For the review view** (*The review view*), the said module also words:
+  - the write's `totals` line;
+  - each item's head: its Entry kind and name, or for an item with no Entry name a title without the verb (a section's title, a diagram's key);
+  - each item's `note` and a template unit's `note`;
+  - the place labels `line <n>` and `was line <n>`;
+  - the field names of an added or removed Entry's `values`.
 - **Order.** Items, their children and a section-text item's units are in the new side's page order. An old-side item sits where its old place lands on the new side, so a removed Entry stays among its old neighbours. Every renderer keeps this one order.
 - **Lines by kind.** A headline's fixed opening word has a capital letter (`Added:`, `Section text:`, `Diagram`); a badge is all lower case. A count word is in the singular for one and the plural otherwise: `1 line`, `2 lines`, `1 paragraph`, `1 edge added`.
 
@@ -165,7 +177,7 @@ The package says every change once, in one internal module of `commands` ([archi
   The counts are joined by ` · `, cover child Entries too, and leave out every zero: `6 added · 4 restructured · 1 reworded · section text changed`.
 - **Change lines.** A file's `change_lines` counts one per item (children included), one per changed run of an Entry item's fields, one per section-text unit and one per Removed or reworded unit. These are the lines the text output prints below the file's header and counts line, except the `Removed or reworded` line and a diagram's details. The large-write rule of `--open` sums them over the write.
 - **No change.** A file with no change has no header, no items and no Removed or reworded units. Its line `No change. · <path>`, and `No change.` for a write with no change at all, are said here too; every renderer prints them as given.
-- **Not rendered.** A preview's reason for `Not rendered:` is said here: `it includes other files`, `the page is in no unit`, `D2.js could not load`, the unreadable style's message (see `d2 preview`), or the rasteriser's or D2's own message as it gave it. `d2 preview` prints the same reason words in its `preview: not rendered (<reason>)` line.
+- **Not rendered.** A preview's reason for `Not rendered:` is said here: `it includes other files`, `the page is in no unit`, `D2.js could not load`, the unreadable style's message (see `d2 preview`), the rasteriser's own message as it gave it, or `D2 rejects it` for a diagram D2 rejects. Its problems stay D2's messages at their lines: the chat text prints them as `d2 preview` does (`<page>:<line>  d2: <message>`), and the review view lists them (*The review view*). `d2 preview` prints the same reason words in its `preview: not rendered (<reason>)` line.
 
 ### Text output
 
@@ -214,7 +226,7 @@ Removed or reworded
 The one layout of a write that the review pane and the Review page both draw (ADR 0028). It is built from the said model in `commands` and adds no word: every text in it is worded by the said module, in full. It decides which blocks there are and in which order, which start collapsed, which places can be opened, and how wide each sketch is. Its types are declared once, in a module that holds only types.
 
 ```text
-ReviewView = { title, totals, blocks: [ Block ] }
+ReviewView = { format, title, totals, blocks: [ Block ] }
 
 Block = heading | card | text | field | sketch | list
   heading = { kind: "heading", name, folder, counts }
@@ -232,6 +244,7 @@ badge tone = "added" | "removed" | "changed" | "moved"
 
 `place` here is the view's own shape, not the said model's `{ line, side }`; the view says the side through `label` and `link`. A `list`'s `title`, a list item's `place`, a heading's `folder` and `counts`, and a card's `entry_kind`, `name`, `place` and `note` may each be `null` where this section says so.
 
+- **`format`** is a whole number, declared once as a literal type in the module of the view's types. It goes up by one with every change to the view's shape; a test keeps a copy of the types module for the current format, so a change without a new format fails. The review pane draws only a view of its own `format` (packaging-and-releases.md §1).
 - **`title`** is `Review of this write`.
 - **`totals`** is one line for the whole write: `<n> files` (`1 file` for one), then ` · ` and the counts line of the counts summed over every file, worded and ordered as the counts line is: `3 files · 2 added · 2 changed · 1 moved · 1 removed`. With nothing to count it is the file count alone. A write with no change at all says `No change.`.
 - **`blocks`**, per file of the write, in the order given:
@@ -261,25 +274,26 @@ badge tone = "added" | "removed" | "changed" | "moved"
   2. one `card` per section-text unit (below);
   3. a diagram's preview, where it has one (as `preview` in `--json`):
      - a `sketch` for its After when it has one, then for its Before when it has one;
-     - its `Not rendered:` line as a `text`;
+     - its `Not rendered:` line as a `text`, only when the preview has no sketch to draw: a PNG that failed while both SVGs exist leaves the sketches to speak (ADR 0028, point 13), and the chat text still says it;
+     - for a diagram D2 rejects, its problems as a `list`: `title` `null`, tone `plain`, each item's `text` D2's message and its `place` the problem's line on the new side (`line <n>`, linked), or `null` where D2 gives no line;
      - its change lines as a `list`: `title` `null`, tone `plain`, each item's `text` one change line and its `place` `null`;
   4. its children's cards.
 - **A unit's `card`** has `level` `unit`:
   - its badge and place; `entry_kind`, `name` and `note` are `null`, except a template unit's `note`, `<n> paragraphs` (`1 paragraph` for one); `collapsed` as the said model says;
   - its `body`: an added unit's text; a removed unit's text with the `removed` tone; a changed unit's old text with the `removed` tone, then its new text; a template unit's paragraphs, one `text` each with the `removed` tone.
 - **The Removed or reworded `list`:** `title` is the said model's `reworded_title` (`Removed or reworded`), tone `removed`; each item's `text` is the unit's headline (`<old id>: <text>`, or `<text>`) and its `place` the unit's old-side place.
-- **`key`** is a card's position: the index of its file, then of each item, child or unit on the way to it, from 0, joined by `.` (`0.2.1`). It is unique in the view, and the same write always gives the same keys.
+- **`key`** is a card's position: the index of its file, then, at each level on the way to it, its index among the `card` blocks of its parent's `body` (or among its file's cards), from 0, joined by `.` (`0.2.1`). It is unique in the view, and the same write always gives the same keys.
 - **Tone.**
   - A badge is `added` for an added Entry, section, diagram, file or unit; `removed` for a removed one and for removed template text; `moved` for a moved Entry or section; `changed` for every other badge (changed, renamed, restructured, section text, a changed diagram or file).
   - A `text`, `field` or `list` is `removed` when its words exist only on the old side, and `plain` otherwise.
 - **`place`:**
   - on the new side, `label` is `line <n>` and `link` is `{ file, line }`, `file` relative to the working directory;
   - on the old side, `label` is `was line <n>` and `link` is `null`, because that line exists only in the old version.
-  - **With `--proposed`** (the workspace fallback), a heading's `name` and `folder` and every place name the file itself, never its copy under `.arc42/proposed/`, and every `link` is `null`: the new side exists only in the copy until the yes.
+  - **With `--proposed`** (the workspace fallback), a heading's `name` and `folder` name the file itself, never its copy under `.arc42/proposed/`, and every `link` is `null`: the new side exists only in the copy until the yes.
 - **`sketch`:**
   - `caption` is the said model's `After: <id>` or `Before: <id>`;
   - `svg` is the SVG document `d2 preview` wrote into `.arc42/sketch/`, from its `<svg` on;
-  - `width` is in CSS pixels, a whole number: the wider of a diagram's After and Before is 640, and the other is scaled by the same factor; an SVG that gives no width (neither a `viewBox` nor a `width`) counts as 640. One scale for both sketches is what lets them be compared; 640 is a shared look value, kept in the view on purpose so both renderers draw a diagram at the same size (ADR 0028);
+  - `width` is in CSS pixels, rounded to the nearest whole number: the wider of a diagram's After and Before is 640, and the other is scaled by the same factor; an SVG that gives no width (neither a `viewBox` nor a `width`) counts as 640. One scale for both sketches is what lets them be compared; 640 is a shared look value, kept in the view on purpose so both renderers draw a diagram at the same size (ADR 0028);
   - `alt` is its change lines, one per line, or its caption when it has none.
 - **A diagram without a preview** (no `--preview` and no Review page written, or a removed diagram) has no sketch, no `Not rendered:` line and no change lines in its card's body.
 - **The confirmed look**, which both renderers draw (ADR 0028):
@@ -341,7 +355,7 @@ preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
 ### `--preview` and `--open`
 
 - **`--preview`** renders the before and after of every changed D2 diagram of every file exactly as `d2 preview` does: same files, names and overlay in `.arc42/sketch/`. Before is the diagram in the git index, or with `--proposed` the file itself; after is the working tree, or the copy. One call gives the whole write, and the text output is unchanged.
-  - **A diagram that cannot be rendered** (rasterising failed, D2 rejects it, D2.js could not load, or its page is in no unit, with `reason` `the page is in no unit`) is reported with `rendered: false` and its change lines. It never changes the exit code of `changes`.
+  - **A diagram that cannot be rendered** (rasterising failed, D2 rejects it, D2.js could not load, it includes other files, the unit's style cannot be read (see *The system's style, unread*), or its page is in no unit, with `reason` `the page is in no unit`) is reported with `rendered: false` and its change lines. It never changes the exit code of `changes`.
 - **`--open`** decides what to open by host:
   - **Inside VS Code** (`TERM_PROGRAM=vscode` and `code` on `PATH`), for every write:
     - it writes the index version of each file to `.arc42/review/<path>` and runs `code --diff` on it and the file (a new file opens on its own);
