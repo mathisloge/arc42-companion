@@ -287,7 +287,7 @@ describe("system_checkout reaches the system's style without a fetch", () => {
     expect(await readFile(path.join(root, "work", PLAIN_PAGE), "utf8")).toContain(STYLE);
   });
 
-  it("under Antora, d2 and d2 read-back read the partial from the checkout, its branch ignored", async () => {
+  it("under Antora, d2 and d2 read-back read the partial from the checkout", async () => {
     const root = await newRoot();
     await antoraSubsystem(root, { local: "../../../shop-system" });
     await antoraSystem(root, true);

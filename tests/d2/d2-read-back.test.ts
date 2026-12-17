@@ -188,6 +188,10 @@ it("a diagram that includes other files is not read and fails nothing", async ()
       "",
     ].join("\n"),
   );
+  expect(JSON.parse((await readBack(root, [page, "--json"])).out)).toMatchObject({
+    diagrams: [{ id: "context-shop", kind: "skipped", reason: "it includes other files" }],
+    exit_code: 0,
+  });
 });
 
 it("a D2.js that cannot load is an environment error: exit 2", async () => {
