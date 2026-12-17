@@ -7,7 +7,7 @@ Under Antora, a unit without `diagram_style` in its Setup record took as its sty
 
 **The style file is a recorded fact, and every AsciiDoc unit has one.**
 
-- **Recorded under Antora.** The style file of a System or Single-repo documentation under Antora is the partial `modules/ROOT/partials/<name>`, `<name>` being its Setup record's `diagram_style`, whatever the diagrams include. It is pinned to the ROOT module because a subsystem includes it as `system:ROOT:partial$<name>`, so a bare name gives every reader one path. `arc42-setup` always records it:
+- **Recorded under Antora.** The style file of a System or Single-repo documentation under Antora is the partial `modules/ROOT/partials/<name>`, `<name>` being its Setup record's `diagram_style`, whatever the diagrams include. It is pinned to the ROOT module because a subsystem includes it as `system:ROOT:partial$<name>`, so a bare name gives every reader one path. When the user picks a partial of another module, setup moves it to ROOT and rewrites its includes, as the site move already does; recording a name the tools could not find would be a dead end. `arc42-setup` always records it:
   - **Start** writes `modules/ROOT/partials/diagram-style.d2` and records `diagram_style: diagram-style.d2`;
   - **Adopt** proposes it as one item of the combined proposal, pre-filled with the one `.d2` partial the diagrams include when there is exactly one, otherwise asking among the candidate partials and "add `diagram-style.d2`";
   - **Revise** offers it whenever it is missing.
@@ -20,7 +20,7 @@ Under Antora, a unit without `diagram_style` in its Setup record took as its sty
 
 ## Existing `diagram_style: none`
 
-A record that holds `none` stays valid against the schema. `none` now names a partial like any other value, and no partial of that name exists, so CR-STY-33 reports the unit, with a message of its own: "`diagram_style: none` is no longer a value; run `arc42-setup` to record the style partial". Revise offers the fix as one item.
+A record that holds `none` stays valid against the schema. `none` now names a partial like any other value, and no partial of that name exists, so CR-STY-33 reports the unit, with a message of its own: "diagram_style: none is no longer a value; run arc42-setup Revise to record the style partial". Revise offers the fix as one item.
 
 This fixes the root cause: the unit has no style file, which is the state that leaves blocks unstyled. Reporting that state covers every way of reaching it: a missing file, a misspelt partial, or the old `none`. The alternatives are worse:
 
@@ -42,14 +42,14 @@ This fixes the root cause: the unit has no style file, which is the state that l
   - An Antora System or Single-repo documentation whose record has no `diagram_style` gets CR-STY-16 as a warning, and `tree` and `d2` stop there.
   - So does an AsciiDoc unit with no style file, or one recorded `none`, through CR-STY-33.
   - A Subsystem documentation whose record holds `diagram_style` gets CR-STY-34 (info); its record stays valid.
-  - **The migration is the Revise step, then one repair run per page.** Revise records or writes the style file. Existing diagrams may still raise CR-STY-09: inline AsciiDoc blocks that use classes and include nothing, or an include that resolved to nothing, written while the unit had no style file, and adopted files without a style block. Setup's hand-off names the repair per page, for its owner: `d2 <page>`, which now writes the style file's include into such a block and the style block into such a file, and `tree --write` for 10.1, which writes the style include and replaces any other. Only a class the style file lacks (CR-STY-01) is left as a Sharpen item. The commit's `BREAKING CHANGE:` footer names both steps, so the release notes carry them.
+  - **The migration is the Revise step, then one repair run per page.** Revise records or writes the style file. Existing diagrams may still raise CR-STY-09: inline AsciiDoc blocks written while the unit had no style file, and adopted files without a style block. Setup's hand-off names the repair per page, for its owner: `d2 <page>`, which writes the style file's include as the first line of an inline AsciiDoc block that uses a class of the style file, defines none of those classes in its own `classes`, and includes no `.d2` partial. A block that includes any other `.d2` partial is left alone and stays CR-STY-09, a Sharpen item for the page's owner, and writes the style block into such a file; `d2` never changes an include that exists. For 10.1 the repair is `tree --write`, which regenerates its own block, so it writes the style include and replaces any other `.d2` include. Left as Sharpen items: a block that includes another partial, and a class the style file lacks (CR-STY-01). The commit's `BREAKING CHANGE:` footer names both steps, so the release notes carry them.
 - **The record can disagree with the diagrams.** No new rule is needed to catch it:
   - A diagram that uses a class of the recorded style file and includes another partial instead is CR-STY-09, whose message then names both partials.
   - A class only the other partial defines is CR-STY-01.
   - An adopted `d2::` file whose block differs from the recorded file is CR-STY-09.
   - A subsystem diagram that includes a system partial other than the recorded one is CR-STY-09 or CR-STY-01 in the same way.
   - A diagram that uses no class at all is CR-STY-07 (info), as before.
-- **Adopt has one more item:** the style partial, in every Antora adopt. It is pre-filled when the diagrams include exactly one partial, so it usually costs a "yes".
+- **Adopt has one more item:** the style partial, in every Antora adopt. It is pre-filled when the diagrams include exactly one partial, so it usually costs a "yes". A partial outside ROOT adds a move and include rewrite to the same write (AC-SETUP-32).
 - **The style file and the Diagram guide come apart in AsciiDoc.** A unit can now have a style file and no legend: the user may decline the Diagram guide, or 1.4 may be `absent`. CR-STY-02 therefore checks only a unit that has a legend. This loosens CR-STY-02 for an adopted unit whose own partial has no legend. That gap used to be an error, and it is now no finding at all, like a declined Diagram guide.
 - **More units have style files.** An AsciiDoc System documentation shell gets `diagram-style.d2`, and under Antora its record gets the field. A plain AsciiDoc Subsystem documentation started while its System documentation is out of reach has no copy until Revise copies one; CR-STY-33 reports the gap, and AC-SETUP-01 allows that one warning.
 - **Skills that run `tree` or `d2` get a branch for the usage error.** A skill that draws probes with `d2 read-back` at Orient; `arc42-views` then ends before intake, because its Entries hang on the diagram. The quality skills skip only the tree. Each hands "record the diagram style" to `arc42-setup`, and its Done-when and an acceptance criterion (AC-QS-19, AC-QG-20, AC-VIEW-17) allow and test it.
@@ -65,7 +65,7 @@ This fixes the root cause: the unit has no style file, which is the state that l
   - CR-STY-33:
     - `good-plain`, `good-antora`, `good-antora-subsystem` (not checked) and `good-markdown-no-style-file`;
     - `bad-plain`, `bad-plain-subsystem-no-copy`, `bad-detected-unit` (no `arc42.yml`, at the chapter 1 heading), `bad-antora-missing-partial` and `bad-antora-none`.
-  - CR-STY-34: `good` and `bad` (a subsystem record holding `diagram_style`).
+  - CR-STY-34: `good` and `bad` (a subsystem record holding `diagram_style`). The CR-SET-02 case `bad-subsystem-diagram-style` goes, if it exists, and becomes CR-STY-34's `bad`; CR-SET-02 keeps its case for `diagram_style` in a plain record.
   - Other rules:
     - CR-STY-09 `bad-includes-other-partial` (the record disagrees);
     - CR-STY-02 `good-asciidoc-no-legend`;
@@ -83,9 +83,10 @@ This fixes the root cause: the unit has no style file, which is the state that l
     - "stops in an AsciiDoc unit with no style file";
     - "a subsystem whose system records no diagram style stops with the system's message";
     - "stops on an Antora candidate";
-    - "writes the style include into an AsciiDoc block that uses classes and includes nothing", and "keeps an include of another partial".
+    - "writes the style include into a block that uses a style class, defines none of them and includes no `.d2` partial", "leaves a block that defines the class itself", and "leaves a block that includes another `.d2` partial".
   - `d2 read-back`: "prints the style line and reports each diagram not read while the style is not decided", and "prints the style line on a page with no diagram".
   - `d2 preview`: "stops while the style is not decided".
   - `changes --preview`: "a diagram of an undecided unit is not rendered, with the style reason".
-  - `arc42-setup` Revise plain ↔ Antora moves the style file and records or removes the partial: AC-SETUP-31.
+  - `arc42-setup` Revise plain ↔ Antora moves the style file and records or removes the partial: AC-SETUP-31; Adopt or Revise moves a style partial outside ROOT: AC-SETUP-32.
+  - `d2 read-back --json`: "carries `style: { reason }` while the style is not decided, and `style: null` otherwise".
   - The eval Fixtures under Antora gain `diagram_style` in their records.
