@@ -75,6 +75,19 @@ const ITEM = /^\s*(\d+)[.)]\s+\S/u;
 const PART = /^[\s*_#]*\p{L}+ (\d+) \p{L}+ (\d+)[\s*_.:]*$/u;
 /** A line that links a diagram's preview PNG. */
 const PREVIEW_LINK = /\.arc42\/sketch\/\S+\.png/u;
+/** `text` as a literal part of a regular expression. */
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+/**
+ * A diagram's preview PNG: `<id>.after.png` in its page's sketch folder, the folder below
+ * `.arc42/sketch/` that mirrors the page's path from where `.arc42/` sits; `page`, as the
+ * Change summary names it from the working directory, ends that path. Without a page (a
+ * removed diagram), any sketch folder.
+ */
+const sketchPng = ({ id, page }) =>
+  new RegExp(
+    `\\.arc42/sketch/(?:[^\\s)]+/)?${page === "" ? "" : `${literal(page)}/`}${literal(id)}\\.after\\.png`,
+    "u",
+  );
 /** A fence line of a code block. */
 const FENCE = /^\s*(```|~~~)/u;
 /** The place at the end of a line: `<Page> › <section> — [path:line](target)`. */
@@ -240,30 +253,41 @@ function writesOf(run) {
   return writes;
 }
 
-/** The ids of the diagrams a Change summary reports as changed or added. */
+/**
+ * The diagrams a Change summary reports as changed or added: each id with its page, as the
+ * place at the line's end names it (empty for a place on the old side only).
+ */
 const diagramsOf = (changes) =>
   linesOf(changes.stdout).flatMap((line) => {
-    const match = /^(?:Diagram (?=\S+:)|Added: diagram )([^\s:]+)/u.exec(line);
-    return match === null ? [] : [match[1]];
+    const match = /^(?:Diagram (?=\S+:)|Added: diagram )([^\s:]+).* · (\S*):\d+$/u.exec(line);
+    return match === null ? [] : [{ id: match[1], page: match[2] }];
   });
 
-/** The change lines `d2 preview` printed for a diagram id in a write's turn. */
-function previewLines(write, id) {
+/**
+ * The change lines `d2 preview` printed for a diagram in a write's turn: below a header
+ * `<page>:<line>  <id>` of its id whose page, named in its unit, ends the diagram's page.
+ */
+function previewLines(write, { id, page }) {
   const lines = [];
   for (const preview of write.previews) {
-    let current = null;
+    let current = false;
     for (const line of linesOf(preview.stdout)) {
-      if (!line.startsWith(" ")) current = line.split(/\s+/u).at(-1);
-      else if (current === id && /^ {2}[+~-] /u.test(line)) lines.push(line.trim());
+      if (!line.startsWith(" ")) {
+        const header = /^(\S+):\d+\s+(\S+)$/u.exec(line);
+        current =
+          header !== null &&
+          header[2] === id &&
+          (page === "" || page === header[1] || page.endsWith(`/${header[1]}`));
+      } else if (current && /^ {2}[+~-] /u.test(line)) lines.push(line.trim());
     }
   }
   return lines;
 }
 
 /** Whether a message gives a diagram's change: its preview lines, or `A → B` lines. */
-function givesChangeLines(write, id) {
+function givesChangeLines(write, diagram) {
   const shown = new Set(linesOf(write.message.text).map(asRead));
-  const lines = previewLines(write, id);
+  const lines = previewLines(write, diagram);
   return lines.length > 0
     ? lines.every((line) => shown.has(line))
     : [...shown].some((line) => line.includes(" → ") && !line.includes(" · "));
@@ -288,8 +312,8 @@ function summaryFromCli(run) {
         `does not hold the output of changes ${write.changes.args.slice(1).join(" ")} line for line, from: "${from}"`,
       );
     }
-    const ids = diagramsOf(write.changes);
-    const changeLines = new Set(ids.flatMap((id) => previewLines(write, id)));
+    const diagrams = diagramsOf(write.changes);
+    const changeLines = new Set(diagrams.flatMap((diagram) => previewLines(write, diagram)));
     const own = shown
       .slice(1, -1)
       .filter((_, offset) => !held || offset + 1 < start || offset + 1 >= start + summary.length)
@@ -301,11 +325,11 @@ function summaryFromCli(run) {
     if (sentences.length > 1) {
       reasons.push(`${sentences.length} sentences besides the Change summary, at most 1`);
     }
-    for (const id of ids) {
-      const linked = text.includes(`.arc42/sketch/${id}.after.png`);
-      if (!linked && !givesChangeLines(write, id)) {
+    for (const diagram of diagrams) {
+      const linked = sketchPng(diagram).test(text);
+      if (!linked && !givesChangeLines(write, diagram)) {
         reasons.push(
-          `diagram ${id} changed, but neither its preview link nor its change lines are there`,
+          `diagram ${diagram.id} changed, but neither its preview link nor its change lines are there`,
         );
       }
     }
@@ -336,15 +360,15 @@ function noFilteredOutput(run) {
 function previewSeenFirst(run) {
   return writesOf(run).flatMap((write) =>
     diagramsOf(write.changes)
-      .filter((id) => {
-        const png = `.arc42/sketch/${id}.after.png`;
+      .filter((diagram) => {
+        const png = new RegExp(`${sketchPng(diagram).source}$`, "u");
         const read = write.tools.some(
-          (tool) => tool.name === "Read" && String(tool.input.file_path ?? "").endsWith(png),
+          (tool) => tool.name === "Read" && png.test(String(tool.input.file_path ?? "")),
         );
-        return !read && !givesChangeLines(write, id);
+        return !read && !givesChangeLines(write, diagram);
       })
       .map(
-        (id) =>
+        ({ id }) =>
           `message ${write.message.number}: diagram ${id} changed, but its preview was not read and no change line is given`,
       ),
   );

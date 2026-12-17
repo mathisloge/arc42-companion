@@ -3,8 +3,8 @@
  * one with `--id`, for the Write review and for the agent to look at (ADR 0026). "Before" is
  * the page in git's index, or with `--before <file>` that file (the workspace fallback, where
  * `<page>` is the proposed copy); with neither there is none. It writes only into the
- * workspace folder's `sketch/`, never into the page: `<name>.before.svg`, `<name>.after.svg`
- * with the change marked, and `<name>.after.png`. When rasterising fails it still prints the
+ * page's sketch folder (`sketchFiles`), never into the page: `<name>.before.svg`,
+ * `<name>.after.svg` with the change marked, and `<name>.after.png`. When rasterising fails it still prints the
  * change lines, says the preview was not rendered, and exits 0; a diagram D2 rejects exits 1.
  * `sketch` renders one diagram so, for `changes --preview` too, and reports why one was not
  * rendered as a fact. Its own output, the lines below a diagram's header (`previewDetails`),
@@ -113,8 +113,8 @@ function asText(name: string, previews: readonly DiagramPreview[]): string {
 }
 
 /**
- * Render one D2 diagram, `after`, and its `before` (null for a new diagram) into the workspace
- * folder's `sketch/` as `key`, the after rasterised to PNG: what `d2 preview` and `changes
+ * Render one D2 diagram, `after`, and its `before` (null for a new diagram) into its page's
+ * sketch folder as `key`, the after rasterised to PNG: what `d2 preview` and `changes
  * --preview` report for it. Never throws for the diagram itself: a diagram D2 rejects, one
  * that includes other files or whose style cannot be read (its unit's style), and one whose
  * PNG cannot be rasterised are reported with `rendered: false`.
@@ -134,7 +134,11 @@ export async function sketch(
   if (preview.kind === "rejected") {
     return { ...none, changes: [], rendered: false, problems: preview.problems };
   }
-  const files = sketchFiles(await workspaceFolder(unit.repository?.root ?? io.cwd), key);
+  // The page relative to where the workspace folder sits: the repository root, or outside a
+  // repository the working directory, which `unit.name` is relative to.
+  const page = path.posix.join(unit.repository?.unitFolder ?? unit.name, after.page);
+  const workspace = await workspaceFolder(unit.repository?.root ?? io.cwd);
+  const files = sketchFiles(workspace, page, key);
   await mkdir(path.dirname(files.png), { recursive: true });
   if (preview.before !== null) await writeFile(files.beforeSvg, preview.before);
   await writeFile(files.afterSvg, preview.after);

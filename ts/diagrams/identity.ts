@@ -41,11 +41,18 @@ export function matchBefore(
   );
 }
 
-/** The files `d2 preview` renders a diagram into, under the workspace folder `folder`. */
+/**
+ * The files `d2 preview` renders a diagram into, under the workspace folder `folder`: in the
+ * page's sketch folder, `sketch/` followed by `page`, the page's path relative to the folder
+ * that holds the workspace folder, POSIX (a unit always lies inside it). A key is unique only
+ * on its page (a `<page-stem>-<n>` can equal another page's id), so each page has a folder.
+ */
 export function sketchFiles(
   folder: string,
+  page: string,
   key: string,
 ): { readonly beforeSvg: string; readonly afterSvg: string; readonly png: string } {
-  const file = (suffix: string): string => path.join(folder, "sketch", `${key}.${suffix}`);
+  const file = (suffix: string): string =>
+    path.join(folder, "sketch", ...page.split("/"), `${key}.${suffix}`);
   return { beforeSvg: file("before.svg"), afterSvg: file("after.svg"), png: file("after.png") };
 }

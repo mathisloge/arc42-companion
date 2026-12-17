@@ -126,9 +126,11 @@ export const REPORT = `${JSON.stringify(
             edges_added: 1,
             edges_removed: 0,
             preview: {
-              png: ".arc42/sketch/context-court-booking.after.png",
-              svg_before: ".arc42/sketch/context-court-booking.before.svg",
-              svg_after: ".arc42/sketch/context-court-booking.after.svg",
+              png: ".arc42/sketch/docs/arc42/03-context-and-scope.md/context-court-booking.after.png",
+              svg_before:
+                ".arc42/sketch/docs/arc42/03-context-and-scope.md/context-court-booking.before.svg",
+              svg_after:
+                ".arc42/sketch/docs/arc42/03-context-and-scope.md/context-court-booking.after.svg",
               changes: ["+ Treasurer → Mail service: send receipts"],
               rendered: true,
             },
@@ -368,7 +370,7 @@ export const REPORT = `${JSON.stringify(
     summary: CHANGES.replace(
       "docs/arc42/03-context-and-scope.md:15\n\n",
       "docs/arc42/03-context-and-scope.md:15\n" +
-        "  .arc42/sketch/context-court-booking.after.png\n" +
+        "  .arc42/sketch/docs/arc42/03-context-and-scope.md/context-court-booking.after.png\n" +
         "  + Treasurer → Mail service: send receipts\n\n",
     ),
     exit_code: 0,

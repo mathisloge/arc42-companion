@@ -70,7 +70,8 @@ function recorder(): { open(file: string): Promise<void>; calls: string[][] } {
 /** The page with each inlined SVG checked against the sketches and shown as `…`. */
 async function withSketchesShown(work: string, page: string): Promise<string> {
   const folder = path.join(work, ".arc42", "sketch");
-  const names = existsSync(folder) ? await readdir(folder) : [];
+  // Each page's sketches sit in its own sketch folder below `sketch/`.
+  const names = existsSync(folder) ? await readdir(folder, { recursive: true }) : [];
   const sketches = await Promise.all(
     names.filter((name) => name.endsWith(".svg")).map((name) => readFile(path.join(folder, name))),
   );

@@ -1,8 +1,8 @@
 /**
  * `arc42-companion d2 preview <page>`: the before and after of a changed diagram rendered
- * with D2.js into `.arc42/sketch/`, the after rasterised to PNG with the bundled font, and a
- * text line per changed edge or shape. Through `run`; needs the build output for the font
- * (`pnpm test` builds first).
+ * with D2.js into the page's sketch folder in `.arc42/sketch/`, the after rasterised to PNG
+ * with the bundled font, and a text line per changed edge or shape. Through `run`; needs the
+ * build output for the font (`pnpm test` builds first).
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -175,7 +175,9 @@ function inked(png: Buffer): number {
   return count;
 }
 
-const sketch = (root: string, file: string) => path.join(root, ".arc42", "sketch", file);
+/** A file of the sketch folder of the unit's chapter 3 page, `extension` its format's. */
+const sketch = (root: string, file: string, extension = "md") =>
+  path.join(root, ".arc42/sketch/docs/system", `03-context-and-scope.${extension}`, file);
 
 it("prints the change of a diagram against git's index and writes both SVGs and the PNG", async () => {
   const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
@@ -189,7 +191,7 @@ it("prints the change of a diagram against git's index and writes both SVGs and 
   expect(result.out).toBe(
     [
       "03-context-and-scope.md:6  03-context-and-scope-1",
-      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      "  .arc42/sketch/docs/system/03-context-and-scope.md/03-context-and-scope-1.after.png",
       ...CHANGES,
       "",
     ].join("\n"),
@@ -240,7 +242,7 @@ it("renders the font: a diagram of text only rasterises to a picture that isn't 
   expect(result.out).toBe(
     [
       "03-context-and-scope.md:6  03-context-and-scope-1",
-      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      "  .arc42/sketch/docs/system/03-context-and-scope.md/03-context-and-scope-1.after.png",
       "  + Hello",
       "",
     ].join("\n"),
@@ -300,18 +302,24 @@ it("an adopted D2 file is previewed against the file in git's index, with the st
   expect(result.out).toBe(
     [
       "03-context-and-scope.adoc:6  03-context-and-scope-1",
-      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      "  .arc42/sketch/docs/system/03-context-and-scope.adoc/03-context-and-scope-1.after.png",
       ...CHANGES,
       "",
     ].join("\n"),
   );
   // The external class draws a dashed outline only where the style is carried.
-  const unstyled = await readFile(sketch(root, "03-context-and-scope-1.before.svg"), "utf8");
+  const unstyled = await readFile(
+    sketch(root, "03-context-and-scope-1.before.svg", "adoc"),
+    "utf8",
+  );
   expect(unstyled).not.toContain("stroke-dasharray");
 
   const styled = await adopted(`${styleBlock}${BEFORE}`, `${styleBlock}${AFTER}`);
   expect((await preview(styled.root, [styled.page])).code).toBe(0);
-  const before = await readFile(sketch(styled.root, "03-context-and-scope-1.before.svg"), "utf8");
+  const before = await readFile(
+    sketch(styled.root, "03-context-and-scope-1.before.svg", "adoc"),
+    "utf8",
+  );
   expect(before).toContain("stroke-dasharray");
 });
 
@@ -327,7 +335,12 @@ it("an adopted D2 file git's index lacks has no before: the whole diagram is new
   expect(result.code).toBe(0);
   expect(result.out).toContain("  + Shop → Bank: pays\n");
   expect(result.out).not.toContain("  - ");
-  await expect(stat(sketch(root, "03-context-and-scope-1.before.svg"))).rejects.toThrow(/ENOENT/u);
+  await expect(
+    stat(sketch(root, "03-context-and-scope-1.after.svg", "adoc")),
+  ).resolves.toBeTruthy();
+  await expect(stat(sketch(root, "03-context-and-scope-1.before.svg", "adoc"))).rejects.toThrow(
+    /ENOENT/u,
+  );
 });
 
 it("a macro whose target changed is previewed against the file the index's page names, as the index holds it", async () => {
@@ -347,7 +360,7 @@ it("a macro whose target changed is previewed against the file the index's page 
   expect(result.out).toBe(
     [
       "03-context-and-scope.adoc:6  03-context-and-scope-1",
-      "  .arc42/sketch/03-context-and-scope-1.after.png",
+      "  .arc42/sketch/docs/system/03-context-and-scope.adoc/03-context-and-scope-1.after.png",
       ...CHANGES,
       "",
     ].join("\n"),
@@ -369,12 +382,14 @@ it("--before reads the before from a file: the workspace fallback's proposed cop
   expect(result.out).toBe(
     [
       "03-context-and-scope.adoc:6  context-shop",
-      "  .arc42/sketch/context-shop.after.png",
+      "  .arc42/sketch/docs/system/03-context-and-scope.adoc/context-shop.after.png",
       ...CHANGES,
       "",
     ].join("\n"),
   );
-  expect(await readFile(sketch(root, "context-shop.before.svg"), "utf8")).toContain("Legacy ERP");
+  expect(await readFile(sketch(root, "context-shop.before.svg", "adoc"), "utf8")).toContain(
+    "Legacy ERP",
+  );
 });
 
 it("a diagram D2 rejects is reported with D2's message: exit 1", async () => {
@@ -392,6 +407,34 @@ it("a diagram D2 rejects is reported with D2's message: exit 1", async () => {
   );
 });
 
+it("outside a git repository renders into the working directory, in the page's folder relative to it", async () => {
+  const { root } = await unit(`${MD_HEAD}\n${fence(AFTER)}`);
+  await rm(path.join(root, ".git"), { recursive: true });
+  const cwd = path.join(root, "docs");
+
+  const result = await preview(cwd, ["system/03-context-and-scope.md", "--json"]);
+
+  expect(result.err).toBe("");
+  expect(result.code).toBe(0);
+  expect(JSON.parse(result.out)).toMatchObject({
+    diagrams: [
+      {
+        png: ".arc42/sketch/system/03-context-and-scope.md/03-context-and-scope-1.after.png",
+        svg_before: null,
+        svg_after: ".arc42/sketch/system/03-context-and-scope.md/03-context-and-scope-1.after.svg",
+      },
+    ],
+  });
+  await expect(
+    stat(
+      path.join(
+        cwd,
+        ".arc42/sketch/system/03-context-and-scope.md/03-context-and-scope-1.after.png",
+      ),
+    ),
+  ).resolves.toBeTruthy();
+});
+
 it("--json gives the same as objects", async () => {
   const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
     committed: `${MD_HEAD}\n${fence(BEFORE)}`,
@@ -407,9 +450,11 @@ it("--json gives the same as objects", async () => {
       {
         id: "03-context-and-scope-1",
         line: 6,
-        png: ".arc42/sketch/03-context-and-scope-1.after.png",
-        svg_before: ".arc42/sketch/03-context-and-scope-1.before.svg",
-        svg_after: ".arc42/sketch/03-context-and-scope-1.after.svg",
+        png: ".arc42/sketch/docs/system/03-context-and-scope.md/03-context-and-scope-1.after.png",
+        svg_before:
+          ".arc42/sketch/docs/system/03-context-and-scope.md/03-context-and-scope-1.before.svg",
+        svg_after:
+          ".arc42/sketch/docs/system/03-context-and-scope.md/03-context-and-scope-1.after.svg",
         changes: CHANGES.map((line) => line.trim()),
         rendered: true,
       },
