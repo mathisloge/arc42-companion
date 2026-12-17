@@ -20,7 +20,6 @@ const GHOST_STYLE = `style: {stroke: "${GHOST}"; stroke-dash: 4; font-color: "${
 export const ARROWS = { directed: "→", undirected: "—", "two-way": "↔" } as const;
 const CONNECTIONS = { directed: "->", undirected: "--", "two-way": "<->" } as const;
 
-/** What previewing one diagram gave; `W` is why a unit's style is unread. */
 /** One of D2's errors: its message at a line of `file`, relative to the unit folder. */
 export interface Problem {
   readonly file: string;
@@ -28,6 +27,7 @@ export interface Problem {
   readonly message: string;
 }
 
+/** What previewing one diagram gave; `W` is why a unit's style is unread. */
 export type Preview<W> =
   | {
       readonly kind: "drawn";
