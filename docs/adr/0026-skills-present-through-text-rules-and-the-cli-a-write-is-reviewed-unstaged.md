@@ -4,6 +4,8 @@
 
 **Partly superseded by ADR 0027:** the Change summary is grouped by Entry; `changes --open` opens the editor's diff view only inside VS Code and elsewhere opens a Review page for a large write; the review-pane mod draws on every surface except the terminal; the terminal pass of the release check reads the Review page. Everything else stands.
 
+**Partly superseded by ADR 0028:** besides its one run-command call per write, the review-pane mod imports the review view's types, an import erased before it runs. Everything else stands.
+
 In a real brownfield session with `arc42-views` and `arc42-decisions`, the chat was hard to read:
 - proposals came as page markup (`xref:building-block-view.adoc#bb-rover-control[RoverControl]`);
 - diffs came as long table-source lines, some cut short by hand;
