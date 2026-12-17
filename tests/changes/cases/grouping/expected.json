@@ -219,7 +219,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "field",
@@ -250,7 +250,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "field",
@@ -281,7 +281,7 @@
                   }
                 },
                 "note": null,
-                "collapsed": false,
+                "toggle": null,
                 "body": [
                   {
                     "kind": "field",
@@ -324,7 +324,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -344,7 +344,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "field",

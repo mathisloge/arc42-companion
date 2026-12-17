@@ -91,7 +91,10 @@
           }
         },
         "note": null,
-        "collapsed": true,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
         "body": [
           {
             "kind": "text",

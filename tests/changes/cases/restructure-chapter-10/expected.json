@@ -280,7 +280,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -300,7 +300,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",
@@ -327,7 +327,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",
@@ -351,7 +351,10 @@
               "link": null
             },
             "note": "1 paragraph",
-            "collapsed": true,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
             "body": [
               {
                 "kind": "text",
@@ -380,7 +383,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -400,7 +403,7 @@
               }
             },
             "note": "from QS02 · line 39",
-            "collapsed": false,
+            "toggle": null,
             "body": []
           }
         ]
@@ -423,7 +426,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -443,7 +446,7 @@
               }
             },
             "note": "from QR03 · line 44",
-            "collapsed": false,
+            "toggle": null,
             "body": []
           },
           {
@@ -464,7 +467,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "field",
@@ -521,7 +524,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -541,7 +544,7 @@
               }
             },
             "note": "from QU05 · line 49",
-            "collapsed": false,
+            "toggle": null,
             "body": []
           }
         ]
@@ -564,7 +567,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": []
       },
       {
@@ -585,7 +588,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -605,7 +608,7 @@
               }
             },
             "note": "from QI01 · line 36",
-            "collapsed": false,
+            "toggle": null,
             "body": []
           }
         ]

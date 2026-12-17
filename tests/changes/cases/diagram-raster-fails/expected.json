@@ -85,7 +85,10 @@
           }
         },
         "note": "1 edge added, 1 removed",
-        "collapsed": true,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
         "body": [
           {
             "kind": "sketch",

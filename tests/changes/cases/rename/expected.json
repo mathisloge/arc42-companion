@@ -155,7 +155,7 @@
           }
         },
         "note": "was bb-motor-driver · RoverControl → Telemetry",
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "field",
@@ -195,7 +195,10 @@
           "link": null
         },
         "note": null,
-        "collapsed": true,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
         "body": [
           {
             "kind": "field",
@@ -228,7 +231,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "field",

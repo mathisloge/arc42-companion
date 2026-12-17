@@ -97,7 +97,10 @@
           "link": null
         },
         "note": "0 edges added, 1 removed",
-        "collapsed": true,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
         "body": []
       },
       {
@@ -118,7 +121,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -138,7 +141,7 @@
               }
             },
             "note": "from QS02 · line 9",
-            "collapsed": false,
+            "toggle": null,
             "body": []
           }
         ]

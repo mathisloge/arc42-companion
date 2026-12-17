@@ -156,7 +156,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -176,7 +176,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",
@@ -208,7 +208,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",
@@ -239,7 +239,7 @@
           "link": null
         },
         "note": "3 lines",
-        "collapsed": false,
+        "toggle": null,
         "body": []
       },
       {
@@ -260,7 +260,7 @@
           }
         },
         "note": "Cross-cutting Concepts → Cross-cutting Concepts",
-        "collapsed": false,
+        "toggle": null,
         "body": []
       },
       {
@@ -281,7 +281,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": []
       },
       {
@@ -302,7 +302,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -322,7 +322,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",

@@ -199,6 +199,12 @@ export const REVIEW = {
 /** The review view's title. */
 export const VIEW_TITLE = "Review of this write";
 
+/** The labels of a collapsed card's toggle: a diagram's, and any other card's. */
+export const TOGGLE = {
+  diagram: { show: "Show the diagram", hide: "Hide the diagram" },
+  text: { show: "Show its text", hide: "Hide its text" },
+} as const;
+
 /** What joins the two ends of a route: `RoverControl → Telemetry`. */
 const ARROW = "→";
 

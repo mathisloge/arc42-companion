@@ -232,7 +232,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "field",
@@ -270,7 +270,10 @@
           "link": null
         },
         "note": null,
-        "collapsed": true,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
         "body": [
           {
             "kind": "field",
@@ -303,7 +306,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "field",
@@ -342,7 +345,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -362,7 +365,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",
@@ -391,7 +394,10 @@
               "link": null
             },
             "note": null,
-            "collapsed": true,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
             "body": [
               {
                 "kind": "text",
@@ -426,7 +432,10 @@
           }
         },
         "note": "1 edge added, 1 removed",
-        "collapsed": true,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
         "body": []
       }
     ]

@@ -416,7 +416,7 @@ export const REPORT = `${JSON.stringify(
             },
           },
           note: "1 edge added, 0 removed",
-          collapsed: true,
+          toggle: { show: "Show the diagram", hide: "Hide the diagram" },
           body: [
             {
               kind: "sketch",
@@ -469,7 +469,7 @@ export const REPORT = `${JSON.stringify(
             },
           },
           note: null,
-          collapsed: false,
+          toggle: null,
           body: [
             {
               kind: "card",
@@ -489,7 +489,7 @@ export const REPORT = `${JSON.stringify(
                 },
               },
               note: null,
-              collapsed: false,
+              toggle: null,
               body: [
                 {
                   kind: "text",
@@ -523,7 +523,7 @@ export const REPORT = `${JSON.stringify(
             },
           },
           note: null,
-          collapsed: false,
+          toggle: null,
           body: [
             {
               kind: "field",
@@ -566,7 +566,7 @@ export const REPORT = `${JSON.stringify(
                 },
               },
               note: null,
-              collapsed: false,
+              toggle: null,
               body: [
                 {
                   kind: "field",
@@ -607,7 +607,7 @@ export const REPORT = `${JSON.stringify(
             },
           },
           note: "was term-court",
-          collapsed: false,
+          toggle: null,
           body: [
             {
               kind: "field",
@@ -641,7 +641,7 @@ export const REPORT = `${JSON.stringify(
             link: null,
           },
           note: null,
-          collapsed: true,
+          toggle: { show: "Show its text", hide: "Hide its text" },
           body: [
             {
               kind: "field",
@@ -674,7 +674,7 @@ export const REPORT = `${JSON.stringify(
             },
           },
           note: null,
-          collapsed: false,
+          toggle: null,
           body: [
             {
               kind: "field",

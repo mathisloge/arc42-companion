@@ -21,6 +21,7 @@ import {
   NO_CHANGE,
   placeLabel,
   totalsLine,
+  TOGGLE,
   VIEW_TITLE,
   whole,
   type Place,
@@ -133,7 +134,7 @@ function unitCard(said: SaidUnit, key: string, at: At): ReviewCard {
     name: null,
     place: placeIn(at, said.place),
     note: said.note,
-    collapsed: said.collapsed,
+    toggle: said.collapsed ? TOGGLE.text : null,
     body,
   };
 }
@@ -173,7 +174,7 @@ function itemCard(said: SaidItem<DiagramPreview>, key: string, at: At): ReviewCa
     name: said.head.name,
     place: placeIn(at, said.place),
     note: said.note,
-    collapsed: said.collapsed,
+    toggle: said.collapsed ? (said.item.kind === "diagram" ? TOGGLE.diagram : TOGGLE.text) : null,
     body: [...fieldBlocks(said), ...units, ...previewBlocks(said, at), ...children],
   };
 }

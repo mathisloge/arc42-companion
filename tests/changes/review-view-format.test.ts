@@ -15,7 +15,7 @@ const TYPES = path.resolve(import.meta.dirname, "../../ts/commands/review-view.t
 
 /** The current format and the SHA-256 of the types module at that format. */
 const HASHES: Readonly<Record<number, string>> = {
-  1: "3a12c7c655b3fc94a122460b0c38c4fb3fb06be9ad2fd6d71c4f95d64f475f17",
+  1: "d281751276c1a609f817269cddf6bbfe0d60eab94a0dfbef7af6b4462c32578c",
 };
 
 it("the module of the view's types is the one its format names", async () => {

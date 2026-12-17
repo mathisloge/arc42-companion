@@ -141,7 +141,10 @@
           }
         },
         "note": "2 edges added, 0 removed",
-        "collapsed": true,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
         "body": [
           {
             "kind": "sketch",
@@ -203,7 +206,10 @@
           }
         },
         "note": "1 edge added, 0 removed",
-        "collapsed": true,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
         "body": [
           {
             "kind": "sketch",

@@ -305,8 +305,11 @@ test("a collapsed card shows its head and its old place, never a link; its toggl
   expect(await card()).toContain("Glossary term Schedule");
   expect(await card()).toContain("was line 8");
   expect(await card()).not.toContain(definition);
+  const toggle = async () => (await ui.find({ key: `show:${SCHEDULE}` })).props.label;
+  expect(await toggle()).toBe("Show its text");
   await ui.press({ key: `show:${SCHEDULE}` });
   expect(await card()).toContain(definition);
+  expect(await toggle()).toBe("Hide its text");
   // Its words exist only on the old side: the removed look.
   const removed = await ui.findAll({ type: "Text", text: definition });
   expect(removed.map((found) => found.props.color)).toEqual(["error"]);

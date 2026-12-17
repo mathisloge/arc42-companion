@@ -168,10 +168,10 @@ function drawWith(
       ) : (
         <Text dimColor>{alt}</Text>
       ),
-    toggle: (key, open) => (
+    toggle: (key, label) => (
       <Button
         key={`show:${key}`}
-        label={open ? "Hide" : "Show"}
+        label={label}
         onPress={() => {
           if (!opened.delete(key)) opened.add(key);
           $.ui.invalidate("ui.render");

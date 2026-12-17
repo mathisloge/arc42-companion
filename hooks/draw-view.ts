@@ -4,7 +4,7 @@
  * draws each block of the view, exhaustively and in order, in the view's confirmed look,
  * through a small drawing interface (`Draw`) that the mod's entry gives in the engine's
  * elements. It adds no word, block, order, tone, width or link of its own; its own choices
- * are collapse (a collapsed card shows its head and note, and a toggle opens its body) and
+ * are collapse (a card with a toggle shows its head and note, and the toggle opens its body) and
  * the format check. The view's types come from the tool package by a type-only import,
  * erased before the mod runs.
  */
@@ -46,8 +46,8 @@ export interface Draw<N> {
   link(label: string, link: NonNullable<ReviewPlace["link"]>): N;
   /** A sketch at its width, or its alt text where the surface cannot draw it. */
   sketch(sketch: ReviewSketch): N;
-  /** The button that opens or closes the card keyed `key`. */
-  toggle(key: string, open: boolean): N;
+  /** The button, labelled `label`, that opens or closes the card keyed `key`. */
+  toggle(key: string, label: string): N;
   /** Children top to bottom; `frame` draws a frame round them, `spaced` a gap between them. */
   column(
     children: readonly N[],
@@ -84,12 +84,14 @@ function cardOf<N>(card: ReviewCard, draw: Draw<N>, opened: ReadonlySet<string>)
     ],
     card.place === null ? null : placeOf(card.place, draw),
   );
-  const open = !card.collapsed || opened.has(card.key);
+  const open = card.toggle === null || opened.has(card.key);
   return draw.column(
     [
       head,
       ...(card.note === null ? [] : [draw.text([{ text: card.note, look: "muted" }])]),
-      ...(card.collapsed ? [draw.toggle(card.key, open)] : []),
+      ...(card.toggle === null
+        ? []
+        : [draw.toggle(card.key, open ? card.toggle.hide : card.toggle.show)]),
       ...(open ? card.body.map((block) => blockOf(block, draw, opened)) : []),
     ],
     { key: card.key, frame: card.level === "item" },
@@ -140,7 +142,7 @@ function blockOf<N>(block: ReviewBlock, draw: Draw<N>, opened: ReadonlySet<strin
 
 /**
  * The pane's body: the view's totals line, then `answer` (the Yes and No buttons), then its
- * blocks in order; a collapsed card is open when its key is in `opened`.
+ * blocks in order; a card with a toggle is open when its key is in `opened`.
  */
 export function drawView<N>(
   view: ReviewView,

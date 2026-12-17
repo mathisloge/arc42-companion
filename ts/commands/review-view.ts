@@ -45,8 +45,15 @@ export interface ReviewCard {
   readonly place: ReviewPlace | null;
   /** One line under the head; null for none. */
   readonly note: string | null;
-  readonly collapsed: boolean;
+  /** Null for a card that is always open; else the labels of the toggle of a collapsed card. */
+  readonly toggle: ReviewToggle | null;
   readonly body: readonly ReviewBlock[];
+}
+
+/** A collapsed card's toggle: `show` while it is closed, `hide` while it is open. */
+export interface ReviewToggle {
+  readonly show: string;
+  readonly hide: string;
 }
 
 /** A text, plain or in the removed look. */

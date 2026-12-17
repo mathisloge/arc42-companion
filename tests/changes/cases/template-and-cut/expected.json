@@ -153,7 +153,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -170,7 +170,10 @@
               "link": null
             },
             "note": "2 paragraphs",
-            "collapsed": true,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
             "body": [
               {
                 "kind": "text",
@@ -204,7 +207,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "card",
@@ -224,7 +227,7 @@
               }
             },
             "note": null,
-            "collapsed": false,
+            "toggle": null,
             "body": [
               {
                 "kind": "text",
@@ -264,7 +267,7 @@
           }
         },
         "note": null,
-        "collapsed": false,
+        "toggle": null,
         "body": [
           {
             "kind": "field",

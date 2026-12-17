@@ -383,7 +383,7 @@ describe("--json", () => {
             name: "03-context-and-scope-1",
             place: { label: "line 6", link: { file: CONTEXT, line: 6 } },
             note: "1 edge added, 1 removed",
-            collapsed: true,
+            toggle: { show: "Show the diagram", hide: "Hide the diagram" },
             // Without a preview a diagram's card has no sketch, no Not rendered line and no change lines.
             body: [],
           },
