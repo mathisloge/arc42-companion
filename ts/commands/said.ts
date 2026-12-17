@@ -8,7 +8,9 @@
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
  * worded here too. It is the only place a word of the Change summary is written: the chat
  * text, `--json` and the Review page read the said model and decide only layout, and
- * `d2 preview` takes its not-rendered reasons from here. Internal to `commands`.
+ * `d2 preview` takes its not-rendered reasons from here. Why a Subsystem documentation's
+ * system style is unread is said here once (`unreadText`), for `d2`, `d2 read-back`,
+ * `d2 preview` and the previews of `changes` alike. Internal to `commands`.
  */
 import type {
   Counts,
@@ -24,7 +26,25 @@ import type {
   Word,
   Words,
 } from "../domain/index.js";
-import type { NotRendered } from "../diagrams/index.js";
+import type { DiagramStyle, StyleUnread } from "../workspace/index.js";
+
+/**
+ * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
+ * style is unread (and why), its page is in no unit, D2.js could not load, or the rasteriser
+ * or D2 failed with its own `message`.
+ */
+export type NotRendered =
+  | { readonly kind: "includes" | "no-unit" | "no-engine" }
+  | { readonly kind: "style"; readonly unread: StyleUnread }
+  | { readonly kind: "message"; readonly message: string };
+
+/**
+ * Why `diagrams` skipped a diagram of a unit whose style is `style`: it includes other files,
+ * or its style is the system's, which is unread (`diagrams` skips for the style only then).
+ */
+export function skipped(reason: "includes" | "style", { unread }: DiagramStyle): NotRendered {
+  return reason === "style" && unread !== null ? { kind: "style", unread } : { kind: "includes" };
+}
 
 /**
  * A diagram's preview as the said model takes it: what it words (its id, whether it was
@@ -215,13 +235,42 @@ function fieldText(name: FieldName): string {
   }
 }
 
-/** Why a diagram's preview was not rendered, said; `d2 preview` says it so too. */
+/** Why the system's style is unread, said: its first case that applies (tool-package.md). */
+function unreadWhy(unread: StyleUnread): string {
+  switch (unread.kind) {
+    case "undecided":
+      return "this unit's diagrams name no one style file; set diagram_style in arc42.yml (CR-STY-16)";
+    case "no-system":
+      return "arc42.yml names no System documentation";
+    case "checkout-no-folder":
+      return `system_checkout ${unread.value} in arc42.local.yml is no folder`;
+    case "missing":
+      return unread.reason;
+    case "not-local":
+      return `the System documentation is not on this machine and this command does not fetch ${unread.repositories.join(", ")}; name a local checkout of its repository as system_checkout in arc42.local.yml beside arc42.yml`;
+    case "no-partial":
+      return `${unread.target} does not exist in the System documentation`;
+    case "no-style-file":
+      return "the System documentation has no diagram style file";
+    default:
+      return unread satisfies never;
+  }
+}
+
+/**
+ * The system's style unread, said: what `d2` and `d2 preview` stop with, `d2 read-back`
+ * reports a diagram not read for, and a preview of `changes` is not rendered for.
+ */
+export const unreadText = (unread: StyleUnread): string =>
+  `the system's diagram style cannot be read: ${unreadWhy(unread)}`;
+
+/** Why a diagram's preview was not rendered, said; `d2 preview` and `d2 read-back` say it so too. */
 export function reasonText(why: NotRendered): string {
   switch (why.kind) {
     case "includes":
       return "it includes other files";
     case "style":
-      return "the system's diagram style cannot be read; see system_checkout";
+      return unreadText(why.unread);
     case "no-unit":
       return "the page is in no unit";
     case "no-engine":

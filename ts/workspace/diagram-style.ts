@@ -3,7 +3,9 @@
  * how a Subsystem documentation shares its system's (ADR 0006): a copy beside its 1.4 page,
  * which the check compares, or an include of the system component's partial, whose target
  * the check resolves. Where the style file is and how it is shared is the Site's
- * (`sites/plain.ts`, `sites/antora.ts`); this module holds what both Sites give.
+ * (`sites/plain.ts`, `sites/antora.ts`); this module holds what both Sites give, and decides
+ * once, from what each Site knows, why a Subsystem documentation cannot read its system's
+ * style (`StyleUnread`).
  *
  * A unit without a style file has no Diagram guide style: its diagrams are not held to a
  * style, and a new diagram written for it follows the default style.
@@ -47,19 +49,76 @@ export type StyleSharing =
       readonly missingPartials: readonly MissingPartial[];
     };
 
-/** The style side of a unit, read once when the workspace opens. */
-export interface DiagramStyle {
+/**
+ * Why a Subsystem documentation's diagrams cannot read its system's style (tool-package.md,
+ * *The system's style, unread*): the first case that applies, as facts; `commands` words it.
+ */
+export type StyleUnread =
+  /** The unit's own style file is undecided (CR-STY-16), whether or not its system is reached. */
+  | { readonly kind: "undecided" }
+  /** The unit names no System documentation: no `system` pointer, or no playbook under Antora. */
+  | { readonly kind: "no-system" }
+  /** `system_checkout` names no folder, as written, and no other local step reaches the system. */
+  | { readonly kind: "checkout-no-folder"; readonly value: string }
+  /** A local step finds the System documentation missing; the resolution's own reason. */
+  | { readonly kind: "missing"; readonly reason: string }
+  /** `system_checkout` is unset and only a fetch of these repositories would reach the system. */
+  | { readonly kind: "not-local"; readonly repositories: readonly string[] }
+  /** The diagrams include a partial of the system's component that it does not hold, as written. */
+  | { readonly kind: "no-partial"; readonly target: string }
+  /** The System documentation is reached and has no style file. */
+  | { readonly kind: "no-style-file" };
+
+/** The style a unit's diagrams follow, or why a Subsystem documentation cannot read its system's. */
+type Followed = {
   /** The style the unit's diagrams follow: its own file; a Subsystem documentation without one reads its system's. Null when there is none, it cannot be read, or it is undecided. */
   readonly style: Style | null;
-  /**
-   * The style a diagram that follows the Diagram guide is expanded, written and hashed with:
-   * `style`, else the default style. Null only for a Subsystem documentation whose system's
-   * style cannot be read: its diagrams are then not validated, refreshed or hashed.
-   */
-  readonly effective: Style | null;
+} & (
+  | {
+      /**
+       * The style a diagram that follows the Diagram guide is expanded, written and hashed
+       * with: `style`, else the default style.
+       */
+      readonly effective: Style;
+      readonly unread: null;
+    }
+  | {
+      /** A Subsystem documentation whose system's style cannot be read: its diagrams are not validated, refreshed or hashed. */
+      readonly effective: null;
+      readonly unread: StyleUnread;
+    }
+);
+
+/** The style side of a unit, read once when the workspace opens. */
+export type DiagramStyle = Followed & {
   readonly sharing: StyleSharing;
   /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style file. */
   includeLine(page: string): string | null;
+};
+
+/** What a Site read of a unit's style files. */
+export interface StyleRead {
+  /** The unit's own style file, as read; null when it has none. */
+  readonly own: Style | null;
+  /** Its reached System documentation's style file, as read; null when there is none. */
+  readonly system: Style | null;
+  /** Whether the unit's own style file is decided (CR-STY-16). */
+  readonly decided: boolean;
+  /** The include target of a partial of the reached system's component that it does not hold; null for none. */
+  readonly absentPartial: string | null;
+}
+
+/** What a Subsystem documentation's Site knows of the way to its System documentation. */
+export interface SystemRoute {
+  /** How far the resolution order got; null when the unit names no System documentation. */
+  readonly reach:
+    | { readonly state: "reached" | "unverified" }
+    | { readonly state: "missing"; readonly reason: string }
+    | null;
+  /** The `system_checkout` value when it names no folder; null otherwise. */
+  readonly checkoutNoFolder: string | null;
+  /** The repositories only a fetch reaches: the pointer's `repo`, or the playbook's remote content sources. */
+  readonly repositories: readonly string[];
 }
 
 /** The style file at `file` in `folder`, as read; null when there is none or it cannot be read. */
@@ -77,17 +136,33 @@ export function relativeInclude(page: string, file: string): string | null {
   return formatOf(page)?.include(path.posix.relative(path.posix.dirname(page), file)) ?? null;
 }
 
+/** Why a Subsystem documentation cannot read its system's style: the first case that applies. */
+function unreadOf(read: StyleRead, route: SystemRoute): StyleUnread {
+  const { reach } = route;
+  if (!read.decided) return { kind: "undecided" };
+  if (reach === null) return { kind: "no-system" };
+  if (reach.state !== "reached") {
+    if (route.checkoutNoFolder !== null) {
+      return { kind: "checkout-no-folder", value: route.checkoutNoFolder };
+    }
+    return reach.state === "missing"
+      ? { kind: "missing", reason: reach.reason }
+      : { kind: "not-local", repositories: route.repositories };
+  }
+  return read.absentPartial === null
+    ? { kind: "no-style-file" }
+    : { kind: "no-partial", target: read.absentPartial };
+}
+
 /**
- * The style a unit's diagrams follow (`style`, `effective`) from what its Site read: its own
- * file and its system's. An undecided style file decides no style.
+ * The style a unit's diagrams follow from what its Site read: its own file and its system's.
+ * An undecided style file decides no style. A Subsystem documentation that follows none
+ * learns why from `route`.
  */
-export function followedStyle(
-  record: SetupRecord,
-  own: Style | null,
-  system: Style | null,
-  decided: boolean,
-): Pick<DiagramStyle, "style" | "effective"> {
+export function followedStyle(record: SetupRecord, read: StyleRead, route: SystemRoute): Followed {
   const subsystem = record.mode === "subsystem";
-  const style = decided ? (own ?? (subsystem ? system : null)) : null;
-  return { style, effective: style ?? (subsystem ? null : styleOf(DEFAULT_STYLE_TEXT, null)) };
+  const style = read.decided ? (read.own ?? (subsystem ? read.system : null)) : null;
+  if (style !== null) return { style, effective: style, unread: null };
+  if (!subsystem) return { style, effective: styleOf(DEFAULT_STYLE_TEXT, null), unread: null };
+  return { style, effective: null, unread: unreadOf(read, route) };
 }

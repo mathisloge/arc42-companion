@@ -36,14 +36,6 @@ export type Preview =
   /** Not drawn: it includes other files, or the style it follows cannot be read. */
   | { readonly kind: "skipped"; readonly reason: "includes" | "style" };
 
-/**
- * Why a diagram's preview was not rendered, as a fact: it was skipped (`Preview`), its page is
- * in no unit, D2.js could not load, or the rasteriser or D2 failed with its own `message`.
- */
-export type NotRendered =
-  | { readonly kind: Extract<Preview, { kind: "skipped" }>["reason"] | "no-unit" | "no-engine" }
-  | { readonly kind: "message"; readonly message: string };
-
 type Read = ReturnType<typeof readGraph>;
 type Edge = Read["edges"][number];
 type Shape = Read["shapes"][number];

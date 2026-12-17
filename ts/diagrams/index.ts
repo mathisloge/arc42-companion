@@ -31,7 +31,7 @@ export {
   type IsStyleTarget,
 } from "./extract.js";
 export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
-export { ARROWS, edgeCounts, previewDiagram, type NotRendered } from "./preview.js";
+export { ARROWS, edgeCounts, previewDiagram } from "./preview.js";
 export { rasterise, type Rasteriser } from "./raster.js";
 export { readBack, type ReadBack } from "./read-back.js";
 export { refreshDiagram, styleHead } from "./refresh.js";
