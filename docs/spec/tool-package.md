@@ -238,13 +238,14 @@ ReviewView = { format, title, totals, blocks: [ Block ] }
 Block = heading | card | text | field | sketch | list
   heading = { kind: "heading", name, folder, counts }
   card    = { kind: "card", key, level: "item" | "unit", badge: { text, tone }, entry_kind,
-              name, place, note, collapsed, body: [ Block ] }
+              name, place, note, toggle, body: [ Block ] }
   text    = { kind: "text", text, tone }
   field   = { kind: "field", label, tone, segments: [ { op: "same" | "add" | "del", text } ] }
   sketch  = { kind: "sketch", caption, svg, width, alt }
   list    = { kind: "list", title, tone, items: [ { text, place } ] }
 
 place      = { label, link: { file, line } | null }
+toggle     = { show, hide } | null
 tone       = "plain" | "removed"
 badge tone = "added" | "removed" | "changed" | "moved"
 ```
@@ -272,7 +273,7 @@ badge tone = "added" | "removed" | "changed" | "moved"
     - a restructured Entry: `from <old id> · line <n>`, or `from line <n>` when the old unit had no id token, as its headline's `from :<old line>`;
     - a removed section: `<n> lines`;
     - a diagram: `<n> edges added, <m> removed`, `null` when D2.js could not count them;
-  - `collapsed` as the said model says.
+  - `toggle`: `null` for a card that is always open. For a card the said model collapses, its toggle's two labels: `show`, drawn while the card is closed, and `hide`, drawn while it is open; `Show the diagram` and `Hide the diagram` for a diagram, `Show its text` and `Hide its text` for any other card.
 - **An item's `card` body**, in this order:
   1. its fields, one `field` per row, `label` the field's name as the said model names it:
      - a changed, renamed, moved or restructured Entry: each changed field with its word segments, tone `plain`;
@@ -286,7 +287,7 @@ badge tone = "added" | "removed" | "changed" | "moved"
      - its change lines as a `list`, only when it has any (a diagram D2 rejects has none): `title` `null`, tone `plain`, each item's `text` one change line and its `place` `null`;
   4. its children's cards.
 - **A unit's `card`** has `level` `unit`:
-  - its badge and place; `entry_kind`, `name` and `note` are `null`, except a template unit's `note`, `<n> paragraphs` (`1 paragraph` for one); `collapsed` as the said model says;
+  - its badge and place; `entry_kind`, `name` and `note` are `null`, except a template unit's `note`, `<n> paragraphs` (`1 paragraph` for one); `toggle` as for an item's card;
   - its `body`: an added unit's text; a removed unit's text with the `removed` tone; a changed unit's old text with the `removed` tone, then its new text; a template unit's paragraphs, one `text` each with the `removed` tone.
 - **The Removed or reworded `list`:** `title` is the said model's `reworded_title` (`Removed or reworded`), tone `removed`; each item's `text` is the unit's headline (`<old id>: <text>`, or `<text>`) and its `place` the unit's old-side place.
 - **`key`** is a card's position: the index of its file, then, at each level on the way to it, its index among the `card` blocks of its parent's `body` (or among its file's cards), from 0, joined by `.` (`0.2.1`). It is unique in the view, and the same write always gives the same keys.
@@ -311,7 +312,7 @@ badge tone = "added" | "removed" | "changed" | "moved"
   - a `removed` text, field or list in the surface's removed look;
   - every text as given and uncut;
   - no word, block, order, collapse, tone or link of its own.
-- **Collapse.** A collapsed card shows its head (badge, `entry_kind`, `name`, place) and its `note`; a toggle opens its `body`. Only the review pane collapses: the Review page draws every card open.
+- **Collapse.** A card with a `toggle` starts collapsed: it shows its head (badge, `entry_kind`, `name`, place) and its `note`, and a toggle labelled `show` opens its `body`, then labelled `hide` closes it. Only the review pane collapses: the Review page draws every card open.
 - **What each renderer decides:** the means its surface draws that look with (its colours, borders, fonts and sizes), what its surface cannot draw, and its interaction. The pane's choices are in [packaging-and-releases.md](packaging-and-releases.md#1-repository-layout), the page's in *The Review page*.
 
 ### `--json`
@@ -398,7 +399,7 @@ preview = { png, svg_before, svg_after, changes, rendered, reason?, problems? }
 - **It draws the review view** (*The review view*, ADR 0028), top to bottom:
   1. the view's `title` as the page's heading, its `totals` line, and "Answer yes or no in the chat.";
   2. the view's blocks, in order: each file's heading, then its cards.
-- **Everything open.** The page ignores `collapsed`: every card is drawn open, and nothing is clicked. A large write is where a hidden removal is missed, and an open page can be searched and printed.
+- **Everything open.** The page ignores `toggle`: every card is drawn open, and nothing is clicked. A large write is where a hidden removal is missed, and an open page can be searched and printed.
 - **Its own choices:**
   - the means of the confirmed look (*The review view*): CSS borders for `item` cards, a two-column grid for fields, `<ins>` and `<del>` for segments, and strike-through on a red ground for the removed look;
   - a place is drawn as its `label` and never as a link, because a file URL in a browser opens the raw page at its top, and through VS Code Remote's `$BROWSER` it names a path on another machine;
