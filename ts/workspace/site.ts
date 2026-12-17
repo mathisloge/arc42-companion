@@ -60,10 +60,12 @@ export interface UnitSite {
   /** The unit-relative path of a chapter-map target's page. */
   pageFile(target: ChapterTarget): string;
   /**
-   * Which D2 include target is the style include. Decided from the diagrams read with no
-   * style include (`diagrams`), before they are read again with it.
+   * Which D2 include target is the style include: one that names the style file the Site
+   * fixes or the Setup record names (a Subsystem documentation's under Antora: its System
+   * documentation's), never one decided from what the diagrams include (ADR 0029). While the
+   * style file is not recorded, no include is.
    */
-  styleTarget(diagrams: readonly Diagram[]): IsStyleTarget;
+  styleTarget(): Promise<IsStyleTarget>;
   /**
    * The file an include or macro target on a page names (`page` relative to the unit
    * folder): `partial$…` under Antora, a path relative to the page on a plain Site. One

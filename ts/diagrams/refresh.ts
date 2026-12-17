@@ -4,13 +4,21 @@
  * the unit's effective style (added when it has none); an adopted D2 file gets or refreshes
  * one after the comment lines that open it, when it uses a class of that style it does not
  * define itself (conventions-and-diagrams.md section 5, Adopted D2 files); an AsciiDoc block
- * keeps its style include. While the effective style is not decided, a style block stays as
+ * keeps its style include, and gets one when it uses a class of the style file and includes
+ * no `.d2` file (ADR 0029). While the effective style is not decided, a style block stays as
  * written. The result is the new content of the fence, block or file; writing it is the
  * caller's.
  */
-import { borrowedClasses, expandStyle, sourceText } from "./body.js";
+import { borrowedClasses, expandStyle, sourceText, statementsOf } from "./body.js";
 import type { D2, D2Problem } from "./d2.js";
-import { openingLines, openingOf, STYLE_BEGIN, STYLE_END, type Diagram } from "./extract.js";
+import {
+  d2Includes,
+  openingLines,
+  openingOf,
+  STYLE_BEGIN,
+  STYLE_END,
+  type Diagram,
+} from "./extract.js";
 import { styleSeen, type Carried } from "./published.js";
 import { textLines, type Style } from "./style.js";
 import { parse } from "./syntax.js";
@@ -19,6 +27,8 @@ import { parse } from "./syntax.js";
 export interface WrittenStyle {
   readonly style: Style | null;
   readonly effective: Style | null;
+  /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style. */
+  includeLine(page: string): string | null;
 }
 
 /** A diagram's content around its body, and what of the style it carries. */
@@ -78,6 +88,25 @@ export interface StyleCarried {
    * (`openingOf`); `refreshDiagram` counts them again on the formatted lines.
    */
   readonly opening: number;
+}
+
+/**
+ * How an inline AsciiDoc block is to carry its style: its include as written, or, for a block
+ * written before the unit had a style file, the style file's include when it uses a class of
+ * the style file that it does not define and includes no `.d2` file. An include that exists
+ * is never changed (ADR 0029).
+ */
+function withStyleInclude(
+  carried: StyleCarried,
+  diagram: Diagram,
+  unit: WrittenStyle,
+): StyleCarried {
+  if (carried.carrier !== "include" || carried.include !== null || unit.style === null) {
+    return carried;
+  }
+  if (d2Includes(diagram).length > 0) return carried;
+  if (borrowedClasses(statementsOf(diagram), unit.style).length === 0) return carried;
+  return { ...carried, include: unit.includeLine(diagram.page) };
 }
 
 /** How a diagram carries its style now. */
@@ -153,7 +182,7 @@ export async function refreshDiagram(
   diagram: Diagram,
   unit: WrittenStyle,
 ): Promise<Refreshed> {
-  const carried = carriedBy(diagram);
+  const carried = withStyleInclude(carriedBy(diagram), diagram, unit);
   const unformatted = diagram.body.map(({ text }) => text);
   // The content as it will be written, its style block already the one written: D2 never
   // sees a block that is about to be replaced.

@@ -126,11 +126,21 @@ async function antoraSubsystem(
   });
 }
 
-/** The System documentation, component `shop`, in the checkout `shop-system/`, with or without its style partial. */
-async function antoraSystem(root: string, styled: boolean): Promise<void> {
+/**
+ * The System documentation, component `shop`, in the checkout `shop-system/`, with or
+ * without its style partial, which its record names unless `recorded` is false.
+ */
+async function antoraSystem(
+  root: string,
+  styled: boolean,
+  recorded: string | null = "diagram-style.d2",
+): Promise<void> {
   await write(path.join(root, "shop-system"), {
     "docs/system/antora.yml": "name: shop\nversion: ~\n",
-    "docs/system/arc42.yml": antoraRecord("system"),
+    "docs/system/arc42.yml": antoraRecord(
+      "system",
+      recorded === null ? "" : `diagram_style: ${recorded}\n`,
+    ),
     "docs/system/modules/ROOT/pages/index.adoc": INTRO,
     ...(styled ? { "docs/system/modules/ROOT/partials/diagram-style.d2": STYLE } : {}),
   });
@@ -196,21 +206,25 @@ describe("d2 stops with the first why that applies and writes nothing", () => {
     );
   });
 
-  it("an Antora unit whose diagrams name no one style file names diagram_style first", async () => {
+  it("a subsystem whose system records no diagram style stops with the system's message", async () => {
     const root = await newRoot();
-    await antoraSubsystem(root, {
-      local: "../../../shop-system",
-      diagrams: [
-        antoraDiagram("context-payment", SHOP_PARTIAL),
-        antoraDiagram("context-bank", "shop:ROOT:partial$other-style.d2"),
-      ],
-    });
-    await antoraSystem(root, true);
+    await antoraSubsystem(root, { local: "../../../shop-system" });
+    await antoraSystem(root, true, null);
 
     expect(await d2On(root, ANTORA_PAGE)).toEqual(
       stopped(
-        "this unit's diagrams name no one style file; set diagram_style in arc42.yml (CR-STY-16)",
+        "the System documentation records no diagram style; run arc42-setup in it (CR-STY-16)",
       ),
+    );
+  });
+
+  it("a subsystem whose system records none stops: the system has no diagram style file", async () => {
+    const root = await newRoot();
+    await antoraSubsystem(root, { local: "../../../shop-system" });
+    await antoraSystem(root, true, "none");
+
+    expect(await d2On(root, ANTORA_PAGE)).toEqual(
+      stopped("the System documentation has no diagram style file"),
     );
   });
 
@@ -245,22 +259,6 @@ describe("d2 stops with the first why that applies and writes nothing", () => {
 
     expect(await d2On(root, ANTORA_PAGE)).toEqual(
       stopped(`${SHOP_PARTIAL} does not exist in the System documentation`),
-    );
-  });
-
-  it("an undecided style file comes first also when the system is not reached", async () => {
-    const root = await newRoot();
-    await antoraSubsystem(root, {
-      diagrams: [
-        antoraDiagram("context-payment", SHOP_PARTIAL),
-        antoraDiagram("context-bank", "shop:ROOT:partial$other-style.d2"),
-      ],
-    });
-
-    expect(await d2On(root, ANTORA_PAGE)).toEqual(
-      stopped(
-        "this unit's diagrams name no one style file; set diagram_style in arc42.yml (CR-STY-16)",
-      ),
     );
   });
 
@@ -350,7 +348,7 @@ describe("the other helpers say the same why", () => {
   const notLocal = `${UNREAD}the System documentation is not on this machine and this command does not fetch ${SYSTEM_REPO}; name a local checkout of its repository as system_checkout in arc42.local.yml beside arc42.yml`;
   const antoraNotLocal = notLocal.replace(SYSTEM_REPO, `${SYSTEM_REPO}.git`);
 
-  it("d2 read-back reports each diagram that includes the system's style not read with it, and keeps its exit code", async () => {
+  it("d2 read-back prints it on its style line, reports each diagram that includes the system's style not read with it, and keeps its exit code", async () => {
     const root = await newRoot();
     await antoraSubsystem(root);
 
@@ -359,9 +357,10 @@ describe("the other helpers say the same why", () => {
 
     expect(text.code).toBe(0);
     expect(text.out).toContain(
-      `context-and-scope.adoc:4  context-payment\n  not read, ${antoraNotLocal}\nD2 `,
+      `style: ${antoraNotLocal}\nmodules/ROOT/pages/context-and-scope.adoc:4  context-payment\n  not read, ${antoraNotLocal}\nD2 `,
     );
     expect(JSON.parse(json.out)).toMatchObject({
+      style: { reason: antoraNotLocal },
       diagrams: [{ kind: "skipped", reason: antoraNotLocal }],
       exit_code: 0,
     });

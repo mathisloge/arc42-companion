@@ -1,0 +1,9 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The quality tree, written before the style was recorded.
+
+[d2,quality-tree]
+----
+tree: "Quality Goals" { class: boundary }
+----

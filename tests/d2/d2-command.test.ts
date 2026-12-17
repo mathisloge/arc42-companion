@@ -299,23 +299,6 @@ it("an adopted D2 file that defines every class it uses keeps its style block, r
   expect(await read(root, file)).toBe(`# arc42:style begin\n${STYLE}# arc42:style end\n${own}`);
 });
 
-it("under diagram_style: none an adopted D2 file that uses a class gets the default style's block", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
-  roots.push(root);
-  const none = "../rules/CR-STY-09/good-adopted-file-style-none";
-  await cp(path.join(import.meta.dirname, none), root, { recursive: true });
-  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
-  const carried = await read(root, file);
-  const [block = ""] = carried.split(/(?<=# arc42:style end\n)/u);
-  expect(block).toMatch(/^# arc42:style begin\n[^]*# arc42:style end\n$/u);
-  await writeFile(path.join(root, file), carried.slice(block.length));
-
-  const result = await d2(root, ["docs/system/modules/ROOT/pages/quality-requirements.adoc"]);
-
-  expect(result.code).toBe(0);
-  expect((await read(root, file)).startsWith(block)).toBe(true);
-});
-
 it("a problem D2 cannot format past, under an adopted file's opening comments, is reported at the file's own line", async () => {
   const { root, page, file } = await adopted(
     '# a\n\n\n# b\nshop: "Shop" { class: subject }\npay: {\n',
@@ -339,10 +322,11 @@ it("a problem in an adopted D2 file is reported at the file's own line", async (
   expect(result.out).toMatch(/\n {2}context\.d2:2 {2}d2: /u);
 });
 
-it("under Antora a second partial next to the style partial stays, so the diagram is left alone", async () => {
+it("leaves a block that includes another `.d2` partial", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
   roots.push(root);
-  await cp(path.join(import.meta.dirname, "../rules/CR-STY-16/bad"), root, { recursive: true });
+  const other = "../rules/CR-STY-09/bad-includes-other-partial";
+  await cp(path.join(import.meta.dirname, other), root, { recursive: true });
   const page = "docs/system/modules/ROOT/pages/context-and-scope.adoc";
   const before = await read(root, page);
 
@@ -389,7 +373,7 @@ it("the text report names each diagram, its problems and the D2 version", async 
   );
 });
 
-it("while the style partial is undecided, an adopted D2 file's style block stays as written", async () => {
+it("stops while the unit records no diagram style, and leaves an adopted D2 file as written", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
   roots.push(root);
   const undecided = "../rules/CR-STY-09/good-adopted-file-style-undecided";
@@ -401,21 +385,26 @@ it("while the style partial is undecided, an adopted D2 file's style block stays
 
   const result = await d2(root, ["docs/system/modules/ROOT/pages/quality-requirements.adoc"]);
 
-  expect(result.code).toBe(0);
+  expect(result).toEqual({
+    code: 2,
+    out: "",
+    err: "the diagram style is not decided: this unit records no diagram style; run arc42-setup to record diagram_style in arc42.yml (CR-STY-16)\n",
+  });
   expect(await read(root, file)).toBe(text);
 });
 
 it("a problem in a kept style block is reported at the block's begin marker", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "arc42-d2-"));
   roots.push(root);
-  const undecided = "../rules/CR-STY-09/good-adopted-file-style-undecided";
-  await cp(path.join(import.meta.dirname, undecided), root, { recursive: true });
-  const file = "docs/system/modules/ROOT/partials/quality-tree.d2";
+  // A file that units with differing styles reference keeps its block as written.
+  const differ = "../rules/CR-STY-09/bad-adopted-file-units-differ";
+  await cp(path.join(import.meta.dirname, differ), root, { recursive: true });
+  const file = "docs/shared/context.d2";
   const text =
-    '# The tree.\n# arc42:style begin\nclasses: {\n# arc42:style end\ntree: "Quality" {class: boundary}\n';
+    '# The context.\n# arc42:style begin\nclasses: {\n# arc42:style end\nshop: "Shop" {class: subject}\n';
   await writeFile(path.join(root, file), text);
 
-  const page = "docs/system/modules/ROOT/pages/quality-requirements.adoc";
+  const page = "docs/a/03-context-and-scope.adoc";
   const report = jsonReport((await d2(root, [page, "--json"])).out);
 
   expect(report.diagrams.flatMap(({ problems }) => problems.map(({ line }) => line))).toEqual([2]);

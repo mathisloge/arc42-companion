@@ -161,7 +161,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
   return {
     pageFile: (target) => target.page,
 
-    styleTarget: () => (include) => include.endsWith(STYLE_FILE),
+    styleTarget: () => Promise.resolve((include) => include.endsWith(STYLE_FILE)),
 
     resolveTarget: (page, target, isThere) => fileBesidePage(folder, page, target, isThere),
 
@@ -211,8 +211,9 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     async findSystem(): Promise<SystemOutcome | null> {
       if (record.mode !== "subsystem" || pointer === null) return null;
-      let outcome = await inRepository({ kind: "pointer", ...pointer });
-      if (outcome.state === "found") outcome = await systemUnit(outcome.folder, pointer.path);
+      const reached = await inRepository({ kind: "pointer", ...pointer });
+      const outcome =
+        reached.state === "found" ? await systemUnit(reached.folder, pointer.path) : reached;
       const field = outcome.state === "missing" ? outcome.field : "repo";
       const line = recordFile?.lineOf("system", field) ?? 1;
       return { outcome, file: RECORD_NAME, line };
@@ -227,13 +228,23 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
     },
 
     async loadStyle(_diagrams, link): Promise<DiagramStyle> {
-      const own = await readStyle(folder, styleFileOf(record));
+      const file = styleFileOf(record);
+      const own = await readStyle(folder, file);
       const system = link?.reach.state === "reached" ? link.reach.unit : null;
       const systemStyle =
         system === null ? null : await readStyle(system.folder, styleFileOf(system.record));
       const followed = followedStyle(
         record,
-        { own, system: systemStyle, decided: true, absentPartial: null },
+        {
+          own: {
+            kind: "file",
+            file,
+            shown: posix(path.relative(run.root, path.join(folder, file))),
+            style: own,
+          },
+          system: systemStyle,
+          absentPartial: null,
+        },
         link === null
           ? null
           : {

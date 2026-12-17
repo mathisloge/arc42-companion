@@ -1,0 +1,7 @@
+site:
+  title: Shop
+content:
+  sources:
+    - url: '.'
+      start_paths:
+        - docs/system

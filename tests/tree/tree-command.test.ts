@@ -250,25 +250,43 @@ it("adds the comment, an AsciiDoc block with its id and the style include to an 
   );
 });
 
-it("under Antora includes the style partial the unit's diagrams include, whatever its name", async () => {
-  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+/**
+ * Move the plain AsciiDoc unit of `cwd` under Antora: its pages into `modules/ROOT/pages/`,
+ * its style file to the partial `partial` (null: deleted), `recorded` as its `diagram_style`
+ * (null: no field), and chapter 1 given a diagram that includes `included`. Returns the
+ * page of 10.1.
+ */
+async function toAntora(
+  cwd: string,
+  {
+    partial,
+    recorded,
+    included = null,
+  }: { partial: string | null; recorded: string | null; included?: string | null },
+): Promise<string> {
   const unit = path.join(cwd, UNIT);
   const pages = path.join(unit, "modules", "ROOT", "pages");
   const partials = path.join(unit, "modules", "ROOT", "partials");
   await mkdir(pages, { recursive: true });
   await mkdir(partials, { recursive: true });
-  await rename(path.join(unit, "diagram-style.d2"), path.join(partials, "d2-style.d2"));
+  const style = path.join(unit, "diagram-style.d2");
+  if (partial === null) await rm(style);
+  else await rename(style, path.join(partials, partial));
   await rename(
     path.join(unit, "10-quality-requirements.adoc"),
     path.join(pages, "10-quality-requirements.adoc"),
   );
   const intro = await read(unit, "01-introduction-and-goals.adoc");
   await rm(path.join(unit, "01-introduction-and-goals.adoc"));
+  const diagram =
+    included === null
+      ? ""
+      : `\n[d2,station]\n----\ninclude::partial$${included}[]\nstation: Station {class: block}\n----\n`;
   await writeFile(
     path.join(pages, "01-introduction-and-goals.adoc"),
     intro.replace(
       "The Station mixes cocktails from up to four Pods.\n",
-      "The Station mixes cocktails from up to four Pods.\n\n[d2,station]\n----\ninclude::partial$d2-style.d2[]\nstation: Station {class: block}\n----\n",
+      `The Station mixes cocktails from up to four Pods.\n${diagram}`,
     ),
   );
   await writeFile(path.join(unit, "antora.yml"), "name: system\nversion: ~\n");
@@ -276,20 +294,129 @@ it("under Antora includes the style partial the unit's diagrams include, whateve
     path.join(cwd, "antora-playbook.yml"),
     "site:\n  title: Station\ncontent:\n  sources:\n    - url: '.'\n      start_paths:\n        - docs/system\n",
   );
-  const record = await read(unit, "arc42.yml");
+  const record = (await read(unit, "arc42.yml")).replace(
+    "  kind: plain\n  playbook: null",
+    "  kind: antora\n  playbook: ../../antora-playbook.yml",
+  );
   await writeFile(
     path.join(unit, "arc42.yml"),
-    record.replace(
-      "  kind: plain\n  playbook: null",
-      "  kind: antora\n  playbook: ../../antora-playbook.yml",
-    ),
+    recorded === null ? record : `${record}diagram_style: ${recorded}\n`,
   );
+  return path.join(pages, "10-quality-requirements.adoc");
+}
+
+/** The rules whose findings `check` reports in `cwd`. */
+async function reported(cwd: string): Promise<string[]> {
+  const check = await cli(cwd, "check", "--offline", "--json");
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  const { findings } = JSON.parse(check.out) as { findings: { rule: string }[] };
+  return findings.map(({ rule }) => rule);
+}
+
+it("under Antora includes the style partial diagram_style records, whatever its name", async () => {
+  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+  const page = await toAntora(cwd, {
+    partial: "d2-style.d2",
+    recorded: "d2-style.d2",
+    included: "d2-style.d2",
+  });
 
   const result = await cli(cwd, "tree", UNIT, "--write");
 
   expect(result.code).toBe(0);
-  const written = await read(pages, "10-quality-requirements.adoc");
-  expect(written).toContain("----\ninclude::partial$d2-style.d2[]\ntree:");
+  expect(await readFile(page, "utf8")).toContain("----\ninclude::partial$d2-style.d2[]\ntree:");
+});
+
+const NOT_DECIDED = "the diagram style is not decided: ";
+const NO_STYLE_FILE = `${NOT_DECIDED}this unit has no style file docs/system/diagram-style.d2; run arc42-setup to write it (CR-STY-33)\n`;
+
+it("stops while the unit records no diagram style", async () => {
+  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+  const page = await toAntora(cwd, {
+    partial: "d2-style.d2",
+    recorded: null,
+    included: "d2-style.d2",
+  });
+  const before = await readFile(page, "utf8");
+  const err = `${NOT_DECIDED}this unit records no diagram style; run arc42-setup to record diagram_style in arc42.yml (CR-STY-16)\n`;
+
+  expect(await cli(cwd, "tree", UNIT)).toEqual({ code: 2, out: "", err });
+  expect(await cli(cwd, "tree", UNIT, "--write")).toEqual({ code: 2, out: "", err });
+  expect(await readFile(page, "utf8")).toBe(before);
+});
+
+it("stops in an AsciiDoc unit with no style file", async () => {
+  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+  await rm(path.join(cwd, UNIT, "diagram-style.d2"));
+  const before = await read(cwd, ADOC_PAGE);
+
+  expect(await cli(cwd, "tree", UNIT, "--write")).toEqual({ code: 2, out: "", err: NO_STYLE_FILE });
+  expect(await read(cwd, ADOC_PAGE)).toBe(before);
+});
+
+it("stops on `diagram_style: none`", async () => {
+  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+  await toAntora(cwd, { partial: null, recorded: "none" });
+
+  expect(await cli(cwd, "tree", UNIT, "--write")).toEqual({
+    code: 2,
+    out: "",
+    err: `${NOT_DECIDED}diagram_style: none is no longer a value; run arc42-setup Revise to record the style partial (CR-STY-33)\n`,
+  });
+});
+
+it("writes the default style into a Markdown unit with no style file", async () => {
+  const cwd = await work("CR-QS-06", "bad");
+  await rm(path.join(cwd, UNIT, "diagram-style.d2"));
+
+  const result = await cli(cwd, "tree", UNIT, "--write");
+
+  expect(result.code).toBe(0);
+  // The default style of conventions-and-diagrams.md section 3 opens with its layout engine.
+  expect(await read(cwd, MD_PAGE)).toContain(
+    "# arc42:style begin\nvars: {\n  d2-config: {\n    layout-engine: tala\n",
+  );
+  expect((await reported(cwd)).filter((rule) => TREE_RULES.has(rule))).toEqual([]);
+});
+
+it("`tree --write` on a recorded unit with no D2 diagram leaves CR-STY-16 and CR-STY-09 unreported", async () => {
+  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+  const page = await toAntora(cwd, { partial: "diagram-style.d2", recorded: "diagram-style.d2" });
+
+  expect((await cli(cwd, "tree", UNIT, "--write")).code).toBe(0);
+
+  expect(await readFile(page, "utf8")).toContain(
+    "----\ninclude::partial$diagram-style.d2[]\ntree:",
+  );
+  const rules = await reported(cwd);
+  expect(rules.filter((rule) => ["CR-STY-16", "CR-STY-09", "CR-QS-06"].includes(rule))).toEqual([]);
+  // No cycle: what the tool wrote leaves the style decided for the next run.
+  expect((await cli(cwd, "tree", UNIT, "--write")).out).toContain("unchanged");
+});
+
+it("repairs an include-less 10.1 block once the style is recorded, and replaces another `.d2` include", async () => {
+  const cwd = await work("CR-QS-06", "bad-no-tree-asciidoc");
+  const page = await toAntora(cwd, { partial: "diagram-style.d2", recorded: "diagram-style.d2" });
+  await cli(cwd, "tree", UNIT, "--write");
+  const written = await readFile(page, "utf8");
+  const include = "include::partial$diagram-style.d2[]\n";
+
+  await writeFile(page, written.replace(include, ""));
+  await cli(cwd, "tree", UNIT, "--write");
+  expect(await readFile(page, "utf8")).toBe(written);
+
+  await writeFile(page, written.replace(include, "include::partial$d2-style.d2[]\n"));
+  await cli(cwd, "tree", UNIT, "--write");
+  expect(await readFile(page, "utf8")).toBe(written);
+});
+
+it("an undecided style wins over an unterminated block", async () => {
+  const cwd = await work("CR-QS-06", "bad-asciidoc-adopted-file");
+  const file = `${UNIT}/quality-tree.d2`;
+  await writeFile(path.join(cwd, file), `# arc42:style begin\n${await read(cwd, file)}`);
+  await rm(path.join(cwd, UNIT, "diagram-style.d2"));
+
+  expect(await cli(cwd, "tree", UNIT, "--write")).toEqual({ code: 2, out: "", err: NO_STYLE_FILE });
 });
 
 it("writes the machine form with --json", async () => {

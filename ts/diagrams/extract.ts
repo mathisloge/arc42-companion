@@ -172,8 +172,11 @@ export function d2Macros(page: Page): { line: number; target: string }[] {
     .map(({ line, target }) => ({ line, target }));
 }
 
-/** Whether the target of a D2 include (`partial$diagram-style.d2`, `../diagram-style.d2`) is the unit's style file. */
-export type IsStyleTarget = (target: string) => boolean;
+/**
+ * Whether the target of a D2 include (`partial$diagram-style.d2`, `../diagram-style.d2`) on
+ * `page`, the page's path relative to the unit folder, is the unit's style file.
+ */
+export type IsStyleTarget = (target: string, page: string) => boolean;
 
 /** The includes of a diagram that name a D2 file, the style include first. */
 export function d2Includes(diagram: Diagram): Include[] {
@@ -286,7 +289,7 @@ export function openingOf(diagram: Pick<Diagram, "body" | "styleBlock" | "source
 function d2Fields(
   block: SourceBlock,
   format: Format,
-  isStyle: IsStyleTarget,
+  isStyle: (target: string) => boolean,
 ): Pick<
   Diagram,
   "body" | "styleBlock" | "unterminated" | "styleInclude" | "styleCarrier" | "includes"
@@ -356,7 +359,7 @@ export function extractDiagrams(
     return [
       diagram({ kind: "d2" }, block.start, block.end, {
         id: block.id,
-        ...d2Fields(block, page.format, isStyle),
+        ...d2Fields(block, page.format, (target) => isStyle(target, name)),
         contentFirst,
         contentLast: block.content.at(-1)?.number ?? contentFirst - 1,
       }),

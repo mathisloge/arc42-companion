@@ -191,6 +191,7 @@ A Q42 tag names a claim the goal's Statement makes. Propose one tag per real cla
   1. On the chapter 10 page, remove the goal's further-goal fields (the Statement / Serves / Q42 table and its `qg-nn` anchor, which now sits in 1.2) and the heading's further-goal suffix. The section stays as it is otherwise: its `scenarios-qg-nn` anchor, heading, scenarios and Fitness functions are `arc42-quality-scenarios`' work, which adds the rank line later.
   2. When the quality tree of 10.1 lists the goal, write 1.2 and chapter 10, then run `tree <unit-folder> --write` through the run command, and with the Diagram bridge on, `d2 <chapter 10 page>` after it, which renders `diagrams/quality-tree.svg`. The regenerated tree and the SVG are files of the same write, in its one Write review.
   3. When the run command fails there, the tree stays stale: hand it to `arc42-quality-scenarios` (CR-QS-06).
+  4. When `tree` stops because the unit's style is not decided (its message starts `the diagram style is not decided:` and names CR-STY-16 or CR-STY-33), the write holds the chapter 10 removal alone and 10.1 stays as it is. Add one hand-off item: "`arc42-setup`: Revise, <message>", quoting `tree`'s message. Once the style is recorded, CR-QS-06 hands the stale tree to `arc42-quality-scenarios`.
 - **Withdrawn:** leaves the overview, pairs and blocks and becomes a tombstone line under Withdrawn goals, keeping its anchor (`references/goals-form.md` section 3). Its scenarios go to `arc42-quality-scenarios` to be withdrawn or re-pointed.
 - **Moved goals** (demoted, promoted) change page: update the links inside this unit's 1.2; list links from chapters or units you cannot write in the hand-off.
 - **1.2 owns** the Target and Floor of each Headline measure. A number change that chapter 10 must repeat goes to the hand-off.
@@ -210,6 +211,7 @@ Follow "Write and verify" in `skill-behaviour.md`, with the strict form of `refe
 
 In the form and order of `references/companion/hand-off.md`, with the items of this skill that apply:
 
+- `arc42-setup`: "Revise, <message>", quoting `tree`'s message, when a promotion left the tree because the unit's style is not decided (section "Goal lifecycle").
 - `arc42-stakeholders`: the temporary ids with their roles, and the Major-stakeholder answers given in this session.
 - `arc42-constraints`: project goals and fixed restrictions named in the interview, each with its source.
 - `arc42-quality-goals` in the System documentation: qualities this subsystem needs that no system goal covers, when run in a Subsystem documentation.

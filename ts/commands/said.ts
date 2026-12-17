@@ -8,9 +8,10 @@
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
  * worded here too. It is the only place a word of the Change summary is written: the chat
  * text, `--json` and the Review page read the said model and decide only layout, and
- * `d2 preview` takes its not-rendered reasons from here. Why a Subsystem documentation's
- * system style is unread is said here once (`unreadText`), for `d2`, `d2 read-back`,
- * `d2 preview` and the previews of `changes` alike. Internal to `commands`.
+ * `d2 preview` takes its not-rendered reasons from here. Why a unit's style is not decided,
+ * or a Subsystem documentation's system style is unread, is said here once (`unreadText`),
+ * for `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` alike. Internal to
+ * `commands`.
  */
 import type {
   Counts,
@@ -29,7 +30,7 @@ import type {
   Words,
 } from "../domain/index.js";
 import type { SkipReason } from "../diagrams/index.js";
-import type { StyleUnread } from "../workspace/index.js";
+import { notDecided, type StyleUnread } from "../workspace/index.js";
 
 /**
  * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
@@ -230,17 +231,23 @@ function fieldText(name: FieldName): string {
   }
 }
 
-/** Why the system's style is unread, said: its first case that applies (tool-package.md). */
+/** Why the unit has no effective style, said: its own style not decided, or its system's unread (tool-package.md). */
 function unreadWhy(unread: StyleUnread): string {
   switch (unread.kind) {
-    case "undecided":
-      return "this unit's diagrams name no one style file; set diagram_style in arc42.yml (CR-STY-16)";
+    case "unrecorded":
+      return "this unit records no diagram style; run arc42-setup to record diagram_style in arc42.yml (CR-STY-16)";
+    case "recorded-none":
+      return "diagram_style: none is no longer a value; run arc42-setup Revise to record the style partial (CR-STY-33)";
+    case "no-file":
+      return `this unit has no style file ${unread.file}; run arc42-setup to write it (CR-STY-33)`;
     case "checkout-no-folder":
       return `system_checkout ${unread.value} in arc42.local.yml is no folder`;
     case "missing":
       return unread.reason;
     case "not-local":
       return `the System documentation is not on this machine and this command does not fetch ${unread.repositories.join(", ")}; name a local checkout of its repository as system_checkout in arc42.local.yml beside arc42.yml`;
+    case "system-unrecorded":
+      return "the System documentation records no diagram style; run arc42-setup in it (CR-STY-16)";
     case "no-partial":
       return `${unread.target} does not exist in the System documentation`;
     case "no-style-file":
@@ -254,11 +261,12 @@ function unreadWhy(unread: StyleUnread): string {
 export const NO_END_MARKER = "its style block has no end marker";
 
 /**
- * The system's style unread, said: what `d2` and `d2 preview` stop with, `d2 read-back`
- * reports a diagram not read for, and a preview of `changes` is not rendered for.
+ * The unit's style not decided, or its system's unread, said: what `tree`, `d2` and
+ * `d2 preview` stop with, `d2 read-back` prints on its `style:` line and reports a diagram
+ * not read for, and a preview of `changes` is not rendered for.
  */
 export const unreadText = (unread: StyleUnread): string =>
-  `the system's diagram style cannot be read: ${unreadWhy(unread)}`;
+  `${notDecided(unread) ? "the diagram style is not decided" : "the system's diagram style cannot be read"}: ${unreadWhy(unread)}`;
 
 /** Why a diagram's preview was not rendered, said; `d2 preview` and `d2 read-back` say it so too. */
 export function reasonText(why: NotRendered): string {

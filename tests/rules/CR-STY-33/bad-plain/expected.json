@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 1,
+    "message": "No style file: docs/system/diagram-style.d2 does not exist; run arc42-setup to write it."
+  }
+]

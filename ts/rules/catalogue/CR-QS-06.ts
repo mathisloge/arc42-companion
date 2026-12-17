@@ -3,9 +3,9 @@
  * the D2 `arc42-companion tree` prints for the unit, which keeps the subsystem nodes 10.1
  * already holds, so a tree that differs only in those nodes is not stale. A Subsystem
  * documentation has no quality tree (its System documentation holds it), so the rule does not
- * apply to it.
+ * apply to it. While the unit's style is not decided (ADR 0029) it decides nothing.
  */
-import { qualityTree } from "../../domain/index.js";
+import { diagrams, qualityTree } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -17,6 +17,8 @@ export default defineRule({
   check({ unit, finding }) {
     const tree = qualityTree(unit);
     if (unit.record.mode === "subsystem" || tree === null) return [];
+    // `tree` takes the classes and the style line from the unit's style, and stops without it.
+    if (diagrams(unit).style.effective === null) return [];
     const { block, staleAt } = tree;
     const title = `10.1 ${unit.labels.text("section.10.1")}`;
     const write = `arc42-companion tree ${unit.name} --write`;

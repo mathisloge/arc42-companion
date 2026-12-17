@@ -5,6 +5,6 @@
     "owner": null,
     "file": "03-context-and-scope.adoc",
     "line": 6,
-    "message": "D2 diagram without the Diagram guide's style"
+    "message": "D2 diagram uses no class of diagram-style.d2"
   }
 ]

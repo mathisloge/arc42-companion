@@ -33,9 +33,17 @@ interface MissingPart extends Missing {
 
 export type Outcome = Found | MissingPart | Unverified;
 
+/** A System documentation found, with its Setup record as read once. */
+interface FoundSystem extends Found {
+  readonly record: SetupRecord;
+}
+
+/** Where a Subsystem documentation's System documentation was looked for, and what was there. */
+export type SystemReach = FoundSystem | MissingPart | Unverified;
+
 /** A Subsystem documentation's System documentation, found but not yet opened. */
 export interface SystemOutcome {
-  readonly outcome: Outcome;
+  readonly outcome: SystemReach;
   /** Where the pointer is written, relative to the unit folder. */
   readonly file: string;
   readonly line: number;
@@ -82,7 +90,7 @@ export async function inside(root: string, subpath: string, where: string): Prom
 }
 
 /** Check that a folder holds a unit with `mode: system`; `shown` names it. */
-export async function systemUnit(folder: string, shown: string): Promise<Outcome> {
+export async function systemUnit(folder: string, shown: string): Promise<SystemReach> {
   const text = await readFile(path.join(folder, RECORD_NAME), "utf8").catch(() => null);
   if (text === null) return missing(`${shown} holds no ${RECORD_NAME}`);
   const record = loadRecord(text).valid;
@@ -92,7 +100,7 @@ export async function systemUnit(folder: string, shown: string): Promise<Outcome
   if (record.mode !== "system") {
     return missing(`${shown} is a unit with mode ${record.mode}, not system`);
   }
-  return found(folder);
+  return { ...found(folder), record };
 }
 
 /** The Local record beside a unit's `arc42.yml` (documentation-structure.md section 2). */

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "info",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 28,
+    "message": "diagram_style is ignored in a Subsystem documentation: its style file is the system's. Run arc42-setup Revise to remove it."
+  }
+]

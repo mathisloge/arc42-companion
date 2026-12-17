@@ -80,7 +80,7 @@ export { CHAPTER_KEYS, RECORD_NAME, type ChapterKey };
 export { commentFiles, commentIn, pageLineOf, type CommentFile } from "./comment-files.js";
 export { anchorAt, contains, sectionAt, type Page };
 export { chapterAnchor, type ChapterSection } from "./chapters.js";
-export type { DiagramStyle, StyleUnread } from "./diagram-style.js";
+export { notDecided, type DiagramStyle, type StyleUnread } from "./diagram-style.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
 export { gitFetcher, type Fetcher };
 export type {
@@ -458,14 +458,13 @@ async function readUnit(
       : posix(path.relative(folder, path.resolve(folder, adrTemplateFile.path)));
   const adrPages = adrPagesOf(adr.pages, chapter("9"), templateName, site);
   const name = posix(path.relative(root, folder));
-  // The style file decides which include is the style include, and the includes decide it.
+  // The style file decides which include is the style include (ADR 0029).
   const diagramSources = await readDiagramSources(folder, sorted, site);
   const extract = (isStyle: IsStyleTarget) =>
     [...sorted].map(([pageName, parsed]) =>
       extractDiagrams(pageName, parsed, isStyle, diagramSources),
     );
-  const unstyled = extract(() => false).flatMap(({ diagrams }) => diagrams);
-  const styleTarget = site.styleTarget(unstyled);
+  const styleTarget = await site.styleTarget();
   const extracted = extract(styleTarget);
   const includes = await readIncludes(folder, sorted, site, (file) => cache.read(file));
   const siteAttributes = await site.attributes();

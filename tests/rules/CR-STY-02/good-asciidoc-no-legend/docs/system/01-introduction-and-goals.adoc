@@ -1,0 +1,9 @@
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+The Shop sells goods to customers.
+
+[[section-documentation-conventions]]
+=== Documentation Conventions
+
+The team writes plain English and keeps one sentence per line.

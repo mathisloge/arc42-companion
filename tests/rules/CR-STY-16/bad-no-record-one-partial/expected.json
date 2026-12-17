@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-setup",
+    "file": "arc42.yml",
+    "line": 1,
+    "message": "No diagram style recorded; the diagrams include d2-style.d2: run arc42-setup to record it as diagram_style."
+  }
+]
