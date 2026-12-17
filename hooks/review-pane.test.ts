@@ -60,8 +60,9 @@ const ran = (stdout: string, exitCode = 0) => ({
 
 /**
  * Hooks that stand for the engine: a session drawn on `surfaces`, a plugin root without a
- * build, the CLI on `npx` at the plugin's version, a git that tracks `tracked`, and records of
- * what the mod did; `changes --json --preview` prints `report` and exits `changesExit`.
+ * build and with the `manifest` given, the CLI on `npx` at the plugin's version while
+ * `npx.up`, a git that tracks `tracked`, and records of what the mod did; `changes --json
+ * --preview` prints `report` and exits `changesExit`.
  */
 function engine(
   on: On,
@@ -70,9 +71,13 @@ function engine(
     report?: string;
     surfaces?: readonly string[];
     changesExit?: number;
+    manifest?: string;
+    npx?: { up: boolean };
   } = {},
 ): Engine {
   const { tracked = FILES, report = REPORT, surfaces = ["vscode"], changesExit = 0 } = options;
+  const { manifest = JSON.stringify({ name: PLUGIN, version: VERSION }), npx = { up: true } } =
+    options;
   const seen: Engine = { argvs: [], removed: [], prompts: [], opened: [], closed: 0, toasts: [] };
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   on("session.cwd", () => ({ value: CWD }));
@@ -100,10 +105,11 @@ function engine(
   });
   on("fs.read", (_, e) => {
     if (e.path.endsWith(".claude-plugin/plugin.json")) {
-      return { value: JSON.stringify({ name: PLUGIN, version: VERSION }) };
+      return { value: manifest };
     }
     return { deny: `no file ${e.path}` };
   });
+  on("fs.exists", () => ({ value: false }));
   on("process.run", (_, e) => {
     const argv = [...e.argv];
     seen.argvs.push(argv);
@@ -113,7 +119,7 @@ function engine(
       }
       return ran("");
     }
-    if (argv[0] !== "npx") return ran("", 127);
+    if (argv[0] !== "npx" || !npx.up) return ran("", 127);
     const cli = argv.slice(3);
     if (cli[0] === "--version") return ran(`${VERSION}\n`);
     if (cli[0] === "changes" && cli.at(-2) === "--json" && cli.at(-1) === "--preview") {
@@ -352,6 +358,28 @@ test("where the surface has no Svg, or the SVG is too large for it, a sketch is 
   const desktop = await $.ui.mount({ ...PANE, surface: "desktop" });
   expect((await desktop.findAll({ type: "Svg" })).map((svg) => svg.props.width)).toEqual([547]);
   await desktop.unmount();
+});
+
+test("a CLI that cannot run is not kept: the next write chooses again", async ($, on) => {
+  const npx = { up: false };
+  const seen = engine(on, { npx });
+
+  const first = await review($);
+  npx.up = true;
+  await $.tool.call({ tool: TOOL, paths: [...FILES] });
+
+  expect(first.deny).toBe("The arc42-companion CLI cannot run; no review pane.");
+  expect(seen.opened).toEqual([{ id: "review-write", title: "Review of this write" }]);
+});
+
+test("when the call throws, no pane opens and the failure toast shows", async ($, on) => {
+  const seen = engine(on, { manifest: "{" });
+
+  const answer = await review($);
+
+  expect(answer.deny).toBe(FAILED);
+  expect(seen.toasts).toEqual([FAILED]);
+  expect(seen.opened).toEqual([]);
 });
 
 test("a failed `changes` run opens no pane and says so", async ($, on) => {

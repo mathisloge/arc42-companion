@@ -89,6 +89,14 @@ module.exports = {
       to: { path: "^ts/", pathNot: "^ts/commands/review-view\\.ts$" },
     },
     {
+      name: "hooks-reach-the-view-types-once",
+      comment:
+        "Only draw-view.ts reaches the review view's types; the rest of the mod takes them from it (ADR 0028).",
+      severity: "error",
+      from: { path: "^hooks/", pathNot: "^hooks/draw-view\\.ts$" },
+      to: { path: "^ts/" },
+    },
+    {
       name: "hooks-import-the-view-types-by-type",
       comment:
         "The mod imports the view's types with `import type`, erased before it runs, so the installed plugin needs no ts/ (ADR 0028).",

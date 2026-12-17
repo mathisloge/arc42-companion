@@ -18,6 +18,9 @@ import type {
   Tone,
 } from "../ts/commands/review-view.js";
 
+/** The view, for the mod's entry: this module is the mod's one reach into the tool package. */
+export type { ReviewView };
+
 /** The one view format this pane draws; a change of the view's types fails here first. */
 export const FORMAT: ReviewView["format"] = 1;
 

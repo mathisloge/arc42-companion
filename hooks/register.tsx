@@ -9,11 +9,17 @@
  * buttons, git, and the wiring of the choice of CLI to the engine's file and process calls.
  * Yes runs `git add`, No runs `git restore` and deletes new files; both start the next turn.
  */
-import type { EngineInterface, Register } from "claude-code";
+import type {
+  ClientElements,
+  ElementConstructor,
+  EngineInterface,
+  Register,
+  SvgProps,
+} from "claude-code";
 
-import type { ReviewView } from "../ts/commands/review-view.js";
 import { chooseCli } from "./choose-cli";
-import { drawView, FAILED, viewOf, type Draw, type Look } from "./draw-view";
+import { drawView, FAILED, viewOf } from "./draw-view";
+import type { Draw, Look, ReviewView } from "./draw-view";
 
 const TOOL = "review_write";
 const PANE = "review-write";
@@ -33,28 +39,27 @@ type Review = { files: string[]; cwd: string; view: ReviewView };
 let review: Review | undefined;
 /** The keys of the collapsed cards the user opened. */
 const opened = new Set<string>();
-/** The CLI to run, chosen once per mod load: the root and version cannot change before a reload. */
-let cli: Promise<readonly string[] | null> | undefined;
+/**
+ * The CLI to run, kept once chosen for the mod load: the root and version cannot change before
+ * a reload. A failed choice is not kept, so the next write tries again.
+ */
+let cli: readonly string[] | undefined;
 
 /** The CLI of the plugin's own tree (`chooseCli`), through the engine's file and process calls. */
-function cliOf($: EngineInterface): Promise<readonly string[] | null> {
-  cli ??= (async () => {
-    const root = $.plugin.root;
-    const manifest: unknown = JSON.parse(await $.fs.read(`${root}/.claude-plugin/plugin.json`));
-    const version = (manifest as { version?: unknown }).version;
-    if (typeof version !== "string") return null;
-    return chooseCli({
-      root,
-      version,
-      exists: (file) =>
-        $.fs.read(file).then(
-          () => true,
-          () => false,
-        ),
-      run: (argv) => $.process.run([...argv], { timeoutMs: TIMEOUT_MS }),
-    });
-  })();
-  return cli;
+async function cliOf($: EngineInterface): Promise<readonly string[] | null> {
+  if (cli !== undefined) return cli;
+  const root = $.plugin.root;
+  const manifest: unknown = JSON.parse(await $.fs.read(`${root}/.claude-plugin/plugin.json`));
+  const version = (manifest as { version?: unknown }).version;
+  if (typeof version !== "string") return null;
+  const chosen = await chooseCli({
+    root,
+    version,
+    exists: (file) => $.fs.exists(file),
+    run: (argv) => $.process.run([...argv], { timeoutMs: TIMEOUT_MS }),
+  });
+  if (chosen !== null) cli = chosen;
+  return chosen;
 }
 
 /** Escapes the characters Markdown reads as markup in a link's text. */
@@ -102,6 +107,112 @@ async function undo($: EngineInterface, files: string[]): Promise<void> {
     if (ran.exitCode !== 0) return $.ui.toast(`git restore failed: ${ran.stderr.trim()}`);
   }
   await settle($, "Undone. What should change?");
+}
+
+/** Each look of the view in this surface's text props. */
+const LOOKS: Record<Look, Record<string, unknown>> = {
+  plain: {},
+  muted: { dimColor: true },
+  strong: { weight: "semibold" },
+  name: { size: "heading", weight: "bold" },
+  small: { dimColor: true, size: "footnote" },
+  removed: { color: "error" },
+  add: { backgroundColor: "diffAddedWord" },
+  del: { backgroundColor: "diffRemovedWord", strikethrough: true },
+};
+/** Each badge tone in this surface's colours. */
+const TONES = { added: "success", removed: "error", moved: "suggestion", changed: "warning" };
+
+/**
+ * The drawing interface in a surface's elements; `Svg` is undefined where the surface has none.
+ * A toggle opens or closes its card and draws the pane again; a link opens the file at its line.
+ */
+function drawWith(
+  {
+    Box,
+    Text,
+    Button,
+    Markdown,
+    Svg,
+  }: Pick<ClientElements, "Box" | "Text" | "Button" | "Markdown"> & {
+    Svg?: ElementConstructor<SvgProps>;
+  },
+  $: EngineInterface,
+  cwd: string,
+): Draw<unknown> {
+  return {
+    text: (runs) =>
+      runs.length === 1 && runs[0] !== undefined ? (
+        <Text {...LOOKS[runs[0].look]}>{runs[0].text}</Text>
+      ) : (
+        <Text>
+          {runs.map((run) => (
+            <Text {...LOOKS[run.look]}>{run.text}</Text>
+          ))}
+        </Text>
+      ),
+    badge: (text, tone) => (
+      <Text
+        backgroundColor={TONES[tone]}
+        color="inverseText"
+        size="footnote"
+        weight="semibold"
+      >{` ${text} `}</Text>
+    ),
+    link: (label, { file, line }) => (
+      <Markdown text={`[${escaped(label)}](${encodeURI(`file://${cwd}/${file}`)}#L${line})`} />
+    ),
+    sketch: ({ svg, width, alt }) =>
+      Svg !== undefined && svg.length <= SVG_LIMIT ? (
+        <Svg source={svg} alt={alt} width={width} />
+      ) : (
+        <Text dimColor>{alt}</Text>
+      ),
+    toggle: (key, open) => (
+      <Button
+        key={`show:${key}`}
+        label={open ? "Hide" : "Show"}
+        onPress={() => {
+          if (!opened.delete(key)) opened.add(key);
+          $.ui.invalidate("ui.render");
+        }}
+      />
+    ),
+    column: (children, { key, frame = false, spaced = false } = {}) =>
+      frame ? (
+        <Box key={key} flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
+          {children}
+        </Box>
+      ) : (
+        <Box key={key} flexDirection="column" gap={spaced ? 1 : 0}>
+          {children}
+        </Box>
+      ),
+    head: (start, end) => (
+      <Box flexDirection="row" justifyContent="space-between" gap={1}>
+        <Box flexDirection="row" gap={1} flexShrink={1}>
+          {start}
+        </Box>
+        {end === null ? null : <Box flexShrink={0}>{end}</Box>}
+      </Box>
+    ),
+    field: (label, value) => (
+      <Box flexDirection="row" gap={1}>
+        <Box minWidth={13} flexShrink={0}>
+          {label}
+        </Box>
+        <Box flexShrink={1}>{value}</Box>
+      </Box>
+    ),
+    item: (content) => (
+      <Box flexDirection="row" gap={1}>
+        <Text>•</Text>
+        <Box flexDirection="column" flexShrink={1}>
+          {content}
+        </Box>
+      </Box>
+    ),
+  };
 }
 
 export const register: Register = (on) => {
@@ -155,11 +266,11 @@ export const register: Register = (on) => {
     await $.ui.open({ id: PANE, title: found.view.title });
     $.ui.invalidate("ui.render");
     return { result: PANE_OPEN };
-  }).catch((_$, e, next) =>
+  }).catch(($, e, next) =>
     next.called
       ? // oxlint-disable-next-line promise/no-callback-in-promise -- the mod API's error handler, not a Promise: `next` hands the error on
         next(e)
-      : { deny: FAILED },
+      : refuse($, FAILED),
   );
 
   on("ui.render", { component: "Pane", requestId: PANE }, ($, e) => {
@@ -170,95 +281,7 @@ export const register: Register = (on) => {
     const shown = review;
     if (shown === undefined) return <Text dimColor>No write to review.</Text>;
 
-    /** Each look of the view in this surface's text props. */
-    const LOOKS: Record<Look, Record<string, unknown>> = {
-      plain: {},
-      muted: { dimColor: true },
-      strong: { weight: "semibold" },
-      name: { size: "heading", weight: "bold" },
-      small: { dimColor: true, size: "footnote" },
-      removed: { color: "error" },
-      add: { backgroundColor: "diffAddedWord" },
-      del: { backgroundColor: "diffRemovedWord", strikethrough: true },
-    };
-    /** Each badge tone in this surface's colours. */
-    const TONES = { added: "success", removed: "error", moved: "suggestion", changed: "warning" };
-
-    const draw: Draw<unknown> = {
-      text: (runs) =>
-        runs.length === 1 && runs[0] !== undefined ? (
-          <Text {...LOOKS[runs[0].look]}>{runs[0].text}</Text>
-        ) : (
-          <Text>
-            {runs.map((run) => (
-              <Text {...LOOKS[run.look]}>{run.text}</Text>
-            ))}
-          </Text>
-        ),
-      badge: (text, tone) => (
-        <Text
-          backgroundColor={TONES[tone]}
-          color="inverseText"
-          size="footnote"
-          weight="semibold"
-        >{` ${text} `}</Text>
-      ),
-      link: (label, { file, line }) => (
-        <Markdown
-          text={`[${escaped(label)}](${encodeURI(`file://${shown.cwd}/${file}`)}#L${line})`}
-        />
-      ),
-      sketch: ({ svg, width, alt }) =>
-        Svg !== undefined && svg.length <= SVG_LIMIT ? (
-          <Svg source={svg} alt={alt} width={width} />
-        ) : (
-          <Text dimColor>{alt}</Text>
-        ),
-      toggle: (key, open) => (
-        <Button
-          key={`show:${key}`}
-          label={open ? "Hide" : "Show"}
-          onPress={() => {
-            if (!opened.delete(key)) opened.add(key);
-            $.ui.invalidate("ui.render");
-          }}
-        />
-      ),
-      column: (children, { key, frame = false, spaced = false } = {}) =>
-        frame ? (
-          <Box key={key} flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
-            {children}
-          </Box>
-        ) : (
-          <Box key={key} flexDirection="column" gap={spaced ? 1 : 0}>
-            {children}
-          </Box>
-        ),
-      head: (start, end) => (
-        <Box flexDirection="row" justifyContent="space-between" gap={1}>
-          <Box flexDirection="row" gap={1} flexShrink={1}>
-            {start}
-          </Box>
-          {end === null ? null : <Box flexShrink={0}>{end}</Box>}
-        </Box>
-      ),
-      field: (label, value) => (
-        <Box flexDirection="row" gap={1}>
-          <Box minWidth={13} flexShrink={0}>
-            {label}
-          </Box>
-          <Box flexShrink={1}>{value}</Box>
-        </Box>
-      ),
-      item: (content) => (
-        <Box flexDirection="row" gap={1}>
-          <Text>•</Text>
-          <Box flexDirection="column" flexShrink={1}>
-            {content}
-          </Box>
-        </Box>
-      ),
-    };
+    const draw = drawWith({ Box, Text, Button, Markdown, Svg }, $, shown.cwd);
 
     const answer = (
       <Box flexDirection="row" gap={1}>

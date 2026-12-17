@@ -51,6 +51,12 @@
       }
     },
     {
+      "files": ["hooks/**"],
+      "rules": {
+        "typescript/no-import-type-side-effects": "error"
+      }
+    },
+    {
       "files": ["hooks/register.tsx", "hooks/*.test.ts"],
       "rules": {
         "typescript/no-unsafe-argument": "off",

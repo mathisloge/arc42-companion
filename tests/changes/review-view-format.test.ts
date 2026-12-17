@@ -19,7 +19,8 @@ const HASHES: Readonly<Record<number, string>> = {
 };
 
 it("the module of the view's types is the one its format names", async () => {
-  const text = await readFile(TYPES, "utf8");
+  // A checkout with CRLF line endings holds the same module.
+  const text = (await readFile(TYPES, "utf8")).replaceAll("\r\n", "\n");
   const format = Number(/export type ReviewFormat = (\d+);/u.exec(text)?.[1]);
 
   expect(Object.keys(HASHES).map(Number)).toEqual([format]);
