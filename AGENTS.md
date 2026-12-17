@@ -8,6 +8,7 @@
 - Setup record schema: after a change to the zod schema, `pnpm build && node scripts/setup-record-schema.mjs --write`.
 - Entry kinds: after a change to `ts/entries`, `pnpm build && node scripts/entry-kinds-script.mjs --write` regenerates the kinds block of `shared/companion/arc42-entries.js`; then rebuild the shared reference.
 - Shared reference: after a change under `shared/`, `node scripts/build-shared-reference.mjs` copies it into every skill; commit the copies. The CI and release scripts are `scripts/*.mjs`, each tested through its command line in `tests/scripts/`.
+- Trying the review pane from a checkout: add the clone as a marketplace once (`claude plugin marketplace add <clone>`); then, after each change, `pnpm build`, `claude plugin uninstall arc42-companion@arc42-companion`, `claude plugin install arc42-companion@arc42-companion` and `/reload-plugins`. `claude plugin update` and `/reload-plugins` alone keep the installed copy while the version in `.claude-plugin/plugin.json` is unchanged.
 - Eval Fixtures and Personas: `evals/README.md`.
 - Building a ticket as an agent: `docs/agents/implementer-brief.md`.
 
