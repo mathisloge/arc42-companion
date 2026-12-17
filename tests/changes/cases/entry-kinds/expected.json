@@ -32,6 +32,20 @@
           "entry_kind": "Stakeholder",
           "name": "scientist",
           "text": "Scientist · Samples from the crater. · Clean samples.",
+          "values": [
+            {
+              "field": "Role",
+              "text": "Scientist"
+            },
+            {
+              "field": "Concerns",
+              "text": "Samples from the crater."
+            },
+            {
+              "field": "Expectations",
+              "text": "Clean samples."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -71,6 +85,28 @@
           "entry_kind": "Architecture constraint",
           "name": "CON-02",
           "text": "Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack only.",
+          "values": [
+            {
+              "field": "Constraint",
+              "text": "Weighs under 10 kg"
+            },
+            {
+              "field": "Imposed by",
+              "text": "fixed · Launch provider"
+            },
+            {
+              "field": "Shapes",
+              "text": "—"
+            },
+            {
+              "field": "Background",
+              "text": "The lander carries no more."
+            },
+            {
+              "field": "Consequence",
+              "text": "One battery pack only."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -110,6 +146,12 @@
           "entry_kind": "Concept",
           "name": "Retries",
           "text": "Every radio call is retried three times.",
+          "values": [
+            {
+              "field": "Text",
+              "text": "Every radio call is retried three times."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -230,6 +272,282 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "5 files · 3 added · 2 changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "01-introduction-and-goals.md",
+        "folder": "docs",
+        "counts": "1 added"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Stakeholder",
+        "name": "scientist",
+        "place": {
+          "label": "line 10",
+          "link": {
+            "file": "docs/01-introduction-and-goals.md",
+            "line": 10
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Role",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Scientist"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Concerns",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Samples from the crater."
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Expectations",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Clean samples."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "02-architecture-constraints.md",
+        "folder": "docs",
+        "counts": "1 added"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Architecture constraint",
+        "name": "CON-02",
+        "place": {
+          "label": "line 9",
+          "link": {
+            "file": "docs/02-architecture-constraints.md",
+            "line": 9
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Constraint",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Weighs under 10 kg"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Imposed by",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "fixed · Launch provider"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Shapes",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "—"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Background",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "The lander carries no more."
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Consequence",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "One battery pack only."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "08-concepts.md",
+        "folder": "docs",
+        "counts": "1 added"
+      },
+      {
+        "kind": "card",
+        "key": "2.0",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Concept",
+        "name": "Retries",
+        "place": {
+          "label": "line 10",
+          "link": {
+            "file": "docs/08-concepts.md",
+            "line": 10
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Text",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Every radio call is retried three times."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "09-architecture-decisions.md",
+        "folder": "docs",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "3.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Decision",
+        "name": "SYS-014 Stop every motor on any encoder fault",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "docs/09-architecture-decisions.md",
+            "line": 5
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Status",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "proposed"
+              },
+              {
+                "op": "add",
+                "text": "accepted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "11-risks.md",
+        "folder": "docs",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "4.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Risk item",
+        "name": "RISK-01 The radio link drops in dust storms",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "docs/11-risks.md",
+            "line": 5
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Kind",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "risk"
+              },
+              {
+                "op": "add",
+                "text": "debt"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Introduction and Goals › Stakeholders › scientist — docs/01-introduction-and-goals.md:10\n1 added\n- Added: Stakeholder scientist: Scientist · Samples from the crater. · Clean samples. · docs/01-introduction-and-goals.md:10\n\nArchitecture Constraints › Technical › CON-02 — docs/02-architecture-constraints.md:9\n1 added\n- Added: Architecture constraint CON-02: Weighs under 10 kg · fixed · Launch provider · — · The lander carries no more. · One battery pack… (1 word more) · docs/02-architecture-constraints.md:9\n\nCross-cutting Concepts › Retries — docs/08-concepts.md:10\n1 added\n- Added: Concept Retries: Every radio call is retried three times. · docs/08-concepts.md:10\n\nArchitecture Decisions › SYS-014 Stop every motor on any encoder fault — docs/09-architecture-decisions.md:5\n1 changed\n- Changed: Decision SYS-014 Stop every motor on any encoder fault · docs/09-architecture-decisions.md:5\n  - Status: proposed → accepted\n\nRisks and Technical Debts › RISK-01 The radio link drops in dust storms — docs/11-risks.md:5\n1 changed\n- Changed: Risk item RISK-01 The radio link drops in dust storms · docs/11-risks.md:5\n  - Kind: risk → debt\n",
   "exit_code": 0
 }

@@ -61,6 +61,60 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "02-architecture-constraints.md",
+        "folder": "docs",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Architecture constraint",
+        "name": "CON-01",
+        "place": {
+          "label": "line 8",
+          "link": {
+            "file": "docs/02-architecture-constraints.md",
+            "line": 8
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Consequence",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "At most 4 GB"
+              },
+              {
+                "op": "del",
+                "text": "RAM."
+              },
+              {
+                "op": "add",
+                "text": "RAM and no GPU."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Architecture Constraints › Technical › CON-01 — docs/02-architecture-constraints.md:8\n1 changed\n- Changed: Architecture constraint CON-01 · docs/02-architecture-constraints.md:8\n  - Consequence: … most 4 GB RAM. → … most 4 GB RAM and no GPU.\n",
   "exit_code": 0
 }

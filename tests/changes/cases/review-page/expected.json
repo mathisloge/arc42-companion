@@ -68,6 +68,12 @@
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "The slope the rover leaves the lander by."
+            }
+          ],
           "fields": [],
           "children": []
         },
@@ -83,6 +89,12 @@
           "entry_kind": "Glossary term",
           "name": "<script> tag",
           "text": "What the page never runs: <script>alert('x')</script>.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "What the page never runs: <script>alert('x')</script>."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -191,6 +203,234 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "3 files · 1 added · 1 changed · 1 removed · 1 diagram changed · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "12-glossary.md",
+        "folder": "docs",
+        "counts": "1 added · 1 changed · 1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Encoder",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/12-glossary.md",
+            "line": 6
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Counts the turns of one"
+              },
+              {
+                "op": "del",
+                "text": "wheel."
+              },
+              {
+                "op": "add",
+                "text": "wheel & its \"direction\"."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Ramp",
+        "place": {
+          "label": "was line 7",
+          "link": null
+        },
+        "note": null,
+        "collapsed": true,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "The slope the rover leaves the lander by."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.2",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Glossary term",
+        "name": "<script> tag",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/12-glossary.md",
+            "line": 7
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "What the page never runs: <script>alert('x')</script>."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "08-concepts.md",
+        "folder": "docs",
+        "counts": "section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Security",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/08-concepts.md",
+            "line": 6
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "card",
+            "key": "1.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 6",
+              "link": {
+                "file": "docs/08-concepts.md",
+                "line": 6
+              }
+            },
+            "note": null,
+            "collapsed": false,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Every command is checked.",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Every command is checked if its size is < 4 KiB & signed.",
+                "tone": "plain"
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "1.0.1",
+            "level": "unit",
+            "badge": {
+              "text": "removed",
+              "tone": "removed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "was line 8",
+              "link": null
+            },
+            "note": null,
+            "collapsed": true,
+            "body": [
+              {
+                "kind": "text",
+                "text": "The old key is kept for a week.",
+                "tone": "removed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "03-context-and-scope.md",
+        "folder": "docs",
+        "counts": "1 diagram changed"
+      },
+      {
+        "kind": "card",
+        "key": "2.0",
+        "level": "item",
+        "badge": {
+          "text": "diagram changed",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "03-context-and-scope-1",
+        "place": {
+          "label": "line 4",
+          "link": {
+            "file": "docs/03-context-and-scope.md",
+            "line": 4
+          }
+        },
+        "note": "1 edge added, 1 removed",
+        "collapsed": true,
+        "body": []
+      }
+    ]
+  },
   "summary": "Glossary › Encoder — docs/12-glossary.md:6\n1 added · 1 changed · 1 removed\n- Changed: Glossary term Encoder · docs/12-glossary.md:6\n  - Definition: … turns of one wheel. → … turns of one wheel & its \"direction\".\n- Removed: Glossary term Ramp · :7\n- Added: Glossary term <script> tag: What the page never runs: <script>alert('x')</script>. · docs/12-glossary.md:7\n\nCross-cutting Concepts › Security — docs/08-concepts.md:6\nsection text changed\n- Section text: Security · docs/08-concepts.md:6\n  - Changed: Every command is checked. → Every command is checked if its size is < 4 KiB & signed. · docs/08-concepts.md:6\n  - Removed: The old key is kept for a week. · :8\n\nContext and Scope — docs/03-context-and-scope.md:4\n1 diagram changed\n- Diagram 03-context-and-scope-1: 1 edge added, 1 removed · docs/03-context-and-scope.md:4\n",
   "exit_code": 0
 }

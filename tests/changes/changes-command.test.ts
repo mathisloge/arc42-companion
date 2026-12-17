@@ -356,6 +356,32 @@ describe("--json", () => {
           reworded: [],
         },
       ],
+      review: {
+        format: 1,
+        title: "Review of this write",
+        totals: "1 file · 1 diagram changed",
+        blocks: [
+          {
+            kind: "heading",
+            name: "03-context-and-scope.md",
+            folder: "docs/markdown",
+            counts: "1 diagram changed",
+          },
+          {
+            kind: "card",
+            key: "0.0",
+            level: "item",
+            badge: { text: "diagram changed", tone: "changed" },
+            entry_kind: null,
+            name: "03-context-and-scope-1",
+            place: { label: "line 6", link: { file: CONTEXT, line: 6 } },
+            note: "1 edge added, 1 removed",
+            collapsed: true,
+            // Without a preview a diagram's card has no sketch, no Not rendered line and no change lines.
+            body: [],
+          },
+        ],
+      },
       summary: text,
       exit_code: 0,
     });

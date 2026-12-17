@@ -13,7 +13,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { edgeCounts, type D2 } from "../diagrams/index.js";
+import { formatOf } from "../document/index.js";
 import {
+  adoptedChangesOf,
   changesOf,
   fileChangesOf,
   placeLine,
@@ -24,10 +26,12 @@ import {
   type PageAt,
 } from "../domain/index.js";
 import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
+import { adoptedIn, type Adopted } from "./adopted.js";
 import { loadEngine } from "./d2.js";
 import { previewDetails, previewReport, sketch, type DiagramPreview } from "./d2-preview.js";
 import { openFor, UsageError, writeJson, type Io } from "./io.js";
 import { reviewerFor, type Compared } from "./reviewer.js";
+import { reviewView } from "./view.js";
 import {
   reviewPageLine,
   saidFile,
@@ -238,6 +242,7 @@ function itemJson(said: SaidItem<DiagramPreview>): Record<string, unknown> {
         name: item.name,
         ...present({
           text: said.text,
+          values: said.values.length === 0 ? null : said.values,
           was: item.was,
           from: item.from,
           from_section: item.fromSection,
@@ -347,14 +352,41 @@ export async function changes(
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
   let blocks: Block[] = [];
   try {
+    // A file that is no page is an adopted D2 file when a page's `d2::` macro names it.
+    const adopted = new Map<Compared, Adopted>();
+    for (const item of compared) {
+      if (formatOf(item.file) !== null) continue;
+      const found = await adoptedIn(later, item, io.cwd);
+      if (found !== null) adopted.set(item, found);
+    }
+    // A page's diagram of an adopted file the write adds or removes: the file's item says it.
+    const reviewedElsewhere = new Set(
+      [...adopted.keys()]
+        .filter(({ before, after }) => before === null || after === null)
+        .map(({ file }) => file),
+    );
     for (const item of compared) {
       const old = await placeIn(earlier, item.file, item.before);
-      const now = await placeIn(later, item.file, item.after);
+      let now = await placeIn(later, item.file, item.after);
+      const own = adopted.get(item);
       let summary: FileSummary;
-      if (old.page === null && now.page === null) {
+      let header = (line: number): string =>
+        placeLine(now.page === null ? old : now, line, { shown: item.shown });
+      if (own !== undefined) {
+        // Reviewed as its owning page's diagram, its header that of the macro naming it.
+        const { owner, shown, line, key } = own;
+        const changed = adoptedChangesOf(key, item, own);
+        const items: Item[] = [];
+        for (const each of changed.items) {
+          items.push(each.kind === "diagram" ? await withEdges(each, engine, owner) : each);
+        }
+        summary = { ...changed, items };
+        now = owner;
+        header = () => placeLine(owner, line, { shown });
+      } else if (old.page === null && now.page === null) {
         summary = fileChangesOf(path.basename(item.file), item.before, item.after);
       } else {
-        const changed = changesOf(old, now);
+        const changed = changesOf(old, now, { reviewedElsewhere });
         const items: Item[] = [];
         for (const each of changed.items) {
           const at = now.unit === undefined ? old : now;
@@ -362,8 +394,6 @@ export async function changes(
         }
         summary = { ...changed, items };
       }
-      const header = (line: number): string =>
-        placeLine(now.page === null ? old : now, line, { shown: item.shown });
       blocks.push({ compared: item, summary, now, said: saidFile(item.shown, summary, header) });
     }
     const sized = blocks.map(({ said }) => said);
@@ -378,13 +408,16 @@ export async function changes(
   } finally {
     await (await loaded)?.dispose();
   }
-  const page = reviewer === null ? null : (await reviewer.show(blocks)).page;
   const said = blocks.map((block) => block.said);
+  // With --proposed the new side exists only in the copy until the yes: nothing links.
+  const review = reviewView(said, { links: options.proposed.length === 0 });
+  const page = reviewer === null ? null : (await reviewer.show(blocks, review)).page;
   const shown = page === null ? null : posix(path.relative(io.cwd, page));
   const text = asText(said) + (shown === null ? "" : `${reviewPageLine(shown)}\n`);
   if (options.json) {
     writeJson(io, {
       files: said.map(fileJson),
+      review,
       summary: text,
       ...(shown === null ? {} : { review_page: shown }),
       exit_code: 0,

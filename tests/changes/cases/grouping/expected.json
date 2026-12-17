@@ -32,6 +32,12 @@
           "entry_kind": "Building block",
           "name": "Navigation",
           "text": "Plans the route to the next waypoint.",
+          "values": [
+            {
+              "field": "Responsibility",
+              "text": "Plans the route to the next waypoint."
+            }
+          ],
           "fields": [],
           "children": [
             {
@@ -46,6 +52,12 @@
               "entry_kind": "Building block",
               "name": "Path planner",
               "text": "Finds the shortest safe path.",
+              "values": [
+                {
+                  "field": "Responsibility",
+                  "text": "Finds the shortest safe path."
+                }
+              ],
               "fields": [],
               "children": [
                 {
@@ -60,6 +72,12 @@
                   "entry_kind": "Building block",
                   "name": "Hazard map",
                   "text": "Marks rocks and slopes.",
+                  "values": [
+                    {
+                      "field": "Responsibility",
+                      "text": "Marks rocks and slopes."
+                    }
+                  ],
                   "fields": [],
                   "children": []
                 }
@@ -116,6 +134,52 @@
               "entry_kind": "Quality scenario",
               "name": "QS-02 The ground station receives the rover's state within 2 s of a change",
               "text": "QG-02 · #reliable · usage · The rover's state machine · The state changes · Normal operation, radio link up · Telemetry sender · The ground station shows the new state · Time from the change to the display on the ground station · ≤ 2 s · proposed",
+              "values": [
+                {
+                  "field": "Goal",
+                  "text": "QG-02"
+                },
+                {
+                  "field": "Q42",
+                  "text": "#reliable"
+                },
+                {
+                  "field": "Kind",
+                  "text": "usage"
+                },
+                {
+                  "field": "Source",
+                  "text": "The rover's state machine"
+                },
+                {
+                  "field": "Stimulus",
+                  "text": "The state changes"
+                },
+                {
+                  "field": "Environment",
+                  "text": "Normal operation, radio link up"
+                },
+                {
+                  "field": "Artifact",
+                  "text": "Telemetry sender"
+                },
+                {
+                  "field": "Response",
+                  "text": "The ground station shows the new state"
+                },
+                {
+                  "field": "Measure",
+                  "text": "Time from the change to the display on the ground station"
+                },
+                {
+                  "field": "Target",
+                  "text": "≤ 2 s"
+                },
+                {
+                  "field": "State",
+                  "text": "proposed"
+                }
+              ],
               "fields": [],
               "children": []
             }
@@ -126,6 +190,289 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · 5 added",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "05-building-block-view.md",
+        "folder": "docs",
+        "counts": "3 added"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Building block",
+        "name": "Navigation",
+        "place": {
+          "label": "line 12",
+          "link": {
+            "file": "docs/05-building-block-view.md",
+            "line": 12
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Plans the route to the next waypoint."
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "item",
+            "badge": {
+              "text": "added",
+              "tone": "added"
+            },
+            "entry_kind": "Building block",
+            "name": "Path planner",
+            "place": {
+              "label": "line 19",
+              "link": {
+                "file": "docs/05-building-block-view.md",
+                "line": 19
+              }
+            },
+            "note": null,
+            "collapsed": false,
+            "body": [
+              {
+                "kind": "field",
+                "label": "Responsibility",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "Finds the shortest safe path."
+                  }
+                ]
+              },
+              {
+                "kind": "card",
+                "key": "0.0.0.0",
+                "level": "item",
+                "badge": {
+                  "text": "added",
+                  "tone": "added"
+                },
+                "entry_kind": "Building block",
+                "name": "Hazard map",
+                "place": {
+                  "label": "line 26",
+                  "link": {
+                    "file": "docs/05-building-block-view.md",
+                    "line": 26
+                  }
+                },
+                "note": null,
+                "collapsed": false,
+                "body": [
+                  {
+                    "kind": "field",
+                    "label": "Responsibility",
+                    "tone": "plain",
+                    "segments": [
+                      {
+                        "op": "same",
+                        "text": "Marks rocks and slopes."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "10-quality-requirements.md",
+        "folder": "docs",
+        "counts": "2 added"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Quality goal",
+        "name": "QG-02 Reliable telemetry",
+        "place": {
+          "label": "line 28",
+          "link": {
+            "file": "docs/10-quality-requirements.md",
+            "line": 28
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "card",
+            "key": "1.0.0",
+            "level": "item",
+            "badge": {
+              "text": "added",
+              "tone": "added"
+            },
+            "entry_kind": "Quality scenario",
+            "name": "QS-02 The ground station receives the rover's state within 2 s of a change",
+            "place": {
+              "label": "line 31",
+              "link": {
+                "file": "docs/10-quality-requirements.md",
+                "line": 31
+              }
+            },
+            "note": null,
+            "collapsed": false,
+            "body": [
+              {
+                "kind": "field",
+                "label": "Goal",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "QG-02"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Q42",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "#reliable"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Kind",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "usage"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Source",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "The rover's state machine"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Stimulus",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "The state changes"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Environment",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "Normal operation, radio link up"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Artifact",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "Telemetry sender"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Response",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "The ground station shows the new state"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Measure",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "Time from the change to the display on the ground station"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "Target",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "≤ 2 s"
+                  }
+                ]
+              },
+              {
+                "kind": "field",
+                "label": "State",
+                "tone": "plain",
+                "segments": [
+                  {
+                    "op": "same",
+                    "text": "proposed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Building Block View › Navigation — docs/05-building-block-view.md:12\n3 added\n- Added: Building block Navigation: Plans the route to the next waypoint. · docs/05-building-block-view.md:12\n  - Added: Building block Path planner: Finds the shortest safe path. · docs/05-building-block-view.md:19\n    - Added: Building block Hazard map: Marks rocks and slopes. · docs/05-building-block-view.md:26\n\nQuality Requirements › Quality Scenarios › QG-02 Reliable telemetry — docs/10-quality-requirements.md:28\n2 added\n- Added: Quality goal QG-02 Reliable telemetry · docs/10-quality-requirements.md:28\n  - Added: Quality scenario QS-02 The ground station receives the rover's state within 2 s of a change: QG-02 · #reliable · usage · The rover's state machine · The state changes · Normal operation, radio… (26 words more) · docs/10-quality-requirements.md:31\n",
   "exit_code": 0
 }

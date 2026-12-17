@@ -6,51 +6,51 @@
 <title>Review: docs/05-building-block-view.adoc, docs/09-architecture-decisions.adoc, docs/12-glossary.adoc</title>
 <style>
 body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem 1.5rem 3rem; color: #1f2328; background: #fff; }
-h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-h2 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+.totals { margin: 0; }
 .answer { font-weight: 600; }
-.counts { color: #59636e; margin: 0 0 .75rem; }
-.card { border: 1px solid #d1d9e0; border-radius: 6px; padding: .5rem .75rem; margin: .5rem 0; }
-.card .card { margin-left: 1rem; }
-summary { cursor: pointer; }
-.badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; background: #eef1f4; margin-right: .3em; }
-.badge[class$="added"] { background: #dafbe1; }
-.badge[class$="removed"] { background: #ffebe9; }
-.place { color: #59636e; font-size: .85rem; margin-left: .4em; }
-.fields { margin: .25rem 0 0; }
-.fields dt { font-weight: 600; }
-.fields dd { margin: 0 0 .25rem 1rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 0; }
+.muted { color: #59636e; font-weight: normal; }
+.counts { color: #59636e; font-size: .85rem; margin: 0 0 .5rem; }
+.card { margin: .5rem 0; }
+.card.item { border: 1px solid #d1d9e0; border-radius: 6px; padding: .5rem .75rem; }
+.card .card.item { margin-left: 1rem; }
+.head { display: flex; gap: .5em; align-items: baseline; }
+.head .name { flex: 1; }
+.badge { display: inline-block; border-radius: 1em; padding: 0 .6em; font-size: .8rem; color: #fff; }
+.tone-added { background: #1a7f37; }
+.tone-removed { background: #cf222e; }
+.tone-moved { background: #8250df; }
+.tone-changed { background: #9a6700; }
+.place { color: #59636e; font-size: .85rem; white-space: nowrap; }
+.note { color: #59636e; font-size: .9rem; }
+.field { display: grid; grid-template-columns: minmax(6rem, max-content) 1fr; gap: .75rem; }
+.field .label { color: #59636e; }
+.field .value { overflow-wrap: anywhere; }
 ins { background: #dafbe1; text-decoration: none; }
 del { background: #ffebe9; }
-.units { margin: .25rem 0 0; padding-left: 1.2rem; }
+.removed { text-decoration: line-through; background: #ffebe9; }
 figure { margin: .5rem 0; }
 figure img { max-width: 100%; border: 1px solid #d1d9e0; }
-.reworded h3 { font-size: 1rem; margin: 0; }
-.changes { font-family: ui-monospace, monospace; font-size: .85rem; }
+ul { margin: .25rem 0; padding-left: 1.2rem; }
 </style>
 </head>
 <body>
 <header>
 <h1>Review of this write</h1>
-<ul class="write"><li>Building Block View › Motor driver — docs/05-building-block-view.adoc:17</li><li>Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5</li><li>Glossary › Encoder — docs/12-glossary.adoc:7</li></ul>
+<p class="totals">3 files · 2 added · 2 changed · 1 moved · 1 removed</p>
 <p class="answer">Answer yes or no in the chat.</p>
 </header>
 <main>
-<section class="file"><h2>Building Block View › Motor driver — docs/05-building-block-view.adoc:17</h2>
-<p class="counts">1 moved</p>
-<div class="card"><div class="title"><span class="badge moved">moved</span> <span class="headline">Moved: Building block Motor driver from RoverControl to Telemetry</span> <span class="place">docs/05-building-block-view.adoc:17</span></div></div>
-</section>
-<section class="file"><h2>Architecture Decisions › ADR-07 Stop every motor on any encoder fault — docs/09-architecture-decisions.adoc:5</h2>
-<p class="counts">1 added · 1 changed</p>
-<div class="card"><div class="title"><span class="badge changed">changed</span> <span class="headline">Changed: Decision ADR-07 Stop every motor on any encoder fault</span> <span class="place">docs/09-architecture-decisions.adoc:5</span></div><dl class="fields"><dt>Status</dt><dd><del>proposed</del> <ins>accepted</ins></dd><dt>Text</dt><dd>When one encoder reports a fault, the controller stops every motor <del>at once,</del> <ins>within 200 ms,</ins> because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes <del>an hour.</del> <ins>a day.</ins></dd><dt>Consequences</dt><dd><del>The rover waits for an operator to restart it.</del></dd></dl></div>
-<div class="card"><div class="title"><span class="badge added">added</span> <span class="headline">Added: Decision ADR-08 Send telemetry over one radio link: proposed</span> <span class="place">docs/09-architecture-decisions.adoc:14</span></div><p class="text">proposed</p></div>
-</section>
-<section class="file"><h2>Glossary › Encoder — docs/12-glossary.adoc:7</h2>
-<p class="counts">1 added · 1 changed · 1 removed</p>
-<div class="card"><div class="title"><span class="badge changed">changed</span> <span class="headline">Changed: Glossary term Encoder</span> <span class="place">docs/12-glossary.adoc:7</span></div><dl class="fields"><dt>Definition</dt><dd>Counts the turns of one <del>wheel.</del> <ins>wheel and its direction.</ins></dd></dl></div>
-<details class="card"><summary><span class="badge removed">removed</span> <span class="headline">Removed: Glossary term Ramp</span> <span class="place">:8</span></summary><p class="text">The slope the rover leaves the lander by.</p></details>
-<div class="card"><div class="title"><span class="badge added">added</span> <span class="headline">Added: Glossary term Ground station: Receives the telemetry on Earth.</span> <span class="place">docs/12-glossary.adoc:9</span></div><p class="text">Receives the telemetry on Earth.</p></div>
-</section>
+<h2>05-building-block-view.adoc <span class="muted">docs</span></h2><p class="counts">1 moved</p>
+<div class="card item"><div class="head"><span class="badge tone-moved">moved</span><span class="name"><span class="muted">Building block</span> <strong>Motor driver</strong></span><span class="place">line 17</span></div><div class="note">RoverControl → Telemetry</div></div>
+<h2>09-architecture-decisions.adoc <span class="muted">docs</span></h2><p class="counts">1 added · 1 changed</p>
+<div class="card item"><div class="head"><span class="badge tone-changed">changed</span><span class="name"><span class="muted">Decision</span> <strong>ADR-07 Stop every motor on any encoder fault</strong></span><span class="place">line 5</span></div><div class="field"><span class="label">Status</span><span class="value"><span><del>proposed</del> <ins>accepted</ins></span></span></div><div class="field"><span class="label">Text</span><span class="value"><span>When one encoder reports a fault, the controller stops every motor <del>at once,</del> <ins>within 200 ms,</ins> because a single wrong reading can drive the rover off the ramp before anyone notices it and the recovery takes <del>an hour.</del> <ins>a day.</ins></span></span></div><div class="field"><span class="label">Consequences</span><span class="value"><span><del>The rover waits for an operator to restart it.</del></span></span></div></div>
+<div class="card item"><div class="head"><span class="badge tone-added">added</span><span class="name"><span class="muted">Decision</span> <strong>ADR-08 Send telemetry over one radio link</strong></span><span class="place">line 14</span></div><div class="field"><span class="label">Status</span><span class="value"><span>proposed</span></span></div></div>
+<h2>12-glossary.adoc <span class="muted">docs</span></h2><p class="counts">1 added · 1 changed · 1 removed</p>
+<div class="card item"><div class="head"><span class="badge tone-changed">changed</span><span class="name"><span class="muted">Glossary term</span> <strong>Encoder</strong></span><span class="place">line 7</span></div><div class="field"><span class="label">Definition</span><span class="value"><span>Counts the turns of one <del>wheel.</del> <ins>wheel and its direction.</ins></span></span></div></div>
+<div class="card item"><div class="head"><span class="badge tone-removed">removed</span><span class="name"><span class="muted">Glossary term</span> <strong>Ramp</strong></span><span class="place">was line 8</span></div><div class="field"><span class="label">Definition</span><span class="value"><span class="removed">The slope the rover leaves the lander by.</span></span></div></div>
+<div class="card item"><div class="head"><span class="badge tone-added">added</span><span class="name"><span class="muted">Glossary term</span> <strong>Ground station</strong></span><span class="place">line 9</span></div><div class="field"><span class="label">Definition</span><span class="value"><span>Receives the telemetry on Earth.</span></span></div></div>
 </main>
 </body>
 </html>

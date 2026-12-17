@@ -6,12 +6,13 @@
  * write, renders them if so, and then asks it to show the write. Internal to `changes.ts`.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { workspaceFolder, type Browser, type Editor, type Io } from "./io.js";
 import { reviewPage } from "./review-page.js";
 import type { DiagramPreview } from "./d2-preview.js";
+import type { ReviewView } from "./review-view.js";
 import type { SaidFile, SaidItem } from "./said.js";
 
 /** One file of a write: its two versions as texts, and where they come from. */
@@ -40,8 +41,11 @@ export type Write = readonly {
 export interface Reviewer {
   /** Whether `changes --open` renders the write's diagram previews for it. */
   wantsPreviews(said: readonly SaidFile<DiagramPreview>[]): boolean;
-  /** Show the write; `page` is the absolute path of the page it wrote, null for none. */
-  show(write: Write): Promise<{ page: string | null }>;
+  /**
+   * Show the write, laid out as `view`; `page` is the absolute path of the page it wrote,
+   * null for none.
+   */
+  show(write: Write, view: ReviewView): Promise<{ page: string | null }>;
 }
 
 /** The previews of a file's said items, in order. */
@@ -118,25 +122,18 @@ function writeId(write: Write): string {
 function reviewPageReviewer(browser: Browser | undefined, io: Io): Reviewer {
   return {
     wantsPreviews: isLarge,
-    show: async (write) => {
-      const said = write.map((file) => file.said);
-      if (!isLarge(said)) return { page: null };
-      const svgs: Map<DiagramPreview, { after: string | null; before: string | null }> = new Map();
-      for (const preview of said.flatMap((file) => previewsOf(file.items))) {
-        const svg = (file: string | null) =>
-          file === null
-            ? Promise.resolve(null)
-            : readFile(path.resolve(io.cwd, file), "utf8").catch(() => null);
-        const [after, before] = await Promise.all([
-          svg(preview.svg_after),
-          svg(preview.svg_before),
-        ]);
-        svgs.set(preview, { after, before });
-      }
+    show: async (write, view) => {
+      if (!isLarge(write.map((file) => file.said))) return { page: null };
       const folder = await workspaceFolder(write[0]?.compared.root ?? io.cwd);
       const page = path.join(folder, "review", `${writeId(write)}.html`);
       await mkdir(path.dirname(page), { recursive: true });
-      await writeFile(page, reviewPage(said, svgs));
+      await writeFile(
+        page,
+        reviewPage(
+          view,
+          write.map(({ compared }) => compared.shown),
+        ),
+      );
       await browser?.open(page);
       return { page };
     },

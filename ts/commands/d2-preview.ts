@@ -45,12 +45,20 @@ export interface DiagramPreview {
   readonly reason?: NotRendered;
   /** D2's errors when it rejects the diagram, at lines of the page. */
   readonly problems?: readonly { line: number; message: string }[];
+  /**
+   * The SVG documents written for its after and before, from their `<svg` on, so a reader
+   * opens no file of `sketch/`; absent where none was written.
+   */
+  readonly drawn?: { readonly after: string; readonly before: string | null };
 }
 
 /** A diagram's preview as `d2 preview --json` names a diagram, its reason said. */
-export function previewReport({ reason, ...preview }: DiagramPreview) {
+export function previewReport({ reason, drawn: _drawn, ...preview }: DiagramPreview) {
   return reason === undefined ? preview : { ...preview, reason: reasonText(reason) };
 }
+
+/** An SVG document from its `<svg` on. */
+const fromSvg = (text: string): string => text.slice(Math.max(0, text.indexOf("<svg")));
 
 /**
  * The details `d2 preview` prints below a diagram's header, for the page shown as `name`: D2's
@@ -147,6 +155,10 @@ export async function sketch(
     svg_before: preview.before === null ? null : shown(files.beforeSvg),
     svg_after: shown(files.afterSvg),
     changes: preview.changes,
+    drawn: {
+      after: fromSvg(preview.after),
+      before: preview.before === null ? null : fromSvg(preview.before),
+    },
   };
   try {
     await writeFile(files.png, await (io.raster ?? rasterise)(preview.after));

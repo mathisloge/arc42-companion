@@ -94,6 +94,12 @@ export interface FieldChange {
   readonly runs: readonly Run[];
 }
 
+/** A field of an added or removed Entry: its name and its value. */
+export interface FieldValue {
+  readonly field: FieldName;
+  readonly value: Words;
+}
+
 /** Where an item lives: its line on its side, and where it sorts among the new side's lines. */
 interface Placed {
   readonly line: number;
@@ -113,10 +119,10 @@ export interface EntryChange extends Placed {
   readonly entryKind: string | null;
   readonly name: string;
   /**
-   * An added Entry's field values after its name, or a removed one's on the old side; null
-   * for none or another kind.
+   * An added Entry's fields after its name, or a removed one's on the old side, in page
+   * order, each with its name; empty for none or another kind.
    */
-  readonly text: readonly Words[] | null;
+  readonly values: readonly FieldValue[];
   /** A renamed Entry's old id; a restructured one's id token on the old side, if any. */
   readonly was: string | null;
   /** A restructured Entry's old line: that of its first matched long unit. */
@@ -226,6 +232,22 @@ export function fileChangesOf(
   const change = before === null ? "added" : after === null ? "removed" : "changed";
   const old = change === "removed";
   const items: Item[] = [{ kind: "file", change, name, line: 1, old, order: 1 }];
+  return { items, reworded: [], counts: countsOf(items) };
+}
+
+/**
+ * The Change summary of an adopted D2 file (one a `d2::` macro names), from its text `before`
+ * to its text `after`: one diagram item keyed `key`, as its owning page's macro names it, with
+ * its diagrams on each side (null where the file was not there or is gone), at the file's line
+ * 1; none when the texts are equal.
+ */
+export function adoptedChangesOf(
+  key: string,
+  texts: { readonly before: string | null; readonly after: string | null },
+  pair: { readonly before: Diagram | null; readonly after: Diagram | null },
+): FileSummary {
+  if (texts.before === texts.after) return { items: [], reworded: [], counts: countsOf([]) };
+  const items: Item[] = [diagram(key, { line: 1, old: pair.after === null, order: 1 }, pair)];
   return { items, reworded: [], counts: countsOf(items) };
 }
 
@@ -568,6 +590,13 @@ function pieceOf(page: Page, block: OutlineBlock, version: PageVersion): Piece |
     }
     case "brought": {
       const fact = factOf(block.brought);
+      // A `d2::` macro draws a diagram from its adopted D2 file: a diagram, keyed by its line,
+      // so it changes exactly when its macro line is added or removed.
+      const diagram = version.diagrams.find(
+        ({ kind, line, source }) => kind === "d2" && source.adopted && line === block.start,
+      );
+      if (diagram !== undefined)
+        return { type: "diagram", start: block.start, diagram, key: keyOf(fact) };
       return { type: "text", start: block.start, key: keyOf(fact), text: [fact] };
     }
     case "help":
@@ -803,18 +832,28 @@ const diagram = (
   pair: { before: Diagram | null; after: Diagram | null },
 ): DiagramItem => {
   const change = pair.before === null ? "added" : pair.after === null ? "removed" : "changed";
-  return { kind: "diagram", ...placed, key, change, edgesAdded: null, edgesRemoved: null, ...pair };
+  const { before, after } = pair;
+  return {
+    kind: "diagram",
+    ...placed,
+    key,
+    change,
+    edgesAdded: null,
+    edgesRemoved: null,
+    before,
+    after,
+  };
 };
 
 const byOrder = <T extends Placed & { readonly kind: Item["kind"] }>(a: T, b: T): number =>
   a.order - b.order || RANK[a.kind] - RANK[b.kind];
 
-/** An Entry's field values after its name (a row's cells after its first). */
-function textOf(entry: Entry): readonly Words[] | null {
-  const values = [...entry.fields.values()].slice(entry.row ? 1 : 0).map(({ value }) => value);
-  const shown = values.filter((value) => value.length > 0);
-  return shown.length === 0 ? null : shown;
-}
+/** An Entry's fields after its name (a row's cells after its first) that hold a value. */
+const valuesOf = (entry: Entry): FieldValue[] =>
+  [...entry.fields.values()]
+    .slice(entry.row ? 1 : 0)
+    .filter(({ value }) => value.length > 0)
+    .map(({ name, value }) => ({ field: name, value }));
 
 /**
  * A changed field from its segments: each side's words, and each changed run as a span of
@@ -986,9 +1025,15 @@ function restructure(
 /**
  * The Change summary of a page from `before` to `after`, two versions of one file. A chapter
  * not in plugin form on the new side is read line by line on both sides; one not in plugin
- * form only on the old side is a restructure.
+ * form only on the old side is a restructure. A diagram drawn from an adopted D2 file in
+ * `reviewedElsewhere` (absolute paths: files the write adds or removes, reviewed as their
+ * own items) is left out.
  */
-export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
+export function changesOf(
+  beforeAt: PageAt,
+  afterAt: PageAt,
+  { reviewedElsewhere = new Set() }: { reviewedElsewhere?: ReadonlySet<string> } = {},
+): FileSummary {
   const [before, after] = versionsOf(beforeAt, afterAt);
   const old = modelOf(before);
   const now = modelOf(after);
@@ -1026,7 +1071,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   const base = (entry: Entry) => ({
     entryKind: entry.kind,
     name: entry.name,
-    text: null,
+    values: [],
     was: null,
     from: null,
     fromSection: null,
@@ -1036,8 +1081,8 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
   });
   for (const entry of old.entries) {
     if (pairedNew.has(entry) || gone(entry.within)) continue;
-    const text = textOf(entry);
-    items.set(entry, { kind: "removed", ...onOld(entry.line), ...base(entry), text });
+    const values = valuesOf(entry);
+    items.set(entry, { kind: "removed", ...onOld(entry.line), ...base(entry), values });
   }
   // A restructure: the old units matched against the new Entries without an old one.
   const restructured = restructure(
@@ -1054,8 +1099,8 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
       continue;
     }
     if (was === undefined) {
-      const text = textOf(entry);
-      items.set(entry, { kind: "added", ...onNew(entry.line), ...base(entry), text });
+      const values = valuesOf(entry);
+      items.set(entry, { kind: "added", ...onNew(entry.line), ...base(entry), values });
       continue;
     }
     const fields = changedFields(was, entry);
@@ -1173,11 +1218,16 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     top.push({ kind: "section_text", ...placed, order: first.order, title, units: sorted });
   }
 
-  // Diagrams.
+  // Diagrams. One whose adopted D2 file the write adds or removes is left out: the file's own
+  // item says so.
+  const elsewhere = (drawn: Diagram, { unit }: PageAt): boolean =>
+    drawn.source.adopted &&
+    unit !== undefined &&
+    reviewedElsewhere.has(path.join(unit.folder, drawn.source.file));
   const matched = matchBefore(after.diagrams, before.diagrams);
   const kept = new Set(matched.values());
   for (const item of old.diagrams.values()) {
-    if (kept.has(item.diagram) || gone(item.within)) continue;
+    if (kept.has(item.diagram) || gone(item.within) || elsewhere(item.diagram, beforeAt)) continue;
     const key = diagramKey(before.diagrams, item.diagram);
     top.push(diagram(key, onOld(item.line), { before: item.diagram, after: null }));
   }
@@ -1185,6 +1235,7 @@ export function changesOf(beforeAt: PageAt, afterAt: PageAt): FileSummary {
     const matchedBefore = matched.get(item.diagram) ?? null;
     const was = matchedBefore === null ? undefined : old.diagrams.get(matchedBefore);
     if (was !== undefined && was.key === item.key) continue;
+    if (elsewhere(item.diagram, afterAt)) continue;
     const key = diagramKey(after.diagrams, item.diagram);
     top.push(diagram(key, onNew(item.line), { before: was?.diagram ?? null, after: item.diagram }));
   }

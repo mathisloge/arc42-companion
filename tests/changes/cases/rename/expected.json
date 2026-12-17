@@ -91,6 +91,12 @@
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "The slope the rover leaves the lander by."
+            }
+          ],
           "fields": [],
           "children": []
         },
@@ -106,6 +112,12 @@
           "entry_kind": "Glossary term",
           "name": "Ramp",
           "text": "The slope the rover leaves the lander by.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "The slope the rover leaves the lander by."
+            }
+          ],
           "fields": [],
           "children": []
         }
@@ -114,6 +126,125 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · 1 added · 1 renamed · 1 removed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "05-building-block-view.md",
+        "folder": "docs",
+        "counts": "1 renamed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "renamed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Drive unit",
+        "place": {
+          "label": "line 20",
+          "link": {
+            "file": "docs/05-building-block-view.md",
+            "line": 20
+          }
+        },
+        "note": "was bb-motor-driver · RoverControl → Telemetry",
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Heading",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Motor driver"
+              },
+              {
+                "op": "add",
+                "text": "Drive unit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "12-glossary.md",
+        "folder": "docs",
+        "counts": "1 added · 1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Ramp",
+        "place": {
+          "label": "was line 7",
+          "link": null
+        },
+        "note": null,
+        "collapsed": true,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "The slope the rover leaves the lander by."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "1.1",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Ramp",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/12-glossary.md",
+            "line": 7
+          }
+        },
+        "note": null,
+        "collapsed": false,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "The slope the rover leaves the lander by."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "summary": "Building Block View › Drive unit — docs/05-building-block-view.md:20\n1 renamed\n- Renamed: Building block Drive unit (was bb-motor-driver) from RoverControl to Telemetry · docs/05-building-block-view.md:20\n  - Heading: Motor driver → Drive unit\n\nGlossary › Ramp — docs/12-glossary.md:7\n1 added · 1 removed\n- Removed: Glossary term Ramp · :7\n- Added: Glossary term Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:7\n",
   "exit_code": 0
 }

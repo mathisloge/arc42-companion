@@ -24,6 +24,19 @@
       "reworded": []
     }
   ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "No change.",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "12-glossary.md",
+        "folder": "docs",
+        "counts": "No change."
+      }
+    ]
+  },
   "summary": "No change.\n",
   "exit_code": 0
 }
