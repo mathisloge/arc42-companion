@@ -18,25 +18,33 @@ The two layouts already disagree, in most of the nineteen points of the table be
   - which start collapsed;
   - each place's label (`line <n>`, or `was line <n>` on the old side) and its link or none (the old side has none);
   - each sketch's width, both sketches of a diagram on one scale;
-  - every word, all taken from the said module.
+  - every word, all taken from the said module;
+  - the look both renderers draw, as the architect confirmed it on a real write: the order inside a card's head, which parts are muted or strong, fields as label and value rows, and one shared sketch width (640 CSS pixels for the wider sketch). These are look values, kept in the spec on purpose, because the two views must look alike.
 
-  Its vocabulary is semantic: heading, card, text, field, sketch and list, each with a tone where it has one. It never names the engine's elements (`Box`, `Text`) or HTML. The exact shape is in [tool-package.md](../spec/tool-package.md#the-review-view).
-- **Renderers decide two things only:** how each kind of block looks on their surface, and their interaction.
+  Its vocabulary is semantic: heading, card (`level` item or unit), text, field, sketch and list, each with a tone where it has one. It never names the engine's elements (`Box`, `Text`) or HTML. The exact shape is in [tool-package.md](../spec/tool-package.md#the-review-view).
+- **Renderers decide two things only:** the means their surface draws the confirmed look with (colours, borders, fonts, sizes, and what the surface cannot draw), and their interaction.
   - The pane has Yes and No, a toggle per collapsed card, and a place's link opened as its surface opens files.
   - The Review page shows everything open, with no buttons and no script. ADR 0027 already said it "shows everything in full".
 - **`changes --json` carries the view as `review`, beside the said model (`files`)**, which stays as it is.
   - `files` states what changed and how each change is said: kinds, Entry kinds, names, `was`, `from`, segments, counts as numbers. The `run` cases of the model are written against it.
   - The view is a layout of it and leaves out what a layout does not draw.
   - Replacing `files` by the view would push those facts into a layout that never draws them, or drop them from the one output the tests observe. ADR 0027 rejected two shapes for one consumer; here each shape has its own consumer: renderers read `review`, and the tests and any reader of facts read `files`.
+  - **`review` is internal.** Its one reader ships in the same plugin release, so its shape may change in any release without a breaking change. A reader outside the plugin reads `files`. ADR 0014's list of breaking changes names no `--json` shape, so this states what would otherwise be left open, rather than carving out an exception; recording a semver cost instead would bind a layout that changes whenever the look does.
+  - `review` is present whenever `changes` exits 0. A run that exits 2 carries none, and the mod then opens no pane, as for a failed run.
 - **One declaration of the view's types.** `ts/commands/review-view.ts` holds only types: no import and no value.
   - The CLI's builder returns that type, and the Review page draws it.
   - The mod imports it with `import type`. The import is erased under `claude plugin test` and in the installed plugin, so neither needs `ts/`.
-  - The mod parses the JSON and checks no shape. Its run command already accepts only a CLI whose `--version` is the plugin's own, so the CLI and the mod always come from one release.
+  - The mod parses the JSON and checks no shape. That is sound only if the CLI and the mod come from one tree:
+    - **Installed plugin:** its run command accepts only a CLI whose `--version` is the plugin's own. The plugin is a clone of the repository at that version, and the npm package of that version is built from the same commit.
+    - **Plugin loaded from a source checkout:** the same version string names the *published* CLI, while `hooks/` and `review-view.ts` may already have changed. The mod therefore runs the checkout's own build, `node <root>/build/cli/bin.js`, when the plugin's root holds one. The installed plugin never does: `build/` is not committed.
+  - When drawing the view throws, the mod closes the pane and shows the failure toast of a failed run, so the user answers in chat.
 - **The mod is split in two.**
-  - `hooks/draw-view.ts` draws the view through a small drawing interface. It is engine-free, exhaustive over the block kinds, and typechecked with the package.
+  - `hooks/draw-view.ts` draws the view through a small drawing interface. It is engine-free, exhaustive over the block kinds, and typechecked with the package. `register.tsx` imports it with an ordinary `import` declaration, which the mod runtime loads (its type file: "A file of the plugin is imported with an `import` declaration").
   - `hooks/register.tsx` keeps the rest: that interface in the engine's elements, the buttons, git and the run command.
 - **Tests.**
   - The view is part of each `changes` case's expected `--json`, so the pane's layout is tested through `run`.
+  - The mod's fixture (`hooks/review-pane.fixture.ts`) already holds the CLI's real output, held to `run` by `tests/hooks/review-pane-fixture.test.ts`. It carries `review` too and stays held to the CLI, SVG texts included.
+  - **SVG texts in expected output.** A case's expected `--json` holds each sketch's `svg` in full, as `expected.html` of the Review page case already does. That is the CLI's real output, deterministic because D2.js and the style are pinned. The cost: these files change whenever D2, the bundled style or the overlay changes, and are rewritten then. Leaving `svg` out of the comparison was rejected, because it would let a wrong or missing SVG pass.
   - `node scripts/test-mod.mjs` joins CI in the plugin smoke-test job, which already installs `claude`.
   - The mod's own tests keep only drawing and interaction.
 
@@ -44,16 +52,16 @@ How each point is settled. Points 5, 7 and 9 are not disagreements: the architec
 
 | # | Point | Pane today | Review page today | Settled |
 |---|---|---|---|---|
-| 1 | What sits on top | each file's path and counts line | each changed file's place header | **One summary line** for the whole write, worded in the said module with the counts line's words: `3 files · 2 added · 2 changed · 1 moved · 1 removed`. Then Yes and No in the pane, the answer line on the page. No list of files on top. |
+| 1 | What sits on top | each file's path and counts line | each changed file's place header | **One `totals` line** for the whole write, worded in the said module with the counts line's words: `3 files · 2 added · 2 changed · 1 moved · 1 removed`. Then Yes and No in the pane, the answer line on the page. No list of files on top. |
 | 2 | A file's heading | its place header (`Section › Entry — path:line`), bold | its place header, with its counts line under it | A `heading` block: the file's name strong, its folder muted, its counts line small and muted. The file's path appears only here. The place header leaves the view: it stays in the chat text. |
 | 3 | Title | `Write review` | `Review of this write` | One title in the view: `Review of this write`, already a fixed word. |
 | 4 | A file with no change | not shown | a `No change. · <path>` heading | Its `heading`, with `No change.` as its counts and no card. |
 | 5 | A card's head | badge, then the whole headline (`Added: Quality goal QG-01 Safe error handling: <its values>`) | the same | Badge, then the Entry kind muted and the name strong. No verb: the badge says it. No path: the heading says it. An item with no Entry name shows a short title without the verb: a section's title, a diagram's key, a file's name. |
 | 6 | A place | a link labelled `<path>:<line>`; on the old side `:<line>`, which lost its file (`:8`) | plain `<path>:<line>` or `:<line>` | At the right of the head: `line <n>` on the new side, with a link `{ file, line }`; `was line <n>` on the old side, with none. The file is the heading's, so the `:8` bug goes. **Page's choice:** it draws the label only. A file URL in a browser opens the raw page at its top, and through VS Code Remote's `$BROWSER` it names a path on another machine. |
-| 7 | A move or rename | inside the headline (`… from A to B`, `(was X)`) | the same | A `note` line under the head: `RoverControl → Telemetry`; `was <old id>` for a rename; `was <old id>, line <n>` for a restructure; also a removed section's `<n> lines` and a diagram's edge counts. |
+| 7 | A move or rename | inside the headline (`… from A to B`, `(was X)`) | the same | A `note` line under the head: `RoverControl → Telemetry`; `was <old id>` for a rename; `from <old id> · line <n>` for a restructure; also a removed section's `<n> lines` and a diagram's edge counts. |
 | 8 | A changed field | `field: words` on one line | a definition list | Label and value rows: the label muted in a column of its own, the value with its word diff beside it, a long value wrapping inside its own column, never under the label. |
 | 9 | An added or removed Entry's fields | its values joined by ` · `, with no labels, in the headline | the same, plus its text | The same label and value rows (`Status  proposed`), never in the head. The domain must carry each value's field name (Consequences). |
-| 10 | Old-side words (template paragraphs, Removed or reworded lines) | dimmed, or plain | struck through, or plain | One tone, `removed`, on every text and list whose words exist only on the old side. Each surface has its own removed look. |
+| 10 | Old-side words (template paragraphs, Removed or reworded lines, a removed Entry's fields) | dimmed, or plain | struck through, or plain | One tone, `removed`, on every text, field and list whose words exist only on the old side. Each surface has its own means for the removed look. |
 | 11 | Badge colour | one look for all | coloured by reading the badge's last word (CSS `class$="added"`) | The view gives each badge a tone: `added`, `removed`, `moved` or `changed`. Its words always show. Neither renderer reads words for a look. |
 | 12 | A diagram's change lines | only as alt text where no image draws | always, beneath the sketches | Both draw them as a list beneath the sketches. They are also each sketch's `alt`. |
 | 13 | `Not rendered: …` | only when no sketch draws | always | Both draw it as a text block. |
@@ -62,7 +70,7 @@ How each point is settled. Points 5, 7 and 9 are not disagreements: the architec
 | 16 | Change lines in monospace | no | yes | Dropped: a list has one look per surface. |
 | 17 | Where an SVG and its width come from | the mod reads each SVG file and finds its width with a regular expression | the CLI's SVG texts, inlined | The view carries each sketch's SVG text and width. No renderer reads a file. |
 | 18 | An SVG that cannot be drawn | alt text where the surface has no `Svg` element or the SVG exceeds the element's limit | always drawn | **Pane's choice:** a surface limit, kept in the engine adapter. |
-| 19 | Interaction words | Yes, No, Show, Hide, toasts, `No write to review.` | its document title `Review: <files>` and `Answer yes or no in the chat.` | **Renderer choices:** they are interaction and page chrome, not the Change summary. The page's words stay in the said module. |
+| 19 | Interaction words | Yes, No, Show, Hide, toasts, `No write to review.` | its document title `Review: <files>` and `Answer yes or no in the chat.` | **Renderer choices:** they are interaction and page chrome, not the Change summary. The pane's words live in the mod. The page's words are fixed words of the said module, listed with the others, and only the page draws them. |
 
 A collapse key is no longer the pane's own. Its `file:kind:line` keys could collide. The view gives each card a `key`, its index path in the view.
 
@@ -89,9 +97,12 @@ A collapse key is no longer the pane's own. Its `file:kind:line` keys could coll
 - `--json` gains `review`. With previews it holds each sketch's SVG text, so it grows by tens of kilobytes per changed diagram. Adding a field is no breaking change (ADR 0014).
 - The pane and the page now look alike where the table says so. The pane's title becomes `Review of this write`. The page loses its `<details>` and its place headers. Neither shows a verb or a path in a card's head.
 - **The domain carries field names for added and removed Entries.** Today an `EntryChange` carries only their values (`text`, a list of `Words`), so no view can label them. It carries each value with its `FieldName` instead, in page order, and the said model names them as it names a changed field (`Heading`, `Text`, `column <n>` included). `--json` items gain `values: [ { field, text } ]`. The chat text is unchanged: it still joins the values with ` · `.
-- **The said module words more:** the write's summary line, each card's head (Entry kind and name, or a short title without the verb), its `note`, and the place labels `line <n>` and `was line <n>`. The fixed words gain `files` and `→`.
+- **The said module words more:** the write's `totals` line, each card's head (Entry kind and name, or a short title without the verb), its `note`, and the place labels `line <n>` and `was line <n>`. The fixed words gain `files` and `→`.
 - **`register.tsx` is still not typechecked in CI.** Its `claude-code` types exist only once an interactive session loads a dev mod. What is left in it is the engine adapter, the buttons, git and the run command. Its mistakes show in the mod's tests, which now run in CI.
-- **Guardrails grow.** `hooks/draw-view.ts` joins the `tsconfig`. dependency-cruiser holds `hooks/` to one import from the package, type-only, of `ts/commands/review-view.ts`, and holds that file to no import at all. `verbatimModuleSyntax` already makes a type-only import explicit.
+- **Guardrails grow.**
+  - `hooks/draw-view.ts` joins the `tsconfig`, and knip's `project` covers `hooks/*.ts`.
+  - dependency-cruiser cruises `hooks` beside `ts` and `tests`. Its swc parser marks an `import type` as `type-only` (`tsPreCompilationDeps` is on). Three rules: `hooks/` reaches nothing under `ts/` but `ts/commands/review-view.ts`; that reach has `dependencyTypesNot: ["type-only"]` as an error; and `review-view.ts` imports nothing.
+  - `verbatimModuleSyntax` already makes a type-only import explicit.
 - **A non-erased import fails loudly.** If the type-only import were ever kept at runtime, the mod's test copy (the manifest and `hooks/`, with no `ts/`) would fail to load in CI.
 - architecture.md changes with the implementation: the `commands` row, the paragraph on `hooks/`, and *Testing*.
 - The spec changes in tool-package.md (*The Change summary*: the review view, `--json`, the Review page) and in packaging-and-releases.md (§1 the mod, §5 the manual check, §6 CI).
