@@ -197,11 +197,13 @@ function drawWith(
       </Box>
     ),
     field: (label, value) => (
-      <Box flexDirection="row" gap={1}>
+      <Box flexDirection="row" flexWrap="nowrap" gap={1}>
         <Box minWidth={13} flexShrink={0}>
           {label}
         </Box>
-        <Box flexShrink={1}>{value}</Box>
+        <Box flexGrow={1} flexShrink={1} minWidth={0}>
+          {value}
+        </Box>
       </Box>
     ),
     item: (content) => (
