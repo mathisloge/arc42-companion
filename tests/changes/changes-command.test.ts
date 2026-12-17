@@ -90,6 +90,13 @@ describe("a write over several files", () => {
         copy(decisions),
       ),
     ).toEqual({ code: 0, out: summary, err: "" });
+    const args = ["--proposed", copy(glossary), "--proposed", copy(decisions), "--json"];
+    const { out } = await changes(glossary, decisions, ...args);
+    // The view names each file itself, never its copy, and links nothing: the new side exists
+    // only in the copy until the yes.
+    expect(out).toContain('"name": "12-glossary.md",\n        "folder": "docs/markdown"');
+    expect(out).not.toContain(".arc42/proposed");
+    expect(out).not.toMatch(/"link": \{/u);
   });
 
   it("names a file that did not change", async () => {

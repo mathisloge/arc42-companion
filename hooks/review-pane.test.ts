@@ -61,13 +61,18 @@ const ran = (stdout: string, exitCode = 0) => ({
 /**
  * Hooks that stand for the engine: a session drawn on `surfaces`, a plugin root without a
  * build, the CLI on `npx` at the plugin's version, a git that tracks `tracked`, and records of
- * what the mod did; `changes --json --preview` prints `report`.
+ * what the mod did; `changes --json --preview` prints `report` and exits `changesExit`.
  */
 function engine(
   on: On,
-  options: { tracked?: readonly string[]; report?: string; surfaces?: readonly string[] } = {},
+  options: {
+    tracked?: readonly string[];
+    report?: string;
+    surfaces?: readonly string[];
+    changesExit?: number;
+  } = {},
 ): Engine {
-  const { tracked = FILES, report = REPORT, surfaces = ["vscode"] } = options;
+  const { tracked = FILES, report = REPORT, surfaces = ["vscode"], changesExit = 0 } = options;
   const seen: Engine = { argvs: [], removed: [], prompts: [], opened: [], closed: 0, toasts: [] };
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   on("session.cwd", () => ({ value: CWD }));
@@ -112,7 +117,7 @@ function engine(
     const cli = argv.slice(3);
     if (cli[0] === "--version") return ran(`${VERSION}\n`);
     if (cli[0] === "changes" && cli.at(-2) === "--json" && cli.at(-1) === "--preview") {
-      return ran(report);
+      return ran(report, changesExit);
     }
     return ran("", 2);
   });
@@ -347,6 +352,16 @@ test("where the surface has no Svg, or the SVG is too large for it, a sketch is 
   const desktop = await $.ui.mount({ ...PANE, surface: "desktop" });
   expect((await desktop.findAll({ type: "Svg" })).map((svg) => svg.props.width)).toEqual([547]);
   await desktop.unmount();
+});
+
+test("a failed `changes` run opens no pane and says so", async ($, on) => {
+  const seen = engine(on, { report: "", changesExit: 2 });
+
+  const answer = await review($);
+
+  expect(answer.deny).toBe("changes failed: ");
+  expect(seen.toasts).toEqual(["changes failed: "]);
+  expect(seen.opened).toEqual([]);
 });
 
 test("a view of another format opens no pane, and the toast names both formats", async ($, on) => {

@@ -76,6 +76,12 @@ async function fail($: EngineInterface, text: string): Promise<void> {
   await $.ui.toast(text);
 }
 
+/** No pane for this write: say so on screen and to the model, so the answer is taken in chat. */
+async function refuse($: EngineInterface, text: string): Promise<{ deny: string }> {
+  await $.ui.toast(text);
+  return { deny: text };
+}
+
 /** Yes: stage every file of the write. */
 async function stage($: EngineInterface, files: string[]): Promise<void> {
   const ran = await $.process.run(["git", "add", "--", ...files]);
@@ -137,16 +143,13 @@ export const register: Register = (on) => {
     }
     const files = paths as string[];
     const run = await cliOf($);
-    if (run === null) return { deny: "The arc42-companion CLI cannot run; no review pane." };
+    if (run === null) return refuse($, "The arc42-companion CLI cannot run; no review pane.");
     const changes = await $.process.run([...run, "changes", ...files, "--json", "--preview"], {
       timeoutMs: TIMEOUT_MS,
     });
-    if (changes.exitCode !== 0) return { deny: `changes failed: ${changes.stderr.trim()}` };
+    if (changes.exitCode !== 0) return refuse($, `changes failed: ${changes.stderr.trim()}`);
     const found = viewOf(changes.stdout);
-    if ("failure" in found) {
-      await $.ui.toast(found.failure);
-      return { deny: found.failure };
-    }
+    if ("failure" in found) return refuse($, found.failure);
     review = { files, cwd: await $.session.cwd(), view: found.view };
     opened.clear();
     await $.ui.open({ id: PANE, title: found.view.title });

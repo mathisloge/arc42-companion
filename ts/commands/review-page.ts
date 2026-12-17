@@ -51,6 +51,7 @@ ins { background: #dafbe1; text-decoration: none; }
 del { background: #ffebe9; }
 .removed { text-decoration: line-through; background: #ffebe9; }
 figure { margin: .5rem 0; }
+figcaption { font-weight: 600; }
 figure img { max-width: 100%; border: 1px solid #d1d9e0; }
 ul { margin: .25rem 0; padding-left: 1.2rem; }
 `;
