@@ -134,7 +134,7 @@ payment: "Payment\ntakes card payments" { class: block }
 ## 9. The loop
 
 1. Write the diagram in the page. A diagram the page draws from an adopted D2 file (`d2::…[svg]`, see [`skill-behaviour.md`](skill-behaviour.md), *D2*) is changed in that file, in place, never moved inline.
-2. Run the run command's `d2 <page>` (see [`run-command.md`](run-command.md)); for an adopted D2 file, the check instead. Treat every warning as a failure and fix it.
+2. Run the run command's `d2 <page>` (see [`run-command.md`](run-command.md)); it readies the page's adopted D2 files too. Treat every warning as a failure and fix it.
 3. Read it back with `d2 read-back <page> --id <diagram-id>`: counts and one sentence per edge, from the compiled graph. Compare the counts and every sentence with what you meant; never trust your own reading of a picture.
 4. Run `d2 preview <page> --id <diagram-id>` and read the PNG it writes into `.arc42/sketch/` before you ask anything: overlaps, crossings, arrow directions, whether the subject and the `key` edge stand out, a label cut off, a layout that jumped since the last preview. Fix what fails and render again. When it prints `preview: not rendered (…)`, rely on the read-back alone. The architect may run `d2 --watch` for a live preview; the plugin ships no watch helper.
 5. Hand back the Write review ([`skill-behaviour.md`](skill-behaviour.md), *Write review*): the Change summary with the preview linked, or, when it was not rendered, the change lines `d2 preview` printed. Never a source diff.

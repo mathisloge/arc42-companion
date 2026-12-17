@@ -269,5 +269,5 @@ An item that arises in one mode or Revise item ends with it (", in Adopt"); the 
 - `user`: the Site's printed additions for the System documentation (section 8); changes left uncommitted in another repository; the style copy, when it could not be made, in Attach.
 - `user`: conventions pages to delete after a move, in Adopt.
 - The lines of `references/ci-check.md` section 6 that apply, in Offers.
-- The owning skill of each chapter whose adopted diagrams the new style file holds to its classes (CR-STY-01, after a Diagram guide replaced `diagram_style: none`): "Sharpen chapter N: its diagrams use classes the style file lacks."
+- The owning skill of each chapter whose adopted diagrams the new style file holds to its classes (CR-STY-01 and CR-STY-09, after a Diagram guide replaced `diagram_style: none`): "Sharpen chapter N: its diagrams use classes the style file lacks, or carry no current copy of it."
 - `user`: for a build file another team owns, its owner and the hook entries to add, saying the site shows Entries plain until they are (`presentation.md` section 5); the stylesheet copy for a subsystem, when the system's files could not be read; after styled → plain, the stylesheet files the user may delete, in Presentation.
