@@ -35,6 +35,13 @@ export function linesAs(original: string, lines: readonly string[]): string {
   return lines.join(newline) + (original.endsWith("\n") ? newline : "");
 }
 
+/** The lines without the blank ones at the end. */
+export function withoutTrailingBlanks(lines: readonly string[]): readonly string[] {
+  let end = lines.length;
+  while (end > 0 && (lines[end - 1] ?? "").trim() === "") end -= 1;
+  return lines.slice(0, end);
+}
+
 /** The style with this text, read from `file` (null: the default style). */
 export function styleOf(text: string, file: string | null): Style {
   const classes = new Map<string, number>();
@@ -47,7 +54,8 @@ export function styleOf(text: string, file: string | null): Style {
   return {
     text,
     file,
-    lines: textLines(text),
+    // Blank lines at the end are no part of the style: a block that leaves them out equals it.
+    lines: withoutTrailingBlanks(textLines(text)),
     classes,
     described: file === null ? "the default style" : `the style file ${file}`,
   };

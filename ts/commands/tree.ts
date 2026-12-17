@@ -17,7 +17,7 @@ import path from "node:path";
 import {
   carriedBy,
   linesAs,
-  openingLines,
+  openingOf,
   styledContent,
   textLines,
   type Diagram,
@@ -85,7 +85,7 @@ function adoptedContent(
     ...carriedBy(diagram),
     kept: unit.diagramStyle.effective === null ? (diagram.styleBlock?.lines ?? null) : null,
   };
-  const body = [...lines.slice(0, openingLines(diagram)), ...source];
+  const body = [...lines.slice(0, openingOf(diagram)), ...source];
   return styledContent(carried, body, unit.diagramStyle).content;
 }
 

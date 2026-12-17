@@ -250,24 +250,36 @@ function pastedFields(
 }
 
 /**
- * How many lines of a diagram's body, from its first, are the opening comment lines of an
- * adopted D2 file (an `arc42:ignore` among them): the lines before its first line that is
- * neither blank nor a `#` comment, or before `# arc42:style begin`, whichever comes first.
- * They are kept as written: the style block follows them, `tree --write` keeps them, and
- * CR-QS-06 leaves them out. 0 for any other diagram.
+ * How many of an adopted D2 file's lines, from its first, are its opening comment lines (an
+ * `arc42:ignore` among them): the lines before its first line that is neither blank nor a `#`
+ * comment, or before `# arc42:style begin`, whichever comes first. The style block follows
+ * them, `tree --write` keeps them, and CR-QS-06 leaves them out.
  */
-export function openingLines({
-  body,
-  styleBlock,
-  source,
-}: Pick<Diagram, "body" | "styleBlock" | "source">): number {
-  if (!source.adopted) return 0;
-  const stop = styleBlock?.begin ?? Number.POSITIVE_INFINITY;
-  const first = body.findIndex(({ number, text }) => {
-    const trimmed = text.trim();
-    return number > stop || (trimmed !== "" && !trimmed.startsWith("#"));
+export function openingLines(lines: readonly string[]): number {
+  const first = lines.findIndex((line) => {
+    const trimmed = line.trim();
+    return trimmed === STYLE_BEGIN || (trimmed !== "" && !trimmed.startsWith("#"));
   });
-  return first < 0 ? body.length : first;
+  return first < 0 ? lines.length : first;
+}
+
+const texts = (lines: readonly PageLine[]): string[] => lines.map(({ text }) => text);
+
+/** A D2 diagram's lines as written: its body with its style block in place. */
+export function writtenLines({ body, styleBlock }: Pick<Diagram, "body" | "styleBlock">): string[] {
+  if (styleBlock === null) return texts(body);
+  return [
+    ...texts(body.filter(({ number }) => number < styleBlock.begin)),
+    STYLE_BEGIN,
+    ...styleBlock.lines,
+    STYLE_END,
+    ...texts(body.filter(({ number }) => number > styleBlock.end)),
+  ];
+}
+
+/** How many lines of a diagram's body open it as an adopted file's opening comment lines; 0 for any other diagram. */
+export function openingOf(diagram: Pick<Diagram, "body" | "styleBlock" | "source">): number {
+  return diagram.source.adopted ? openingLines(writtenLines(diagram)) : 0;
 }
 
 /** A D2 source block read: its style taken out of its body. */

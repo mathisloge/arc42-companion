@@ -10,6 +10,7 @@ import {
   firstDifference,
   STYLE_BEGIN,
   STYLE_END,
+  withoutTrailingBlanks,
   type D2Diagram,
 } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
@@ -38,7 +39,7 @@ function problem(
           message: `the diagram uses ${uses} without defining it, and has no style block (${STYLE_BEGIN} … end)`,
         };
   }
-  const index = firstDifference(block.lines, effective.lines);
+  const index = firstDifference(withoutTrailingBlanks(block.lines), effective.lines);
   if (index === null) return null;
   return {
     line: index < block.lines.length ? block.begin + 1 + index : block.end,

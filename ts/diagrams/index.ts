@@ -22,7 +22,7 @@ export {
   d2Includes,
   d2Macros,
   extractDiagrams,
-  openingLines,
+  openingOf,
   STYLE_BEGIN,
   STYLE_END,
   STYLE_FILE,
@@ -43,6 +43,7 @@ export {
   linesAs,
   stripCopyHeader,
   textLines,
+  withoutTrailingBlanks,
   type Style,
 } from "./style.js";
 export { walk, type Statement } from "./syntax.js";

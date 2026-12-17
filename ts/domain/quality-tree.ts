@@ -18,7 +18,7 @@
  * Both `tree` and CR-QS-06 read the tree this way, so a tree that differs from the tool's
  * output only in its subsystem nodes is not stale.
  */
-import { openingLines } from "../diagrams/index.js";
+import { openingOf, withoutTrailingBlanks } from "../diagrams/index.js";
 import { plainText } from "../document/index.js";
 import type { Labels } from "../labels/index.js";
 import { anchorOfId, ENTRY } from "../entries/index.js";
@@ -257,13 +257,6 @@ function build(
   return render(top, 0, unit.diagramStyle.effective?.classes ?? new Map());
 }
 
-/** The lines without the blank ones at the end. */
-function withoutTrailingBlanks(lines: readonly string[]): readonly string[] {
-  let end = lines.length;
-  while (end > 0 && (lines[end - 1] ?? "").trim() === "") end -= 1;
-  return lines.slice(0, end);
-}
-
 /** The first line (from 1) where the sources differ, ignoring trailing blank lines; null when they are equal. */
 function firstDifferingLine(a: readonly string[], b: readonly string[]): number | null {
   const index = firstDifference(withoutTrailingBlanks(a), withoutTrailingBlanks(b));
@@ -284,7 +277,7 @@ export const qualityTree = perUnit((unit: DocumentationUnit): QualityTree | null
   const written = block?.diagram ?? null;
   const diagram = written?.unterminated === null ? written : null;
   // An adopted tree file keeps its opening comment lines above the tree (`tree --write`).
-  const body = diagram === null ? [] : diagram.body.slice(openingLines(diagram));
+  const body = diagram === null ? [] : diagram.body.slice(openingOf(diagram));
   const difference =
     diagram === null
       ? null
