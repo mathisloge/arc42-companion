@@ -24,7 +24,7 @@ Before asking anything, find the unit and read it.
 3. **Read the record.** It gives mode, format, site, language, the chapter map (each chapter-map key to a page and anchor, or `absent`), `labels:` and `diagram_bridge`. Reach every chapter through the chapter map. A record written before 1.1 had a key may have no `1.1` key: then 1.1 is the heading on chapter 1's page with the Label `section.1.1` (or the arc42 title in the unit's language), and `absent` only when chapter 1 has no such heading. This is no stale record.
 4. **Read 1.4** (the chapter-map entry `1.4`) before writing anything. When 1.4 links to another conventions page, follow the link and read that page too.
 
-**Reach the System documentation** (Subsystem documentation, to read the system's chapters or files) in this order: the same repository or a local content source of the Antora playbook; the local checkout `system_checkout` in `arc42.local.yml`, on either Site; a read-only fetch of the system pointer with `git` or `gh`. When none works, say so and go on without it, as the skill says.
+**Reach the System documentation** (Subsystem documentation, to read the system's chapters or files) in this order: the same repository or a local content source of the Antora playbook; the local checkout `system_checkout` in `arc42.local.yml`, on either Site; a read-only fetch of the system pointer or the playbook's remote content source with `git` or `gh`. When none works, say so and go on without it, as the skill says.
 
 **Stale record.** When a chapter-map target (page or anchor) is missing, detect that one entry again, have the user confirm it, update the record, and continue. Re-detect only that entry, never the whole record.
 
