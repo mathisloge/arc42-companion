@@ -130,12 +130,16 @@ async function antoraSubsystem(
  * The System documentation, component `shop`, in the checkout `shop-system/`, with or
  * without its style partial, which its record names unless `recorded` is false.
  */
-async function antoraSystem(root: string, styled: boolean, recorded = true): Promise<void> {
+async function antoraSystem(
+  root: string,
+  styled: boolean,
+  recorded: string | null = "diagram-style.d2",
+): Promise<void> {
   await write(path.join(root, "shop-system"), {
     "docs/system/antora.yml": "name: shop\nversion: ~\n",
     "docs/system/arc42.yml": antoraRecord(
       "system",
-      recorded ? "diagram_style: diagram-style.d2\n" : "",
+      recorded === null ? "" : `diagram_style: ${recorded}\n`,
     ),
     "docs/system/modules/ROOT/pages/index.adoc": INTRO,
     ...(styled ? { "docs/system/modules/ROOT/partials/diagram-style.d2": STYLE } : {}),
@@ -205,12 +209,22 @@ describe("d2 stops with the first why that applies and writes nothing", () => {
   it("a subsystem whose system records no diagram style stops with the system's message", async () => {
     const root = await newRoot();
     await antoraSubsystem(root, { local: "../../../shop-system" });
-    await antoraSystem(root, true, false);
+    await antoraSystem(root, true, null);
 
     expect(await d2On(root, ANTORA_PAGE)).toEqual(
       stopped(
         "the System documentation records no diagram style; run arc42-setup in it (CR-STY-16)",
       ),
+    );
+  });
+
+  it("a subsystem whose system records none stops: the system has no diagram style file", async () => {
+    const root = await newRoot();
+    await antoraSubsystem(root, { local: "../../../shop-system" });
+    await antoraSystem(root, true, "none");
+
+    expect(await d2On(root, ANTORA_PAGE)).toEqual(
+      stopped("the System documentation has no diagram style file"),
     );
   });
 

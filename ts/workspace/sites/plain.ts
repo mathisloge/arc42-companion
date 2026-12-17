@@ -211,8 +211,9 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     async findSystem(): Promise<SystemOutcome | null> {
       if (record.mode !== "subsystem" || pointer === null) return null;
-      let outcome = await inRepository({ kind: "pointer", ...pointer });
-      if (outcome.state === "found") outcome = await systemUnit(outcome.folder, pointer.path);
+      const reached = await inRepository({ kind: "pointer", ...pointer });
+      const outcome =
+        reached.state === "found" ? await systemUnit(reached.folder, pointer.path) : reached;
       const field = outcome.state === "missing" ? outcome.field : "repo";
       const line = recordFile?.lineOf("system", field) ?? 1;
       return { outcome, file: RECORD_NAME, line };

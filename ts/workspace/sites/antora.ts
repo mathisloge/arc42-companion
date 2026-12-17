@@ -11,7 +11,6 @@
  * first remote source that leads to the System documentation in it, for every lookup of the
  * run (documentation-structure.md section 2, Local record).
  */
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { d2Includes, type Diagram } from "../../diagrams/index.js";
@@ -37,7 +36,7 @@ import {
   type SystemOutcome,
 } from "../reach.js";
 import type { SiteRun, SiteUnit, UnitSite } from "../site.js";
-import { loadRecord, RECORD_NAME, type SetupRecord } from "../setup-record.js";
+import type { SetupRecord } from "../setup-record.js";
 import type { Unverified } from "../unit.js";
 import {
   asciidocAttributes,
@@ -123,12 +122,21 @@ const stylePartial = (name: string): string => `${ENTRY_FOLDER}/${name}`;
 /**
  * The style partial a unit's diagrams include, as a Setup record names it: the unit's own
  * `diagram_style`, or a Subsystem documentation's System documentation's, in the system's
- * component (`component`; null for the unit's own).
+ * component (`component`; null for the unit's own). `name` is null while the record names
+ * none: no field (`unrecorded`), or `none`.
  */
 interface RecordedStyle {
   readonly component: string | null;
-  readonly name: string;
+  readonly name: string | null;
+  readonly unrecorded: boolean;
 }
+
+/** The style partial `record` names, in `component`. */
+const recordedIn = (record: SetupRecord, component: string | null): RecordedStyle => ({
+  component,
+  name: recordedName(record),
+  unrecorded: record.diagram_style === undefined,
+});
 
 /** The partial a Setup record's `diagram_style` names; null when it names none, `none` included. */
 function recordedName(record: SetupRecord): string | null {
@@ -330,25 +338,30 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
   /**
    * The style partial the unit's diagrams include, as the records name it (ADR 0029): its
    * own `diagram_style`, or a Subsystem documentation's System documentation's, in the
-   * system's component; null while the record names none or the system is not found.
+   * system's component, from the record `findSystem` read; null while the system or its
+   * component is not found.
    */
   const recordedStyle = (): Promise<RecordedStyle | null> =>
     recordedOnce("", async () => {
-      if (record.mode !== "subsystem") {
-        const name = recordedName(record);
-        return name === null ? null : { component: null, name };
-      }
+      if (record.mode !== "subsystem") return recordedIn(record, null);
       const system = await findSystem();
       if (system?.outcome.state !== "found") return null;
-      const { folder: systemFolder } = system.outcome;
-      const text = await readFile(path.join(systemFolder, RECORD_NAME), "utf8");
-      const valid = loadRecord(text).valid;
-      const name = valid === null ? null : recordedName(valid);
-      const systemComponent = await componentName(systemFolder);
-      return name === null || systemComponent === null
-        ? null
-        : { component: systemComponent, name };
+      const systemComponent = await componentName(system.outcome.folder);
+      return systemComponent === null ? null : recordedIn(system.outcome.record, systemComponent);
     });
+
+  /** Whether a target on a page names the recorded partial, in the ROOT module (ADR 0029). */
+  const isRecorded = (recorded: RecordedStyle | null) => (target: string, page: string) => {
+    if (recorded?.name == null) return false;
+    const partial = partialOf(target, FILE_MODULE.exec(page)?.[1]);
+    const named = partial.component === own ? null : partial.component;
+    return (
+      partial.family === "partials" &&
+      partial.module === ROOT_MODULE &&
+      partial.name === recorded.name &&
+      named === recorded.component
+    );
+  };
 
   return {
     pageFile(target) {
@@ -357,19 +370,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
     },
 
     async styleTarget() {
-      const recorded = await recordedStyle();
-      if (recorded === null) return () => false;
-      // The recorded partial in the ROOT module of its component (ADR 0029), read from the page's module.
-      return (target, page) => {
-        const partial = partialOf(target, FILE_MODULE.exec(page)?.[1]);
-        const named = partial.component === own ? null : partial.component;
-        return (
-          partial.family === "partials" &&
-          partial.module === ROOT_MODULE &&
-          partial.name === recorded.name &&
-          named === recorded.component
-        );
-      };
+      return isRecorded(await recordedStyle());
     },
 
     resolveTarget,
@@ -442,10 +443,14 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       let systemStyle: StyleRead["system"] = null;
       let absentPartial = null;
       if (system !== null) {
-        // A recorded `none` names a partial like any other, and none of that name exists.
-        const named = system.record.diagram_style;
+        // The partial the system's record names, as `styleTarget` matches it; `none` names none.
+        const named = recorded?.name ?? null;
         systemStyle =
-          named === undefined ? "unrecorded" : await readStyle(system.folder, stylePartial(named));
+          named !== null
+            ? await readStyle(system.folder, stylePartial(named))
+            : recorded?.unrecorded === true
+              ? "unrecorded"
+              : null;
         if (systemStyle === null) {
           absentPartial =
             diagrams.find(({ styleInclude }) => styleInclude !== null)?.styleInclude?.target ??
@@ -476,7 +481,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
         sharing: { kind: "partial", missingPartials },
         // The recorded partial, from a page of ROOT, of another module or of a subsystem.
         includeLine: (page) => {
-          if (followed.style === null || recorded === null) return null;
+          if (followed.style === null || recorded?.name == null) return null;
           const module = FILE_MODULE.exec(page)?.[1] ?? ROOT_MODULE;
           const head =
             recorded.component !== null
