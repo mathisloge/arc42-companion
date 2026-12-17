@@ -135,7 +135,7 @@ export interface Bridge {
   readonly begin: number;
   /** Line of the end marker; null when there is none. */
   readonly end: number | null;
-  /** The first D2 diagram between the markers; null when there is none. */
+  /** The first inline D2 diagram between the markers (a `d2::` macro's file is none); null when there is none. */
   readonly diagram: Diagram | null;
 }
 
@@ -382,7 +382,9 @@ export function extractDiagrams(
     hash: span.hash,
     begin: span.begin,
     end: span.end,
-    diagram: diagrams.find((d) => d.kind === "d2" && within(span, d.line)) ?? null,
+    // A `d2::` macro is never inside a Diagram bridge: its file is no diagram of the bridge.
+    diagram:
+      diagrams.find((d) => d.kind === "d2" && !d.source.adopted && within(span, d.line)) ?? null,
   }));
   return { diagrams, bridges };
 }

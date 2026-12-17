@@ -156,9 +156,11 @@ export async function d2(
   assertStyleReadable(style);
   // The diagrams of a unit with the bridge on that sit between markers; their ids name files.
   const markers = new Map<Diagram, Bridge>();
-  for (const marker of unit.record.diagram_bridge ? unit.bridges : []) {
+  const bridged = unit.record.diagram_bridge ? unit.bridges : [];
+  // The bridge is on only on a plain Site, and only Antora leaves the style undecided.
+  const bridgeStyle = bridged.length === 0 ? null : decided(style.effective);
+  for (const marker of bridged) {
     if (marker.diagram === null || !diagrams.includes(marker.diagram)) continue;
-    if (marker.diagram.source.adopted) continue; // a `d2::` macro is never inside a Diagram bridge
     if (!FILE_NAME.test(marker.id)) {
       throw new UsageError(`${name}:${marker.begin}: the bridge id ${marker.id} is no file name`);
     }
@@ -204,8 +206,8 @@ export async function d2(
       let changed = !sameLines(edit.content, current);
       let bridge: DiagramResult["bridge"] = null;
       const marker = markers.get(diagram);
-      if (marker !== undefined && style.effective !== null && edit.problems.length === 0) {
-        const rendered = await renderBridge(engine, style.effective, edit.source);
+      if (marker !== undefined && bridgeStyle !== null && edit.problems.length === 0) {
+        const rendered = await renderBridge(engine, bridgeStyle, edit.source);
         const svg = `diagrams/${marker.id}.svg`;
         const svgChanged = await writeIfChanged(path.join(unit.folder, svg), rendered.svg);
         const at = marker.begin - 1 + delta; // the begin marker lies above the diagram
@@ -277,6 +279,12 @@ async function readyAdopted(
     problems: atLines(edit, 1),
     bridge: null,
   };
+}
+
+/** The effective style of a unit whose Diagram bridge is on, which is always decided. */
+function decided(effective: DiagramStyle["effective"]): NonNullable<DiagramStyle["effective"]> {
+  if (effective === null) throw new Error("a unit with the Diagram bridge on has no decided style");
+  return effective;
 }
 
 /**
