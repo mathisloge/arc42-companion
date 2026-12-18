@@ -130,32 +130,35 @@ export interface EdgeCounts {
 /** Draws the change of a diagram that has an after; each call draws again. */
 export type DrawChange<W> = () => Promise<Preview<W>>;
 
-/** What changed in a D2 diagram against its before, each side compiled by D2.js once. */
+/** What changed in a D2 diagram against its before, each side read by D2.js once. */
 export interface DiagramChange<W> {
   /**
    * The edges counted as the preview's change lines count them, a missing version having
-   * none; null when D2 reads either side not.
+   * none; null when D2 cannot read either side.
    */
   readonly counts: EdgeCounts | null;
   /**
-   * Draw the change from the compilations: the after with it marked, the before, and one line
-   * per changed edge or shape. A before D2 reads not is no before here: everything in the
-   * after counts as added. Null for a removed diagram, which has nothing to draw.
+   * Draw the change from those reads: the after with it marked, the before, and one line per
+   * changed edge or shape. A before D2 cannot read is no before here: everything in the after
+   * counts as added. Null for a removed diagram, which has nothing to draw.
    */
   readonly preview: DrawChange<W> | null;
 }
 
+/** The change of a diagram that has an after, which can always be drawn. */
+export type DrawableChange<W> = DiagramChange<W> & { readonly preview: DrawChange<W> };
+
 /**
  * Compare a D2 diagram with its before: `after` is null for a removed diagram, `before` for
- * an added one. Compiles the after, then the before; a before is not compiled when D2 reads
- * the after not, since nothing is then counted against it or drawn.
+ * an added one. Reads the after, then the before; a before is not read when D2 cannot read
+ * the after, since nothing is then counted against it or drawn.
  */
 export function diagramChange<W>(
   d2: D2,
   after: Diagram,
   before: Diagram | null,
   unit: UnitStyle<W>,
-): Promise<DiagramChange<W> & { readonly preview: DrawChange<W> }>;
+): Promise<DrawableChange<W>>;
 export function diagramChange<W>(
   d2: D2,
   after: Diagram | null,

@@ -36,7 +36,7 @@ export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
 export {
   ARROWS,
   diagramChange,
-  type DiagramChange,
+  type DrawableChange,
   type DrawChange,
   type EdgeCounts,
 } from "./preview.js";
