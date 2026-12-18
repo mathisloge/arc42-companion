@@ -17,7 +17,6 @@ import {
   type D2,
   type Diagram,
   type DrawableChange,
-  type DrawChange,
   type EdgeCounts,
 } from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
@@ -120,8 +119,8 @@ interface DiagramComparisons {
    * an empty side; null when D2 cannot read either side, or D2.js could not load.
    */
   counts(item: DiagramItem, unit: DocumentationUnit): Promise<EdgeCounts | null>;
-  /** How to draw the item's change; null when D2.js could not load. */
-  draw(item: DrawnItem, unit: DocumentationUnit): Promise<DrawChange<StyleUnread> | null>;
+  /** The item's change, to draw; null when D2.js could not load. */
+  drawable(item: DrawnItem, unit: DocumentationUnit): Promise<DrawableChange<StyleUnread> | null>;
 }
 
 /**
@@ -150,9 +149,9 @@ function diagramComparisons(engine: () => Promise<D2 | null>): DiagramComparison
         : await diagramChange(d2, null, item.before, unit.diagramStyle);
       return change.counts;
     },
-    async draw(item, unit) {
+    async drawable(item, unit) {
       const d2 = await engine();
-      return d2 === null ? null : (await compared(d2, item, unit)).preview;
+      return d2 === null ? null : compared(d2, item, unit);
     },
   };
 }
@@ -190,14 +189,14 @@ async function sketches(
     if (item.kind !== "diagram" || !hasAfter(item)) continue;
     const { key, after: now } = item;
     const none = { id: key, line: now.line, png: null, svg_before: null, svg_after: null };
-    const draw = after.unit === undefined ? null : await comparisons.draw(item, after.unit);
-    if (after.unit === undefined || draw === null) {
+    const change = after.unit === undefined ? null : await comparisons.drawable(item, after.unit);
+    if (after.unit === undefined || change === null) {
       const reason = { kind: after.unit === undefined ? "no-unit" : "no-engine" } as const;
       previews.set(item, { ...none, changes: [], rendered: false, reason });
       continue;
     }
     const stem = adopted ? `${key}-file` : key;
-    previews.set(item, await sketch(draw, { key, stem, after: now }, after.unit, io));
+    previews.set(item, await sketch(change, { key, stem }, after.unit, io));
   }
   return previews;
 }

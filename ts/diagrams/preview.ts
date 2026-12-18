@@ -132,6 +132,8 @@ export type DrawChange<W> = () => Promise<Preview<W>>;
 
 /** What changed in a D2 diagram against its before, each side read by D2.js once. */
 export interface DiagramChange<W> {
+  /** The after the change is of; null for a removed diagram. */
+  readonly after: Diagram | null;
   /**
    * The edges counted as the preview's change lines count them, a missing version having
    * none; null when D2 cannot read either side.
@@ -146,7 +148,10 @@ export interface DiagramChange<W> {
 }
 
 /** The change of a diagram that has an after, which can always be drawn. */
-export type DrawableChange<W> = DiagramChange<W> & { readonly preview: DrawChange<W> };
+export type DrawableChange<W> = DiagramChange<W> & {
+  readonly after: Diagram;
+  readonly preview: DrawChange<W>;
+};
 
 /**
  * Compare a D2 diagram with its before: `after` is null for a removed diagram, `before` for
@@ -180,6 +185,7 @@ export async function diagramChange<W>(
   const thenEdges = edgesOf(then);
   const counted = nowEdges === null || thenEdges === null ? null : edgeChanges(thenEdges, nowEdges);
   return {
+    after,
     counts:
       counted === null
         ? null
