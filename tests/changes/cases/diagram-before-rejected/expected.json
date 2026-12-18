@@ -1,0 +1,135 @@
+{
+  "files": [
+    {
+      "file": "docs/03-context-and-scope.md",
+      "header": "Context and Scope — docs/03-context-and-scope.md:4",
+      "counts_line": "1 diagram changed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 1,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "diagram",
+          "headline": "Diagram 03-context-and-scope-1: changed",
+          "badge": "diagram changed",
+          "place": {
+            "line": 4,
+            "side": "new"
+          },
+          "collapsed": true,
+          "key": "03-context-and-scope-1",
+          "change": "changed",
+          "edges_added": null,
+          "edges_removed": null,
+          "preview": {
+            "png": ".arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.after.png",
+            "svg_before": null,
+            "svg_after": ".arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.after.svg",
+            "changes": [
+              "+ Rover → Ground station: telemetry",
+              "+ Lander → Rover: power",
+              "+ Rover",
+              "+ Ground station",
+              "+ Lander"
+            ],
+            "rendered": true
+          },
+          "captions": {
+            "after": "After: 03-context-and-scope-1",
+            "before": "Before: 03-context-and-scope-1",
+            "not_rendered": null
+          },
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 diagram changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "03-context-and-scope.md",
+        "folder": "docs",
+        "counts": "1 diagram changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "diagram changed",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "03-context-and-scope-1",
+        "place": {
+          "label": "line 4",
+          "link": {
+            "file": "docs/03-context-and-scope.md",
+            "line": 4
+          }
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show the diagram",
+          "hide": "Hide the diagram"
+        },
+        "body": [
+          {
+            "kind": "sketch",
+            "caption": "After: 03-context-and-scope-1",
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" data-d2-version=\"v0.10.1\" preserveAspectRatio=\"xMinYMin meet\" viewBox=\"0 0 354 642\"><svg class=\"d2-2323253038 d2-svg\" width=\"354\" height=\"642\" viewBox=\"-101 -101 354 642\"><rect x=\"-101\" y=\"-101\" width=\"354\" height=\"642\" fill=\"#FFFFFF\" class=\" fill-N7\" stroke-width=\"0\"/><style>.d2-2323253038 .text-bold{font-family:d2-2323253038-font-bold}@font-face{font-family:d2-2323253038-font-bold;src:url(data:font/woff2;base64,d09GMgABAAAAAAUIAAoAAAAABzwAAAS+AAILhQAAAAAAAAAAAAAAAAAAAAAAAAAABmAAbAqJAIcPCyYAATYCJANIBCAFNgcgA7kCAICqqqrqn1XNPBZTzwwPT/dKz4SISo810yPCoyKjPDIyojwj0sI9MiLBPTK2dPeMTPfIyMqIrMrI8PDM8KxMr6qsLHfIzKoEs6yqhHSvhIxaMiurMrMqMyvrkFlQuURGZlVWJmRGVVYeMn2JgII8FEDBkpkFmZ6HggRIgAqz9Lz7JlMfa5dsj8XicDh83JIxPBYfiwWsEM7N2XEyE0U7IgCOltHLUAFUoqsAOGLpIb2oJiaAskyO4zlK+T7QZwA4QAqL9qZ2GGFUFPpYyQC4SZJrBDlSAkPSNAbA2MGRBBwIADV49AHQQQMOPIxogRNdWIcBbEQA2xSljzvT04+NGMaIoih/KGPKeeWsckz5UjmifKqMavIDqJaiFs+iB7IaIFcBzNyBG63YCpWAolRFwR05e+D8xoyc7LmCbsacTL1GPWuBQT+TV6+TkkkSSaWYnDCvPPWLIMURTjD5/GwiEEYvx5mK8TPAVExOJBCOt/YIbgEck++RyB1BcElJEkl5Dl8RpFuL3WNKCIAKhcI3cY88Vk7itxE+6aqjTTF5wuQmjK9YyqkfJspzjZ4Ewp/p1EcTTG53XYivZpFrgnSbcayAndZPhot8J0gXFtDGlYnH3XKKRJKiMopxzMXOpZh8XL/y4AlBul1FXVKy3nNxgsmnSeTUpdITd66RiCrU9G46CE/UHP/tJ4TjCyNEBOLxMDAICI8z+evZrmPXOfzJHKPhM0weK+cYFdzCt3G2mrk+T+SzI6l5HraKcYyqpCskcpXJ4whfHmI9+x0rY/4h96GPOjwtAy+nnb4975Q51wZe7V8TWKPrubh5KPS4QrPZjLZ9UQ3dgbZ9j5q3FNs8K1obvMui/PEdDzsf9Tnrf6yqulHvxDizt7sbV+zyHJipKTXNe2ax9P07WFS/dsA/khc6wD9aVpi5Zc6yQk9b9qV8w194yrzD0pud9Vt7l1hMb7+vcpyMjof286PNhWS7Yb3h14IzuqKappbllXa8yFq2LBGDXZ1NwU0Nr7R4GyoH7bMsBtPHzdULazqqVvX48kfrzpn6Kwp7IaZDh/n/nRXVna2DPku0YNFNY15oWzv0rHHYatva1W0LDlsbG/1WW7C7y7bVb23YZjY7l4pmh7mywiEurXBCTIey3fxRR1Wp/vvY7J0/79Lk3VpoxF22cENJr7jG8HBeQXJW7o27o79/FTI1v+5y1blL/xY90Zq5dfMNe33Pr+2ttL3mhcK8Kza6J+x+h0qz663d24Pbb5YV56v3RF8YLNmEBOtsHfRZogU1k8a8Hm9rNB0S7Nyfy8tx7sSTWOODmNZ5kH9P64wtffDB0ScQ09E06kqmioqmSkqmioqmQEuhAZCJXEgAwgBqAdyn90DgIfD3PP+kbnxtjvW/LML98wNxTvq+2B3Dv7/hpUXTtdPXs/zcUxgFlDLI37vBTU4/AbIOTddO12b5s3jjPFp6Fh24BdCdqKQZaKMDaKM5KKNLMJ9moJjoUEutEGk5ismHEMkY9ORd5NLFsFIGNdFBBJQz6rRa7Ica65GZ4QOUN7CkWgvDxWcjA8aCEd0I4A2MYD0G0I11GEYQHRhBAGY0IYAh9PfyDkC5g+oYTQAAAAAAgAEAAA==)}.d2-2323253038 .text-italic{font-family:d2-2323253038-font-italic}@font-face{font-family:d2-2323253038-font-italic;src:url(data:font/woff2;base64,d09GMgABAAAAAARMAAoAAAAABfgAAAQDAAEYUQAAAAAAAAAAAAAAAAAAAAAAAAAABmAAXAqGeIVSCxYAATYCJAMoBCAFOgcgg0QCAICqqqrqn9XMwjPCNBZ3r8yISI+wcM8I98yK9PCMSPN0iKgsjwgPD4/wiHSPCs8MiwyvsPCMCEjIjIiCqPQCr0jIrN39kABZZgUBWRBemVEQWZlxiKrKAsiEBAgoKCiorIAqiKpLQWYlVGSZh8Wh8hCVEFkJVQBZEIeMqkNVmJnnf7frVMfcGwSLxQAOg70bSzEYLA6LE8K56QyRIXIsNwCWrJNLyAMYhYkbm4hwzCFETkAkNQBD81iWYwsYzgGcA8ACtnBbKNgLAodhME8NE8CuEYsDZMYCQx4zWQCOF4wQsCAACsEhBsAM84zuKbyK15DCFM7hDcOAijaJZGXHuGpcNj4yssaM8aFxKYcPILxM2bmDdxArQM6rVIADJMOAgIABT18kIBX0Obe5uLTEIlRX9CurJKPrOlVzOaTndxbO53JUves+eEMbpFfmSGbxG17R+hWSqRimQ9ks0lS9UrYnu0BlKtHvdKquCAxuDunZ8jgvz82RDK9o/vbU75lAWtO0oKrrJLPKK5qGdE4apg56RzfsA165v5+XJFnVjZDlPKh062e6EWtu61R1SZd5RWuI9ysPSGauTOZrBgaoRB18fBbpL6j6ednB7Jd0kL78SU6g13W73B3ROD94bbWKv6pVxiXls1Lvp1TVvfWDrvQD3dbrZTp+U9Me0ePjE6MddckjR2V3Q2PAI/SKlYs9/ml7b9C5X7g48uDHWNWs07DtK6o0T9f4EhImaVurJf7mKz1vnzHls1YLGxvlZ/pgH9loNXVxfcca9h42hf8aEF3NvkCTpdnb7Ovxu72NRZHwrnDtUmgg+qLb21gU6SwN194KDeBX2psYkzvcqW4p4RF7T4zJHe7UESnhue6JtYnJUNDXKXpiQTEZCvo6UHDv/cXWYfYlqe5AIDLY3+k+3y0nRHHvVwcYy1jVtQU4g7WHuoQhb8t/tdWxWpfnj0MO2Ec2Wvkh7m7E79ndZWv/x+aMtPzpF/E1DbR4Sl4obLKEb0S4mgtttgtvLb3TtGuPtWqpuvjjBdPWU0xUb0RLBIJ2wq3b2jffEyJmwULaCbeyu33zXaHrt43hogIGYZZ7VBn+/WwB8n7ht1YvlltdAX/Geuxx1GUO7IhWc4wzYlHNUaF4+nA07AZ+LMqteKT86IYQuDNc4n+WT9gnI+haYv4eR+Dh6frG7aXth/kC+xMYsGAmKNcRYte2/wbyA9tL/3+bL7BPsGysFC94j2em4CTrcOFf1LF22BkW+5gyY4sch510wM/8gE7yvbGchwF4fIBCnMYOhR0Id7tsBNarxlquACY8D6APSZxFCidxCn0YxRm8jhhSSMKDbkxhFJOYwEmwgPEMMO5DRG62AAAAGAA=)}.shape{shape-rendering:geometricPrecision;stroke-linejoin:round}.connection{stroke-linecap:round;stroke-linejoin:round}.d2-2323253038 .fill-N1{fill:#0A0F25}.d2-2323253038 .fill-N2{fill:#676C7E}.d2-2323253038 .fill-N7{fill:#FFFFFF}.d2-2323253038 .fill-B6{fill:#F7F8FE}.d2-2323253038 .stroke-B2{stroke:#0D32B2}.appendix text.text{fill:#0A0F25}</style><g class=\"cm92ZXI=\"><g class=\"shape\"><rect x=\"33\" y=\"187\" width=\"87\" height=\"66\" stroke=\"#d6336c\" fill=\"#F7F8FE\" class=\" fill-B6\" style=\"stroke-width:2;\"/></g><text x=\"76.5\" y=\"225.5\" fill=\"#0A0F25\" class=\"text-bold fill-N1\" style=\"text-anchor:middle;font-size:16px\">Rover</text></g><g class=\"c3RhdGlvbg==\"><g class=\"shape\"><rect x=\"0\" y=\"374\" width=\"152\" height=\"66\" stroke=\"#d6336c\" fill=\"#F7F8FE\" class=\" fill-B6\" style=\"stroke-width:2;\"/></g><text x=\"76\" y=\"412.5\" fill=\"#0A0F25\" class=\"text-bold fill-N1\" style=\"text-anchor:middle;font-size:16px\">Ground station</text></g><g class=\"bGFuZGVy\"><g class=\"shape\"><rect x=\"29\" y=\"0\" width=\"95\" height=\"66\" stroke=\"#d6336c\" fill=\"#F7F8FE\" class=\" fill-B6\" style=\"stroke-width:2;\"/></g><text x=\"76.5\" y=\"38.5\" fill=\"#0A0F25\" class=\"text-bold fill-N1\" style=\"text-anchor:middle;font-size:16px\">Lander</text></g><g class=\"KHJvdmVyIC0mZ3Q7IHN0YXRpb24pWzBd\"><marker id=\"mk-2323253038-v20x6l_\" markerWidth=\"10\" markerHeight=\"12\" refX=\"7\" refY=\"6\" viewBox=\"0 0 10 12\" orient=\"auto\" markerUnits=\"userSpaceOnUse\"><polygon points=\"0,0 10,6 0,12\" fill=\"#d6336c\" class=\"connection\" stroke-width=\"2\"/></marker><path d=\"M 76 254.5 C 76 301.299988 76 325.700012 76 370.5\" stroke=\"#d6336c\" fill=\"none\" class=\"connection\" style=\"stroke-width:2;\" marker-end=\"url(#mk-2323253038-v20x6l_)\" mask=\"url(#d2-2323253038)\"/><text x=\"76\" y=\"319\" fill=\"#676C7E\" class=\"text-italic fill-N2\" style=\"text-anchor:middle;font-size:16px\">telemetry</text></g><g class=\"KGxhbmRlciAtJmd0OyByb3ZlcilbMF0=\"><path d=\"M 76 67.5 C 76 114.300003 76 138.699997 76 183.5\" stroke=\"#d6336c\" fill=\"none\" class=\"connection\" style=\"stroke-width:2;\" marker-end=\"url(#mk-2323253038-v20x6l_)\" mask=\"url(#d2-2323253038)\"/><text x=\"76\" y=\"132\" fill=\"#676C7E\" class=\"text-italic fill-N2\" style=\"text-anchor:middle;font-size:16px\">power</text></g><mask id=\"d2-2323253038\" maskUnits=\"userSpaceOnUse\" x=\"-101\" y=\"-101\" width=\"354\" height=\"642\"><rect x=\"-101\" y=\"-101\" width=\"354\" height=\"642\" fill=\"white\"/><rect x=\"42\" y=\"303\" width=\"68\" height=\"21\" fill=\"black\"/><rect x=\"52\" y=\"116\" width=\"48\" height=\"21\" fill=\"black\"/></mask></svg></svg>",
+            "width": 640,
+            "alt": "+ Rover → Ground station: telemetry\n+ Lander → Rover: power\n+ Rover\n+ Ground station\n+ Lander"
+          },
+          {
+            "kind": "list",
+            "title": null,
+            "tone": "plain",
+            "items": [
+              {
+                "text": "+ Rover → Ground station: telemetry",
+                "place": null
+              },
+              {
+                "text": "+ Lander → Rover: power",
+                "place": null
+              },
+              {
+                "text": "+ Rover",
+                "place": null
+              },
+              {
+                "text": "+ Ground station",
+                "place": null
+              },
+              {
+                "text": "+ Lander",
+                "place": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Context and Scope — docs/03-context-and-scope.md:4\n1 diagram changed\n- Diagram 03-context-and-scope-1: changed · docs/03-context-and-scope.md:4\n  .arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.after.png\n  + Rover → Ground station: telemetry\n  + Lander → Rover: power\n  + Rover\n  + Ground station\n  + Lander\n",
+  "exit_code": 0
+}

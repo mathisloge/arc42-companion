@@ -30,6 +30,8 @@ import {
 } from "../commands/index.js";
 
 export { gitFetcher, systemBrowser, vsCodeEditor, type Fetcher, type Io };
+/** The real D2.js, the `Io.d2` a run takes when none is given. */
+export { loadD2 } from "../diagrams/index.js";
 
 /** The package's version, which is the plugin's version. */
 function packageVersion(): string {

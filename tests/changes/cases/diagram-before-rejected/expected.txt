@@ -1,0 +1,9 @@
+Context and Scope — docs/03-context-and-scope.md:4
+1 diagram changed
+- Diagram 03-context-and-scope-1: changed · docs/03-context-and-scope.md:4
+  .arc42/sketch/docs/03-context-and-scope.md/03-context-and-scope-1.after.png
+  + Rover → Ground station: telemetry
+  + Lander → Rover: power
+  + Rover
+  + Ground station
+  + Lander
