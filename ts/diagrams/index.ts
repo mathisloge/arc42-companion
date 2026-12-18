@@ -33,7 +33,7 @@ export {
   type IsStyleTarget,
 } from "./extract.js";
 export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
-export { ARROWS, diagramChange, type DrawableChange } from "./preview.js";
+export { ARROWS, diagramChange, type DrawChange } from "./preview.js";
 export { rasterise, type Rasteriser } from "./raster.js";
 export { readBack, type ReadBack } from "./read-back.js";
 export { carriedBy, refreshDiagram, styledContent, type Refreshed } from "./refresh.js";

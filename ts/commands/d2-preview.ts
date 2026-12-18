@@ -21,7 +21,7 @@ import {
   rasterise,
   sketchFiles,
   type Diagram,
-  type DrawableChange,
+  type DrawChange,
 } from "../diagrams/index.js";
 import {
   diagramsOf,
@@ -150,20 +150,20 @@ function asText(
 }
 
 /**
- * Render the `change` of one D2 diagram, `after`, into its page's sketch folder as `key` (or
+ * Render the change of one D2 diagram, `after`, as `draw` draws it, into its page's sketch folder as `key` (or
  * as `stem`, when another sketch of the run takes `key`), the after rasterised to PNG: what
  * `d2 preview` and `changes --preview` report for it. Never throws for the diagram itself: a
  * diagram D2 rejects, one that includes other files or whose style cannot be read (its unit's
  * style), and one whose PNG cannot be rasterised are reported with `rendered: false`.
  */
 export async function sketch(
-  change: DrawableChange<StyleUnread>,
+  draw: DrawChange<StyleUnread>,
   { key, stem = key, after }: { key: string; stem?: string; after: Diagram },
   unit: DocumentationUnit,
   io: Io,
 ): Promise<DiagramPreview> {
   const shown = (file: string): string => path.relative(io.cwd, file).split(path.sep).join("/");
-  const preview = await change.preview();
+  const preview = await draw();
   const none = { id: key, line: after.line, png: null, svg_before: null, svg_after: null };
   if (preview.kind === "skipped") {
     return { ...none, changes: [], rendered: false, reason: preview.why };
@@ -220,7 +220,7 @@ export async function d2Preview(
       const key = diagramKey(all, diagram);
       const old = matched.get(diagram) ?? null;
       const change = await diagramChange(engine, diagram, old, unit.diagramStyle);
-      previews.push(await sketch(change, { key, after: diagram }, unit, io));
+      previews.push(await sketch(change.preview, { key, after: diagram }, unit, io));
     }
     const exitCode = previews.some((preview) => "problems" in preview) ? 1 : 0;
     if (options.json) {

@@ -12,7 +12,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { diagramChange, type D2, type DrawableChange } from "../diagrams/index.js";
+import { diagramChange, type D2, type DrawChange } from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
 import {
   adoptedChangesOf,
@@ -97,12 +97,12 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   return { unit, name, page };
 }
 
-/** The change of each diagram item with an after, kept so its sketch draws what was counted. */
-type Drawable = Map<Item, DrawableChange<StyleUnread>>;
+/** How to draw each diagram item with an after, kept so its sketch draws what was counted. */
+type Drawable = Map<Item, DrawChange<StyleUnread>>;
 
 /**
  * A changed diagram with its edges added and removed, where D2.js reads its versions; an
- * added or removed one is counted against an empty side. Its change goes into `drawable`.
+ * added or removed one is counted against an empty side. How to draw it goes into `drawable`.
  */
 async function withEdges(
   item: DiagramItem,
@@ -113,15 +113,11 @@ async function withEdges(
   const d2 = at.unit === undefined ? null : await engine();
   if (d2 === null || at.unit === undefined) return item;
   const style = at.unit.diagramStyle;
-  const change =
-    item.after === null
-      ? await diagramChange(d2, null, item.before, style)
-      : await diagramChange(d2, item.after, item.before, style);
-  const { counts } = change;
+  const { counts, preview } = await diagramChange(d2, item.after, item.before, style);
   const counted =
     counts === null ? item : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
   // Kept under the item the summary holds, which is the one its sketch is asked for.
-  if (change.preview !== null) drawable.set(counted, { ...change, preview: change.preview });
+  if (preview !== null) drawable.set(counted, preview);
   return counted;
 }
 
@@ -129,7 +125,8 @@ async function withEdges(
  * The changed diagrams of a file with an after side, each rendered with its before as
  * `d2 preview` does; one that cannot be rendered is reported so. An adopted D2 file's own
  * diagram is sketched as `<key>-file`, so it never overwrites the sketch of its owning page's
- * item when the write changes both.
+ * item when the write changes both. Each item's drawing comes from `withEdges`, which ran
+ * on the same unit and engine.
  */
 async function sketches(
   items: readonly Item[],
@@ -150,9 +147,9 @@ async function sketches(
       continue;
     }
     const stem = adopted ? `${key}-file` : key;
-    const change =
-      drawable.get(item) ?? (await diagramChange(d2, now, item.before, after.unit.diagramStyle));
-    previews.set(item, await sketch(change, { key, stem, after: now }, after.unit, io));
+    const preview = drawable.get(item);
+    if (preview === undefined) throw new Error(`diagram ${key} was not counted before its sketch`);
+    previews.set(item, await sketch(preview, { key, stem, after: now }, after.unit, io));
   }
   return previews;
 }

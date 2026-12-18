@@ -127,10 +127,10 @@ export interface EdgeCounts {
   readonly changed: number;
 }
 
-/**
- * What changed in a D2 diagram against its before, each side compiled by D2.js once, however
- * often it is asked.
- */
+/** Draws the change of a diagram that has an after; each call draws again. */
+export type DrawChange<W> = () => Promise<Preview<W>>;
+
+/** What changed in a D2 diagram against its before, each side compiled by D2.js once. */
 export interface DiagramChange<W> {
   /**
    * The edges counted as the preview's change lines count them, a missing version having
@@ -138,28 +138,24 @@ export interface DiagramChange<W> {
    */
   readonly counts: EdgeCounts | null;
   /**
-   * Draw the change: the after with it marked, the before, and one line per changed edge or
-   * shape. A before D2 reads not is no before here: everything in the after counts as added.
-   * Null for a removed diagram, which has nothing to draw.
+   * Draw the change from the compilations: the after with it marked, the before, and one line
+   * per changed edge or shape. A before D2 reads not is no before here: everything in the
+   * after counts as added. Null for a removed diagram, which has nothing to draw.
    */
-  readonly preview: (() => Promise<Preview<W>>) | null;
+  readonly preview: DrawChange<W> | null;
 }
-
-/** The change of a diagram that has an after, which can always be drawn. */
-export type DrawableChange<W> = DiagramChange<W> & {
-  readonly preview: () => Promise<Preview<W>>;
-};
 
 /**
  * Compare a D2 diagram with its before: `after` is null for a removed diagram, `before` for
- * an added one. Compiles both sides with D2.js; the preview draws from those compilations.
+ * an added one. Compiles the after, then the before; a before is not compiled when D2 reads
+ * the after not, since nothing is then counted against it or drawn.
  */
 export function diagramChange<W>(
   d2: D2,
   after: Diagram,
   before: Diagram | null,
   unit: UnitStyle<W>,
-): Promise<DrawableChange<W>>;
+): Promise<DiagramChange<W> & { readonly preview: DrawChange<W> }>;
 export function diagramChange<W>(
   d2: D2,
   after: Diagram | null,
@@ -173,7 +169,8 @@ export async function diagramChange<W>(
   unit: UnitStyle<W>,
 ): Promise<DiagramChange<W>> {
   const now = after === null ? null : await compiled(d2, after, unit);
-  const then = before === null ? null : await compiled(d2, before, unit);
+  const unread = now !== null && "kind" in now;
+  const then = before === null || unread ? null : await compiled(d2, before, unit);
   const edgesOf = (side: typeof now): readonly Edge[] | null =>
     side === null ? [] : "kind" in side ? null : side.read.edges;
   const nowEdges = edgesOf(now);
