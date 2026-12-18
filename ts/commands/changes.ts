@@ -12,7 +12,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { edgeCounts, type D2 } from "../diagrams/index.js";
+import { diagramChange, type D2, type DrawableChange } from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
 import {
   adoptedChangesOf,
@@ -25,7 +25,13 @@ import {
   type Item,
   type PageAt,
 } from "../domain/index.js";
-import { indexVersion, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
+import {
+  indexVersion,
+  pageVersion,
+  unitOf,
+  type StyleUnread,
+  type Workspace,
+} from "../workspace/index.js";
 import { adoptedIn, type Adopted } from "./adopted.js";
 import { loadEngine } from "./d2.js";
 import { previewDetails, previewReport, sketch, type DiagramPreview } from "./d2-preview.js";
@@ -91,21 +97,32 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   return { unit, name, page };
 }
 
+/** The change of each diagram item with an after, kept so its sketch draws what was counted. */
+type Drawable = Map<Item, DrawableChange<StyleUnread>>;
+
 /**
  * A changed diagram with its edges added and removed, where D2.js reads its versions; an
- * added or removed one is counted against an empty side.
+ * added or removed one is counted against an empty side. Its change goes into `drawable`.
  */
 async function withEdges(
   item: DiagramItem,
   engine: () => Promise<D2 | null>,
   at: PageAt,
+  drawable: Drawable,
 ): Promise<DiagramItem> {
   const d2 = at.unit === undefined ? null : await engine();
   if (d2 === null || at.unit === undefined) return item;
-  const counts = await edgeCounts(d2, item.after, item.before, at.unit.diagramStyle);
-  return counts === null
-    ? item
-    : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
+  const style = at.unit.diagramStyle;
+  const change =
+    item.after === null
+      ? await diagramChange(d2, null, item.before, style)
+      : await diagramChange(d2, item.after, item.before, style);
+  const { counts } = change;
+  const counted =
+    counts === null ? item : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
+  // Kept under the item the summary holds, which is the one its sketch is asked for.
+  if (change.preview !== null) drawable.set(counted, { ...change, preview: change.preview });
+  return counted;
 }
 
 /**
@@ -119,7 +136,7 @@ async function sketches(
   engine: () => Promise<D2 | null>,
   after: PageAt,
   io: Io,
-  adopted: boolean,
+  { adopted, drawable }: { adopted: boolean; drawable: Drawable },
 ): Promise<Map<Item, DiagramPreview>> {
   const previews = new Map<Item, DiagramPreview>();
   for (const item of items) {
@@ -133,8 +150,9 @@ async function sketches(
       continue;
     }
     const stem = adopted ? `${key}-file` : key;
-    const drawn = { key, stem, after: now, before: item.before };
-    previews.set(item, await sketch(d2, drawn, after.unit, io));
+    const change =
+      drawable.get(item) ?? (await diagramChange(d2, now, item.before, after.unit.diagramStyle));
+    previews.set(item, await sketch(change, { key, stem, after: now }, after.unit, io));
   }
   return previews;
 }
@@ -356,6 +374,7 @@ export async function changes(
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
   let blocks: Block[] = [];
+  const drawable: Drawable = new Map();
   try {
     // A file that is no page is an adopted D2 file when a page's `d2::` macro names it.
     const adopted = new Map<Compared, Adopted>();
@@ -383,7 +402,9 @@ export async function changes(
         const changed = adoptedChangesOf(key, item, own);
         const items: Item[] = [];
         for (const each of changed.items) {
-          items.push(each.kind === "diagram" ? await withEdges(each, engine, owner) : each);
+          items.push(
+            each.kind === "diagram" ? await withEdges(each, engine, owner, drawable) : each,
+          );
         }
         summary = { ...changed, items };
         now = owner;
@@ -395,7 +416,7 @@ export async function changes(
         const items: Item[] = [];
         for (const each of changed.items) {
           const at = now.unit === undefined ? old : now;
-          items.push(each.kind === "diagram" ? await withEdges(each, engine, at) : each);
+          items.push(each.kind === "diagram" ? await withEdges(each, engine, at, drawable) : each);
         }
         summary = { ...changed, items };
       }
@@ -406,7 +427,10 @@ export async function changes(
       const previewed: Block[] = [];
       for (const block of blocks) {
         const own = adopted.has(block.compared);
-        const previews = await sketches(block.summary.items, engine, block.now, io, own);
+        const previews = await sketches(block.summary.items, engine, block.now, io, {
+          adopted: own,
+          drawable,
+        });
         previewed.push({ ...block, said: withPreviews(block.said, previews) });
       }
       blocks = previewed;

@@ -120,41 +120,88 @@ function marked(
   return `${source.replace(/\n?$/u, "\n")}${lines.join("\n")}\n`;
 }
 
-/**
- * How many edges a D2 diagram adds, removes and relabels against its before, counted as the
- * preview's change lines count them, without drawing; a missing version has no edges. Null
- * when D2 reads either not.
- */
-export async function edgeCounts(
-  d2: D2,
-  after: Diagram | null,
-  before: Diagram | null,
-  unit: UnitStyle<unknown>,
-): Promise<{ added: number; removed: number; changed: number } | null> {
-  const edgesOf = async (diagram: Diagram | null): Promise<readonly Edge[] | null> => {
-    if (diagram === null) return [];
-    const read = await compiled(d2, diagram, unit);
-    return "kind" in read ? null : read.read.edges;
-  };
-  const now = await edgesOf(after);
-  const then = await edgesOf(before);
-  if (now === null || then === null) return null;
-  const { added, removed, changed } = edgeChanges(then, now);
-  return { added: added.length, removed: removed.length, changed: changed.length };
+/** How many edges the after adds, removes and relabels against the before. */
+export interface EdgeCounts {
+  readonly added: number;
+  readonly removed: number;
+  readonly changed: number;
 }
 
-/** Preview one D2 diagram against its before; `before` is null when there is none. */
-export async function previewDiagram<W>(
+/**
+ * What changed in a D2 diagram against its before, each side compiled by D2.js once, however
+ * often it is asked.
+ */
+export interface DiagramChange<W> {
+  /**
+   * The edges counted as the preview's change lines count them, a missing version having
+   * none; null when D2 reads either side not.
+   */
+  readonly counts: EdgeCounts | null;
+  /**
+   * Draw the change: the after with it marked, the before, and one line per changed edge or
+   * shape. A before D2 reads not is no before here: everything in the after counts as added.
+   * Null for a removed diagram, which has nothing to draw.
+   */
+  readonly preview: (() => Promise<Preview<W>>) | null;
+}
+
+/** The change of a diagram that has an after, which can always be drawn. */
+export type DrawableChange<W> = DiagramChange<W> & {
+  readonly preview: () => Promise<Preview<W>>;
+};
+
+/**
+ * Compare a D2 diagram with its before: `after` is null for a removed diagram, `before` for
+ * an added one. Compiles both sides with D2.js; the preview draws from those compilations.
+ */
+export function diagramChange<W>(
   d2: D2,
   after: Diagram,
   before: Diagram | null,
   unit: UnitStyle<W>,
-): Promise<Preview<W>> {
-  const now = await compiled(d2, after, unit);
-  if ("kind" in now) return now;
-  // A before D2 cannot read is no before: everything in the after counts as added.
+): Promise<DrawableChange<W>>;
+export function diagramChange<W>(
+  d2: D2,
+  after: Diagram | null,
+  before: Diagram | null,
+  unit: UnitStyle<W>,
+): Promise<DiagramChange<W>>;
+export async function diagramChange<W>(
+  d2: D2,
+  after: Diagram | null,
+  before: Diagram | null,
+  unit: UnitStyle<W>,
+): Promise<DiagramChange<W>> {
+  const now = after === null ? null : await compiled(d2, after, unit);
   const then = before === null ? null : await compiled(d2, before, unit);
-  const old = then !== null && !("kind" in then) ? then : null;
+  const edgesOf = (side: typeof now): readonly Edge[] | null =>
+    side === null ? [] : "kind" in side ? null : side.read.edges;
+  const nowEdges = edgesOf(now);
+  const thenEdges = edgesOf(then);
+  const counted = nowEdges === null || thenEdges === null ? null : edgeChanges(thenEdges, nowEdges);
+  return {
+    counts:
+      counted === null
+        ? null
+        : {
+            added: counted.added.length,
+            removed: counted.removed.length,
+            changed: counted.changed.length,
+          },
+    preview:
+      now === null
+        ? null
+        : async () =>
+            "kind" in now ? now : drawn(d2, now, then !== null && !("kind" in then) ? then : null),
+  };
+}
+
+/** The after drawn against the before, both read by D2; `old` is null when there is none. */
+async function drawn<W>(
+  d2: D2,
+  now: { source: string; read: Read },
+  old: { source: string; read: Read } | null,
+): Promise<Preview<W>> {
   const edges = edgeChanges(old?.read.edges ?? [], now.read.edges);
   const oldShapes = new Map((old?.read.shapes ?? []).map((shape) => [shape.key, shape]));
   const newKeys = new Set(now.read.shapes.map(({ key }) => key));

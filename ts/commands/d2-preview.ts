@@ -15,15 +15,21 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
+  diagramChange,
   diagramKey,
   matchBefore,
-  previewDiagram,
   rasterise,
   sketchFiles,
-  type D2,
   type Diagram,
+  type DrawableChange,
 } from "../diagrams/index.js";
-import { diagramsOf, IN_INDEX, indexText, type DocumentationUnit } from "../workspace/index.js";
+import {
+  diagramsOf,
+  IN_INDEX,
+  indexText,
+  type DocumentationUnit,
+  type StyleUnread,
+} from "../workspace/index.js";
 import { assertStyleReadable, loadEngine, pageDiagrams } from "./d2.js";
 import { UsageError, workspaceFolder, writeJson, type Io } from "./io.js";
 import { reasonText, type NotRendered } from "./said.js";
@@ -144,26 +150,20 @@ function asText(
 }
 
 /**
- * Render one D2 diagram, `after`, and its `before` (null for a new diagram) into its page's
- * sketch folder as `key` (or as `stem`, when another sketch of the run takes `key`), the after
- * rasterised to PNG: what `d2 preview` and `changes --preview` report for it. Never throws for
- * the diagram itself: a diagram D2 rejects, one that includes other files or whose style cannot
- * be read (its unit's style), and one whose PNG cannot be rasterised are reported with
- * `rendered: false`.
+ * Render the `change` of one D2 diagram, `after`, into its page's sketch folder as `key` (or
+ * as `stem`, when another sketch of the run takes `key`), the after rasterised to PNG: what
+ * `d2 preview` and `changes --preview` report for it. Never throws for the diagram itself: a
+ * diagram D2 rejects, one that includes other files or whose style cannot be read (its unit's
+ * style), and one whose PNG cannot be rasterised are reported with `rendered: false`.
  */
 export async function sketch(
-  engine: D2,
-  {
-    key,
-    stem = key,
-    after,
-    before,
-  }: { key: string; stem?: string; after: Diagram; before: Diagram | null },
+  change: DrawableChange<StyleUnread>,
+  { key, stem = key, after }: { key: string; stem?: string; after: Diagram },
   unit: DocumentationUnit,
   io: Io,
 ): Promise<DiagramPreview> {
   const shown = (file: string): string => path.relative(io.cwd, file).split(path.sep).join("/");
-  const preview = await previewDiagram(engine, after, before, unit.diagramStyle);
+  const preview = await change.preview();
   const none = { id: key, line: after.line, png: null, svg_before: null, svg_after: null };
   if (preview.kind === "skipped") {
     return { ...none, changes: [], rendered: false, reason: preview.why };
@@ -219,7 +219,8 @@ export async function d2Preview(
     for (const diagram of diagrams) {
       const key = diagramKey(all, diagram);
       const old = matched.get(diagram) ?? null;
-      previews.push(await sketch(engine, { key, after: diagram, before: old }, unit, io));
+      const change = await diagramChange(engine, diagram, old, unit.diagramStyle);
+      previews.push(await sketch(change, { key, after: diagram }, unit, io));
     }
     const exitCode = previews.some((preview) => "problems" in preview) ? 1 : 0;
     if (options.json) {
