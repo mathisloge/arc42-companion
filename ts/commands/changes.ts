@@ -12,7 +12,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { diagramChange, type D2, type DrawChange } from "../diagrams/index.js";
+import {
+  diagramChange,
+  type D2,
+  type Diagram,
+  type DrawChange,
+  type EdgeCounts,
+} from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
 import {
   adoptedChangesOf,
@@ -29,6 +35,7 @@ import {
   indexVersion,
   pageVersion,
   unitOf,
+  type DocumentationUnit,
   type StyleUnread,
   type Workspace,
 } from "../workspace/index.js";
@@ -97,43 +104,64 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   return { unit, name, page };
 }
 
-/** How to draw each diagram item with an after, kept so its sketch draws what was counted. */
-type Drawable = Map<Item, DrawChange<StyleUnread>>;
+/** A diagram with an after compared with its before: its counts, and how to draw it. */
+type CompareDiagram = (
+  d2: D2,
+  after: Diagram,
+  before: Diagram | null,
+  unit: DocumentationUnit,
+) => Promise<{ readonly counts: EdgeCounts | null; readonly preview: DrawChange<StyleUnread> }>;
+
+/**
+ * Compares each diagram once per run, however often its counts and its sketch ask: by its
+ * after, which belongs to one page of one unit, so its style is always that unit's.
+ */
+function oncePerDiagram(): CompareDiagram {
+  const seen = new Map<Diagram, ReturnType<CompareDiagram>>();
+  return (d2, after, before, unit) => {
+    let change = seen.get(after);
+    if (change === undefined) {
+      change = diagramChange(d2, after, before, unit.diagramStyle);
+      seen.set(after, change);
+    }
+    return change;
+  };
+}
 
 /**
  * A changed diagram with its edges added and removed, where D2.js reads its versions; an
- * added or removed one is counted against an empty side. How to draw it goes into `drawable`.
+ * added or removed one is counted against an empty side.
  */
 async function withEdges(
   item: DiagramItem,
   engine: () => Promise<D2 | null>,
   at: PageAt,
-  drawable: Drawable,
+  compareDiagram: CompareDiagram,
 ): Promise<DiagramItem> {
   const d2 = at.unit === undefined ? null : await engine();
   if (d2 === null || at.unit === undefined) return item;
-  const style = at.unit.diagramStyle;
-  const { counts, preview } = await diagramChange(d2, item.after, item.before, style);
-  const counted =
-    counts === null ? item : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
-  // Kept under the item the summary holds, which is the one its sketch is asked for.
-  if (preview !== null) drawable.set(counted, preview);
-  return counted;
+  // A removed diagram is never drawn: counting it is all there is to compare.
+  const { counts } =
+    item.after === null
+      ? await diagramChange(d2, null, item.before, at.unit.diagramStyle)
+      : await compareDiagram(d2, item.after, item.before, at.unit);
+  return counts === null
+    ? item
+    : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
 }
 
 /**
  * The changed diagrams of a file with an after side, each rendered with its before as
  * `d2 preview` does; one that cannot be rendered is reported so. An adopted D2 file's own
  * diagram is sketched as `<key>-file`, so it never overwrites the sketch of its owning page's
- * item when the write changes both. Each item's drawing comes from `withEdges`, which ran
- * on the same unit and engine.
+ * item when the write changes both.
  */
 async function sketches(
   items: readonly Item[],
   engine: () => Promise<D2 | null>,
   after: PageAt,
   io: Io,
-  { adopted, drawable }: { adopted: boolean; drawable: Drawable },
+  { adopted, compareDiagram }: { adopted: boolean; compareDiagram: CompareDiagram },
 ): Promise<Map<Item, DiagramPreview>> {
   const previews = new Map<Item, DiagramPreview>();
   for (const item of items) {
@@ -147,8 +175,7 @@ async function sketches(
       continue;
     }
     const stem = adopted ? `${key}-file` : key;
-    const preview = drawable.get(item);
-    if (preview === undefined) throw new Error(`diagram ${key} was not counted before its sketch`);
+    const { preview } = await compareDiagram(d2, now, item.before, after.unit);
     previews.set(item, await sketch(preview, { key, stem, after: now }, after.unit, io));
   }
   return previews;
@@ -371,7 +398,7 @@ export async function changes(
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
   let blocks: Block[] = [];
-  const drawable: Drawable = new Map();
+  const compareDiagram = oncePerDiagram();
   try {
     // A file that is no page is an adopted D2 file when a page's `d2::` macro names it.
     const adopted = new Map<Compared, Adopted>();
@@ -400,7 +427,7 @@ export async function changes(
         const items: Item[] = [];
         for (const each of changed.items) {
           items.push(
-            each.kind === "diagram" ? await withEdges(each, engine, owner, drawable) : each,
+            each.kind === "diagram" ? await withEdges(each, engine, owner, compareDiagram) : each,
           );
         }
         summary = { ...changed, items };
@@ -413,7 +440,9 @@ export async function changes(
         const items: Item[] = [];
         for (const each of changed.items) {
           const at = now.unit === undefined ? old : now;
-          items.push(each.kind === "diagram" ? await withEdges(each, engine, at, drawable) : each);
+          items.push(
+            each.kind === "diagram" ? await withEdges(each, engine, at, compareDiagram) : each,
+          );
         }
         summary = { ...changed, items };
       }
@@ -426,7 +455,7 @@ export async function changes(
         const own = adopted.has(block.compared);
         const previews = await sketches(block.summary.items, engine, block.now, io, {
           adopted: own,
-          drawable,
+          compareDiagram,
         });
         previewed.push({ ...block, said: withPreviews(block.said, previews) });
       }
