@@ -16,6 +16,7 @@ import {
   diagramChange,
   type D2,
   type Diagram,
+  type DiagramChange,
   type DrawChange,
   type EdgeCounts,
 } from "../diagrams/index.js";
@@ -104,27 +105,46 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   return { unit, name, page };
 }
 
-/** A diagram with an after compared with its before: its counts, and how to draw it. */
-type CompareDiagram = (
-  d2: D2,
-  after: Diagram,
-  before: Diagram | null,
-  unit: DocumentationUnit,
-) => Promise<{ readonly counts: EdgeCounts | null; readonly preview: DrawChange<StyleUnread> }>;
+/** A diagram item that has an after, so its change can be drawn. */
+type DrawnItem = DiagramItem & { readonly after: Diagram };
+
+const hasAfter = (item: DiagramItem): item is DrawnItem => item.after !== null;
+
+/** The diagram items of one run, each compared with its before once, however often asked. */
+interface DiagramComparisons {
+  /**
+   * The item's edges added, removed and relabelled, an added or removed diagram counted against
+   * an empty side; null when D2 reads either side not.
+   */
+  counts(d2: D2, item: DiagramItem, unit: DocumentationUnit): Promise<EdgeCounts | null>;
+  /** How to draw the item's change. */
+  draw(d2: D2, item: DrawnItem, unit: DocumentationUnit): Promise<DrawChange<StyleUnread>>;
+}
 
 /**
- * Compares each diagram once per run, however often its counts and its sketch ask: by its
- * after, which belongs to one page of one unit, so its style is always that unit's.
+ * The run's comparisons, by unit and by the item's after: an after belongs to one item, which
+ * holds its before. A removed diagram is counted once and never drawn, so it is not kept.
  */
-function oncePerDiagram(): CompareDiagram {
-  const seen = new Map<Diagram, ReturnType<CompareDiagram>>();
-  return (d2, after, before, unit) => {
-    let change = seen.get(after);
+function diagramComparisons(): DiagramComparisons {
+  type Drawable = DiagramChange<StyleUnread> & { readonly preview: DrawChange<StyleUnread> };
+  const seen = new Map<DocumentationUnit, Map<Diagram, Promise<Drawable>>>();
+  const compared = (d2: D2, item: DrawnItem, unit: DocumentationUnit): Promise<Drawable> => {
+    const ofUnit = seen.get(unit) ?? new Map<Diagram, Promise<Drawable>>();
+    seen.set(unit, ofUnit);
+    let change = ofUnit.get(item.after);
     if (change === undefined) {
-      change = diagramChange(d2, after, before, unit.diagramStyle);
-      seen.set(after, change);
+      change = diagramChange(d2, item.after, item.before, unit.diagramStyle);
+      ofUnit.set(item.after, change);
     }
     return change;
+  };
+  return {
+    counts: async (d2, item, unit) =>
+      (hasAfter(item)
+        ? await compared(d2, item, unit)
+        : await diagramChange(d2, null, item.before, unit.diagramStyle)
+      ).counts,
+    draw: async (d2, item, unit) => (await compared(d2, item, unit)).preview,
   };
 }
 
@@ -136,15 +156,11 @@ async function withEdges(
   item: DiagramItem,
   engine: () => Promise<D2 | null>,
   at: PageAt,
-  compareDiagram: CompareDiagram,
+  comparisons: DiagramComparisons,
 ): Promise<DiagramItem> {
   const d2 = at.unit === undefined ? null : await engine();
   if (d2 === null || at.unit === undefined) return item;
-  // A removed diagram is never drawn: counting it is all there is to compare.
-  const { counts } =
-    item.after === null
-      ? await diagramChange(d2, null, item.before, at.unit.diagramStyle)
-      : await compareDiagram(d2, item.after, item.before, at.unit);
+  const counts = await comparisons.counts(d2, item, at.unit);
   return counts === null
     ? item
     : { ...item, edgesAdded: counts.added, edgesRemoved: counts.removed };
@@ -161,11 +177,11 @@ async function sketches(
   engine: () => Promise<D2 | null>,
   after: PageAt,
   io: Io,
-  { adopted, compareDiagram }: { adopted: boolean; compareDiagram: CompareDiagram },
+  { adopted, comparisons }: { adopted: boolean; comparisons: DiagramComparisons },
 ): Promise<Map<Item, DiagramPreview>> {
   const previews = new Map<Item, DiagramPreview>();
   for (const item of items) {
-    if (item.kind !== "diagram" || item.after === null) continue;
+    if (item.kind !== "diagram" || !hasAfter(item)) continue;
     const { key, after: now } = item;
     const none = { id: key, line: now.line, png: null, svg_before: null, svg_after: null };
     const d2 = after.unit === undefined ? null : await engine();
@@ -175,8 +191,8 @@ async function sketches(
       continue;
     }
     const stem = adopted ? `${key}-file` : key;
-    const { preview } = await compareDiagram(d2, now, item.before, after.unit);
-    previews.set(item, await sketch(preview, { key, stem, after: now }, after.unit, io));
+    const draw = await comparisons.draw(d2, item, after.unit);
+    previews.set(item, await sketch(draw, { key, stem, after: now }, after.unit, io));
   }
   return previews;
 }
@@ -398,7 +414,7 @@ export async function changes(
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
   let blocks: Block[] = [];
-  const compareDiagram = oncePerDiagram();
+  const comparisons = diagramComparisons();
   try {
     // A file that is no page is an adopted D2 file when a page's `d2::` macro names it.
     const adopted = new Map<Compared, Adopted>();
@@ -427,7 +443,7 @@ export async function changes(
         const items: Item[] = [];
         for (const each of changed.items) {
           items.push(
-            each.kind === "diagram" ? await withEdges(each, engine, owner, compareDiagram) : each,
+            each.kind === "diagram" ? await withEdges(each, engine, owner, comparisons) : each,
           );
         }
         summary = { ...changed, items };
@@ -441,7 +457,7 @@ export async function changes(
         for (const each of changed.items) {
           const at = now.unit === undefined ? old : now;
           items.push(
-            each.kind === "diagram" ? await withEdges(each, engine, at, compareDiagram) : each,
+            each.kind === "diagram" ? await withEdges(each, engine, at, comparisons) : each,
           );
         }
         summary = { ...changed, items };
@@ -455,7 +471,7 @@ export async function changes(
         const own = adopted.has(block.compared);
         const previews = await sketches(block.summary.items, engine, block.now, io, {
           adopted: own,
-          compareDiagram,
+          comparisons,
         });
         previewed.push({ ...block, said: withPreviews(block.said, previews) });
       }

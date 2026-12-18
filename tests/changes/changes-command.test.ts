@@ -13,7 +13,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { run } from "../../ts/cli/index.js";
+import { loadD2, run, type Io } from "../../ts/cli/index.js";
 import { testIo } from "../cli/io.js";
 import { stage } from "../rule-cases/cases.js";
 
@@ -457,7 +457,35 @@ async function changeDiagram(last = 'rover -> lander: "status"'): Promise<void> 
 /** A D2.js that cannot load. */
 const noD2 = (): Promise<never> => Promise.reject(new Error("no wasm"));
 
+/** A run of `changes` on the context page with the real D2.js, and how many sources it validated. */
+async function validations(...args: string[]): Promise<number> {
+  let count = 0;
+  const counting: Io["d2"] = async () => {
+    const d2 = await loadD2();
+    return {
+      version: d2.version,
+      validate: (source: string) => {
+        count += 1;
+        return d2.validate(source);
+      },
+      format: (source: string) => d2.format(source),
+      render: (source: string) => d2.render(source),
+      graph: (source: string) => d2.graph(source),
+      dispose: () => d2.dispose(),
+    };
+  };
+  const io = testIo(staged.work, staged.fetcher, counting);
+  expect(await run(["changes", CONTEXT, ...args], io)).toBe(0);
+  return count;
+}
+
 describe("--preview", () => {
+  it("compiles each side of a changed diagram once: the sketch draws what the counts read", async () => {
+    await changeDiagram();
+    expect(await validations()).toBe(2);
+    expect(await validations("--preview")).toBe(2);
+  });
+
   it("prints each diagram's line followed by the details from d2 preview, and renders its before and after", async () => {
     await changeDiagram();
     const plain = await changes(CONTEXT);

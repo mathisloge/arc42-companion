@@ -150,11 +150,12 @@ function asText(
 }
 
 /**
- * Render the change of one D2 diagram, `after`, as `draw` draws it, into its page's sketch folder as `key` (or
- * as `stem`, when another sketch of the run takes `key`), the after rasterised to PNG: what
- * `d2 preview` and `changes --preview` report for it. Never throws for the diagram itself: a
- * diagram D2 rejects, one that includes other files or whose style cannot be read (its unit's
- * style), and one whose PNG cannot be rasterised are reported with `rendered: false`.
+ * Render the change of one D2 diagram, `after`, as `draw` draws it, into its page's sketch
+ * folder as `key` (or as `stem`, when another sketch of the run takes `key`), the after
+ * rasterised to PNG: what `d2 preview` and `changes --preview` report for it. Never throws
+ * for the diagram itself: a diagram D2 rejects, one that includes other files or whose style
+ * cannot be read (its unit's style), and one whose PNG cannot be rasterised are reported with
+ * `rendered: false`.
  */
 export async function sketch(
   draw: DrawChange<StyleUnread>,
