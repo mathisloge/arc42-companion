@@ -206,7 +206,7 @@ A Shared element (a subsystem, an external partner, an interface between them, a
 
 **Rename at the home** (System documentation). A rename of a Shared element is one move ("Changing a written structure"). The same turn holds:
 
-1. the change list: the new fixed anchor first, the old one kept beside it as an alias at the home, and every shape, port, name after `via` and Started by cell in the system that shows it;
+1. the change list: the new fixed anchor first, the old one kept beside it as an alias at the home, and every shape, port, link target and text, name after `via`, Started by and With cell in the system that shows it;
 2. the write of the system's pages, in the turn's one Write review;
 3. for each subsystem in reach that shows the element (in reach as `skill-behaviour.md`, From subsystems, step 1 says), its own numbered item with the change to its chapters 3, 5, 6 and 7, a file of the same write: link targets to the new anchor, link texts, shape and port labels, names after `via` and Started by cells to the new name. The user can decline each item; a declined item goes into the hand-off;
 4. one hand-off line per subsystem out of reach: "`arc42-views` in Payment: rename `payment-provider` to `card-acquirer`, name *Card acquirer*, in chapter 3."
@@ -222,7 +222,7 @@ Run in a System documentation, follow "From subsystems" in `skill-behaviour.md`,
 | Chapter | Candidate | Counts when |
 |---|---|---|
 | 5 | a subsystem not yet at level 1 | one subsystem in reach has no level-1 entry linking down to it |
-| 3 | a Communication partner or interface a subsystem defines with its own `cp-` or `if-` anchor | **one** subsystem defines it and the system has no home for it (CR-VIEW-02 lists them); a partner only one subsystem knows still gets its home |
+| 3, or 5 for an interface between two subsystems | a Communication partner or interface a subsystem defines with its own `cp-` or `if-` anchor | **one** subsystem defines it and the system has no home for it (CR-VIEW-02 lists them); a partner only one subsystem knows still gets its home |
 | 7 | a deployment node | two or more subsystems in reach show it with their own `node-` anchor |
 
 - **Same item:** the same key, or the same thing under different keys or names (`psp` and `payment-provider`). Name both, and propose one key and one name; the system's existing key wins.
@@ -230,7 +230,7 @@ Run in a System documentation, follow "From subsystems" in `skill-behaviour.md`,
 
   > 1. `fraud-scoring` is defined in Ordering (`docs/ordering/03-context-and-scope.md:18`: "Fraud scoring | risk scores | order details") and in no other subsystem. The system's chapter 3 has no such partner. Promote it?
 
-- **Promote** writes the home in the system: a level-1 entry with its down-link (chapter 5), an interface row with its partner, port and edge (chapter 3), a node row (chapter 7). It then joins the Structure round as an Entry of the scope, and its stages are refined in their turn.
+- **Promote** writes the home in the system: a level-1 entry with its down-link (chapter 5), an interface row with its partner, port and edge (chapter 3), an interface between two subsystems as a row of the level-1 *Interfaces* table with its edge (chapter 5), a node row (chapter 7). It then joins the Structure round as an Entry of the scope, and its stages are refined in their turn.
 - **Replace the copies, in the same write:** for each subsystem in reach that defined it, one numbered item: its own row's anchor becomes a link to the home with the home name as text; its links to its own anchor point at the home; its shapes and ports keep the key and take the home name as label; Input, Output or Data written at the home are no longer restated. Its own anchor does not stay as an alias, because an anchor whose key has a home is CR-VIEW-01. The link goes into the same write as the home's anchor (the structure's Write review, a promoted interface's `if-` anchor included); the subsystem's Input, Output or Data cells keep their text until the home's own stages are written, and are emptied in that element's write, because the Interface cell already links the home.
 - Subsystems out of reach go into the hand-off: "`arc42-views` in Payment: replace the own `cp-fraud-scoring` row with a link to the system's home."
 

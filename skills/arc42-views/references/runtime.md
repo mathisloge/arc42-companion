@@ -24,7 +24,7 @@ Under the chapter heading (`label:chapter.6`, anchor `section-runtime-view`) sta
 - one level per scenario: level-1 blocks with partners, or the blocks of one whitebox; never a block next to its own inner parts;
 - the first message is the **Trigger**; every message is `->` with a verb phrase in its direction, a reply its own message back; the technology in parentheses only when the architect named or confirmed it. The first message that crosses a named interface names it after `via`, as its row in chapter 3 or 5 writes it (CR-VIEW-16): `"requests card payment via Card payment (REST)"`; later messages, replies and callbacks do not repeat it. Actors have no ports;
 - a self-message (`booking -> booking: "locks the slot"`) only for a step the scenario turns on;
-- an **Error variant** is a group with `shape: edge-group`, labelled with its condition, with no class (`declined: "payment declined" { shape: edge-group; … }`);
+- an **Error variant** is a group with `shape: edge-group`, labelled with its condition, with no class (`declined: "payment declined" { shape: edge-group; … }`); alternatives are the branches of one group (`d2-practice.md` section 6);
 - an annotation, only on a fact the page states (SKILL.md "Diagrams"): here in the scenario's heading, its *Why kept* or a step;
 - no prose that walks through the messages (CR-BP-06): what the diagram shows is not written again.
 
@@ -103,7 +103,7 @@ One Runtime scenario is one Entry. The scenarios are refined in the selection's 
 1. **Why kept**: the criterion it was picked by, written as the fact behind it, with the QG or QS ids it shows linked. "An important flow" fails the swap test: challenge once (SKILL.md step 3). Question: "Why does <scenario> belong in the runtime view?"
 2. **Trigger**: who starts it and with which message: the first message of the diagram. Question: "What starts <scenario>?"
 3. **Sequence**: the messages after the trigger, from the architect's words or sketch. Transcribe them into the diagram, write the scenario into the page, unstaged (heading, anchor, *Why kept*, diagram, Notation line; in the workspace fallback, into the page's copy, as SKILL.md step 2 says), run the loop of `d2-practice.md` section 9 (`d2`, `d2 read-back`, `d2 preview`, and read the PNG), and show the counts and one line per message, with the preview linked. Each answer changes the same unstaged page; a rejected transcription is put back with `git restore`. The scenario's Write review comes after its last stage. A message without words or direction is a question with a proposal, never an invented label. Question: "Which steps does <scenario> take, between which elements?"
-4. **Error variants**: what goes wrong in this flow that the architect wants shown: an `edge-group` per condition, or a numbered step only for what the diagram cannot show. None is a valid answer. When the scenario shows only part of a flow, propose the partial-scenario note here. Question: "What happens when <scenario> goes wrong?"
+4. **Error variants**: what goes wrong in this flow that the architect wants shown: an `edge-group` for one condition, a branched one for alternatives, or a numbered step only for what the diagram cannot show. None is a valid answer. When the scenario shows only part of a flow, propose the partial-scenario note here. Question: "What happens when <scenario> goes wrong?"
 
 After the last stage, "Write and verify" for the scenario, then the next.
 

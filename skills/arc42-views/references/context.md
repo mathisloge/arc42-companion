@@ -99,7 +99,7 @@ Notation: xref:introduction-and-goals.adoc#section-documentation-conventions[Doc
 |===
 ```
 
-An empty cell stays empty while its stage has not come; an answered "nothing" is `—`, and never in both Input and Output. What the architect cannot answer is an Open point in its cell, an interface without a name included, which then has no anchor and no port: `| <!-- arc42:todo --> Open point: what the interface with the warehouse is called |` in Markdown; in AsciiDoc `// arc42:todo` on the line above the row.
+An empty cell stays empty while its stage has not come, and says nothing about what crosses, in a former table either; an answered "nothing" is `—`, and never in both Input and Output. What the architect cannot answer is an Open point in its cell, an interface without a name included, which then has no anchor and no port: `| <!-- arc42:todo --> Open point: what the interface with the warehouse is called |` in Markdown; in AsciiDoc `// arc42:todo` on the line above the row.
 
 **Subsystem documentation.** Chapter 3 shows only Shared elements (SKILL.md, "Subsystems and Shared elements"). A Partner cell links the partner's home row, or a sibling subsystem's level-1 entry (`bb-<key>`); an Interface cell links the interface's home; each link text is the home name, and the diagram uses the home's keys and names. Started by names the partner or this subsystem and agrees with the home. Input and Output stay empty, because the link opens the row that holds the data; these rows have no Input and Output stages:
 
@@ -188,8 +188,8 @@ One interface is one Entry. Its name, partner and starter are settled in the Str
 2. **Output**: what the system sends over the interface, the same way. Question: "What does the system send over <interface>, replies and callbacks included?"
 3. **Channel**: protocol and network, only when the unit keeps 3.2. Written in the interface's 3.2 row; when 3.2 holds a technical context diagram, the same write puts the protocol in parentheses on the interface's edge there. Question: "Over which protocol and network does <interface> run?"
 
-A row without a named interface has the same stages; leave "over <interface>" out of the question. An answer that shows a new purpose or another starter is a structure change: a second interface is a new row, port and edge; a changed starter turns the arrow round and leaves Input and Output alone.
+A row without a named interface has the same stages; leave "over <interface>" out of the question. An answer that shows a new purpose or another starter is a structure change: a second interface is a new row, port and edge; a changed starter turns the arrow round and leaves Input and Output alone. Either one is written in every view of the unit that shows the interface; a subsystem that links it goes into the hand-off.
 
 **Generic answers.** An Input or Output such as "data", "requests" or "information" says nothing: challenge it once (SKILL.md step 3): "'Data' fits any partner. What does the warehouse send back? I propose: shipping confirmations with the parcel number, one per order."
 
-**Done when** every partner of the scope has a row, every external system's row a named interface or an Open point in its place, every interface its starter, Input and Output (text, `—` or an Open point) and, where 3.2 is kept, its Channel; and the check shows no CR-VIEW-07, CR-VIEW-12 or CR-VIEW-14 on chapter 3.
+**Done when** every partner of the scope has a row, every external system's row a named interface or an Open point in its place, every interface its starter, Input and Output (text, `—` or an Open point; both empty where the Interface cell links its home) and, where 3.2 is kept, its Channel; and the check shows no CR-VIEW-07, CR-VIEW-12 or CR-VIEW-14 on chapter 3.
