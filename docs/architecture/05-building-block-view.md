@@ -32,6 +32,7 @@ arc42-companion: "arc42-companion\nwrites arc42 chapters" {
   if-working-tree: "Working tree" {shape: port}
   if-system-link: "System link" {shape: port}
   if-installation: "Installation" {shape: port}
+  if-documentation-site: "Documentation site" {shape: port}
   if-publishing: "Publishing" {shape: port}
   if-ci: "CI" {shape: port}
   if-releases: "Releases" {shape: port}
@@ -51,6 +52,7 @@ arc42-companion: "arc42-companion\nwrites arc42 chapters" {
   skills -> if-system-link: {class: flow}
   tool-package -> if-system-link: {class: flow}
   skills -> if-installation: {class: flow}
+  ci-scripts -> if-documentation-site: {class: flow}
   ci-scripts -> if-publishing: {class: flow}
   if-ci -> ci-scripts: {class: flow}
   ci-scripts -> if-releases: {class: flow}
@@ -132,7 +134,7 @@ Only `register.tsx` and the mod's tests stay outside the `tsconfig`, because the
 | | |
 |---|---|
 | Responsibility | Decides whether a pull request may merge, copies the shared reference into the skills, cuts every release with one version for plugin and tool, and publishes the documentation site. |
-| Interfaces | [Publishing](03-context-and-scope.md#if-publishing), [CI](03-context-and-scope.md#if-ci), [Releases](03-context-and-scope.md#if-releases) |
+| Interfaces | [Publishing](03-context-and-scope.md#if-publishing), [CI](03-context-and-scope.md#if-ci), [Releases](03-context-and-scope.md#if-releases), [Documentation site](03-context-and-scope.md#if-documentation-site) |
 | Code | `scripts/`, `docs-site/` |
 
 The workflows that call these scripts are in `.github/workflows/`.

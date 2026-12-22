@@ -45,7 +45,7 @@ github: "GitHub\nhosts the plugin and its CI" {class: external}
 user-machine -> npm: "asks for the tool at the plugin's version via Installation (npx)" {class: key}
 ci-runner -> npm: "publishes the tool via Publishing (Trusted Publishing)" {class: flow}
 ci-runner -> github: "pushes version commits, tags and releases via Releases (git)" {class: flow}
-ci-runner -> github: "publishes the documentation site (GitHub Pages)" {class: flow}
+ci-runner -> github: "publishes the documentation via Documentation site (GitHub Pages)" {class: flow}
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)

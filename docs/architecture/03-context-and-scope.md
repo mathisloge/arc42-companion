@@ -34,6 +34,7 @@ arc42-companion: "arc42-companion\nwrites arc42 chapters" {
   if-installation: "Installation" {shape: port}
   if-publishing: "Publishing" {shape: port}
   if-ci: "CI" {shape: port}
+  if-documentation-site: "Documentation site" {shape: port}
   if-releases: "Releases" {shape: port}
   if-editor-view: "Editor view" {shape: port}
   if-review-page: "Review page" {shape: port}
@@ -52,6 +53,7 @@ arc42-companion.if-system-link -> system-repository: "reads and extends the Syst
 arc42-companion.if-installation -> npm: "gets the tool (npx)" {class: flow}
 arc42-companion.if-publishing -> npm: "publishes the tool" {class: flow}
 github -> arc42-companion.if-ci: "starts CI on pull requests and pushes" {class: flow}
+arc42-companion.if-documentation-site -> github: "publishes the documentation" {class: flow}
 arc42-companion.if-releases -> github: "pushes version commits, tags and releases" {class: flow}
 arc42-companion.if-editor-view -> vs-code: "opens diff tabs and previews (code)" {class: flow}
 arc42-companion.if-review-page -> browser: "opens the Review page of a large write" {class: flow}
@@ -68,6 +70,7 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 | <a id="cp-npm"></a>npm registry | <a id="if-installation"></a>Installation | arc42-companion | the package `arc42-companion` at the pinned version | — |
 | [npm registry](#cp-npm) | <a id="if-publishing"></a>Publishing | arc42-companion | — | dev releases under the tag `dev`, final releases under `latest` |
 | <a id="cp-github"></a>GitHub | <a id="if-ci"></a>CI | GitHub | pull request and push events | — |
-| [GitHub](#cp-github) | <a id="if-releases"></a>Releases | arc42-companion | — | version commits, `v` tags, GitHub releases, the documentation site |
+| [GitHub](#cp-github) | <a id="if-releases"></a>Releases | arc42-companion | — | version commits, `v` tags, GitHub releases |
+| [GitHub](#cp-github) | <a id="if-documentation-site"></a>Documentation site | arc42-companion | — | this documentation as a website, one version per release and one for `develop` |
 | <a id="cp-vs-code"></a>VS Code | <a id="if-editor-view"></a>Editor view | arc42-companion | — | the two sides of each changed file, new files, preview images |
 | <a id="cp-browser"></a>Browser | <a id="if-review-page"></a>Review page | arc42-companion | — | one local HTML page per large write |
