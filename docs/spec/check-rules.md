@@ -1343,7 +1343,7 @@ The rule is not run for a Subsystem documentation under Antora, whatever its pla
 
 - Good: `mkdocs.yml` lists `extra_css: [docs/arc42/arc42-entries.css]`.
 - Good: a Subsystem documentation under Antora with `site.presentation: styled`, whose preview playbook lists no `arc42-entries.css` (case `good-antora-subsystem`).
-- Bad: `site.presentation: styled` and `mkdocs.yml` without `arc42-entries.css`.
+- Bad: `site.presentation: styled` and `mkdocs.yml` without `arc42-entries.css`, also in a plain Subsystem documentation that builds its own site (case `bad-plain-subsystem`).
 
 #### CR-STY-32 Subsystem stylesheet copy matches
 error · `arc42-setup` (ADR 0025) · applies only to a Subsystem documentation that holds its own copy
