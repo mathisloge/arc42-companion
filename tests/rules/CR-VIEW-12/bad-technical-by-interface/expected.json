@@ -1,0 +1,15 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 63
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 72,
+    "message": "3.2 row \"customer\" has no shape: the technical context diagram does not show the key \"customer\""
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 37,
+    "message": "row \"Payment provider\" is not complete: Interface is —, but the partner is an external system"
+  }
+]

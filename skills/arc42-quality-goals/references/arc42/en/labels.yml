@@ -133,11 +133,12 @@ scenario.state: "State"
 scenario.see: "See"
 scenario.replaced-by: "Replaced by"
 
-# Chapter 3 communication partner table, and the optional 3.2 Technical context.
+# Chapter 3 interface table, and the optional 3.2 Technical context.
 context.partner: "Partner"
 context.input: "Input"
 context.output: "Output"
 context.interface: "Interface"
+context.started-by: "Started by"
 context.technical-context: "Technical Context"
 context.channel: "Channel"
 
@@ -155,9 +156,12 @@ building-block.code: "Code"
 building-block.why-refined: "Why refined"
 building-block.why-split: "Why this split"
 interfaces.interface: "Interface"
+interfaces.started-by: "Started by"
+interfaces.with: "With"
+interfaces.data: "Data"
+# Only to recognise the former form of that table.
 interfaces.from: "From"
 interfaces.to: "To"
-interfaces.data: "Data"
 runtime.why-kept: "Why kept"
 subsystem.system-documentation: "System documentation"
 

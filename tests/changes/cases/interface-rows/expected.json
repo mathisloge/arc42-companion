@@ -1,0 +1,948 @@
+{
+  "files": [
+    {
+      "file": "docs/shop/03-context-and-scope.md",
+      "header": "Context and Scope › Storefront — docs/shop/03-context-and-scope.md:6",
+      "counts_line": "1 added · 2 changed · 1 removed",
+      "change_lines": 6,
+      "counts": {
+        "added": 1,
+        "changed": 2,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Interface Storefront",
+          "badge": "changed",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Interface",
+          "name": "Storefront",
+          "fields": [
+            {
+              "field": "Input",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "orders"
+                },
+                {
+                  "op": "add",
+                  "text": "orders, cancellations"
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "removed",
+          "headline": "Removed: Interface Card payment",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
+          "entry_kind": "Interface",
+          "name": "Card payment",
+          "text": "Payment provider · Shop · payment results · card payment requests",
+          "values": [
+            {
+              "field": "Partner",
+              "text": "Payment provider"
+            },
+            {
+              "field": "Started by",
+              "text": "Shop"
+            },
+            {
+              "field": "Input",
+              "text": "payment results"
+            },
+            {
+              "field": "Output",
+              "text": "card payment requests"
+            }
+          ],
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "added",
+          "headline": "Added: Interface Refunds: Payment provider · Shop · refund results · refund requests",
+          "badge": "added",
+          "place": {
+            "line": 8,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Interface",
+          "name": "Refunds",
+          "text": "Payment provider · Shop · refund results · refund requests",
+          "values": [
+            {
+              "field": "Partner",
+              "text": "Payment provider"
+            },
+            {
+              "field": "Started by",
+              "text": "Shop"
+            },
+            {
+              "field": "Input",
+              "text": "refund results"
+            },
+            {
+              "field": "Output",
+              "text": "refund requests"
+            }
+          ],
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Communication partner Operator",
+          "badge": "changed",
+          "place": {
+            "line": 9,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Communication partner",
+          "name": "Operator",
+          "fields": [
+            {
+              "field": "Output",
+              "place": {
+                "line": 9,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "—"
+                },
+                {
+                  "op": "add",
+                  "text": "sales figures"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/shop/05-building-block-view.md",
+      "header": "Building Block View › Order payment — docs/shop/05-building-block-view.md:6",
+      "counts_line": "1 added · 1 changed · 1 removed",
+      "change_lines": 4,
+      "counts": {
+        "added": 1,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Interface Order payment",
+          "badge": "changed",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Interface",
+          "name": "Order payment",
+          "fields": [
+            {
+              "field": "Data",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "order id"
+                },
+                {
+                  "op": "add",
+                  "text": "and amount"
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "removed",
+          "headline": "Removed: Interface Receipt",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
+          "entry_kind": "Interface",
+          "name": "Receipt",
+          "text": "payment · ordering · receipt",
+          "values": [
+            {
+              "field": "Started by",
+              "text": "payment"
+            },
+            {
+              "field": "With",
+              "text": "ordering"
+            },
+            {
+              "field": "Data",
+              "text": "receipt"
+            }
+          ],
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "added",
+          "headline": "Added: Interface Refund: ordering · payment · order id",
+          "badge": "added",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Interface",
+          "name": "Refund",
+          "text": "ordering · payment · order id",
+          "values": [
+            {
+              "field": "Started by",
+              "text": "ordering"
+            },
+            {
+              "field": "With",
+              "text": "payment"
+            },
+            {
+              "field": "Data",
+              "text": "order id"
+            }
+          ],
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/payment/03-context-and-scope.adoc",
+      "header": "Context and Scope › Disputes — docs/payment/03-context-and-scope.adoc:7",
+      "counts_line": "1 added · 1 renamed · 1 removed",
+      "change_lines": 6,
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "renamed": 1,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "removed",
+          "headline": "Removed: Interface Card payment",
+          "badge": "removed",
+          "place": {
+            "line": 7,
+            "side": "old"
+          },
+          "collapsed": true,
+          "entry_kind": "Interface",
+          "name": "Card payment",
+          "text": "Payment provider · Payment",
+          "values": [
+            {
+              "field": "Partner",
+              "text": "Payment provider"
+            },
+            {
+              "field": "Started by",
+              "text": "Payment"
+            }
+          ],
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "added",
+          "headline": "Added: Interface Disputes: Payment provider · Payment provider",
+          "badge": "added",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Interface",
+          "name": "Disputes",
+          "text": "Payment provider · Payment provider",
+          "values": [
+            {
+              "field": "Partner",
+              "text": "Payment provider"
+            },
+            {
+              "field": "Started by",
+              "text": "Payment provider"
+            }
+          ],
+          "fields": [],
+          "children": []
+        },
+        {
+          "kind": "renamed",
+          "headline": "Renamed: Interface Payout (was if-settlement)",
+          "badge": "renamed",
+          "place": {
+            "line": 8,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Interface",
+          "name": "Payout",
+          "was": "if-settlement",
+          "fields": [
+            {
+              "field": "Interface",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Settlement"
+                },
+                {
+                  "op": "add",
+                  "text": "Payout"
+                }
+              ]
+            },
+            {
+              "field": "Started by",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Bank"
+                },
+                {
+                  "op": "add",
+                  "text": "Payment"
+                }
+              ]
+            },
+            {
+              "field": "Output",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "—"
+                },
+                {
+                  "op": "add",
+                  "text": "payout orders"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "3 files · 3 added · 3 changed · 1 renamed · 3 removed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "03-context-and-scope.md",
+        "folder": "docs/shop",
+        "counts": "1 added · 2 changed · 1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Interface",
+        "name": "Storefront",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/shop/03-context-and-scope.md",
+            "line": 6
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Input",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "orders"
+              },
+              {
+                "op": "add",
+                "text": "orders, cancellations"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Interface",
+        "name": "Card payment",
+        "place": {
+          "label": "was line 7",
+          "link": null
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
+        "body": [
+          {
+            "kind": "field",
+            "label": "Partner",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Payment provider"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Shop"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Input",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "payment results"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Output",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "card payment requests"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.2",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Interface",
+        "name": "Refunds",
+        "place": {
+          "label": "line 8",
+          "link": {
+            "file": "docs/shop/03-context-and-scope.md",
+            "line": 8
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Partner",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Payment provider"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Shop"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Input",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "refund results"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Output",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "refund requests"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.3",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Communication partner",
+        "name": "Operator",
+        "place": {
+          "label": "line 9",
+          "link": {
+            "file": "docs/shop/03-context-and-scope.md",
+            "line": 9
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Output",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "—"
+              },
+              {
+                "op": "add",
+                "text": "sales figures"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "05-building-block-view.md",
+        "folder": "docs/shop",
+        "counts": "1 added · 1 changed · 1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Interface",
+        "name": "Order payment",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/shop/05-building-block-view.md",
+            "line": 6
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Data",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "order id"
+              },
+              {
+                "op": "add",
+                "text": "and amount"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "1.1",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Interface",
+        "name": "Receipt",
+        "place": {
+          "label": "was line 7",
+          "link": null
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
+        "body": [
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "payment"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "With",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "ordering"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Data",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "receipt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "1.2",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Interface",
+        "name": "Refund",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/shop/05-building-block-view.md",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "ordering"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "With",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "payment"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Data",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "order id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "03-context-and-scope.adoc",
+        "folder": "docs/payment",
+        "counts": "1 added · 1 renamed · 1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "2.0",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Interface",
+        "name": "Card payment",
+        "place": {
+          "label": "was line 7",
+          "link": null
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
+        "body": [
+          {
+            "kind": "field",
+            "label": "Partner",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Payment provider"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Payment"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "2.1",
+        "level": "item",
+        "badge": {
+          "text": "added",
+          "tone": "added"
+        },
+        "entry_kind": "Interface",
+        "name": "Disputes",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/payment/03-context-and-scope.adoc",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Partner",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Payment provider"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Payment provider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "2.2",
+        "level": "item",
+        "badge": {
+          "text": "renamed",
+          "tone": "changed"
+        },
+        "entry_kind": "Interface",
+        "name": "Payout",
+        "place": {
+          "label": "line 8",
+          "link": {
+            "file": "docs/payment/03-context-and-scope.adoc",
+            "line": 8
+          }
+        },
+        "note": "was if-settlement",
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Interface",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Settlement"
+              },
+              {
+                "op": "add",
+                "text": "Payout"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Started by",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Bank"
+              },
+              {
+                "op": "add",
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Output",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "—"
+              },
+              {
+                "op": "add",
+                "text": "payout orders"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Context and Scope › Storefront — docs/shop/03-context-and-scope.md:6\n1 added · 2 changed · 1 removed\n- Changed: Interface Storefront · docs/shop/03-context-and-scope.md:6\n  - Input: orders → orders, cancellations\n- Removed: Interface Card payment · :7\n- Added: Interface Refunds: Payment provider · Shop · refund results · refund requests · docs/shop/03-context-and-scope.md:8\n- Changed: Communication partner Operator · docs/shop/03-context-and-scope.md:9\n  - Output: — → sales figures\n\nBuilding Block View › Order payment — docs/shop/05-building-block-view.md:6\n1 added · 1 changed · 1 removed\n- Changed: Interface Order payment · docs/shop/05-building-block-view.md:6\n  - Data: order id → order id and amount\n- Removed: Interface Receipt · :7\n- Added: Interface Refund: ordering · payment · order id · docs/shop/05-building-block-view.md:7\n\nContext and Scope › Disputes — docs/payment/03-context-and-scope.adoc:7\n1 added · 1 renamed · 1 removed\n- Removed: Interface Card payment · :7\n- Added: Interface Disputes: Payment provider · Payment provider · docs/payment/03-context-and-scope.adoc:7\n- Renamed: Interface Payout (was if-settlement) · docs/payment/03-context-and-scope.adoc:8\n  - Interface: Settlement → Payout\n  - Started by: Bank → Payment\n  - Output: — → payout orders\n",
+  "exit_code": 0
+}

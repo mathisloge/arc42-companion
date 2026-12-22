@@ -54,6 +54,14 @@ export function compared(written: string): string {
   return unmarked(plainText(written));
 }
 
+/**
+ * A name as the names of Shared elements are compared: the *compared* form of its first line,
+ * case kept (`termKey` is the same without case).
+ */
+export function sharedName(written: string): string {
+  return compared(written.split("\n")[0] ?? "");
+}
+
 /** The *prose words* form: what prose rules read, links as their text, inline code and link targets dropped. */
 export function proseWords(written: string): string {
   return spaced(wordsOf(plainText(written)));

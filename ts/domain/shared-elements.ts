@@ -22,10 +22,17 @@ import {
 } from "../workspace/index.js";
 import { buildingBlocks } from "./building-blocks.js";
 import { chapter, readableChapter } from "./chapters.js";
-import { formTables, INTERFACE_TABLE, NODE_TABLE, PARTNER_TABLE, type TableForm } from "./forms.js";
+import {
+  CONTEXT_TABLE,
+  FORMER_INTERFACE_TABLE,
+  formTables,
+  INTERFACE_TABLE,
+  NODE_TABLE,
+  type TableForm,
+} from "./forms.js";
 import { diagrams } from "./diagrams.js";
 import { perUnit } from "./memo.js";
-import { compared } from "./text.js";
+import { sharedName } from "./text.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 import { ownKey } from "./views.js";
 
@@ -98,11 +105,6 @@ export interface OwnElement {
   readonly line: number;
 }
 
-/** A name as Shared element names are compared: its first line, markup removed, spaces collapsed. */
-export function sharedName(written: string): string {
-  return compared(written.split("\n")[0] ?? "");
-}
-
 function parse(id: string): { kind: SharedKind; key: string } | null {
   const kind = entryKindOf(id);
   const key = kind === null ? null : keyOf(kind, id);
@@ -164,13 +166,14 @@ export const homes = perUnit((system: DocumentationUnit): Homes => {
   const byAnchor = new Map<string, Home>();
   const context = readableChapter(system, "3");
   if (context !== null) {
-    tableHomes(byAnchor, system, context, PARTNER_TABLE, "partner", ENTRY.partner);
-    tableHomes(byAnchor, system, context, PARTNER_TABLE, "interface", ENTRY.interface);
+    tableHomes(byAnchor, system, context, CONTEXT_TABLE, "partner", ENTRY.partner);
+    tableHomes(byAnchor, system, context, CONTEXT_TABLE, "interface", ENTRY.interface);
   }
   const blocks = readableChapter(system, "5");
   if (blocks !== null) {
     blockHomes(byAnchor, blocks);
     tableHomes(byAnchor, system, blocks, INTERFACE_TABLE, "interface", ENTRY.interface);
+    tableHomes(byAnchor, system, blocks, FORMER_INTERFACE_TABLE, "interface", ENTRY.interface);
   }
   const deployment = readableChapter(system, "7");
   if (deployment !== null) tableHomes(byAnchor, system, deployment, NODE_TABLE, "node", ENTRY.node);
