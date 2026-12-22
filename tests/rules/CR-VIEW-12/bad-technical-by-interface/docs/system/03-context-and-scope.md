@@ -24,6 +24,7 @@ classes: {
 customer: "Customer\nbuys goods" { class: actor }
 shop: "Shop\nsells goods to customers" { class: subject }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
+bank: "Bank" { class: external }
 customer -> shop: "places and cancels orders (HTTPS)" { class: flow }
 shop -> payment-provider: "requests card payment (REST)" { class: key }
 payment-provider -> shop: "reports a chargeback (REST)" { class: flow }
@@ -34,6 +35,7 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 | Partner | Interface | Started by | Input | Output |
 |---|---|---|---|---|
 | <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders, cancellations | order status, receipts |
+| [Customer](#cp-customer) | <a id="if-returns"></a>Returns | Customer | returned goods | refunds |
 | <a id="cp-payment-provider"></a>Payment provider | <a id="if-card-payment"></a>Card payment | Shop | payment results | card payment requests |
 | [Payment provider](#cp-payment-provider) | <a id="if-disputes"></a>Disputes | Payment provider | chargeback notices | proof of delivery |
 
@@ -61,6 +63,7 @@ classes: {
 # arc42:style end
 shop: "Shop\nsells goods to customers" { class: subject }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
+bank: "Bank" { class: external }
 shop -> payment-provider: "requests card payment (REST)" { class: key }
 payment-provider -> shop: "reports a chargeback (REST)" { class: flow }
 ```
@@ -70,3 +73,4 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 | Interface | Channel |
 |---|---|
 | [Storefront](#if-storefront) | HTTPS over the internet |
+| [Returns](#if-returns) | HTTPS over the internet |

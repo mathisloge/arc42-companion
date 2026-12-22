@@ -1,0 +1,48 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+The warehouse hands each parcel to the <<../system/03-context-and-scope.adoc#cp-carrier,Carrier>>, which Stock never talks to.
+
+[d2,context-stock]
+----
+include::diagram-style.d2[]
+stock: "Stock\ntracks goods on hand" {
+  class: subject
+  if-shipping: "Shipping" { shape: port }
+}
+warehouse: "Warehouse\nships goods" { class: external }
+carrier: "Carrier\ndelivers parcels" { class: external }
+stock.if-shipping -> warehouse: "sends shipping orders (REST)" { class: key }
+warehouse -> carrier: "hands over parcels" { class: flow }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="2,2,2,3,3", options="header"]
+|===
+| Partner | Interface | Started by | Input | Output
+| <<../system/03-context-and-scope.adoc#cp-warehouse,Warehouse>> | <<../system/03-context-and-scope.adoc#if-shipping,Shipping>> | Stock | |
+|===
+
+=== Technical Context
+
+[d2,context-technical-stock]
+----
+include::diagram-style.d2[]
+stock: "Stock\ntracks goods on hand" {
+  class: subject
+  if-shipping: "Shipping" { shape: port }
+}
+warehouse: "Warehouse\nships goods" { class: external }
+carrier: "Carrier\ndelivers parcels" { class: external }
+stock.if-shipping -> warehouse: "sends shipping orders (REST)" { class: key }
+warehouse -> carrier: "hands over parcels" { class: flow }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="1,2", options="header"]
+|===
+| Interface | Channel
+| <<../system/03-context-and-scope.adoc#if-shipping,Shipping>> | REST over a VPN
+|===
