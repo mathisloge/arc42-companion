@@ -1335,12 +1335,15 @@ When an AsciiDoc role (in a `[.x]` shorthand or a `role=` attribute) starts with
 - Bad: `[#risk-01.arc42-entry.arc42-hazard]`, `[.arc42-tabel.arc42-stakeholder]`
 
 #### CR-STY-31 `styled` but the stylesheet is not referenced
-info · `arc42-setup` · applies only with `site.presentation: styled` and a readable build file
+info · `arc42-setup` · applies only with `site.presentation: styled` and a readable build file; not run for a Subsystem documentation under Antora
 
 When a unit's `site.presentation` is `styled`, and its build file is readable and references no `arc42-entries.css`, `arc42-check` shall report CR-STY-31 as info at the `site.presentation` line. Readable build files are the Antora playbook named by `site.playbook` (its `ui.supplemental_files`) and the nearest `mkdocs.yml` from the unit folder up to the repository root, the top folder git names (its `extra_css` only). A `supplemental_files` entry that names a folder counts when `arc42-entries.css` lies below it. YAML tags the check does not know (MkDocs' `!!python/name:`, `!ENV`) are read as plain values; a build file that does not parse is unreadable. Other generators are not decided.
 
+The rule is not run for a Subsystem documentation under Antora, whatever its playbook holds. The system's playbook publishes every unit and carries the stylesheet ([conventions-and-diagrams.md](conventions-and-diagrams.md#9-entry-stylesheet), Subsystems), so the rule checks it on the System documentation; a subsystem's own `site.playbook` may be a preview playbook, which lists no stylesheet by design.
+
 - Good: `mkdocs.yml` lists `extra_css: [docs/arc42/arc42-entries.css]`.
-- Bad: `site.presentation: styled` and `mkdocs.yml` without `arc42-entries.css`.
+- Good: a Subsystem documentation under Antora with `site.presentation: styled`, whose preview playbook lists no `arc42-entries.css` (case `good-antora-subsystem`).
+- Bad: `site.presentation: styled` and `mkdocs.yml` without `arc42-entries.css`, also in a plain Subsystem documentation that builds its own site (case `bad-plain-subsystem`).
 
 #### CR-STY-32 Subsystem stylesheet copy matches
 error · `arc42-setup` (ADR 0025) · applies only to a Subsystem documentation that holds its own copy
