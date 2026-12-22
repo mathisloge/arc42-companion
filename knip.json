@@ -8,8 +8,14 @@
     "hooks/register.tsx",
     "hooks/*.test.ts"
   ],
-  "project": ["ts/**/*.ts", "tests/**/*.ts", "scripts/*.mjs", "hooks/*.{ts,tsx}"],
-  "ignoreBinaries": ["uvx"],
+  "project": [
+    "ts/**/*.ts",
+    "tests/**/*.ts",
+    "scripts/*.mjs",
+    "docs-site/*.mjs",
+    "hooks/*.{ts,tsx}"
+  ],
+  "ignoreBinaries": ["uv", "uvx"],
   "ignoreDependencies": ["source-sans", "claude-code"],
   "ignoreExportsUsedInFile": true
 }

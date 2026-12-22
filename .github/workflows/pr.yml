@@ -121,3 +121,23 @@ jobs:
         run: node scripts/smoke-test-plugin.mjs .
       - name: The review-pane mod's tests pass (claude plugin test, offline, no model)
         run: node scripts/test-mod.mjs .
+
+  # Builds the documentation site as the release does, and publishes nothing.
+  docs-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # uv runs the tools of the site, pinned in these two files
+          cache-dependency-glob: |
+            docs-site/tools.py.lock
+            ts/diagrams/d2.ts
+      - uses: pnpm/action-setup@v6.1.1  # takes pnpm's version from package.json (packageManager)
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The documentation site builds in strict mode (links, anchors, diagrams)
+        run: node scripts/docs-site.mjs build

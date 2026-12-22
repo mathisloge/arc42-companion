@@ -1,0 +1,63 @@
+# The documentation site, built by Zensical and versioned by its mike fork.
+# Build it with `node scripts/docs-site.mjs build`: the script copies the pages into docs_dir
+# and gives the tools what this file needs (docs-site/d2_fence.py).
+site_name: arc42-companion
+site_url: https://mathisloge.github.io/arc42-companion/
+site_description: A Claude Code plugin that writes and maintains arc42 architecture documentation
+repo_url: https://github.com/mathisloge/arc42-companion
+repo_name: mathisloge/arc42-companion
+docs_dir: .tmp-docs-site/pages
+site_dir: .tmp-docs-site/html
+strict: true
+
+theme:
+  name: material  # Zensical's own theme under the name it keeps from MkDocs; Material is not installed
+  custom_dir: docs-site/overrides
+  font: false  # the system's fonts: no request to a font server
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle: { icon: material/brightness-auto, name: Switch to light mode }
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: { icon: material/brightness-7, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: { icon: material/brightness-4, name: Switch to system preference }
+
+plugins:
+  - search
+  - awesome-nav:  # docs-site/nav.yml
+      logs: { no_matches: info }
+
+extra:
+  version: { provider: mike }
+  docs_version: !ENV [MIKE_DOCS_VERSION, dev]  # set by mike
+  has_final_version: !ENV [DOCS_SITE_HAS_FINAL_VERSION, false]  # set by the script's `publish`
+
+# The entry stylesheet and script of the arc42 unit (site.presentation: styled, ADR 0025).
+extra_css:
+  - architecture/arc42-entries.css
+extra_javascript:
+  - architecture/arc42-entries.js
+
+markdown_extensions:
+  - tables
+  - sane_lists
+  - toc: { permalink: true }
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: d2
+          class: d2
+          format: !!python/name:d2_fence.d2_svg
+          validator: !!python/name:d2_fence.d2_options
+  - pymdownx.tasklist
+  - pymdownx.tilde: { subscript: false }  # ~~struck~~
+  - pymdownx.magiclink  # a bare URL is a link

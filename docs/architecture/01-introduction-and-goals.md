@@ -4,9 +4,9 @@
 <a id="section-requirements-overview"></a>
 ### Requirements Overview
 
-Architecture documentation is never started, because an empty template with twelve chapters is daunting, or it is started once and then drifts, because goals, scenarios, building blocks, decisions and diagrams are kept in step by hand.
+Architecture documentation is never started, because an empty template with twelve chapters is daunting, or it is started once and then drifts, because goals, scenarios, building blocks, decisions and diagrams are kept in sync by hand.
 arc42-companion is a Claude Code plugin that takes over this tedious part.
-The architect brings the architecture and decides, and the plugin writes, challenges and keeps the chapters in step.
+The architect brings the architecture and decides, and the plugin writes, challenges and keeps the chapters in sync.
 
 **Success:**
 

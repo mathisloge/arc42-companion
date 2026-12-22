@@ -126,9 +126,9 @@ Only `register.tsx` and the mod's tests stay outside the `tsconfig`, because the
 
 | | |
 |---|---|
-| Responsibility | Decides whether a pull request may merge, copies the shared reference into the skills, and cuts every release with one version for plugin and tool. |
+| Responsibility | Decides whether a pull request may merge, copies the shared reference into the skills, cuts every release with one version for plugin and tool, and publishes the documentation site. |
 | Interfaces | [GitHub](03-context-and-scope.md#cp-github), [npm registry](03-context-and-scope.md#cp-npm) |
-| Code | `scripts/` |
+| Code | `scripts/`, `docs-site/` |
 
 The workflows that call these scripts are in `.github/workflows/`.
 
