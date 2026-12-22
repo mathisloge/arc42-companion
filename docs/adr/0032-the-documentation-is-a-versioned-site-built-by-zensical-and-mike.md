@@ -53,5 +53,5 @@ Zensical reads `mkdocs.yml`, so Material for MkDocs can take over with the same 
 - **Material for MkDocs with mike:** good, because it builds the site from the same `mkdocs.yml`, which makes it the fallback. Its support ends on 2027-05-05.
 - **Starlight:** good, because an [integration](https://github.com/HiDeoo/astro-d2) turns D2 blocks into diagrams. Versions need the plugin [starlight-versions](https://github.com/HiDeoo/starlight-versions), which calls itself early in development and announces frequent changes.
 - **VitePress:** good, because a [plugin](https://github.com/BadgerHobbs/vitepress-plugin-d2) renders D2 blocks. Versions need a community plugin, and [the one we looked at](https://github.com/viteplus/versions) keeps a copy of the sources of every old version in `docs/archive`.
-- **Docusaurus:** <!-- arc42:todo --> Open point: why it was rejected.
+- **Docusaurus:** it versions the documentation itself, without a plugin. It [copies the sources](https://docusaurus.io/docs/versioning) of every version into `versioned_docs/` in the repository.
 - **Antora:** its pages are AsciiDoc, and ours are Markdown that stays unchanged.
