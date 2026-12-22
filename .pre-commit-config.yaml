@@ -11,7 +11,8 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-yaml
-        exclude: ^pnpm-lock\.yaml$  # pnpm writes two YAML documents; pnpm validates its own lockfile
+        # pnpm writes two YAML documents and validates its own lockfile; mkdocs.yml holds MkDocs' own tags
+        exclude: ^(pnpm-lock\.yaml|mkdocs\.yml)$
       - id: check-json
       - id: check-merge-conflict
       - id: check-added-large-files
