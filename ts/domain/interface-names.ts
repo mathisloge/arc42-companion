@@ -9,6 +9,7 @@ import type { BoardEdge } from "../diagrams/index.js";
 import { buildingBlocks } from "./building-blocks.js";
 import { chapter } from "./chapters.js";
 import { diagrams } from "./diagrams.js";
+import { NOTHING } from "./interface-rows.js";
 import { perUnit } from "./memo.js";
 import { homeLinks } from "./shared-elements.js";
 import { interfaceAfterVia } from "./text.js";
@@ -26,9 +27,6 @@ interface InterfaceMention {
   readonly line: number;
 }
 
-/** What an Interface cell holds when the partner has no named interface. */
-const NO_INTERFACE = "—";
-
 /** The interface names in the edge labels of the unit's readable View chapters, in page order. */
 export const interfaceMentions = perUnit((unit: DocumentationUnit): readonly InterfaceMention[] => {
   const cells = [
@@ -40,7 +38,7 @@ export const interfaceMentions = perUnit((unit: DocumentationUnit): readonly Int
     // A home link without a text of its own shows the home name.
     return homeLinks(unit).find(({ anchor }) => anchor === cell.anchor)?.home.name ?? null;
   });
-  const names = new Set(written.filter((name) => name !== NO_INTERFACE));
+  const names = new Set(written.filter((name) => name !== NOTHING));
   const isKnown = (name: string): boolean | null => {
     if (name === "") return false;
     return names.has(name) || (names.has(null) ? null : false);

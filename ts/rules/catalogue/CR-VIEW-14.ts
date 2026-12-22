@@ -9,15 +9,13 @@ import {
   buildingBlocks,
   chapter,
   context,
+  NOTHING,
   ownKey,
   type BlockInterfaceRow,
   type Context,
   type InterfaceRow,
 } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
-
-/** What a cell holds when there is nothing. */
-const NOTHING = "—";
 
 /** What the rows of chapter 3 are compared with. */
 interface Around {

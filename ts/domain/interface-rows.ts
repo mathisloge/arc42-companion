@@ -26,6 +26,9 @@ import { holdsOpenPoint } from "./gaps.js";
 import { systemOf } from "./system.js";
 import { compared } from "./text.js";
 
+/** What a cell holds when there is nothing: no named interface, no data in that direction. */
+export const NOTHING = "—";
+
 /** A cell as rules compare it. */
 export interface TextCell {
   /** Its text in the *compared* form; empty when it says nothing or the table lacks the column. */
