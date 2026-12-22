@@ -1,5 +1,6 @@
 # Push to develop: dev release (X.Y.Z-dev.<run number>), changelog untouched.
 # Push to main: final release, CHANGELOG.md, vX.Y.Z tag and GitHub release, then main is merged back into develop.
+# Both then publish the documentation site (ADR 0032).
 # See docs/spec/packaging-and-releases.md, section 5, and ADR 0014.
 name: Release
 
@@ -145,3 +146,54 @@ jobs:
           exit 1
       - name: The run command, exactly as written, resolves with npx
         run: node scripts/check-run-command.mjs
+
+  # The documentation site. No job needs this one, so its failure leaves the release and the npm
+  # publish alone. "Re-run failed jobs" repeats it for the same release.
+  docs-site:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30  # the next release of the branch waits for this run to end
+    # One group for develop and main: both write gh-pages, and each deployment replaces the whole
+    # site. queue: max keeps every waiting run; by default a newer one cancels it, and a final
+    # release would miss its documentation.
+    concurrency:
+      group: docs-site
+      queue: max
+    permissions:
+      contents: write  # push gh-pages
+      pages: write
+      id-token: write  # deploy-pages proves with it which workflow deploys
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}  # the bump commit, not the one that started the run
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # uv runs the tools of the site, pinned in these two files
+          cache-dependency-glob: |
+            scripts/docs-site.mjs
+            ts/diagrams/d2.ts
+      - uses: pnpm/action-setup@v6.1.1  # takes pnpm's version from package.json (packageManager)
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Build this version and push it to gh-pages
+        run: node scripts/docs-site.mjs publish
+
+      - name: Check out all versions
+        run: git worktree add "$RUNNER_TEMP/docs-site" gh-pages
+
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: ${{ runner.temp }}/docs-site
+      - uses: actions/deploy-pages@v5.0.1
+        id: deployment

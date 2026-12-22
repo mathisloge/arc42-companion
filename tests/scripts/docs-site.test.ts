@@ -212,7 +212,7 @@ it("puts the navigation and the start page beside the pages, and drops what an e
 });
 
 it("names its commands when it is called with another one", () => {
-  const result = runScript("docs-site.mjs", ["publish"], { cwd: root });
+  const result = runScript("docs-site.mjs", ["deploy"], { cwd: root });
 
   expect(result.err).toContain("usage: node scripts/docs-site.mjs stage|build|serve|mike");
   expect(result.code).toBe(2);
