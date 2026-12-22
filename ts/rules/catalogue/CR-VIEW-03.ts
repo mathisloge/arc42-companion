@@ -27,7 +27,9 @@ export default defineRule({
     const levelOneArrows = arrowsOf(levelOne.board);
     const shown = new Set(levelOne.board.shapes.map(({ key }) => ownKey(key)));
     const partners = new Set(
-      outside.partners.flatMap(({ key }) => (key !== null && shown.has(key) ? [key] : [])),
+      outside.interfaces.rows.flatMap(({ partner: { key } }) =>
+        key !== null && shown.has(key) ? [key] : [],
+      ),
     );
     return [...partners].flatMap((partner) =>
       [true, false].flatMap((inbound) => {

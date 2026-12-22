@@ -11,6 +11,7 @@ export { anchorAt, contains, sectionAt } from "./section.js";
 export { blocksIn, rowLine, sectionsAt, sectionsBelow, titleOf } from "./outline.js";
 export {
   afterInlineComment,
+  anchorsIn,
   firstLinkText,
   linkTarget,
   toCellEnd,

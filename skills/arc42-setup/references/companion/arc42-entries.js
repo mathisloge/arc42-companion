@@ -62,8 +62,14 @@
     stakeholder: [["id", "role"]],
     "system-stakeholder": [["stakeholder", "concerns here"]],
     constraint: [["id", "constraint"]],
-    partner: [["partner", "input", "output"]],
-    interface: [["interface", "from", "to"]],
+    partner: [
+      ["partner", "interface", "started by"],
+      ["partner", "input", "output"],
+    ],
+    interface: [
+      ["interface", "started by"],
+      ["interface", "from", "to"],
+    ],
     node: [["node", "runs"]],
     "fitness-function": [["fitness function", "scenarios"]],
     term: [["term", "definition"]],

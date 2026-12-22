@@ -58,6 +58,8 @@ export interface LineSyntax {
   fieldName(text: string): Omit<FieldName, "line"> | null;
   /** The line without the format's anchor markup. */
   withoutAnchors(text: string): string;
+  /** The ids of the explicit anchors written in a text, in order. */
+  anchors(text: string): string[];
   /** The links in a text, in the order written, their targets read as the page's links are. */
   links(text: string): TextLink[];
   /** The presentation markup on the line, if it holds any. */

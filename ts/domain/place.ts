@@ -17,14 +17,13 @@ interface Place {
   readonly page: string | null;
   /** The innermost heading holding the line that is neither the page's title nor an Entry. */
   readonly section: string | null;
-  /** The name of the Entry holding the line: a table row's first cell, else an Entry heading's text. */
+  /** The name of the Entry holding the line: the cell that names a table row, else an Entry heading's text. */
   readonly entry: string | null;
 }
 
-/** An Entry's name: a row's first cell, a heading's text. */
-function entryName({ row, heading }: Entry): string {
-  if (row?.kind === "row") return row.row.cells[0]?.text ?? "";
-  return heading?.text ?? "";
+/** An Entry's name: the cell that names a row, a heading's text. */
+function entryName({ nameCell, heading }: Entry): string {
+  return nameCell?.text ?? heading?.text ?? "";
 }
 
 /**

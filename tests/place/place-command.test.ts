@@ -145,3 +145,26 @@ it("names an ADR page's title once, as the page, though the title is its Entry",
     err: "",
   });
 });
+
+describe("in an interface table", () => {
+  const context = "docs/system/03-context-and-scope.md";
+  let shop: Awaited<ReturnType<typeof stage>>;
+
+  beforeAll(async () => {
+    shop = await stage(path.resolve(import.meta.dirname, "../rules/CR-VIEW-14/bad"));
+  });
+
+  afterAll(async () => {
+    await shop.remove();
+  });
+
+  it.each([
+    ["the interface its Interface cell names", 37, "Card payment"],
+    ["its partner when no interface is named", 38, "Warehouse"],
+  ])("names a row by %s", async (_by, line, entry) => {
+    const io = testIo(shop.work, shop.fetcher, shop.d2);
+
+    expect(await run(["place", `${context}:${line}`], io)).toBe(0);
+    expect(io.out()).toBe(`Context and Scope › ${entry} — ${context}:${line}\n`);
+  });
+});

@@ -1,6 +1,6 @@
 /**
  * The View chapters of a unit (3, 5, 7) as the CR-VIEW rules read them: the chapter 3
- * partner rows with their context diagram, and per chapter the Entries' keys, the keys its
+ * interface rows with their context diagram, and per chapter the Entries' keys, the keys its
  * home links name and its diagrams (documentation-structure.md sections 6, 7 and 12).
  *
  * A **key** is an element's anchor without its prefix (`payment` for `bb-payment`), and a
@@ -13,35 +13,24 @@ import {
   type ChapterKey,
   type ChapterSection,
   type DocumentationUnit,
-  type Page,
 } from "../workspace/index.js";
-import { ENTRY, anchorOf, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
+import { ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
 import { buildingBlocks } from "./building-blocks.js";
 import { readableChapter } from "./chapters.js";
-import { formTables, PARTNER_TABLE, TECHNICAL_TABLE } from "./forms.js";
 import { diagrams, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
 import { markersIn } from "./gaps.js";
+import {
+  interfaceRows,
+  technicalRows,
+  type InterfaceRow,
+  type InterfaceTables,
+  type TechnicalRow,
+} from "./interface-rows.js";
 import { perUnit } from "./memo.js";
 import { titleSays } from "./readers.js";
-import { linkTarget, linksIn, sectionsBelow, type Section } from "../document/index.js";
+import { sharedName } from "./text.js";
+import { linkTarget, sectionsBelow, type Section } from "../document/index.js";
 import type { Board } from "../diagrams/index.js";
-
-/** A row of the chapter 3 partner table. */
-export interface PartnerRow {
-  readonly line: number;
-  /** The key of the row's first `cp-` anchor, or of its `cp-` home link; null when it has neither. */
-  readonly key: string | null;
-  /** The Input and Output cells as rules compare them; empty when the cell says nothing. */
-  readonly input: string;
-  readonly output: string;
-}
-
-/** A row of the 3.2 `Partner | Channel` table. */
-export interface TechnicalRow {
-  readonly line: number;
-  /** The key of the `cp-` anchor or home link in its Partner cell; null when it has neither. */
-  readonly key: string | null;
-}
 
 /** 3.2 Technical context: chapter 3's sub-heading titled with the Label `context.technical-context`. */
 export interface TechnicalContext {
@@ -67,6 +56,8 @@ export interface Arrow {
 export interface ContextSubject {
   /** Its own key. */
   readonly name: string;
+  /** The system's name: the first line of its label, as names are compared. */
+  readonly label: string;
   /**
    * The context diagram's first arrow between `partner` and the subject, inbound (partner to
    * subject) or outbound; an arrow into a shape nested in the subject is one to the subject.
@@ -75,11 +66,11 @@ export interface ContextSubject {
   arrow(partner: string, inbound: boolean): Arrow | null;
 }
 
-/** Chapter 3 of a unit: its page, partner rows, context diagram and 3.2. */
+/** Chapter 3 of a unit: its page, interface tables, context diagram and 3.2. */
 export interface Context {
   /** The page holding chapter 3, relative to the unit folder. */
   readonly file: string;
-  readonly partners: readonly PartnerRow[];
+  readonly interfaces: InterfaceTables<InterfaceRow>;
   /**
    * The context diagram (the first D2 diagram of chapter 3 above its 3.2 sub-heading),
    * compiled; null when there is none or D2.js did not compile it.
@@ -104,7 +95,7 @@ export interface ViewChapter {
   readonly key: ChapterKey;
   /** The chapter's page, relative to the unit folder. */
   readonly file: string;
-  /** Partner rows, block entries or node rows, each by its fixed anchor or home link. */
+  /** Partners, block entries or node rows, each by its fixed anchor or home link. */
   readonly entries: readonly ViewEntry[];
   /** The keys of the `bb-`, `cp-`, `if-` and `node-` links in the chapter. */
   readonly homeLinkKeys: ReadonlySet<string>;
@@ -175,6 +166,7 @@ function subjectOf(diagram: DrawnDiagram | null): ContextSubject | null {
   );
   return {
     name: ownKey(subject.key),
+    label: sharedName(subject.label),
     arrow: (partner, inbound) =>
       arrows.find(({ from, to }) =>
         inbound ? from === partner && to === SUBJECT : from === SUBJECT && to === partner,
@@ -204,34 +196,6 @@ function drawnOf(unit: DocumentationUnit, key: ChapterKey): readonly DrawnDiagra
   return diagrams(unit).drawn.filter((diagram) => diagram.chapter === key);
 }
 
-/**
- * The key of a row's Partner cell: of the first `cp-` anchor on the row's line, else of the
- * first `cp-` link in the cell (an AsciiDoc `<<cp-…>>` cross reference included); null when
- * it has neither.
- */
-function partnerKey(page: Page, line: number, partnerCell: string): string | null {
-  const anchored = page.anchors.find(
-    (anchor) => anchor.line === line && element(anchor.id)?.kind === ENTRY.partner,
-  );
-  if (anchored !== undefined) return element(anchored.id)?.key ?? null;
-  const linked = linksIn(partnerCell, page.format)
-    .map(({ target }) => element(fragment(target)))
-    .find((parsed) => parsed?.kind === ENTRY.partner);
-  return linked?.key ?? null;
-}
-
-/** The partner rows of chapter 3's partner tables. */
-function partnerRows(located: ChapterSection, unit: DocumentationUnit): PartnerRow[] {
-  const { page, section } = located;
-  return formTables(page, section, PARTNER_TABLE, unit.labels).flatMap(({ rows }) =>
-    rows.map((row): PartnerRow => {
-      const { line } = row;
-      const key = partnerKey(page, line, row.cell("partner"));
-      return { line, key, input: row.text("input"), output: row.text("output") };
-    }),
-  );
-}
-
 /** The 3.2 sub-heading of chapter 3 and the lines up to the next heading of its level or above. */
 function technicalSection(located: ChapterSection, unit: DocumentationUnit): Section | null {
   const found = sectionsBelow(located.section).find(({ heading }) =>
@@ -245,14 +209,10 @@ function technicalContext(
   located: ChapterSection,
   unit: DocumentationUnit,
   region: Section,
+  interfaces: readonly InterfaceRow[],
 ): TechnicalContext {
   const { page, pageName } = located;
-  const rows = formTables(page, region, TECHNICAL_TABLE, unit.labels).flatMap(({ rows: written }) =>
-    written.map((row): TechnicalRow => {
-      const line = row.line;
-      return { line, key: partnerKey(page, line, row.cell("partner")) };
-    }),
-  );
+  const rows = technicalRows(unit, located, region, interfaces);
   const notApplicable = markersIn(unit, pageName, page).some(
     ({ kind, line }) => kind === "not-applicable" && contains(region, line),
   );
@@ -272,14 +232,26 @@ export const context = perUnit((unit: DocumentationUnit): Context | null => {
     region === null || d2.diagram.page !== located.pageName || d2.diagram.line < region.start;
   const first = d2Of(unit, "3").find(above);
   const diagram = drawnOf(unit, "3").find((drawn) => drawn.diagram === first?.diagram) ?? null;
+  const subject = subjectOf(diagram);
+  const interfaces = interfaceRows(unit, located, subject?.label ?? null);
   return {
     file: located.pageName,
-    partners: partnerRows(located, unit),
+    interfaces,
     diagram,
-    subject: subjectOf(diagram),
-    technical: region === null ? null : technicalContext(located, unit, region),
+    subject,
+    technical: region === null ? null : technicalContext(located, unit, region, interfaces.rows),
   };
 });
+
+/** The partners of chapter 3, each once, at its first row. */
+function partnersOf(rows: readonly InterfaceRow[]): ViewEntry[] {
+  const found = new Map<string, ViewEntry>();
+  for (const { partner, line } of rows) {
+    const { key, anchor } = partner;
+    if (key !== null && anchor !== null && !found.has(key)) found.set(key, { key, anchor, line });
+  }
+  return [...found.values()];
+}
 
 /** The View chapters 3, 5 and 7 that content rules read: written and in plugin form. */
 export const viewChapters = perUnit((unit: DocumentationUnit): readonly ViewChapter[] =>
@@ -288,11 +260,7 @@ export const viewChapters = perUnit((unit: DocumentationUnit): readonly ViewChap
     if (located === null) return [];
     const entries =
       key === "3"
-        ? (context(unit)?.partners ?? []).flatMap(({ key: partner, line }) =>
-            partner === null
-              ? []
-              : [{ key: partner, anchor: anchorOf(ENTRY.partner, partner), line }],
-          )
+        ? partnersOf(context(unit)?.interfaces.rows ?? [])
         : key === "5"
           ? (buildingBlocks(unit)?.blocks ?? []).map(({ key: block, anchor, line }) => ({
               key: block,

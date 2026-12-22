@@ -433,14 +433,14 @@ interface SectionNode {
 }
 
 interface Entry {
-  /** What it is matched by: its anchors, or for a row without one, its first cell. */
+  /** What it is matched by: its anchors, or for a row without one, the cell that names it. */
   readonly keys: readonly string[];
   /** Its own id: its first anchor that is not a group's; null for a row without anchors. */
   readonly id: string | null;
   readonly kind: string | null;
   readonly name: string;
-  /** Whether it is a table row, whose first cell is its name; else a heading. */
-  readonly row: boolean;
+  /** The field (`fieldKey`) that holds a table row's name; null for a heading. */
+  readonly nameField: string | null;
   readonly line: number;
   /** The innermost heading around it, Entry or section, the page's title aside. */
   readonly parent: Entry | SectionNode | null;
@@ -552,6 +552,8 @@ type Piece =
       /** Its Entry kind name, as the outline decorates the row. */
       readonly entryKind: string | null;
       readonly anchors: readonly string[];
+      /** The index of the cell that names its Entry. */
+      readonly naming: number;
       readonly cells: readonly (readonly [FieldName, string])[];
       /** The line of each cell. */
       readonly lines: readonly number[];
@@ -613,7 +615,9 @@ function pieceOf(page: Page, block: OutlineBlock, version: PageVersion): Piece |
         return [name === "" ? { kind: "column", column: column + 1 } : name, show(text)];
       });
       const lines = row.cells.map(({ line }) => line);
-      return { type: "row", start, anchors, entryKind, cells, lines };
+      const nameCell = block.holder?.nameCell ?? null;
+      const naming = nameCell === null ? 0 : row.cells.indexOf(nameCell);
+      return { type: "row", start, anchors, entryKind, naming, cells, lines };
     }
     case "field": {
       if (block.row !== null) {
@@ -711,25 +715,25 @@ function modelOf(version: PageVersion): Model {
             model.loose.push(looseOf("", text, piece.start));
             break;
           }
-          const [first] = piece.cells;
-          const name = first?.[1] ?? "";
+          const [column, name] = piece.cells[piece.naming] ?? ["", ""];
+          const nameField = fieldKey(column);
           const { anchors } = piece;
           const entry: Entry = {
             keys:
               anchors.length > 0
                 ? anchors.map((anchor) => `#${anchor}`)
-                : [`row:${first === undefined ? "" : fieldKey(first[0])}:${name}`],
+                : [`row:${nameField}:${name}`],
             id: anchors[0] ?? null,
             kind: piece.entryKind,
             name,
-            row: true,
+            nameField,
             line: piece.start,
             parent: around.parent,
             owner: around.owner,
             fields: new Map(
-              piece.cells.map(([column, text]) => [
-                fieldKey(column),
-                { name: column, value: wordsOf(text), line: piece.start },
+              piece.cells.map(([cellName, text]) => [
+                fieldKey(cellName),
+                { name: cellName, value: wordsOf(text), line: piece.start },
               ]),
             ),
             within: around.within,
@@ -798,7 +802,7 @@ function modelOf(version: PageVersion): Model {
         id: anchors.find((id) => groupOf(id) === null) ?? anchors[0] ?? null,
         kind: section.entryKind,
         name,
-        row: false,
+        nameField: null,
         line: heading.line,
         parent: around.parent,
         owner: around.owner,
@@ -883,12 +887,11 @@ const diagram = (
 const byOrder = <T extends Placed & { readonly kind: Item["kind"] }>(a: T, b: T): number =>
   a.order - b.order || RANK[a.kind] - RANK[b.kind];
 
-/** An Entry's fields after its name (a row's cells after its first) that hold a value. */
+/** An Entry's fields beside its name (a row's cells but the one that names it) that hold a value. */
 const valuesOf = (entry: Entry): FieldValue[] =>
-  [...entry.fields.values()]
-    .slice(entry.row ? 1 : 0)
-    .filter(({ value }) => value.length > 0)
-    .map(({ name, value }) => ({ field: name, value }));
+  [...entry.fields]
+    .filter(([key, { value }]) => key !== entry.nameField && value.length > 0)
+    .map(([, { name, value }]) => ({ field: name, value }));
 
 /**
  * A changed field from its segments: each side's words, and each changed run as a span of
@@ -925,7 +928,7 @@ function changedFields(was: Entry, now: Entry, language: string): FieldChange[] 
   const compared = (a: Words, b: Words): Segment[] =>
     segmentsOf(sentencesOf(a, language), sentencesOf(b, language), keyOf);
   const changed: FieldChange[] = [];
-  if (!now.row && was.name !== now.name) {
+  if (now.nameField === null && was.name !== now.name) {
     const segments = compared(wordsOf(was.name), wordsOf(now.name));
     changed.push(fieldChange({ field: TITLE, line: now.line, old: false }, segments));
   }
@@ -968,7 +971,7 @@ const LONG_UNIT = 4;
  */
 function entryWords(entry: Entry): { words: string[]; spots: [string | null, number][] } {
   const parts: [string | null, Words][] = [
-    ...(entry.row ? [] : [[null, wordsOf(entry.name)] as [null, Words]]),
+    ...(entry.nameField !== null ? [] : [[null, wordsOf(entry.name)] as [null, Words]]),
     ...[...entry.fields].map(([key, { value }]): [string, Words] => [key, value]),
   ];
   const words: string[] = [];
