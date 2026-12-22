@@ -182,5 +182,5 @@ A diagram may switch to ELK or dagre in its own `vars` block when TALA lays it o
 | `actor` | A person or role |
 | `boundary` | A grouping: a system boundary or a level of the quality tree |
 | `node` | A deployment target |
-| `flow` | A connection |
-| `key` | The one connection the diagram is about |
+| `flow` | A connection: the arrow points from the side that starts the interaction, and the label says what it does |
+| `key` | The one connection the diagram is about, read like `flow` |
