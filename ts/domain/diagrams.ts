@@ -13,6 +13,7 @@ import {
   statementsOf,
   values,
   walk,
+  writtenShape,
   type Board,
   type BoardEdge,
   type D2Check,
@@ -34,6 +35,12 @@ import {
 import { annotationsOf, bracesOf, joinsConnection, type Annotation } from "./annotations.js";
 import { perUnit } from "./memo.js";
 import { edgeDescription } from "./text.js";
+
+/** An attribute set on an element of the board. */
+interface PlacedSetting extends Setting {
+  /** Whether the element is a note of a sequence diagram; false while D2.js did not compile it. */
+  readonly onNote: boolean;
+}
 
 /** A D2 diagram, read. */
 export interface D2Diagram {
@@ -72,7 +79,7 @@ export interface D2Diagram {
   /** Every element with a label, by its own key. */
   readonly labels: readonly { line: number; key: string; label: string }[];
   /** Every attribute set on an element of the board, outside `classes` and `vars`. */
-  readonly settings: readonly Setting[];
+  readonly settings: readonly PlacedSetting[];
   /** What D2.js said, with the style expanded. */
   readonly check: D2Check;
   /**
@@ -205,7 +212,10 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
     classUses: classUses(statements),
     borrowed: effective === null ? [] : borrowedClasses(statements, effective),
     labels: labelsOf(statements),
-    settings: settingsOf(statements),
+    settings: settingsOf(statements).map((setting) => ({
+      ...setting,
+      onNote: board !== null && writtenShape(board, setting.element)?.role === "note",
+    })),
     check,
     edges: edgesOf(board),
     inSection: (other, line) =>

@@ -109,12 +109,21 @@ function drawnAs({ shapes, edges }: Written, groups: ReadonlySet<string>): Writt
   return drawn;
 }
 
+const groupsOf = (shapes: readonly D2Shape[]): Set<string> =>
+  new Set(shapes.flatMap(({ key, role }) => (role === "group" ? [key] : [])));
+
+/** The shape that the source writes under the key path `path`; undefined when it is none. */
+export function writtenShape({ shapes }: Board, path: string): BoardShape | undefined {
+  const drawn = drawnKey(path, groupsOf(shapes));
+  // D2 quotes a part of a key that holds a dot; a path of the source has no quotes.
+  return shapes.find(({ key }) => key.replaceAll('"', "") === drawn);
+}
+
 /** The compiled board of a diagram, placed on its page. */
 export function boardOf(graph: D2Graph, diagram: Diagram): Board {
   const source: Written = { shapes: new Map(), edges: [] };
   read(statementsOf(diagram), [], source);
-  const groups = new Set(graph.shapes.flatMap(({ key, role }) => (role === "group" ? [key] : [])));
-  const written = drawnAs(source, groups);
+  const written = drawnAs(source, groupsOf(graph.shapes));
   const keys = graph.shapes.map(({ key }) => key);
   const unused = [...written.edges];
   const placed = ({ key, label }: D2Shape | D2Port) => ({
