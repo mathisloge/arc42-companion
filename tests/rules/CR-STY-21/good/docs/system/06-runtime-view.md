@@ -23,7 +23,7 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
-shape: sequence-diagram
+layout: sequence
 ordering: "Ordering" { class: block }
 payment: "Payment" { class: block }
 ordering.note: "retries once" { shape: page }

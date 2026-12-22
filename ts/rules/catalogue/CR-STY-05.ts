@@ -1,10 +1,10 @@
 /**
  * CR-STY-05 Deprecated D2 syntax.
  *
- * The table below is what D2 0.10.1 reports as deprecated (its `deprecated-config-key`,
- * `deprecated-shape-name`, `deprecated-constraint-name` and `deprecated-sequence-diagram`
- * warnings). It is a gap to fill when the target D2 version moves (ADR 0008): the spec names
- * no list of deprecated syntax.
+ * The table below is what D2 0.12.0 reports as deprecated (its `deprecated-config-key`,
+ * `deprecated-shape-name`, `deprecated-constraint-name`, `deprecated-layout-shape` and
+ * `deprecated-sequence-diagram` warnings). The spec names no list: it moves with the target D2
+ * version (ADR 0008).
  */
 import { diagrams, TARGET_D2_VERSION } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
@@ -15,7 +15,9 @@ const DEPRECATED = [
   ["config key", "dark-theme-id", "dark-theme"],
   ["shape", "sql_table", "sql-table"],
   ["shape", "stored_data", "stored-data"],
-  ["shape", "sequence_diagram", "sequence-diagram"],
+  ["shape", "sequence_diagram", "layout: sequence"],
+  ["shape", "sequence-diagram", "layout: sequence"],
+  ["shape", "hierarchy", "layout: hierarchical"],
   ["constraint", "primary_key", "primary-key"],
   ["constraint", "foreign_key", "foreign-key"],
 ] as const;

@@ -23,6 +23,13 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
+zones: "Zones" {
+  class: boundary
+  layout: grid
+  shop: "Shop" { class: block }
+  back-office: "Back office" { class: block }
+}
+layout: hierarchical
 payment: "Payment\ntakes card payments" { class: block }
 payment-provider: "Payment provider" { class: external }
 payment -> payment-provider: "requests card payment (REST)" { class: key }
