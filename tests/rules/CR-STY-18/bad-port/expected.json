@@ -1,0 +1,30 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 34,
+    "message": "edge \"shop.if-card-payment -> payment-provider\" has no label"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 36,
+    "message": "edge \"shop.ordering.if-order -> shop.payment\" has no label"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 37,
+    "message": "edge \"shop.payment -> shop.if-card-payment\" has the label \"requests card payment\", which covers the name of the port; the context diagram says what crosses the interface"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 40,
+    "message": "edge \"customer -> shop.if-storefront\" has no label"
+  }
+]

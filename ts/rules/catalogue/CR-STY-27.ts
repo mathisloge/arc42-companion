@@ -1,4 +1,4 @@
-/** CR-STY-27 Too many elements on one board (heuristic). */
+/** CR-STY-27 Too many elements on one board (heuristic); a port is no shape and is not counted. */
 import { diagrams } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 

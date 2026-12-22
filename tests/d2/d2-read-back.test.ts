@@ -153,6 +153,76 @@ it("a message inside a sequence diagram's group joins the actors, which count on
   );
 });
 
+/** The context view and level 1 of the Shop: a port is drawn, but it is no shape. */
+const PORTS = `shop: "Shop\\nsells goods" {
+  class: subject
+  if-storefront: "Storefront" {shape: port}
+  if-card-payment: "Card payment" {shape: port}
+}
+payment-provider: "Payment provider" {class: external}
+shop.if-card-payment -> payment-provider: "requests card payment (REST)"
+`;
+
+it("a port is counted apart, an end at it names its shape, and one without an edge is listed", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(PORTS)}`);
+
+  const result = await readBack(root, [page]);
+
+  expect(result.err).toBe("");
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  diagram 1",
+      "  2 shapes, 1 edge, 0 containers, 2 ports",
+      "  Shop · Card payment [shop.if-card-payment] → Payment provider [payment-provider]: requests card payment (REST)",
+      "  Shop · Storefront [shop.if-storefront]",
+      "D2 0.12.0",
+      "",
+    ].join("\n"),
+  );
+  expect(JSON.parse((await readBack(root, [page, "--json"])).out)).toMatchObject({
+    diagrams: [
+      {
+        counts: { shapes: 2, edges: 1, containers: 0, ports: 2 },
+        edges: [
+          {
+            from: { key: "shop.if-card-payment", label: "Shop · Card payment" },
+            to: { key: "payment-provider", label: "Payment provider" },
+          },
+        ],
+        unconnected: [{ key: "shop.if-storefront", label: "Shop · Storefront" }],
+      },
+    ],
+  });
+});
+
+it("an edge at a boundary's port has no label by design, any other says it lacks one", async () => {
+  const body = `shop: "Shop" {
+  class: boundary
+  if-card-payment: "Card payment" {shape: port}
+  ordering: "Ordering" {
+    if-refund: "Refund" {shape: port}
+  }
+  payment: "Payment"
+  if-card-payment <- payment
+  ordering.if-refund -> payment
+}
+`;
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(body)}`);
+
+  const result = await readBack(root, [page]);
+
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  diagram 1",
+      "  3 shapes, 2 edges, 1 container, 2 ports",
+      "  Payment [shop.payment] → Shop · Card payment [shop.if-card-payment]",
+      "  Ordering · Refund [shop.ordering.if-refund] → Payment [shop.payment]: (no label)",
+      "D2 0.12.0",
+      "",
+    ].join("\n"),
+  );
+});
+
 it("a diagram D2 rejects is reported with D2's message, the others are still read: exit 1", async () => {
   const context = `${MD_HEAD}\n${fence('shop: "Shop" {\n')}\n${fence('shop: "Shop"\n')}`;
   const { root, page } = await unit(context);
@@ -221,13 +291,14 @@ it("--json gives the same as objects", async () => {
         position: 1,
         line: 6,
         kind: "read",
-        counts: { shapes: 3, edges: 1, containers: 0 },
+        counts: { shapes: 3, edges: 1, containers: 0, ports: 0 },
         edges: [
           {
             from: { key: "a", label: "a" },
             to: { key: "b", label: "b" },
             kind: "directed",
             label: "",
+            atBoundary: false,
           },
         ],
         unconnected: [{ key: "c", label: "c" }],

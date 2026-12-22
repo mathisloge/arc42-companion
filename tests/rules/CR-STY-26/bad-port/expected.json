@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "05-building-block-view.md",
+    "line": 38,
+    "message": "shape \"audit\" has no edge; was one forgotten?"
+  }
+]
