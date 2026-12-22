@@ -32,6 +32,7 @@ export { deployment } from "./deployment.js";
 export { workItems } from "./work-items.js";
 export { diagrams, edgeName, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
 export { edgeRows } from "./edge-rows.js";
+export { interfaceMentions } from "./interface-names.js";
 export type { BlockInterfaceRow, InterfaceRow } from "./interface-rows.js";
 export { chapter, chapters, notInForm } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";

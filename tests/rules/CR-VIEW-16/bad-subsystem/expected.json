@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.adoc",
+    "line": 16,
+    "message": "edge \"refund.ordering -> refund.charging\" names \"Refunds\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.adoc",
+    "line": 17,
+    "message": "edge \"refund.charging -> refund.payment-provider\" names \"Card charge\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.adoc",
+    "line": 18,
+    "message": "edge \"refund.charging -> refund.ordering\" names \"Payment results\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.adoc",
+    "line": 10,
+    "message": "edge \"shop-cluster -> payment-provider\" names \"Card charge\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  }
+]
