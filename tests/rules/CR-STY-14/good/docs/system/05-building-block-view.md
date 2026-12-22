@@ -23,5 +23,6 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
+layout: hierarchical
 payment: "Payment" { class: block }
 ```

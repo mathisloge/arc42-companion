@@ -6,7 +6,7 @@ const LIST_SEPARATORS = /[;,\n]/u;
 /** Keys that are not elements: attributes, and maps that hold no element of the board. */
 export const ATTRIBUTES = new Set(
   (
-    "label shape icon constraint near tooltip link style width height top left direction " +
+    "label shape layout icon constraint near tooltip link style width height top left direction " +
     "grid-rows grid-columns grid-gap vertical-gap horizontal-gap class classes vars " +
     "source-arrowhead target-arrowhead layers scenarios steps"
   ).split(" "),
@@ -99,7 +99,7 @@ export interface Setting {
   /** The attribute's path from its first attribute key (`style.fill`, `label.near`). */
   readonly key: string;
   readonly value: string;
-  /** Whether the element sits on a `shape: sequence-diagram` board. */
+  /** Whether the element sits on a `layout: sequence` board, in either spelling. */
   readonly inSequence: boolean;
 }
 
@@ -114,7 +114,11 @@ export function settingsOf(statements: readonly Statement[]): Setting[] {
     found.push({ line, element, key: path.slice(attribute).join("."), value });
   }
   const boards = found
-    .filter(({ key, value }) => key === "shape" && value === "sequence-diagram")
+    .filter(
+      ({ key, value }) =>
+        (key === "layout" && value === "sequence") ||
+        (key === "shape" && value === "sequence-diagram"),
+    )
     .map(({ element }) => element);
   return found.map((setting) => ({
     ...setting,

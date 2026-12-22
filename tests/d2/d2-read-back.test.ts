@@ -104,7 +104,7 @@ it("reads a Markdown diagram back: counts, one line per edge, then shapes withou
   expect(result.err).toBe("");
   expect(result.code).toBe(0);
   expect(result.out).toBe(
-    [`03-context-and-scope.md:6  diagram 1`, ...BODY_READ, "D2 0.10.1", ""].join("\n"),
+    [`03-context-and-scope.md:6  diagram 1`, ...BODY_READ, "D2 0.12.0", ""].join("\n"),
   );
   expect(await readFile(path.join(root, page), "utf8")).toBe(context);
 });
@@ -117,18 +117,19 @@ it("reads an AsciiDoc diagram selected by --id and names it by its id", async ()
 
   expect(result.code).toBe(0);
   expect(result.out).toBe(
-    [`03-context-and-scope.adoc:12  context-shop`, ...BODY_READ, "D2 0.10.1", ""].join("\n"),
+    [`03-context-and-scope.adoc:12  context-shop`, ...BODY_READ, "D2 0.12.0", ""].join("\n"),
   );
   expect(await readFile(path.join(root, page), "utf8")).toBe(context);
 });
 
 it("a message inside a sequence diagram's group joins the actors, which count once", async () => {
   const body = `checkout: "Checkout" {
-  shape: sequence-diagram
+  layout: sequence
   customer: "Customer"
   payment: "Payment"
   customer -> payment: "pays"
   declined: "card declined" {
+    shape: edge-group
     payment -> customer: "declines"
   }
 }
@@ -146,7 +147,7 @@ it("a message inside a sequence diagram's group joins the actors, which count on
       "  Payment [checkout.payment] → Customer [checkout.customer]: declines",
       "  Checkout [checkout]",
       "  card declined [checkout.declined]",
-      "D2 0.10.1",
+      "D2 0.12.0",
       "",
     ].join("\n"),
   );
@@ -166,7 +167,7 @@ it("a diagram D2 rejects is reported with D2's message, the others are still rea
       "03-context-and-scope.md:16  diagram 2",
       "  1 shape, 0 edges, 0 containers",
       "  Shop [shop]",
-      "D2 0.10.1",
+      "D2 0.12.0",
       "",
     ].join("\n"),
   );
@@ -184,7 +185,7 @@ it("a diagram that includes other files is not read and fails nothing", async ()
     [
       "03-context-and-scope.adoc:6  context-shop",
       "  not read, it includes other files",
-      "D2 0.10.1",
+      "D2 0.12.0",
       "",
     ].join("\n"),
   );
@@ -211,7 +212,7 @@ it("--json gives the same as objects", async () => {
   expect(result.code).toBe(0);
   expect(JSON.parse(result.out)).toEqual({
     page: "03-context-and-scope.md",
-    d2: "0.10.1",
+    d2: "0.12.0",
     style: null,
     exit_code: 0,
     diagrams: [
@@ -256,7 +257,7 @@ it("a style block with no end marker opens no block: the fence is read as writte
       "03-context-and-scope.md:6  diagram 1",
       "  1 shape, 0 edges, 0 containers",
       "  Shop [shop]",
-      "D2 0.10.1",
+      "D2 0.12.0",
       "",
     ].join("\n"),
   );

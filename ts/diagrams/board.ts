@@ -71,40 +71,46 @@ function read(statements: readonly Statement[], scope: readonly string[], writte
   }
 }
 
-/** The key of the shape a key sits in; empty at the root. */
-function parentOf(key: string): string {
-  const at = key.lastIndexOf(".");
-  return at === -1 ? "" : key.slice(0, at);
+/**
+ * The key D2 draws what is written inside a message group under: a group is no scope, so
+ * `declined.payment` is the actor `payment` beside the group. A group keeps its own key.
+ */
+function drawnKey(key: string, groups: ReadonlySet<string>): string {
+  if (groups.has(key)) return key;
+  const segments = key.split(".");
+  return segments
+    .filter((_, index) => !groups.has(segments.slice(0, index + 1).join(".")))
+    .join(".");
 }
 
-/**
- * The role of a shape in a sequence diagram. D2.js gives a group (`edge-group`) the role
- * `actor`; it is told apart by what it holds: a reference to an actor beside it.
- */
-function sequenceRole(shape: D2Shape, shapes: readonly D2Shape[]): string | null {
-  if (shape.role !== "actor") return shape.role;
-  const parent = parentOf(shape.key);
-  const siblings = new Set(
-    shapes.flatMap(({ key }) =>
-      key !== shape.key && parentOf(key) === parent ? [key.split(".").at(-1) ?? key] : [],
-    ),
-  );
-  const holdsReference = shapes.some(
-    ({ key }) => key.startsWith(`${shape.key}.`) && siblings.has(key.split(".").at(-1) ?? key),
-  );
-  return holdsReference ? "group" : "actor";
+/** What is written, by the keys D2 draws it under. */
+function drawnAs({ shapes, edges }: Written, groups: ReadonlySet<string>): Written {
+  const drawn: Written = {
+    shapes: new Map(),
+    edges: edges.map(({ from, to, line }) => ({
+      from: drawnKey(from, groups),
+      to: drawnKey(to, groups),
+      line,
+    })),
+  };
+  for (const [key, line] of shapes) {
+    const own = drawnKey(key, groups);
+    if (!drawn.shapes.has(own)) drawn.shapes.set(own, line);
+  }
+  return drawn;
 }
 
 /** The compiled board of a diagram, placed on its page. */
 export function boardOf(graph: D2Graph, diagram: Diagram): Board {
-  const written: Written = { shapes: new Map(), edges: [] };
-  read(statementsOf(diagram), [], written);
+  const source: Written = { shapes: new Map(), edges: [] };
+  read(statementsOf(diagram), [], source);
+  const groups = new Set(graph.shapes.flatMap(({ key, role }) => (role === "group" ? [key] : [])));
+  const written = drawnAs(source, groups);
   const keys = graph.shapes.map(({ key }) => key);
   const unused = [...written.edges];
   return {
     shapes: graph.shapes.map((shape) => ({
       ...shape,
-      role: sequenceRole(shape, graph.shapes),
       line: written.shapes.get(shape.key) ?? diagram.source.line,
       labelled: shape.label !== (shape.key.split(".").at(-1) ?? shape.key),
       container: keys.some((other) => other.startsWith(`${shape.key}.`)),

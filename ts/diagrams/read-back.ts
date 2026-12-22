@@ -85,45 +85,25 @@ interface GraphEdge extends EdgeRead {
   readonly classes: readonly string[];
 }
 
-/**
- * A compiled graph as it is read back: the shapes, without the copies of an actor a sequence
- * diagram's group refers to, and the edges with their ends joined to those actors.
- */
+/** A compiled graph as it is read back: labels by their first line, and edges with both ends. */
 export function readGraph(graph: D2Graph): {
   shapes: readonly GraphShape[];
   edges: readonly GraphEdge[];
 } {
-  const roles = new Map(graph.shapes.map(({ key, role }) => [key, role]));
-  const actor = (key: string): string => referencedActor(key, roles) ?? key;
-  const shapes = graph.shapes
-    .filter(({ key }) => actor(key) === key)
-    .map(({ key, label, classes }) => ({ key, label: firstLine(label), classes }));
+  const shapes = graph.shapes.map(({ key, label, classes }) => ({
+    key,
+    label: firstLine(label),
+    classes,
+  }));
   const labels = new Map(shapes.map(({ key, label }) => [key, label]));
   const shape = (key: string): ShapeRead => ({ key, label: labels.get(key) ?? key });
   const edges = graph.edges.map(({ id, from, to, kind, label, classes }) => ({
     id,
-    from: shape(actor(from)),
-    to: shape(actor(to)),
+    from: shape(from),
+    to: shape(to),
     kind,
     label: firstLine(label),
     classes,
   }));
   return { shapes, edges };
-}
-
-const parentOf = (key: string): string => key.slice(0, Math.max(key.lastIndexOf("."), 0));
-
-/**
- * The actor a message end inside a sequence diagram's group stands for: D2 compiles
- * `declined: { payment -> customer }` with ends `declined.payment` and `declined.customer`,
- * which refer to the actors `payment` and `customer` of the diagram around the group. Null
- * for a shape that sits in no group, or names no actor there.
- */
-function referencedActor(key: string, roles: ReadonlyMap<string, string | null>): string | null {
-  let around = parentOf(key);
-  if (roles.get(around) !== "group") return null;
-  while (roles.get(around) === "group") around = parentOf(around);
-  const own = key.slice(key.lastIndexOf(".") + 1);
-  const actor = around === "" ? own : `${around}.${own}`;
-  return roles.get(actor) === "actor" ? actor : null;
 }

@@ -87,7 +87,7 @@ nav:
 
 ## 5. Renderer
 
-Antora renders D2 through Kroki. Its version: Kroki's `/health` at the playbook's `kroki-server-url`. When `/health` reports no D2 version, the second sources: a Kroki image pinned in a CI workflow (`yuzutech/kroki:<version>`), with any D2 version noted beside it. The remedy for an old one: build the Kroki image with `--build-arg D2_VERSION=<target>`. When `kroki-server-url` is the public `https://kroki.io`, that image cannot be rebuilt: name self-hosting Kroki instead, a CI service or a compose service built with `--build-arg D2_VERSION=<target>`, with `kroki-server-url` pointing to it ("kroki.io ships D2 0.9.0 and cannot be rebuilt; self-host Kroki, for example as a CI service built with `--build-arg D2_VERSION=0.10.1`, and point `kroki-server-url` at it.").
+Antora renders D2 through Kroki. Its version: Kroki's `/health` at the playbook's `kroki-server-url`. When `/health` reports no D2 version, the second sources: a Kroki image pinned in a CI workflow (`yuzutech/kroki:<version>`), with any D2 version noted beside it. The remedy for an old one: build the Kroki image with `--build-arg D2_VERSION=<target>`. When `kroki-server-url` is the public `https://kroki.io`, that image cannot be rebuilt: name self-hosting Kroki instead, a CI service or a compose service built with `--build-arg D2_VERSION=<target>`, with `kroki-server-url` pointing to it ("kroki.io ships D2 0.9.0 and cannot be rebuilt; self-host Kroki, for example as a CI service built with `--build-arg D2_VERSION=0.12.0`, and point `kroki-server-url` at it.").
 
 ## 6. Site files and offers
 

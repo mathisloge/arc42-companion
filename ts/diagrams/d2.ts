@@ -2,13 +2,13 @@
  * D2.js: the embedded D2 that validates and formats every diagram (ADR 0015). It runs in
  * a worker thread, so a `D2` must be disposed of when its user is done.
  */
-import { D2 as D2js } from "@terrastruct/d2";
+import { D2 as D2js } from "@d2lang/d2";
 
 /**
  * The D2 version the plugin targets (ADR 0008): the one the pinned D2.js embeds. It moves
- * together with the `@terrastruct/d2` pin, and `loadD2` fails when the two disagree.
+ * together with the `@d2lang/d2` pin, and `loadD2` fails when the two disagree.
  */
-export const TARGET_D2_VERSION = "0.10.1";
+export const TARGET_D2_VERSION = "0.12.0";
 
 /** One error D2 reports, at a line of the source it was given. */
 export interface D2Problem {

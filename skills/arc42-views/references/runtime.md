@@ -11,7 +11,7 @@ Under the chapter heading (`label:chapter.6`, anchor `section-runtime-view`) sta
 | Part | Label | Strict | Holds |
 |---|---|---|---|
 | *Why kept* | `runtime.why-kept` | yes | the criterion it was selected by, or the QG or QS ids it shows, linked: true for this scenario, false for the others |
-| sequence diagram | — | yes | one D2 `sequence-diagram` (diagram id `runtime-<short name>`), with the Notation line under it |
+| sequence diagram | — | yes | one D2 `layout: sequence` board (diagram id `runtime-<short name>`), with the Notation line under it |
 | steps | — | no | a numbered list, only for what the diagram cannot show (a retry count, a timeout rule, data kept between messages) |
 | partial-scenario note | — | no | one line naming what the scenario leaves out, when it shows only part of a flow |
 
@@ -19,12 +19,12 @@ Under the chapter heading (`label:chapter.6`, anchor `section-runtime-view`) sta
 
 **The sequence diagram** follows `d2-practice.md` section 6:
 
-- one container with `shape: sequence-diagram`, keyed by the scenario's short name and labelled with the scenario;
+- one container with `layout: sequence`, keyed by the scenario's short name and labelled with the scenario;
 - **actors are element keys of chapters 3 and 5 only**: a `cp-` or `bb-` anchor of the unit, or a shape of the context diagram (the subject, for a scenario at context level). Each actor copies its key, label and class exactly as its home diagram writes them (`"Payment provider\nsettles card payments"`, not `"Payment provider"`), because one key has one label in the unit (CR-STY-14) and an unknown key is a warning (CR-VIEW-04). A bare name stays a bare name; fixing it is a change of its home chapter. Actors are declared first, in reading order. Two instances of one element (two members in a race) share one lifeline; the message labels tell them apart;
 - one level per scenario: level-1 blocks with partners, or the blocks of one whitebox; never a block next to its own inner parts;
 - the first message is the **Trigger**; every message is `->` with a verb phrase in its direction, a reply its own message back; the technology in parentheses only when the architect named or confirmed it;
 - a self-message (`booking -> booking: "locks the slot"`) only for a step the scenario turns on;
-- an **Error variant** is an `edge-group` labelled with its condition, with no class (`declined: "payment declined" { … }`);
+- an **Error variant** is a group with `shape: edge-group`, labelled with its condition, with no class (`declined: "payment declined" { shape: edge-group; … }`);
 - no prose that walks through the messages (CR-BP-06): what the diagram shows is not written again.
 
 Markdown:
@@ -45,7 +45,7 @@ Markdown:
 …
 # arc42:style end
 checkout: "Checkout when the webhook arrives late" {
-  shape: sequence-diagram
+  layout: sequence
   customer: "Customer\nbuys goods" { class: actor }
   ordering: "Ordering\ntakes and tracks orders" { class: block }
   payment: "Payment\ntakes card payments" { class: block }
@@ -77,7 +77,7 @@ Why kept:: Shows how xref:index.adoc#qg-02[QG-02] holds while the provider is sl
 ----
 include::diagram-style.d2[]
 checkout: "Checkout when the webhook arrives late" {
-  shape: sequence-diagram
+  layout: sequence
   …
 }
 ----

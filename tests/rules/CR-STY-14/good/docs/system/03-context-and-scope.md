@@ -23,6 +23,7 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
+layout: grid
 shop: "Shop" { class: subject }
 payment-provider: "Payment provider" { class: external }
 shop -> payment-provider: "card payment" { class: key }
