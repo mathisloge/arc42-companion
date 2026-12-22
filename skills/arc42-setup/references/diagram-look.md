@@ -19,7 +19,7 @@ One accent and, if the user has one, one neutral for lines, as hex values. For a
 1. Start from a copy of `companion/diagram-style.d2`.
 2. **Accent**, in four places: `subject` `fill` and `stroke`, `boundary` `stroke`, `key` `stroke`.
 3. **Subject text**: run `contrast "#ffffff" "#172033" --on "<accent>"` and write the colour with the higher ratio as `subject` `font-color`.
-4. **Neutral**, in six places: `B1`, `B2` and `AA2`, in `theme-overrides` and in `dark-theme-overrides`.
+4. **Neutral**, only when the user gave one, in six places: `B1`, `B2` and `AA2`, in `theme-overrides` and in `dark-theme-overrides`. The default's own line colours differ between the two palettes, so never pass one of them as the neutral.
 5. Every other value stays as in the default.
 6. **Contrast**: run `contrast "<accent>" "<neutral>" --on "#ffffff" --on "#0d1422"` (the light and the dark page). These colours draw lines, so their limit is 3:1. The subject text of item 3 has the limit 4.5:1.
 
