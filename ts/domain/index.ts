@@ -85,6 +85,7 @@ export {
   levelOneEntry,
   ownElements,
   sharedShapes,
+  starterMismatches,
   type SharedKind,
 } from "./shared-elements.js";
 export { stakeholders } from "./stakeholders.js";

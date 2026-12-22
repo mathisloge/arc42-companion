@@ -1,10 +1,11 @@
 /**
  * CR-VIEW-01 Shared element matches its home (ADR 0023). In a Subsystem documentation whose
  * System documentation is reached: a home link in a View chapter whose text is not the home
- * name; a shape of the same chapter, keyed by such a link's key, whose label is not the home
- * name; a `cp-`, `if-` or `node-` anchor whose key has a home of the same kind; and a title
- * that differs from the label of the subsystem's level-1 entry. A link without text, and a
- * unit without a title, are not compared.
+ * name; a shape or a port of the same chapter, keyed by such a link's home, whose label is not
+ * the home name; an interface row that names the other side in Started by than its home does; a
+ * `cp-`, `if-` or `node-` anchor whose key has a home of the same kind; and a title
+ * that differs from the label of the subsystem's level-1 entry. A link without text, a home
+ * interface in the former form, and a unit without a title are not compared.
  */
 import {
   homeLinks,
@@ -14,6 +15,7 @@ import {
   sharedName,
   sharedShapes,
   ENTRY,
+  starterMismatches,
   type SharedKind,
   systemOf,
 } from "../../domain/index.js";
@@ -50,6 +52,12 @@ export default defineRule({
             ),
           ],
     );
+    const starters = starterMismatches(unit).map(({ file, line, startedBy, home, homeStartedBy }) =>
+      finding(
+        `row "${home.name}" is started by "${startedBy}"; its home ${home.anchor} in the System documentation (${home.file}:${home.line}) is started by "${homeStartedBy}"`,
+        { file, line },
+      ),
+    );
     const { byAnchor } = homes(system);
     const copies = ownElements(unit).flatMap(({ anchor, kind, file, line }) => {
       const home = byAnchor.get(anchor);
@@ -73,6 +81,6 @@ export default defineRule({
               { file: unit.title.file, line: unit.title.line },
             ),
           ];
-    return [...titled, ...links, ...shapes, ...copies];
+    return [...titled, ...links, ...shapes, ...starters, ...copies];
   },
 });
