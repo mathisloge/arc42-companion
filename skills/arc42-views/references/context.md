@@ -155,9 +155,9 @@ Settled in the round: the subject, the partners, and each partner's interfaces w
    - Who operates or monitors it from outside (an operations team, a monitoring or alerting service)?
    - Is any partner really part of the system? Then it leaves the context and belongs in chapter 5.
    - **3.2:** does the unit keep the Technical context (protocols and networks per interface)? Propose no, unless 3.2 already exists or chapter 2 or the architect names protocols. The answer decides whether the Channel stage is asked. A technical context diagram is not proposed here (section 1).
-   - **The interfaces, one item per partner**, a partner added in this round included: "Interface with Payment provider: I propose "Card payment", started by the Shop." The name says what the two need each other for. The starter makes the first move. Ask in the same item whether the other side ever starts something of its own that is no answer or callback, when anything hints at it; a yes is a second interface.
+   - **The interfaces, one item per partner**, a partner added in this round included, with its job for the label: "Interface with Payment provider: I propose "Card payment", started by the Shop. Does the provider ever start something of its own?" The name says what the two need each other for. The starter makes the first move. Every item ends with that question about the other side; what it starts that is no answer or callback is a second interface.
 
-   **The starter is the architect's answer**, never read off an arrow: an arrow drawn before may show where the data flows. Quote an existing arrow as evidence and ask. A name that is data or a direction is challenged once ("'Payment result' is what comes back. What do the two need each other for? I propose: Card payment."). A name or starter the architect cannot give is an Open point in its cell; an arrow whose starter is open stays as the architect drew it.
+   **The starter is the architect's answer**, never read off an arrow: an arrow drawn before may show where the data flows. Propose a starter for a reason in the architect's words or the text (who wants something, who acts first), and name an existing arrow only as evidence beside it. With nothing but the arrow, ask openly: "Who makes the first move, the shop or the warehouse?" A name that is data or a direction is challenged once ("'Payment result' is what comes back. What do the two need each other for? I propose: Card payment."). A name or starter the architect cannot give is an Open point in its cell; an arrow whose starter is open stays as the architect drew it.
 3. **Brownfield differences** (from the sweep): an interface specification, client library or config that names a partner the sketch lacks, each with its file: "`config/payment.yml` names Stripe. Is the payment provider a partner?"
 4. **Write the structure** (SKILL.md step 2.5, its one Write review): the context diagram with its ports, its Notation line, and one row per interface with Partner, Interface and Started by; Input and Output still empty. A partner the architect knows exists but cannot name is a row whose Partner cell is an Open point, without an anchor.
 
@@ -177,8 +177,8 @@ Example, after transcribing a whiteboard photo and "Customers order through the 
 
 The next message, "What is missing from the context?", asks item 2's questions; the answers change the same unstaged page:
 
-> 5. Interface with Customer: I propose "Storefront", started by the Customer.
-> 6. Interface with Payment provider: I propose "Card payment", started by the Shop.
+> 5. Interface with Customer: I propose "Storefront", started by the Customer. Does the shop ever contact a customer on its own?
+> 6. Interface with Payment provider: I propose "Card payment", started by the Shop. Does the provider ever start something of its own?
 
 ## 3. The Entry and its Refinement order
 
