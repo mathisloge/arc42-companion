@@ -22,6 +22,7 @@ export {
   d2Includes,
   d2Macros,
   extractDiagrams,
+  isD2File,
   openingOf,
   STYLE_BEGIN,
   STYLE_END,

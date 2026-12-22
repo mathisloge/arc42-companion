@@ -11,7 +11,7 @@ import path from "node:path";
 import { isSeq, parseDocument } from "yaml";
 
 import { posix } from "./paths.js";
-import { repositoryTop } from "./repository.js";
+import type { Repositories } from "./repository.js";
 
 /** The file names of the entry stylesheet and its Markdown script. */
 export const ENTRY_FILES = ["arc42-entries.css", "arc42-entries.js"] as const;
@@ -66,8 +66,12 @@ const MKDOCS = "mkdocs.yml";
  * repository the walk stops at the working directory `root` when `folder` lies in it.
  * MkDocs' own tags (`!!python/name:…`) are read as plain values.
  */
-export async function nearestMkdocs(folder: string, root: string): Promise<BuildFile | null> {
-  const top = await repositoryTop(folder);
+export async function nearestMkdocs(
+  folder: string,
+  root: string,
+  repositories: Repositories,
+): Promise<BuildFile | null> {
+  const top = await repositories.top(folder);
   const isTop = async (here: string): Promise<boolean> =>
     top === null ? here === root : (await realpath(here).catch(() => here)) === top;
   for (let here = folder; ; here = path.dirname(here)) {

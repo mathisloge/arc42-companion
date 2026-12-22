@@ -10,7 +10,12 @@ import path from "node:path";
 
 import type { D2Loader, Rasteriser } from "../diagrams/index.js";
 import { OWNERS, type SkillOwner } from "../engine/index.js";
-import { openWorkspace, type Fetcher, type Workspace } from "../workspace/index.js";
+import {
+  openWorkspace,
+  type OpenOptions,
+  type Workspace,
+  type Fetcher,
+} from "../workspace/index.js";
 
 /** Where the CLI writes text; `isTTY` is true on a terminal. */
 interface Writer {
@@ -98,18 +103,22 @@ export class EnvironmentError extends Error {
 /**
  * The workspace under the working directory, opened for a subcommand: by default it fetches
  * no other repository and runs no diagram through D2.js; `check` asks for both. `pages`
- * reads pages from a text in place of their file (`changes`).
+ * reads pages from a text in place of their file, `holding` reads only the units that hold
+ * these files, and `disk` shares what is read between two workspaces (`changes`).
  */
 export function openFor(
   io: Io,
   {
     offline = true,
     validate = false,
-    pages,
-  }: { offline?: boolean; validate?: boolean; pages?: ReadonlyMap<string, string | null> } = {},
+    ...reading
+  }: { offline?: boolean; validate?: boolean } & Pick<
+    OpenOptions,
+    "pages" | "holding" | "disk"
+  > = {},
 ): Promise<Workspace> {
   const d2 = validate ? io.d2 : null;
-  return openWorkspace({ cwd: io.cwd, offline, fetcher: io.fetcher, d2, pages });
+  return openWorkspace({ ...reading, cwd: io.cwd, offline, fetcher: io.fetcher, d2 });
 }
 
 /** An `--owner` value as the owner it names; a usage error when it names none. */

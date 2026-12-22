@@ -49,7 +49,7 @@ import { attributesAt, readIncludes } from "./includes.js";
 import { isBelow, isWithin, posix } from "./paths.js";
 export { indexText, indexVersion } from "./repository.js";
 import { Reach } from "./reach.js";
-import { openRepository } from "./repository.js";
+import { openRepository, Repositories } from "./repository.js";
 import { resolvePeer, resolveUnit, type Run } from "./resolve.js";
 import type { SiteRun, UnitSite } from "./site.js";
 import { componentEvidence } from "./sites/antora-files.js";
@@ -119,10 +119,10 @@ export async function diagramsOf(
 }
 
 /** The unit that holds the file: the innermost unit folder around it. */
-export function unitOf(
-  units: readonly DocumentationUnit[],
+export function unitOf<Unit extends Pick<DocumentationUnit, "folder">>(
+  units: readonly Unit[],
   file: string,
-): DocumentationUnit | undefined {
+): Unit | undefined {
   return units
     .filter((unit) => isBelow(file, unit.folder))
     .toSorted((a, b) => b.folder.length - a.folder.length)[0];
@@ -257,31 +257,50 @@ async function adrTemplateFileOf(
   return { path: named, exists, page: exists ? await cache.read(file) : null };
 }
 
+/**
+ * What is read from disk and from git, each once. Two workspaces opened on one `OnDisk`
+ * (`changes`: before and after a write) share it, and differ only in `OpenOptions.pages`.
+ */
+export class OnDisk {
+  readonly #pages = new Map<string, Promise<Page | null>>();
+  readonly repositories = new Repositories();
+
+  /** The page at `file`, or null when it is no page file. */
+  page(file: string): Promise<Page | null> {
+    let page = this.#pages.get(file);
+    if (page === undefined) {
+      page =
+        formatOf(file) === null
+          ? Promise.resolve(null)
+          : stat(file)
+              .then((found) => (found.isFile() ? readPage(file) : null))
+              .catch(() => null);
+      this.#pages.set(file, page);
+    }
+    return page;
+  }
+}
+
 /** Reads every page once, however many units and detections ask for it. */
 class PageCache {
-  readonly #pages = new Map<string, Promise<Page | null>>();
+  /** The pages read from a text in place of their file (`OpenOptions.pages`). */
+  readonly #given = new Map<string, Promise<Page | null>>();
+  readonly #texts: ReadonlyMap<string, string | null>;
+  readonly #disk: OnDisk;
 
-  /** Pages read from a text in place of their file (`OpenOptions.pages`). */
-  readonly texts: ReadonlyMap<string, string | null>;
-
-  constructor(texts: ReadonlyMap<string, string | null>) {
-    this.texts = texts;
+  constructor(texts: ReadonlyMap<string, string | null>, disk: OnDisk) {
+    this.#texts = texts;
+    this.#disk = disk;
   }
 
   /** The page at `file`, or null when it is no page file. */
   read(file: string): Promise<Page | null> {
-    let page = this.#pages.get(file);
+    const text = this.#texts.get(file);
+    if (text === undefined) return this.#disk.page(file);
+    let page = this.#given.get(file);
     if (page === undefined) {
-      const text = this.texts.get(file);
-      page =
-        formatOf(file) === null || text === null
-          ? Promise.resolve(null)
-          : text !== undefined
-            ? readPage(file, text)
-            : stat(file)
-                .then((found) => (found.isFile() ? readPage(file) : null))
-                .catch(() => null);
-      this.#pages.set(file, page);
+      page = pageVersion(file, text);
+      this.#given.set(file, page);
     }
     return page;
   }
@@ -413,6 +432,7 @@ async function readUnit(
   nested: readonly string[],
   cache: PageCache,
   site: UnitSite,
+  repositories: Repositories,
 ): Promise<UnitBase> {
   const { folder, record, recordFile } = found;
   const pages = new Map<string, Page>();
@@ -495,6 +515,7 @@ async function readUnit(
       [...sorted.values()].flatMap(({ sourceBlocks }) =>
         sourceBlocks.filter(({ style }) => style.toLowerCase() !== "d2").map(({ text }) => text),
       ),
+      repositories,
     ),
     entryStylesheet: {
       files: await readEntryFiles(folder, site.entryFolder),
@@ -530,18 +551,28 @@ export interface OpenOptions {
    * page, for `changes`); null: the page is read as absent. A page not on disk is not found.
    */
   pages?: ReadonlyMap<string, string | null> | undefined;
+  /**
+   * Read only the units that hold these files (absolute), each as `unitOf` finds it: every
+   * unit is still found, so links between units resolve alike, but the others are not in the
+   * workspace, nor among a unit's `adopters`. Without it every unit is read.
+   */
+  holding?: readonly string[] | undefined;
+  /** What another workspace of the run already read; its own when absent. */
+  disk?: OnDisk | undefined;
 }
 
-/** Find and read every unit under `cwd`, with the other units its links and pointers reach. */
+/** Find and read the units under `cwd` (all, or those `holding` asks for), with the other units its links and pointers reach. */
 export async function openWorkspace({
   cwd,
   offline,
   fetcher,
   d2 = loadD2,
   pages = new Map(),
+  holding,
+  disk = new OnDisk(),
 }: OpenOptions): Promise<Workspace> {
   const root = path.resolve(cwd);
-  const cache = new PageCache(pages);
+  const cache = new PageCache(pages, disk);
   const walked = await walk(root);
   const found: Found[] = [];
   const recorded = walked.filter(({ files }) => files.includes(RECORD_NAME));
@@ -550,8 +581,13 @@ export async function openWorkspace({
     if (unit !== null) found.push(unit);
   }
   const detected: Found[] = [];
+  // The folders in a unit with a record; `walked` is top-down, so a parent comes first.
+  const inRecorded = new Set(recorded.map(({ folder }) => folder));
   for (const { folder, files } of walked) {
-    if (recorded.some((unit) => isWithin(folder, unit.folder))) continue;
+    if (inRecorded.has(folder) || inRecorded.has(path.dirname(folder))) {
+      inRecorded.add(folder);
+      continue;
+    }
     const unit = await describe(folder, files, cache);
     if (unit !== null) detected.push(unit);
   }
@@ -561,7 +597,8 @@ export async function openWorkspace({
   const folders = found.map((unit) => unit.folder);
   found.sort((a, b) => compareFolders(a.folder, b.folder));
   const reach = new Reach({ offline, fetcher });
-  const sites: SiteRun = { root, folders, reach };
+  const { repositories } = disk;
+  const sites: SiteRun = { root, folders, reach, repositories };
   const session = d2 === null ? null : new D2Session(d2);
   const peers = new Map<string, Promise<DocumentationUnit | null>>();
   const run: Run = {
@@ -576,7 +613,7 @@ export async function openWorkspace({
           const unit = await describe(folder, (await list(folder, [])).files, cache);
           if (unit === null) return null;
           const site = await openSite(unit, sites);
-          const base = await readUnit(folder, unit, [], cache, site);
+          const base = await readUnit(folder, unit, [], cache, site, repositories);
           // A System documentation is read for what the unit needs of it; its diagrams are not validated.
           const [read] = withAdopters([
             await withDiagramChecks(await resolvePeer(site, base), null),
@@ -590,7 +627,9 @@ export async function openWorkspace({
   };
   try {
     const units: CheckedUnit[] = [];
+    const asked = holding?.map((file) => unitOf(found, file));
     for (const unit of found) {
+      if (asked?.includes(unit) === false) continue;
       const nested = folders.filter(
         (other) => other !== unit.folder && isWithin(other, unit.folder),
       );
@@ -598,7 +637,7 @@ export async function openWorkspace({
       const resolved = await resolveUnit(
         run,
         site,
-        await readUnit(root, unit, nested, cache, site),
+        await readUnit(root, unit, nested, cache, site, repositories),
       );
       units.push(await withDiagramChecks(resolved, session));
     }

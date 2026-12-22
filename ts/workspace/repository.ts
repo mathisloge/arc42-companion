@@ -3,7 +3,7 @@
  * which of the unit's code blocks equal one of them (CR-BP-07). Outside a git repository,
  * or without git, a unit has none, and the rules that read it decide nothing.
  */
-import { readFile, realpath, stat } from "node:fs/promises";
+import { lstat, readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 
 import { x } from "tinyexec";
@@ -52,9 +52,51 @@ async function git(cwd: string, ...args: string[]): Promise<string | null> {
 }
 
 /** The top folder of the repository that holds `folder`, absolute; null outside a git repository. */
-export async function repositoryTop(folder: string): Promise<string | null> {
+async function repositoryTop(folder: string): Promise<string | null> {
   const top = await git(folder, "rev-parse", "--show-toplevel");
   return top === null ? null : path.resolve(top.trim());
+}
+
+/**
+ * What git says about the repositories of one run, asked once per repository, however many
+ * units it holds: a process per unit is most of the time a workspace of many units takes.
+ */
+export class Repositories {
+  /** The top folder of each folder asked for and those above it, by real path. */
+  readonly #tops = new Map<string, Promise<string | null>>();
+  /** The files git tracks in a repository, by its top folder. */
+  readonly #files = new Map<string, Promise<readonly string[] | null>>();
+
+  /** The top folder of the repository that holds `folder`, absolute; null outside a git repository. */
+  async top(folder: string): Promise<string | null> {
+    return this.#topOf(await realpath(folder).catch(() => folder));
+  }
+
+  /** Every file git tracks in the repository at `top`, relative to it, POSIX, in git's order. */
+  files(top: string): Promise<readonly string[] | null> {
+    let files = this.#files.get(top);
+    if (files === undefined) {
+      files = git(top, "ls-files", "-z", "--full-name", ":/").then((listed) =>
+        listed === null ? null : Object.freeze(listed.split("\0").filter((file) => file !== "")),
+      );
+      this.#files.set(top, files);
+    }
+    return files;
+  }
+
+  /** A folder without a `.git` of its own is in the repository of the folder above it. */
+  #topOf(folder: string): Promise<string | null> {
+    let top = this.#tops.get(folder);
+    if (top === undefined) {
+      const above = path.dirname(folder);
+      top = lstat(path.join(folder, ".git")).then(
+        () => repositoryTop(folder),
+        () => (above === folder ? repositoryTop(folder) : this.#topOf(above)),
+      );
+      this.#tops.set(folder, top);
+    }
+    return top;
+  }
 }
 
 /** A file as the git index holds it. */
@@ -95,12 +137,12 @@ export function indexText(file: string): Promise<string | null> {
 export async function openRepository(
   folder: string,
   texts: readonly string[],
+  repositories: Repositories,
 ): Promise<Repository | null> {
-  const root = await repositoryTop(folder);
-  const listed = root === null ? null : await git(folder, "ls-files", "-z", "--full-name", ":/");
-  if (root === null || listed === null) return null;
+  const root = await repositories.top(folder);
+  const files = root === null ? null : await repositories.files(root);
+  if (root === null || files === null) return null;
   const here = await realpath(folder).catch(() => folder);
-  const files = listed.split("\0").filter((file) => file !== "");
   const wanted = new Map<string, number>();
   for (const text of texts) {
     const key = comparable(text);
@@ -124,7 +166,7 @@ export async function openRepository(
   }
   return Object.freeze({
     root,
-    files: Object.freeze(files),
+    files,
     unitFolder: posix(path.relative(root, here)),
     fileEqualTo: (text: string) => equal.get(comparable(text)) ?? null,
   });
