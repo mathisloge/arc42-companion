@@ -64,7 +64,7 @@ The rules themselves stay synchronous.
 A seam exists only where two real variants do.
 There are four: the page format (Markdown and AsciiDoc), the Site (plain and Antora), fetching another repository (git, and the redirect of the tests), and showing a write for review (VS Code and the Review page).
 
-**Why.** Each of these differences would otherwise be a branch in every module that meets it, against [QG-03](01-introduction-and-goals.md#qg-03).
+**Why.** Each of these differences would otherwise be a branch in every module that meets it, against [QG-05](01-introduction-and-goals.md#qg-05).
 
 **Limits.** Everything else is a plain module.
 Reading the unit's own repository (`ts/workspace/repository.ts`) is no seam: it runs the real `git` read-only in the load phase, and tests stage a real repository.
@@ -117,7 +117,7 @@ Every domain object and every `Finding` carries a `Location` (`file`, `line`).
 
 Findings are sorted by unit, severity and catalogue order, paths are POSIX and relative to the working directory, and nothing reads the clock or randomness.
 
-**Why.** [QG-04](01-introduction-and-goals.md#qg-04) promises the same findings each time, and the `changes` cases compare whole outputs with expected files.
+**Why.** [QG-03](01-introduction-and-goals.md#qg-03) promises the same findings each time, and the `changes` cases compare whole outputs with expected files.
 
 **Limits.** The expected files that hold a diagram sketch are rewritten whenever D2, the bundled style, the overlay or the view changes ([RISK-07](11-technical-risks.md#risk-07)).
 

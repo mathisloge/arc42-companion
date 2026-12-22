@@ -32,7 +32,7 @@ Harbor's simulated user is from August 2026 and untried with these skills, and `
 
 Asciidoctor.js 4.x is young and miscounts lines around conditionals, and every finding and place line rests on the line it gives.
 
-**Consequence.** A finding points at the wrong line, or at the chapter of another skill, which breaks [QG-04](01-introduction-and-goals.md#qg-04) for AsciiDoc units.
+**Consequence.** A finding points at the wrong line, or at the chapter of another skill, which breaks [QG-03](01-introduction-and-goals.md#qg-03) for AsciiDoc units.
 
 **Measure.** The reader comments conditional directive lines out before parsing, and a regression page pins that behaviour. <!-- arc42:todo --> Open point: no owner is named.
 
@@ -64,7 +64,7 @@ The `claude-code` types that `hooks/register.tsx` needs exist only once an inter
 
 The skills write the syntax of the newest D2 the plugin targets, and the newest Kroki release, which Antora sites render with, ships an older one.
 
-**Consequence.** A diagram that passes the check is missing on the user's site, against [QG-03](01-introduction-and-goals.md#qg-03).
+**Consequence.** A diagram that passes the check is missing on the user's site, against [QG-05](01-introduction-and-goals.md#qg-05).
 
 **Measure.** `arc42-setup` compares the renderer's version and names the remedy, a Kroki image built with the target version. Users who cannot run their own image have none. <!-- arc42:todo --> Open point: no owner is named.
 

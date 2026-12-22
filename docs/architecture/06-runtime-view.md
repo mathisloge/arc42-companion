@@ -60,7 +60,7 @@ Leaves out the workspace fallback for files git cannot restore, and the click on
 
 | | |
 |---|---|
-| Why kept | Shows where all waiting ends, which [Async shell, pure core](08-concepts.md#concept-async-shell) rests on, and how [QG-04](01-introduction-and-goals.md#qg-04) gets the same findings each time. |
+| Why kept | Shows where all waiting ends, which [Async shell, pure core](08-concepts.md#concept-async-shell) rests on, and how [QG-03](01-introduction-and-goals.md#qg-03) gets the same findings each time. |
 
 ```d2
 # arc42:style begin

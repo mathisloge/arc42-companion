@@ -27,18 +27,18 @@ The working tree carries the proposal and the index carries what the user accept
 
 Markdown, AsciiDoc, plain files and Antora differ only inside their adapter, so every skill and Check rule serves all of them.
 
-*Serves*: [QG-03](01-introduction-and-goals.md#qg-03) · *Details*: [Adapters where something varies](08-concepts.md#concept-adapters), [ADR-0001](../adr/0001-links-not-includes-antora-opt-in.md#adr-0001)
+*Serves*: [QG-05](01-introduction-and-goals.md#qg-05) · *Details*: [Adapters where something varies](08-concepts.md#concept-adapters), [ADR-0001](../adr/0001-links-not-includes-antora-opt-in.md#adr-0001)
 
 <a id="sa-05"></a>
 ### SA-05 Keep the skills free of the tool
 
 The instructions are files inside each skill and never come from the command-line tool, so a machine without Node still gets the interview and the written chapter.
 
-*Serves*: [QG-03](01-introduction-and-goals.md#qg-03) · *Details*: [Repository layout](../spec/packaging-and-releases.md#1-repository-layout), [Skills](05-building-block-view.md#bb-skills)
+*Serves*: [QG-05](01-introduction-and-goals.md#qg-05) · *Details*: [Repository layout](../spec/packaging-and-releases.md#1-repository-layout), [Skills](05-building-block-view.md#bb-skills)
 
 <a id="sa-06"></a>
 ### SA-06 Decide consistency by script
 
 Stable ids tie the chapters together, and one tool compares them without a language model, so the same documentation always gets the same findings.
 
-*Serves*: [QG-04](01-introduction-and-goals.md#qg-04) · *Details*: [Deterministic output](08-concepts.md#concept-deterministic-output), [ADR-0023](../adr/0023-shared-elements-have-one-home.md#adr-0023), [Tool package](05-building-block-view.md#bb-tool-package)
+*Serves*: [QG-03](01-introduction-and-goals.md#qg-03) · *Details*: [Deterministic output](08-concepts.md#concept-deterministic-output), [ADR-0023](../adr/0023-shared-elements-have-one-home.md#adr-0023), [Tool package](05-building-block-view.md#bb-tool-package)

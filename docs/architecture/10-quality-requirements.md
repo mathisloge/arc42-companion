@@ -58,7 +58,32 @@ tree: "Quality Goals" {
       }
     }
   }
-  qg-03: "QG-03 Fit to real setups" {
+  qg-03: "QG-03 Consistent documentation" {
+    class: block
+    grid-columns: 1
+    tag-consistency: "#consistency" {
+      class: boundary
+      grid-columns: 1
+      qs-08: "QS-08 100 % of the Check rules\nhave a good and a bad case" {
+        class: block
+      }
+    }
+    tag-determinism: "#determinism" {
+      class: boundary
+      grid-columns: 1
+      qs-09: "QS-09 A repeated check of\nunchanged files reports 0\ndifferent findings" {
+        class: block
+      }
+    }
+  }
+  qg-04: "QG-04 Readable for humans and agents" {
+    class: block
+    grid-columns: 1
+    no-scenario: "no scenario" {
+      class: block
+    }
+  }
+  qg-05: "QG-05 Fit to real setups" {
     class: block
     grid-columns: 1
     tag-adaptability: "#adaptability" {
@@ -79,24 +104,6 @@ tree: "Quality Goals" {
       class: boundary
       grid-columns: 1
       qs-07: "QS-07 A third page format\nchanges 0 modules outside\ndocument" {
-        class: block
-      }
-    }
-  }
-  qg-04: "QG-04 Consistent documentation" {
-    class: block
-    grid-columns: 1
-    tag-consistency: "#consistency" {
-      class: boundary
-      grid-columns: 1
-      qs-08: "QS-08 100 % of the Check rules\nhave a good and a bad case" {
-        class: block
-      }
-    }
-    tag-determinism: "#determinism" {
-      class: boundary
-      grid-columns: 1
-      qs-09: "QS-09 A repeated check of\nunchanged files reports 0\ndifferent findings" {
         class: block
       }
     }
@@ -211,85 +218,16 @@ Rank 2: [QG-02 User control](01-introduction-and-goals.md#qg-02)
 Open point: the grader does not fail a file that is staged without any write message or answer, so QS-03 is covered only in part.
 
 <a id="scenarios-qg-03"></a>
-#### QG-03 Fit to real setups
+#### QG-03 Consistent documentation
 
-Rank 3: [QG-03 Fit to real setups](01-introduction-and-goals.md#qg-03)
-
-<a id="qs-05"></a>
-##### QS-05 The full Harbor suite passes on 4 of 4 Fixtures
-
-| | |
-|---|---|
-| Goal | [QG-03](01-introduction-and-goals.md#qg-03) |
-| Q42 | `#adaptability` |
-| Kind | usage |
-| Headline | yes |
-| Source | The maintainer, before release 1.0 |
-| Stimulus | The full suite runs |
-| Environment | Four frozen Fixtures: an Antora system over two repositories, code without documentation, Markdown in one repository, and an adopted German AsciiDoc document |
-| Artifact | All twelve skills |
-| Response | Every skill passes its criteria on the Fixtures its modes need |
-| Measure | Fixtures on which every case passes, out of 4, with each case run 3 times |
-| Target | ≥ 4 of 4 |
-| Floor | ≥ 4 of 4 |
-| State | proposed |
-| See | [Versions and releases](../spec/packaging-and-releases.md#5-versions-and-releases) |
-
-<a id="qs-06"></a>
-##### QS-06 `arc42-check` reports 0 findings of its own when the tool cannot start
-
-| | |
-|---|---|
-| Goal | [QG-03](01-introduction-and-goals.md#qg-03) |
-| Q42 | `#graceful-degradation` |
-| Kind | failure |
-| Source | A user whose machine has no Node 24 |
-| Stimulus | The user types `/arc42-check` |
-| Environment | No form of the run command works |
-| Artifact | The skill `arc42-check` |
-| Response | The skill says that the check did not run and gives one install line |
-| Measure | Findings the skill reports without the tool, per run |
-| Target | ≤ 0 findings |
-| State | proposed |
-| See | [Skill arc42-check](../spec/skill-arc42-check.md), AC-CHECK-03 |
-
-<a id="qs-07"></a>
-##### QS-07 A third page format changes 0 modules outside `document`
-
-| | |
-|---|---|
-| Goal | [QG-03](01-introduction-and-goals.md#qg-03) |
-| Q42 | `#extensibility` |
-| Kind | change |
-| Source | A contributor |
-| Stimulus | A page format is added |
-| Environment | The format brings no capability the spec has not named |
-| Artifact | [document](05-building-block-view.md#bb-document) |
-| Response | The change is one adapter folder, one entry in `FORMATS`, its Labels and its cases |
-| Measure | Modules of `ts/` outside `document` with a changed file, the bundled Labels not counted |
-| Target | ≤ 0 modules |
-| State | proposed |
-| See | [Rules read the domain, not the markup](08-concepts.md#concept-rules-read-the-domain) |
-
-<a id="fitness-functions-qg-03"></a>
-##### Fitness functions
-
-| Fitness function | Scenarios | Runs | Failure path |
-|---|---|---|---|
-| Full Harbor suite (no case for QS-06 exists yet) | QS-05, QS-06 | Before 1.0, and before each release after it | Misses Target or breaches Floor: 1.0 waits. |
-| `scripts/check-format-locality.mjs`, a proxy: it finds page-format knowledge outside `document` and counts no changed modules | QS-07 | Every pull request | Misses Target: the pull request does not merge. |
-
-<a id="scenarios-qg-04"></a>
-#### QG-04 Consistent documentation
-
-Rank 4: [QG-04 Consistent documentation](01-introduction-and-goals.md#qg-04)
+Rank 3: [QG-03 Consistent documentation](01-introduction-and-goals.md#qg-03)
 
 <a id="qs-08"></a>
 ##### QS-08 100 % of the Check rules have a good and a bad case
 
 | | |
 |---|---|
-| Goal | [QG-04](01-introduction-and-goals.md#qg-04) |
+| Goal | [QG-03](01-introduction-and-goals.md#qg-03) |
 | Q42 | `#consistency` |
 | Kind | change |
 | Headline | yes |
@@ -309,7 +247,7 @@ Rank 4: [QG-04 Consistent documentation](01-introduction-and-goals.md#qg-04)
 
 | | |
 |---|---|
-| Goal | [QG-04](01-introduction-and-goals.md#qg-04) |
+| Goal | [QG-03](01-introduction-and-goals.md#qg-03) |
 | Q42 | `#determinism` |
 | Kind | usage |
 | Source | A user, or the CI of the user's repository |
@@ -322,7 +260,7 @@ Rank 4: [QG-04 Consistent documentation](01-introduction-and-goals.md#qg-04)
 | State | proposed |
 | See | [Deterministic output](08-concepts.md#concept-deterministic-output) |
 
-<a id="fitness-functions-qg-04"></a>
+<a id="fitness-functions-qg-03"></a>
 ##### Fitness functions
 
 | Fitness function | Scenarios | Runs | Failure path |
@@ -332,3 +270,72 @@ Rank 4: [QG-04 Consistent documentation](01-introduction-and-goals.md#qg-04)
 
 <!-- arc42:todo -->
 Open point: no test runs `check` twice or compares a whole report, so QS-09 is covered only in part.
+
+<a id="scenarios-qg-05"></a>
+#### QG-05 Fit to real setups
+
+Rank 5: [QG-05 Fit to real setups](01-introduction-and-goals.md#qg-05)
+
+<a id="qs-05"></a>
+##### QS-05 The full Harbor suite passes on 4 of 4 Fixtures
+
+| | |
+|---|---|
+| Goal | [QG-05](01-introduction-and-goals.md#qg-05) |
+| Q42 | `#adaptability` |
+| Kind | usage |
+| Headline | yes |
+| Source | The maintainer, before release 1.0 |
+| Stimulus | The full suite runs |
+| Environment | Four frozen Fixtures: an Antora system over two repositories, code without documentation, Markdown in one repository, and an adopted German AsciiDoc document |
+| Artifact | All twelve skills |
+| Response | Every skill passes its criteria on the Fixtures its modes need |
+| Measure | Fixtures on which every case passes, out of 4, with each case run 3 times |
+| Target | ≥ 4 of 4 |
+| Floor | ≥ 4 of 4 |
+| State | proposed |
+| See | [Versions and releases](../spec/packaging-and-releases.md#5-versions-and-releases) |
+
+<a id="qs-06"></a>
+##### QS-06 `arc42-check` reports 0 findings of its own when the tool cannot start
+
+| | |
+|---|---|
+| Goal | [QG-05](01-introduction-and-goals.md#qg-05) |
+| Q42 | `#graceful-degradation` |
+| Kind | failure |
+| Source | A user whose machine has no Node 24 |
+| Stimulus | The user types `/arc42-check` |
+| Environment | No form of the run command works |
+| Artifact | The skill `arc42-check` |
+| Response | The skill says that the check did not run and gives one install line |
+| Measure | Findings the skill reports without the tool, per run |
+| Target | ≤ 0 findings |
+| State | proposed |
+| See | [Skill arc42-check](../spec/skill-arc42-check.md), AC-CHECK-03 |
+
+<a id="qs-07"></a>
+##### QS-07 A third page format changes 0 modules outside `document`
+
+| | |
+|---|---|
+| Goal | [QG-05](01-introduction-and-goals.md#qg-05) |
+| Q42 | `#extensibility` |
+| Kind | change |
+| Source | A contributor |
+| Stimulus | A page format is added |
+| Environment | The format brings no capability the spec has not named |
+| Artifact | [document](05-building-block-view.md#bb-document) |
+| Response | The change is one adapter folder, one entry in `FORMATS`, its Labels and its cases |
+| Measure | Modules of `ts/` outside `document` with a changed file, the bundled Labels not counted |
+| Target | ≤ 0 modules |
+| State | proposed |
+| See | [Rules read the domain, not the markup](08-concepts.md#concept-rules-read-the-domain) |
+
+<a id="fitness-functions-qg-05"></a>
+##### Fitness functions
+
+| Fitness function | Scenarios | Runs | Failure path |
+|---|---|---|---|
+| Full Harbor suite (no case for QS-06 exists yet) | QS-05, QS-06 | Before 1.0, and before each release after it | Misses Target or breaches Floor: 1.0 waits. |
+| `scripts/check-format-locality.mjs`, a proxy: it finds page-format knowledge outside `document` and counts no changed modules | QS-07 | Every pull request | Misses Target: the pull request does not merge. |
