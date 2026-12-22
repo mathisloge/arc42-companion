@@ -7,10 +7,12 @@
  * level-1 blocks, while the diagram shows it. A table in the former form decides nothing.
  */
 import {
+  anchorOf,
   arrowsOf,
   buildingBlocks,
   context,
   edgeName,
+  ENTRY,
   ownKey,
   type Context,
   type InterfacePort,
@@ -47,7 +49,7 @@ function namedRowProblem(
       partner.key !== null && outside.has(partner.key)
         ? `, but draws its partner "${partner.key}" outside it`
         : "";
-    return `interface "${name}" has no port: the level-1 diagram shows no "if-${named.key}" on "${boundary.name}"${drawn}`;
+    return `interface "${name}" has no port: the level-1 diagram shows no "${anchorOf(ENTRY.interface, named.key ?? "")}" on "${boundary.name}"${drawn}`;
   }
   // A link without a text of its own names nothing to compare.
   if (named.text !== "" && port.name !== named.text)

@@ -8,11 +8,13 @@
  * decide an arrow, and a table in the former form decides nothing.
  */
 import {
+  anchorOf,
   arrowsOf,
   buildingBlocks,
   chapter,
   context,
   edgeName,
+  ENTRY,
   ownKey,
   type BlockInterfaceRow,
   type Context,
@@ -38,7 +40,7 @@ function namedRowProblem(
   const name = named.text === "" ? named.key : named.text;
   const port = ports.find(({ interfaceKey }) => interfaceKey === named.key);
   if (port === undefined)
-    return `interface "${name}" has no port: the context diagram shows no "if-${named.key}" on "${system}"`;
+    return `interface "${name}" has no port: the context diagram shows no "${anchorOf(ENTRY.interface, named.key ?? "")}" on "${system}"`;
   // A link without a text of its own names nothing to compare.
   if (named.by !== "home-link" && named.text !== "" && port.name !== named.text)
     return `port "${port.key}" is labelled "${port.name}", but the interface is named "${named.text}"`;
@@ -168,7 +170,11 @@ function levelOneFindings(
     );
   if (interfaces.formerHeaders.length > 0) return atRows;
   const known = new Set(blocks.map(({ key }) => key));
-  const shown = new Set(rows.map(({ interface: { key } }) => (key === null ? null : `if-${key}`)));
+  const shown = new Set(
+    rows.flatMap(({ interface: { key } }) =>
+      key === null ? [] : [anchorOf(ENTRY.interface, key)],
+    ),
+  );
   const atPorts = board.ports
     .filter(({ key, shape }) => known.has(ownKey(shape)) && !shown.has(ownKey(key)))
     .map(({ key, shape, line }) =>
