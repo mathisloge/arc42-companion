@@ -6,7 +6,7 @@
 import { leadingLabel, markupIn } from "../../lines.js";
 import type { FieldName, Format, PresentationMark } from "../../page.js";
 import { chipsIn, rolesOf } from "../../presentation.js";
-import { isBlockAnchorLine, withoutInlineAnchors } from "./anchors.js";
+import { anchorsIn, isBlockAnchorLine, withoutInlineAnchors } from "./anchors.js";
 import { linksIn } from "./links.js";
 import { readAsciidoc } from "./reader.js";
 import { sectionId } from "./section-ids.js";
@@ -91,6 +91,7 @@ export const asciidoc: Format = {
     isContent,
     fieldName,
     withoutAnchors: withoutInlineAnchors,
+    anchors: anchorsIn,
     links: linksIn,
     presentationMarks,
     proseLine,

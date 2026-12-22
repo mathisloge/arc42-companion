@@ -128,7 +128,7 @@ class MarkdownPage {
     const line = block.position?.start.line ?? 0;
     for (const [index, text] of this.#slice(block, block).split("\n").entries()) {
       if (ANCHOR_LINE.test(text)) {
-        this.#pending.push(...this.#anchorsOf(text, line + index).map((anchor) => anchor.id));
+        this.#pending.push(...anchorsIn(text, line + index).map((anchor) => anchor.id));
       } else {
         this.#pending = [];
       }
@@ -139,7 +139,7 @@ class MarkdownPage {
     const line = node.position?.start.line ?? 0;
     switch (node.type) {
       case "heading": {
-        const own = this.#anchorsOf(this.#slice(node, node), line).map((anchor) => anchor.id);
+        const own = anchorsIn(this.#slice(node, node), line).map((anchor) => anchor.id);
         const anchors = [...this.#pending, ...own];
         this.page.headings.push({
           level: node.depth,
@@ -182,7 +182,7 @@ class MarkdownPage {
         }
         break;
       case "text":
-        this.page.anchors.push(...this.#anchorsOf(node.value, line));
+        this.page.anchors.push(...anchorsIn(node.value, line));
         break;
       default:
         break;
@@ -196,7 +196,7 @@ class MarkdownPage {
       this.#comment(comment[1] ?? "", line);
       return;
     }
-    this.page.anchors.push(...this.#anchorsOf(value, line));
+    this.page.anchors.push(...anchorsIn(value, line));
     // An HTML block may hold a comment line below other HTML: `</details>` above a bridge's end marker.
     for (const [index, text] of value.split("\n").entries()) {
       const own = LINE_COMMENT.exec(text);
@@ -252,16 +252,16 @@ class MarkdownPage {
     const end = last?.position?.end.offset;
     return start === undefined || end === undefined ? "" : this.#text.slice(start, end);
   }
+}
 
-  /** The explicit anchors written in a text that starts at `line`. */
-  #anchorsOf(text: string, line: number): Anchor[] {
-    return ANCHORS.flatMap((regex) =>
-      [...text.matchAll(regex)].map((match) => ({
-        id: match[1] ?? "",
-        line: line + (text.slice(0, match.index).match(/\n/gu)?.length ?? 0),
-      })),
-    );
-  }
+/** The explicit anchors written in a text that starts at `line`. */
+export function anchorsIn(text: string, line = 1): Anchor[] {
+  return ANCHORS.flatMap((regex) =>
+    [...text.matchAll(regex)].map((match) => ({
+      id: match[1] ?? "",
+      line: line + (text.slice(0, match.index).match(/\n/gu)?.length ?? 0),
+    })),
+  );
 }
 
 /** Read a Markdown page's text into its structure. */

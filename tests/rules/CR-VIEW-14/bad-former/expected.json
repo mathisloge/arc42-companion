@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 34,
+    "message": "the interface table is in the former form, without the column \"Started by\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 33,
+    "message": "the Interfaces table is in the former form, with the columns \"From\" and \"To\" instead of \"Started by\" and \"With\""
+  }
+]

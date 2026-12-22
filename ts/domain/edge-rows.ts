@@ -1,12 +1,13 @@
 /**
  * The table rows of a unit that write out a diagram's edges by design, so their cells say what
- * the diagram says and are no restatement of it (CR-BP-06): a row of the chapter 3 partner
- * table (its Input and Output are what the context edges stand for, documentation-structure.md,
- * Chapter 3 communication partner), a row of the 3.2 `Partner | Channel` table (its Channel is
- * what the technical context edges carry), a row of a chapter 5 *Interfaces* table (its From
- * and To are block keys, its Data what the edge between them carries) and a row of a chapter 7
+ * the diagram says and are no restatement of it (CR-BP-06): a row of the chapter 3
+ * interface table (one edge of the context diagram each, documentation-structure.md, Chapter 3
+ * interface), a row of the 3.2 `Interface | Channel` table (its Channel is
+ * what the technical context edges carry), a row of a chapter 5 *Interfaces* table (its Started by
+ * and With are block keys, its Data what the edge between them carries) and a row of a chapter 7
  * node table (its Node and Runs cells name the shapes the deployment edges join).
  */
+import { blocksIn } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
 import { buildingBlocks } from "./building-blocks.js";
 import { deployment } from "./deployment.js";
@@ -17,17 +18,28 @@ import { context } from "./views.js";
 export const edgeRows = perUnit(
   (unit: DocumentationUnit): ReadonlyMap<string, ReadonlySet<number>> => {
     const rows = new Map<string, Set<number>>();
-    const add = (page: string, lines: Iterable<number>): void => {
-      rows.set(page, new Set([...(rows.get(page) ?? []), ...lines]));
+    /** Add the rows of a page that start at `starts`, each with every line it spans. */
+    const add = (name: string, starts: readonly number[]): void => {
+      const page = unit.page(name);
+      const lines = (page === null ? [] : blocksIn(page.outline))
+        .filter(({ kind, start }) => kind === "row" && starts.includes(start))
+        .flatMap(({ start, end }) =>
+          Array.from({ length: end - start + 1 }, (_, index) => start + index),
+        );
+      rows.set(name, new Set([...(rows.get(name) ?? []), ...lines]));
     };
-    const partners = context(unit);
-    if (partners !== null)
-      add(partners.file, [
-        ...partners.partners.map(({ line }) => line),
-        ...(partners.technical?.rows ?? []).map(({ line }) => line),
+    const chapter3 = context(unit);
+    if (chapter3 !== null)
+      add(chapter3.file, [
+        ...chapter3.interfaces.rows.map(({ line }) => line),
+        ...(chapter3.technical?.rows ?? []).map(({ line }) => line),
       ]);
     const blocks = buildingBlocks(unit);
-    if (blocks !== null) add(blocks.file, blocks.interfaceRows);
+    if (blocks !== null)
+      add(
+        blocks.file,
+        blocks.interfaces.rows.map(({ line }) => line),
+      );
     const nodes = deployment(unit);
     if (nodes !== null)
       add(

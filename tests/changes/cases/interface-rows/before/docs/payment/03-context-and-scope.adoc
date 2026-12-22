@@ -1,0 +1,9 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[cols="2,2,2,3,3", options="header"]
+|===
+| Partner | Interface | Started by | Input | Output
+| link:../shop/03-context-and-scope.md#cp-payment-provider[Payment provider] | link:../shop/03-context-and-scope.md#if-card-payment[Card payment] | Payment | |
+| [[cp-bank]]Bank | [[if-settlement]]Settlement | Bank | settlement files | —
+|===

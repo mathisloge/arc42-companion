@@ -1,0 +1,24 @@
+Context and Scope › Storefront — docs/shop/03-context-and-scope.md:6
+1 added · 2 changed · 1 removed
+- Changed: Interface Storefront · docs/shop/03-context-and-scope.md:6
+  - Input: orders → orders, cancellations
+- Removed: Interface Card payment · :7
+- Added: Interface Refunds: Payment provider · Shop · refund results · refund requests · docs/shop/03-context-and-scope.md:8
+- Changed: Communication partner Operator · docs/shop/03-context-and-scope.md:9
+  - Output: — → sales figures
+
+Building Block View › Order payment — docs/shop/05-building-block-view.md:6
+1 added · 1 changed · 1 removed
+- Changed: Interface Order payment · docs/shop/05-building-block-view.md:6
+  - Data: order id → order id and amount
+- Removed: Interface Receipt · :7
+- Added: Interface Refund: ordering · payment · order id · docs/shop/05-building-block-view.md:7
+
+Context and Scope › Disputes — docs/payment/03-context-and-scope.adoc:7
+1 added · 1 renamed · 1 removed
+- Removed: Interface Card payment · :7
+- Added: Interface Disputes: Payment provider · Payment provider · docs/payment/03-context-and-scope.adoc:7
+- Renamed: Interface Payout (was if-settlement) · docs/payment/03-context-and-scope.adoc:8
+  - Interface: Settlement → Payout
+  - Started by: Bank → Payment
+  - Output: — → payout orders

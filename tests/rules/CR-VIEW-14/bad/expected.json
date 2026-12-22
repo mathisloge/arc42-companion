@@ -1,0 +1,52 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 36,
+    "message": "row \"Storefront\" is not complete: Started by is empty; Output is empty"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 37,
+    "message": "row \"Card payment\" is not complete: Started by \"Payment\" names neither the partner \"Payment provider\" nor the system \"Shop\"; Input and Output are both —"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 38,
+    "message": "row \"Warehouse\" is not complete: Interface is —, but another row has a named interface"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 39,
+    "message": "row \"PSP\" is not complete: Partner links cp-payment-provider as \"PSP\", but the partner is named \"Payment provider\"; the row stands apart from the partner's other rows; Started by \"Payment provider\" names neither the partner \"PSP\" nor the system \"Shop\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "03-context-and-scope.md",
+    "line": 40,
+    "message": "row \"Bank\" is not complete: Partner holds neither an anchor nor a link of a partner; Interface is empty; Started by \"shop\" names neither the partner \"Bank\" nor the system \"Shop\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 35,
+    "message": "row \"Order payment\" is not complete: Started by is empty; With links no building block of the unit"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 36,
+    "message": "row \"Refund\" is not complete: Started by links no building block of the unit"
+  }
+]

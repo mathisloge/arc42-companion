@@ -45,8 +45,12 @@ function technicalFindings(
   if (diagram.length === 0) return [];
   const shapes = shapesOf(diagram);
   const shown = new Set(shapes.map(({ own }) => own));
-  const rows = new Set(technical.rows.flatMap(({ key }) => (key === null ? [] : [key])));
-  const partners = new Set(chapter.partners.flatMap(({ key }) => (key === null ? [] : [key])));
+  const rows = new Set(
+    technical.rows.flatMap(({ partnerKey: key }) => (key === null ? [] : [key])),
+  );
+  const partners = new Set(
+    chapter.interfaces.rows.flatMap(({ partner: { key } }) => (key === null ? [] : [key])),
+  );
   const withoutRow = shapes
     .filter(({ own }) => (partners.has(own) || homeLinkKeys.has(own)) && !rows.has(own))
     .map(({ own, at }) =>
@@ -55,7 +59,7 @@ function technicalFindings(
         at,
       ),
     );
-  const withoutShape = technical.rows.flatMap(({ key, line }) =>
+  const withoutShape = technical.rows.flatMap(({ partnerKey: key, line }) =>
     key === null || shown.has(key)
       ? []
       : [

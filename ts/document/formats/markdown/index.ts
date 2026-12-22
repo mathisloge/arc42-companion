@@ -5,7 +5,7 @@
  */
 import { leadingLabel, markupIn } from "../../lines.js";
 import type { FieldName, Format, PresentationMark, TextLink } from "../../page.js";
-import { readMarkdown } from "./reader.js";
+import { anchorsIn, readMarkdown } from "./reader.js";
 
 const COMMENT = /<!--.*?-->/gu;
 const ANCHOR_LINE = /^\s*<a\s[^>]*(?:\/>|>\s*<\/a>)\s*$/u;
@@ -109,6 +109,7 @@ export const markdown: Format = {
     isContent,
     fieldName,
     withoutAnchors: (text) => text.replace(ANCHOR_TAG, ""),
+    anchors: (text) => anchorsIn(text).map(({ id }) => id),
     links,
     presentationMarks,
     withAttributes: (text) => text,

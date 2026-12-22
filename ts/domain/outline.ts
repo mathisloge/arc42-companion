@@ -14,6 +14,7 @@ import {
   plainText,
   sectionsAt,
   sectionsBelow,
+  type Cell,
   type Heading,
   type OutlineBlock,
   type Page,
@@ -35,7 +36,8 @@ import {
   type ChapterSection,
   type DocumentationUnit,
 } from "../workspace/index.js";
-import { rowKindOf } from "./forms.js";
+import { CONTEXT_TABLE, formRowOf, rowKindOf } from "./forms.js";
+import { namingCell } from "./interface-rows.js";
 
 /** A section of the decorated outline: the outline's section with what `domain` knows of it. */
 export interface Section extends PageSection {
@@ -64,7 +66,7 @@ export type Block = OutlineBlock & {
   readonly section: Section;
   /** The innermost Entry or id heading that holds it, by the one span rule; null outside every one. */
   readonly holder: Entry | null;
-  /** A table row's anchors, in the order written; empty for any other block. */
+  /** The anchors of a table row's Entry; empty for any other block. */
   readonly anchors: readonly string[];
   /**
    * A table row's Entry kind name: by its anchor, else by the table form that holds it, else
@@ -87,8 +89,13 @@ export interface Entry {
   readonly idHeading: boolean;
   /** The id its heading's title opens with, of a numbered kind of its chapter; null for none and for a row. */
   readonly titleId: TitleId | null;
-  /** Its anchors, in the order written. */
+  /**
+   * The anchors it is paired by, in the order written. A chapter 3 interface row has those of
+   * the cell that names it, so a `cp-` anchor beside an interface names no Entry.
+   */
   readonly anchors: readonly string[];
+  /** A row Entry's cell that names it: its first, or the one `namingCell` gives; null for a heading. */
+  readonly nameCell: Cell | null;
   /** The line of its heading or its row. */
   readonly line: number;
   /** A heading Entry's heading; null for a row. */
@@ -285,6 +292,7 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
             idHeading: !anchored,
             titleId,
             anchors: heading.anchors,
+            nameCell: null,
             line: heading.line,
             heading,
             section: null,
@@ -315,14 +323,18 @@ function decorate(unit: DocumentationUnit | undefined, name: string, page: Page)
     const rows = new Map<OutlineBlock, Building>();
     for (const block of outline.blocks) {
       if (block.kind !== "row") continue;
-      const anchors = anchorsIn(block.start, block.end);
+      const interfaceRow = labels === null ? null : formRowOf(block, CONTEXT_TABLE, labels);
+      const naming = interfaceRow === null ? null : namingCell(interfaceRow, page.format);
+      const anchors = naming?.anchors ?? anchorsIn(block.start, block.end);
       const rowKind =
-        anchors.length > 0 ? kindOf(anchors, chapter) : rowKindOf(block.table, chapter, labels);
+        naming?.kind ??
+        (anchors.length > 0 ? kindOf(anchors, chapter) : rowKindOf(block.table, chapter, labels));
       rows.set(block, {
         kind: rowKind,
         idHeading: false,
         titleId: null,
         anchors,
+        nameCell: naming?.cell ?? block.row.cells[0] ?? null,
         line: block.start,
         heading: null,
         section: null,

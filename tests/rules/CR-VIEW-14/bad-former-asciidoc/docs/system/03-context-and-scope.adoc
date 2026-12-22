@@ -1,0 +1,22 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+customer: "Customer\nbuys goods" { class: actor }
+shop: "Shop\nsells goods to customers" { class: subject }
+payment-provider: "Payment provider\nsettles card payments" { class: external }
+customer -> shop: "places and cancels orders (HTTPS)" { class: flow }
+shop -> payment-provider: "requests card payment (REST)" { class: key }
+payment-provider -> shop: "reports a chargeback (REST)" { class: flow }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[.arc42-table.arc42-partner,cols="2,3,3", options="header"]
+|===
+| Partner | Input | Output
+| [[cp-customer,Customer]]Customer | orders |
+| [[cp-payment-provider,Payment provider]]Payment provider | payment results | card payment requests
+|===
