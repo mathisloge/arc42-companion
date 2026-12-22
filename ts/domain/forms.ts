@@ -160,6 +160,7 @@ export const RISK_FIELDS = fieldForm("block", {
 /** The fields of a block entry (chapter 5). */
 export const BLOCK_FIELDS = fieldForm("block", {
   responsibility: "building-block.responsibility",
+  interfaces: "building-block.interfaces",
   code: "building-block.code",
   whyRefined: "building-block.why-refined",
 });

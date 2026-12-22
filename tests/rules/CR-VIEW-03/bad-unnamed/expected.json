@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 33,
+    "message": "the partner starts the interaction, but the level-1 diagram has no edge from \"customer\" to a level-1 block"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 36,
+    "message": "the system starts the interaction, but the level-1 diagram has no edge from a level-1 block to \"warehouse\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 36,
+    "message": "the level-1 diagram has an edge from \"ordering\" to \"customer\", but no row of \"customer\" without a named interface is started by the system"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 37,
+    "message": "the level-1 diagram has an edge from \"payment\" to \"payment-provider\", but no row of \"payment-provider\" without a named interface is started by the system"
+  }
+]

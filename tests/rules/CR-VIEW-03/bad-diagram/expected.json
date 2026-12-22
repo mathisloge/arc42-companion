@@ -1,0 +1,50 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 28,
+    "message": "port \"if-stock\" shows no interface: no row of the interface table has its key"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 33,
+    "message": "edge \"shop.ordering.web -> shop.if-storefront\" runs against the starter: \"Storefront\" is started by the partner"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 34,
+    "message": "edge \"shop.if-card-payment -> shop.payment\" runs against the starter: \"Card payment\" is started by the system"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 35,
+    "message": "edge \"shop.ordering <-> shop.if-card-payment\" runs against the starter: \"Card payment\" is started by the system"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 39,
+    "message": "\"customer\" is drawn at level 1, but every interface with it has its port on \"shop\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 40,
+    "message": "\"payment-provider\" is drawn at level 1, but every interface with it has its port on \"shop\""
+  }
+]

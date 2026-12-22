@@ -21,29 +21,36 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
-shop: "Shop" { class: boundary
-  ordering: "Ordering\ntakes orders" { class: block }
+shop: "Shop\nsells goods to customers" { class: boundary
+  if-storefront: "Shop window" { shape: port }
+  if-disputes: "Disputes" { shape: port }
+  if-refunds: "Refunds" { shape: port }
+  ordering: "Ordering\ntakes orders" { class: block
+    web: "Web\nserves the storefront" { class: block }
+  }
   payment: "Payment\ntakes card payments" { class: block }
+  if-storefront -> ordering
+  if-refunds -> if-disputes
 }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
 shop.ordering -> shop.payment: "requests payment (in-process)" { class: key }
-payment-provider -> shop.payment: "reports payment results (webhook)" { class: flow }
+payment-provider -> shop.if-disputes: "reports a chargeback (REST)" { class: flow }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
-
-**Why this split.** Payment is separate because only it handles payment data, which keeps the audit scope to one team.
 
 <a id="bb-ordering"></a>
 ## Ordering
 
 | | |
 |---|---|
-| Responsibility | Takes orders, tracks their state and confirms them to the customer. |
+| Responsibility | Does the ordering part of an order. |
+| Interfaces | [Storefront](03-context-and-scope.md#if-storefront), [Card payment](03-context-and-scope.md#if-card-payment) |
 
 <a id="bb-payment"></a>
 ## Payment
 
 | | |
 |---|---|
-| Responsibility | Takes card payments for orders and reports each result to Ordering. |
+| Responsibility | Does the payment part of an order. |
+| Interfaces | [Card payment](03-context-and-scope.md#if-card-payment), [Disputes](03-context-and-scope.md#if-disputes) |

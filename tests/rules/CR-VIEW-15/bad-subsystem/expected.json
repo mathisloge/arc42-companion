@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 19,
+    "message": "the level-1 diagram joins \"cart\" to the port \"if-storefront\", but its Interfaces field does not link \"Storefront\""
+  }
+]

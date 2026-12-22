@@ -21,16 +21,17 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
-shop: "Shop\nsells goods to customers" { class: subject }
 customer: "Customer\nbuys goods" { class: actor }
+shop: "Shop\nsells goods to customers" { class: subject }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
-customer -> shop: "places orders (HTTPS)" { class: key }
-shop -> payment-provider: "requests card payments (REST)" { class: flow }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
 
-| Partner | Input | Output | Interface |
-|---|---|---|---|
-| <a id="cp-customer"></a>Customer | orders | | |
-| <a id="cp-payment-provider"></a>Payment provider | | card payment requests | |
+| Partner | Interface | Started by | Input | Output |
+|---|---|---|---|---|
+| <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders | order status |
+| <a id="cp-payment-provider"></a>Payment provider | <a id="if-card-payment"></a>Card payment | Shop | payment results | card payment requests |
+| [Payment provider](#cp-payment-provider) | <a id="if-disputes"></a>Disputes | Payment provider | chargeback notices | proof of delivery |
+| [Payment provider](#cp-payment-provider) | <a id="if-refunds"></a>Refunds | Shop | refund results | refund requests |
+| <a id="cp-accounting"></a>Accounting | <a id="if-invoices"></a>Invoices | Shop | — | invoices |

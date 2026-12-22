@@ -38,6 +38,8 @@ export interface ElementCell extends TextCell {
   readonly key: string | null;
   /** The anchor that key is read from; null when it has none. */
   readonly anchor: string | null;
+  /** Every anchor of the kind it holds, the fixed one and its aliases; for a link, the anchor it names. */
+  readonly anchors: readonly string[];
   /**
    * How it names the element: it holds its `anchor`, a `link` to it, or a `home-link` from a
    * Subsystem documentation to its System documentation, reached or not. Null without a key.
@@ -193,10 +195,16 @@ function elementCell(
 ): ElementCell {
   const read = textCell(unit, cell);
   const named = cell === null ? null : namedIn(cell.text, located.page.format, kind, linked);
-  if (cell === null || named === null) return { ...read, key: null, anchor: null, by: null };
+  if (cell === null || named === null) {
+    return { ...read, key: null, anchor: null, anchors: [], by: null };
+  }
   const { key, anchor } = named;
   const by = named.by === "link" && linksHome(unit, located, cell, anchor) ? "home-link" : named.by;
-  return { ...read, text: named.label === "" ? "" : read.text, key, anchor, by };
+  const anchors =
+    named.by === "link"
+      ? [anchor]
+      : anchorsIn(cell.text, located.page.format).filter((id) => keyOf(kind, id) !== null);
+  return { ...read, text: named.label === "" ? "" : read.text, key, anchor, anchors, by };
 }
 
 /**
