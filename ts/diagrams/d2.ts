@@ -29,7 +29,10 @@ export interface D2Shape {
   readonly key: string;
   readonly label: string;
   readonly classes: readonly string[];
-  /** `actor`, `span`, `note`, `group`, … inside a sequence diagram; null outside one. */
+  /**
+   * `actor`, `span`, `note`, `group`, … inside a sequence diagram; null outside one. A branch
+   * of a `branched` group is a `group` too: messages under a label, and no scope for the actors.
+   */
   readonly role: string | null;
 }
 
@@ -63,8 +66,8 @@ export interface D2Edge {
 }
 
 /**
- * The root board of a compiled diagram, in source order. A sequence diagram's lifelines are
- * drawn by D2, not written, and are no edges here.
+ * The root board of a compiled diagram, in source order. A sequence diagram's lifelines and
+ * the dividers between a group's branches are drawn by D2, not written, and are no edges here.
  */
 export interface D2Graph {
   /** Its shapes, without its ports. */
@@ -106,6 +109,9 @@ export interface D2 {
 
 /** How a D2 is loaded: the real D2.js, or a stand-in in tests. */
 export type D2Loader = () => Promise<D2>;
+
+/** The connections of a sequence diagram that D2 adds to the written ones. */
+const DRAWN_BY_D2 = new Set(["lifeline", "divider"]);
 
 /** `<file>:<line>:<column>: <message>`, how D2.js words a format error. */
 const FORMAT_ERROR = /^(?:.*?:)?(\d+):\d+: (.*)$/u;
@@ -153,8 +159,13 @@ export const loadD2: D2Loader = async () => {
     render: (source) => engine.renderSVG(source),
     async graph(source) {
       const { diagram } = await engine.compile(source);
-      const labelOf = (shape: (typeof diagram.shapes)[number]): string =>
-        "label" in shape ? shape.label : shape.id;
+      const labelOf = (shape: (typeof diagram.shapes)[number]): string => {
+        if (!("label" in shape)) return shape.id;
+        // D2 draws a branch's label in brackets, and gives it with them.
+        return shape.sequenceRole === "branch"
+          ? shape.label.replace(/^\[(.*)\]$/su, "$1")
+          : shape.label;
+      };
       // D2.js lists a port among the shapes, as a rectangle: only its marker tells it apart.
       const shapes = diagram.shapes.filter(({ portMarker }) => portMarker === undefined);
       const ports = diagram.shapes
@@ -177,11 +188,11 @@ export const loadD2: D2Loader = async () => {
           key: shape.id,
           label: labelOf(shape),
           classes: shape.classes ?? [],
-          role: shape.sequenceRole ?? null,
+          role: shape.sequenceRole === "branch" ? "group" : (shape.sequenceRole ?? null),
         })),
         ports,
         edges: diagram.connections
-          .filter(({ sequenceRole }) => sequenceRole !== "lifeline")
+          .filter(({ sequenceRole = "message" }) => !DRAWN_BY_D2.has(sequenceRole))
           .map(({ id, src, dst, srcArrow, dstArrow, label, classes = [] }): D2Edge => {
             const back = srcArrow !== "none";
             const forward = dstArrow !== "none";

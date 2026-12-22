@@ -153,6 +153,42 @@ it("a message inside a sequence diagram's group joins the actors, which count on
   );
 });
 
+it("a branch of a sequence diagram's group is read as a group, and no line D2 draws between branches is an edge", async () => {
+  const body = `layout: sequence
+customer: "Customer"
+payment: "Payment"
+customer -> payment: "pays"
+outcome: "payment result" {
+  shape: edge-group {branched: true}
+  accepted: "card accepted" {
+    payment -> customer: "confirms"
+  }
+  declined: "[card] declined" {
+    payment -> customer: "declines"
+  }
+}
+`;
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(body)}`);
+
+  const result = await readBack(root, [page]);
+
+  expect(result.err).toBe("");
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  diagram 1",
+      "  5 shapes, 3 edges, 1 container",
+      "  Customer [customer] → Payment [payment]: pays",
+      "  Payment [payment] → Customer [customer]: confirms",
+      "  Payment [payment] → Customer [customer]: declines",
+      "  payment result [outcome]",
+      "  card accepted [outcome.accepted]",
+      "  [card] declined [outcome.declined]",
+      "D2 0.12.0",
+      "",
+    ].join("\n"),
+  );
+});
+
 /** The context view and level 1 of the Shop: a port is drawn, but it is no shape. */
 const PORTS = `shop: "Shop\\nsells goods" {
   class: subject
