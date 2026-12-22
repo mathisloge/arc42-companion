@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Why kept | Shows how [QG-02](01-introduction-and-goals.md#qg-02) holds on both hosts: the write stays unstaged until the architect answers ([QS-03](10-quality-requirements.md#qs-03)). |
+| Why kept | Shows how [QG-02](01-introduction-and-goals.md#qg-02) holds on both hosts: the write stays unstaged until the architect answers ([QS-04](10-quality-requirements.md#qs-04)). |
 
 ```d2
 # arc42:style begin
