@@ -1,0 +1,20 @@
+[[section-runtime-view]]
+== Runtime View
+
+[[rs-01]]
+=== RS-01 A refund while the provider is slow
+
+Why kept:: Shows that Ordering gets its answer before the provider settles the refund.
+
+[d2,runtime-refund]
+----
+refund: "A refund while the provider is slow" {
+  layout: sequence
+  ordering: "Ordering\ntakes orders"
+  charging: "Charging\ncharges cards"
+  payment-provider: "Payment provider\nsettles card payments"
+  ordering -> charging: "requests refund via Refunds"
+  charging -> payment-provider: "requests card refund via Card charge (REST)"
+  charging -> ordering: "reports result via Payment results (events)"
+}
+----

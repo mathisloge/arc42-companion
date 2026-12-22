@@ -1,0 +1,17 @@
+[[section-deployment-view]]
+== Deployment View
+
+[d2,deployment-payment]
+----
+shop-cluster: "Shop cluster" {
+  charging: "Charging\ncharges cards"
+}
+payment-provider: "Payment provider\nsettles card payments"
+shop-cluster -> payment-provider: "requests card payment via Card charge (REST)"
+----
+
+[cols="2,3,4", options="header"]
+|===
+| Node | Runs | Why
+| link:../system/07-deployment-view.md#node-shop-cluster[Shop cluster] | <<bb-charging,Charging>> | Payment shares the shop's managed cluster.
+|===

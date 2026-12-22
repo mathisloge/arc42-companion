@@ -75,6 +75,18 @@ export function edgeDescription(label: string): string {
   return compared(label.replace(TECHNOLOGY, ""));
 }
 
+/** The word `via` with the text after its last use in an edge description. */
+const AFTER_VIA = /^(?:.*\s)?via(?:\s+(.*))?$/u;
+
+/**
+ * The interface an *edge description* names: the text after its last `via`; empty when none
+ * follows, null when the description does not hold the word.
+ */
+export function interfaceAfterVia(description: string): string | null {
+  const match = AFTER_VIA.exec(description);
+  return match === null ? null : compared(match[1] ?? "");
+}
+
 /**
  * The *Label form*: a written header cell, field name or title as it is matched with a Label,
  * the *compared* form in lower case. Every comparison of a written text with a Label goes
