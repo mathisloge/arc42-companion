@@ -1,0 +1,32 @@
+[[section-building-block-view]]
+== Building Block View
+
+[d2,level-1-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop\nsells goods to customers" { class: boundary
+  if-storefront: "Storefront" { shape: port }
+  if-card-payment: "Card payment" { shape: port }
+  ordering: "Ordering\ntakes orders" { class: block }
+  payment: "Payment\ntakes card payments" { class: block }
+  if-storefront -> ordering
+  if-card-payment -> payment
+}
+shop.ordering -> shop.payment: "requests payment (in-process)" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[#bb-ordering.arc42-entry.arc42-block]
+=== Ordering
+
+[horizontal.arc42-fields]
+Responsibility:: Takes orders and tracks their state.
+Interfaces:: xref:03-context-and-scope.adoc#if-storefront[Storefront]
+
+[#bb-payment.arc42-entry.arc42-block]
+=== Payment
+
+[horizontal.arc42-fields]
+Responsibility:: Takes card payments for orders.
+Interfaces:: xref:03-context-and-scope.adoc#if-card-payment[Card payment]

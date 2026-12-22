@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.adoc",
+    "line": 13,
+    "message": "edge \"shop.if-card-payment -> shop.payment\" runs against the starter: \"Card payment\" is started by the system"
+  }
+]

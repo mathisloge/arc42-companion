@@ -137,17 +137,20 @@ function contextFindings(
 
 /** Chapter 5: the level-1 *Interfaces* table against the level-1 diagram. */
 function levelOneFindings(
-  { file, blocks, levelOneDiagram, interfaces }: NonNullable<ReturnType<typeof buildingBlocks>>,
+  {
+    file,
+    blocks,
+    levelOneDiagram,
+    levelOneBlockAt,
+    interfaces,
+  }: NonNullable<ReturnType<typeof buildingBlocks>>,
   finding: RuleContext["finding"],
 ): Finding[] {
   if (levelOneDiagram === null) return [];
   const { board, diagram } = levelOneDiagram;
   const rows = interfaces.rows.filter(({ former }) => !former);
   const levelOne = new Set(blocks.flatMap((block) => (block.levelOne ? [block.key] : [])));
-  /** The level-1 block a shape is or is nested in; empty outside every one. */
-  const blockAt = (path: string): string =>
-    path.split(".").findLast((key) => levelOne.has(key)) ?? "";
-  const arrows = arrowsOf(board, blockAt);
+  const arrows = arrowsOf(board, (path) => levelOneBlockAt(path) ?? "");
   const withoutArrow = ({ startedBy, with: other }: BlockInterfaceRow): boolean =>
     startedBy.key !== null &&
     other.key !== null &&

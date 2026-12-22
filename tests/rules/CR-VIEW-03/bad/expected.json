@@ -4,15 +4,39 @@
     "severity": "warning",
     "owner": "arc42-views",
     "file": "03-context-and-scope.md",
-    "line": 28,
-    "message": "the context diagram has an edge from \"shop\" to \"payment-provider\", but the level-1 diagram has none from a level-1 block to \"payment-provider\""
+    "line": 33,
+    "message": "port \"if-storefront\" is labelled \"Shop window\", but the interface is named \"Storefront\""
   },
   {
     "unit": "docs/system",
     "severity": "warning",
     "owner": "arc42-views",
-    "file": "05-building-block-view.md",
-    "line": 30,
-    "message": "the level-1 diagram has an edge from \"payment-provider\" to \"payment\", but the context diagram has none from \"payment-provider\" to \"shop\""
+    "file": "03-context-and-scope.md",
+    "line": 34,
+    "message": "interface \"Card payment\" has no port: the level-1 diagram shows no \"if-card-payment\" on \"shop\", but draws its partner \"payment-provider\" outside it"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 35,
+    "message": "port \"if-disputes\" of the level-1 diagram has no edge to a shape inside \"shop\": no block handles \"Disputes\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 36,
+    "message": "port \"if-refunds\" of the level-1 diagram has no edge to a shape inside \"shop\": no block handles \"Refunds\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 37,
+    "message": "interface \"Invoices\" has no port: the level-1 diagram shows no \"if-invoices\" on \"shop\""
   }
 ]
