@@ -19,12 +19,13 @@ Under the chapter heading (`label:chapter.6`, anchor `section-runtime-view`) sta
 
 **The sequence diagram** follows `d2-practice.md` section 6:
 
-- one container with `layout: sequence`, keyed by the scenario's short name and labelled with the scenario;
+- the board itself is the sequence: `layout: sequence` at its top, no container around it, because the heading already names the scenario;
 - **actors are element keys of chapters 3 and 5 only**: a `cp-` or `bb-` anchor of the unit, or a shape of the context diagram (the subject, for a scenario at context level). Each actor copies its key, label and class exactly as its home diagram writes them (`"Payment provider\nsettles card payments"`, not `"Payment provider"`), because one key has one label in the unit (CR-STY-14) and an unknown key is a warning (CR-VIEW-04). A bare name stays a bare name; fixing it is a change of its home chapter. Actors are declared first, in reading order. Two instances of one element (two members in a race) share one lifeline; the message labels tell them apart;
 - one level per scenario: level-1 blocks with partners, or the blocks of one whitebox; never a block next to its own inner parts;
-- the first message is the **Trigger**; every message is `->` with a verb phrase in its direction, a reply its own message back; the technology in parentheses only when the architect named or confirmed it;
+- the first message is the **Trigger**; every message is `->` with a verb phrase in its direction, a reply its own message back; the technology in parentheses only when the architect named or confirmed it. The first message that crosses a named interface names it after `via`, as its row in chapter 3 or 5 writes it (CR-VIEW-16): `"requests card payment via Card payment (REST)"`; later messages, replies and callbacks do not repeat it. Actors have no ports;
 - a self-message (`booking -> booking: "locks the slot"`) only for a step the scenario turns on;
 - an **Error variant** is a group with `shape: edge-group`, labelled with its condition, with no class (`declined: "payment declined" { shape: edge-group; … }`);
+- an annotation, only on a fact the page states (SKILL.md "Diagrams"): here in the scenario's heading, its *Why kept* or a step;
 - no prose that walks through the messages (CR-BP-06): what the diagram shows is not written again.
 
 Markdown:
@@ -44,19 +45,17 @@ Markdown:
 # arc42:style begin
 …
 # arc42:style end
-checkout: "Checkout when the webhook arrives late" {
-  layout: sequence
-  customer: "Customer\nbuys goods" { class: actor }
-  ordering: "Ordering\ntakes and tracks orders" { class: block }
-  payment: "Payment\ntakes card payments" { class: block }
-  payment-provider: "Payment provider\nsettles card payments" { class: external }
-  customer -> ordering: "submits order"
-  ordering -> payment: "requests payment"
-  payment -> payment-provider: "creates hosted payment"
-  payment-provider -> payment: "reports result (webhook, up to 10 min late)"
-  payment -> ordering: "confirms payment"
-  ordering -> customer: "sends receipt"
-}
+layout: sequence
+customer: "Customer\nbuys goods" { class: actor }
+ordering: "Ordering\ntakes and tracks orders" { class: block }
+payment: "Payment\ntakes card payments" { class: block }
+payment-provider: "Payment provider\nsettles card payments" { class: external }
+customer -> ordering: "submits order via Storefront (HTTPS)"
+ordering -> payment: "requests payment via Order payment (REST)"
+payment -> payment-provider: "creates hosted payment via Card payment (REST)"
+payment-provider -> payment: "reports result (webhook, up to 10 min late)"
+payment -> ordering: "confirms payment"
+ordering -> customer: "sends receipt"
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
@@ -76,10 +75,9 @@ Why kept:: Shows how xref:index.adoc#qg-02[QG-02] holds while the provider is sl
 [d2,runtime-late-webhook]
 ----
 include::diagram-style.d2[]
-checkout: "Checkout when the webhook arrives late" {
-  layout: sequence
-  …
-}
+layout: sequence
+customer: "Customer\nbuys goods" { class: actor }
+…
 ----
 
 Notation: xref:index.adoc#section-documentation-conventions[Documentation Conventions]
@@ -109,4 +107,4 @@ One Runtime scenario is one Entry. The scenarios are refined in the selection's 
 
 After the last stage, "Write and verify" for the scenario, then the next.
 
-**Done when** every selected scenario has its heading and `rs-<n>` anchor, a non-empty *Why kept* (or an Open point), its sequence diagram passing `d2` with the Notation line under it and read back, its error variants shown or declined; and the check shows on chapter 6 no CR-VIEW-04, CR-VIEW-10, CR-SET-06 and no CR-STY warning. A scenario that shows a goal no chapter 10 scenario measures goes into the hand-off for `arc42-quality-scenarios`.
+**Done when** every selected scenario has its heading and `rs-<n>` anchor, a non-empty *Why kept* (or an Open point), its sequence diagram passing `d2` with the Notation line under it and read back, its error variants shown or declined; and the check shows on chapter 6 no CR-VIEW-04, CR-VIEW-10, CR-VIEW-16, CR-SET-06 and no CR-STY warning. A scenario that shows a goal no chapter 10 scenario measures goes into the hand-off for `arc42-quality-scenarios`.

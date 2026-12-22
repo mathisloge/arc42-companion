@@ -10,8 +10,8 @@ Under the chapter heading (`label:chapter.7`, anchor `section-deployment-view`) 
 
 - one container per node, key = the node's key, class `node`, labelled `"Name\nwhat it is"` (`"Shop cluster\nmanaged Kubernetes"`);
 - inside each node, one shape per block that runs there, with the block's chapter 5 key, label and class, copied as they are. A block that runs on two nodes appears in both;
-- a partner of chapter 3 a node exchanges something with, outside every node, with its chapter 3 key, label and class, only once chapter 3 holds its `cp-` row. While chapter 3 has no partner table, leave partners out and put the chapter 3 Sharpen into the hand-off;
-- one edge per direction that crosses between two nodes or between a node and a partner, from node to node, in the direction of the node that opens the connection (a poller's edge points at what it polls): what crosses and the channel (`"payment requests (HTTPS, private network)"`). The channel goes on the edge only when the architect named it or confirmed it from evidence. At most one edge with class `key`, every other edge `flow`;
+- a partner of chapter 3 a node exchanges something with, outside every node, with its chapter 3 key, label and class, only once chapter 3 holds its `cp-` row. While chapter 3 has no interface table, leave partners out and put the chapter 3 Sharpen into the hand-off;
+- one edge per interface or exchange that crosses between two nodes or between a node and a partner, from node to node, from the side that starts the interaction, as in chapters 3 and 5. The label is a verb phrase and names a named interface after `via`, as its row writes it (CR-VIEW-16), then the channel: `"requests payment via Order payment (HTTPS, private network)"`. Nodes have no ports. A reply gets no edge. When the other side opens the connection, the label says so: `"delivers picking lists via Fulfilment, fetched by the warehouse (SFTP)"`. The channel goes on the edge only when the architect named it or confirmed it from evidence. At most one edge with class `key`, every other edge `flow`;
 - nothing else: no inner part of a block, no shape that has no `node-`, `bb-` or `cp-` anchor in the unit (CR-VIEW-12), no size or replica count unless a scenario depends on it.
 
 **The node table**, one per environment that has a diagram, one row per node of that diagram. Columns are Labels, all three strict:
@@ -47,10 +47,12 @@ shop-cluster: "Shop cluster\nmanaged Kubernetes" { class: node
 payment-host: "Payment host\nhardened VM" { class: node
   payment: "Payment\ntakes card payments" { class: block }
 }
+customer: "Customer\nbuys goods" { class: actor }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
-shop-cluster -> payment-host: "payment requests (HTTPS, private network)" { class: key }
-payment-host -> shop-cluster: "payment results (queue)" { class: flow }
-payment-host -> payment-provider: "card payments (REST over TLS)" { class: flow }
+customer -> shop-cluster: "places and cancels orders via Storefront (HTTPS)" { class: flow }
+shop-cluster -> payment-host: "requests payment via Order payment (HTTPS, private network)" { class: key }
+payment-host -> payment-provider: "requests card payment via Card payment (REST over TLS)" { class: flow }
+payment-provider -> payment-host: "reports a chargeback via Disputes (REST)" { class: flow }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
@@ -128,4 +130,4 @@ One Deployment node is one Entry. Its stages, one per message, after the structu
 
 **Anti-pattern:** a table that copies the IaC files (image tags, ports, replica counts, resource limits). The files are the source; the table says what runs where and why.
 
-**Done when** every node of the reference has Runs linked and Why written (text or an Open point); every picked further environment has its differences written, or its own diagram and table; every deployment diagram passes `d2` with its Notation line; and the check shows on chapter 7 no CR-VIEW-05, CR-VIEW-06 or CR-VIEW-12, and no CR-SET-06 for chapter 7.
+**Done when** every node of the reference has Runs linked and Why written (text or an Open point); every picked further environment has its differences written, or its own diagram and table; every deployment diagram passes `d2` with its Notation line; and the check shows on chapter 7 no CR-VIEW-05, CR-VIEW-06, CR-VIEW-12 or CR-VIEW-16, and no CR-SET-06 for chapter 7.

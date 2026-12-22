@@ -171,23 +171,23 @@ Chapter 10: the same shape with `label:chapter.10`, then 10.1 and 10.2.
 
 Each goes into a second comment after the page's help comment, so it stays out of the rendered page. Markdown wraps the whole form in one `<!-- -->`; AsciiDoc puts `// ` before every line. A user fills a form in by copying it out of the comment. Each form follows the owning skill's form (documentation-structure.md section 12); a diagram stays a placeholder line, because a D2 block inside a comment would be read as a diagram. Entry headings follow the heading levels of section 3.
 
-**Chapter 3, communication partners** (written by `arc42-views`; one row per partner, the Interface cell only for a named interface):
+**Chapter 3, interfaces** (written by `arc42-views`; one row per interface with a communication partner; a partner's further rows link its `cp-` anchor):
 
 ```markdown
 <the context diagram, diagram id `context-<subject key>`, with its Notation line>
 
-| label:context.partner | label:context.input | label:context.output | label:context.interface |
-|---|---|---|---|
-| <a id="cp-<key>"></a><Partner> | <what the system receives from it> | <what the system sends it> | <a id="if-<key>"></a><Interface name> |
+| label:context.partner | label:context.interface | label:context.started-by | label:context.input | label:context.output |
+|---|---|---|---|---|
+| <a id="cp-<key>"></a><Partner> | <a id="if-<key>"></a><Interface name> | <the partner or the system, whoever starts the interaction> | <what the system receives over it, or —> | <what the system sends over it, or —> |
 ```
 
 ```asciidoc
 <the context diagram, diagram id `context-<subject key>`, with its Notation line>
 
-[.arc42-table.arc42-partner,cols="2,3,3,2", options="header"]
+[.arc42-table.arc42-partner,cols="2,2,2,3,3", options="header"]
 |===
-| label:context.partner | label:context.input | label:context.output | label:context.interface
-| [[cp-<key>,<Partner>]]<Partner> | <what the system receives from it> | <what the system sends it> | [[if-<key>,<Interface name>]]<Interface name>
+| label:context.partner | label:context.interface | label:context.started-by | label:context.input | label:context.output
+| [[cp-<key>,<Partner>]]<Partner> | [[if-<key>,<Interface name>]]<Interface name> | <the partner or the system, whoever starts the interaction> | <what the system receives over it, or —> | <what the system sends over it, or —>
 |===
 ```
 
