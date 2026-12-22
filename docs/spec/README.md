@@ -221,7 +221,7 @@ How a future skill joins without changing what exists:
 - Under Antora, a push to a subsystem repository does not rebuild the site.
 - Without a site build, only `arc42-check` verifies cross-repository links.
 - Units are not version-pinned to each other; links point at the default branch.
-- Antora setups whose Kroki ships an older D2 than the target may not render some diagrams until the Kroki image is rebuilt.
+- Antora setups whose Kroki ships an older D2 than the target may not render some diagrams, or draw them wrongly, until the Kroki image is rebuilt. With a D2 older than 0.12 this concerns every sequence diagram and every diagram with a port ([ADR 0008](../adr/0008-skills-target-latest-d2.md)).
 - Reading arrows from a sketch image is unreliable, so every edge of a transcription is read back for the architect to confirm.
 - A Shared element rename reaches only the subsystems in reach; the others get it as a hand-off.
 - No required host shows an image in the chat reply: a preview opens in an editor tab in VS Code. In the terminal it shows in the Review page, because a changed diagram always makes a write large ([tool-package.md](tool-package.md#the-change-summary)).

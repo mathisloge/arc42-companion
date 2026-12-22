@@ -219,8 +219,8 @@ Ids are stable and never reused, also after the item is withdrawn, demoted or su
 | Stakeholder | `sh-` | — | 1.3 | a row of the stakeholders table | — |
 | Quality goal | `qg-` | `QG-<n>` | 1.2, 10 | a goal block; a row of the 1.2 goal overview; a further goal in 10 | `goal` |
 | Architecture constraint | `con-` | `CON-<n>` | 2 | a row of a category table, with its detail block | `constraint` |
-| Communication partner | `cp-` | — | 3 | a row of the communication partners table | — |
-| Interface | `if-` | — | 3, 5 | a row of the level-1 interfaces table | — |
+| Communication partner | `cp-` | — | 3 | a Partner cell of the interface table | — |
+| Interface | `if-` | — | 3, 5 | a row of the chapter 3 interface table or of the level-1 interfaces table | — |
 | Approach | `sa-` | `SA-<n>` | 4 | a block | `approach` |
 | Building block | `bb-` | — | 5 | a block, at any level | `block` |
 | Runtime scenario | `rs-` | `RS-<n>` | 6 | a block | `runtime` |
@@ -233,6 +233,7 @@ Ids are stable and never reused, also after the item is withdrawn, demoted or su
 
 - **Kind of an anchor.** An anchor names the kind whose prefix opens it. The prefix is matched without case, as an id's prefix is (*Numbers* below), so the alias `QG-01` and the fixed `qg-01` name the same kind. An adopted ADR prefix (`sys-014`) names a Decision only in chapter 9. `section-` opens no Entry.
 - **Kind of an anchorless Entry.** A table row without an anchor takes the kind of the table form that holds it, else the one kind of its chapter. A row of a table form whose rows are no Entries (trade-offs, fitness functions, the 1.4 legend and avoid tables, Q42 tags) has no kind, not its chapter's. A column header never names a kind.
+- **Kind of a chapter 3 row.** A row of the interface table is the Interface that its Interface cell anchors or links. A row whose Interface cell does neither is the Communication partner of its Partner cell. So a changed partner name is reported as a changed field of its rows.
 - **Group anchor.** A heading anchored `scenarios-<goal anchor>` groups the Entries of the goal with that anchor (`scenarios-qg-01` belongs to `qg-01`). Every reader ties a group to its goal by this anchor, never by the heading's title.
 - **Block role.** The `arc42-<kind>` role of an Entry written as a block ([section 13](#13-presentation)). An Entry written as a row has a table kind instead.
 - **Name.** The Entry kind as the Change summary names it, English in every unit language in v1.
@@ -312,7 +313,7 @@ ADR 0023. A Shared element has exactly one home, in the System documentation:
 Every other unit that shows the element uses the same key and the same name, and links to the home. It never defines the element again.
 
 - **A subsystem's name** is the label of its level-1 entry. The subsystem's title (on a plain Site the level-1 heading of the unit's navigation page, `README.<ext>`, where setup writes it; under Antora, the component's `title` in `antora.yml`) and the system's `bb-<key>` label agree. A unit without a navigation page, or an `antora.yml` without `title`, has no title to compare. `arc42-setup` writes both from one name when it attaches a subsystem or scaffolds the shell.
-- **An interface's name** labels the edge in every diagram that shows the interface. The data that crosses it (Input and Output) is written only at the home; a subsystem links to it.
+- **An interface's name** is the same in every diagram that shows the interface: as the label of its port, or after `via` on an edge where no port is drawn ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Ports). The data that crosses it (Input and Output, or Data) is written only at the home; a subsystem links to it.
 - **A partner only one subsystem knows** still gets its home in the system's chapter 3. Until it has one, the check warns; the system's *from subsystems* round offers it.
 - **Renames happen only at the home.** `arc42-views` then offers the same rename in every subsystem in reach, keeps the old anchor as an alias, and lists the subsystems out of reach in its hand-off. A renamed level-1 entry also renames the subsystem's title, which `arc42-setup` writes in that subsystem (hand-off). A subsystem's own anchor for an element the system promotes is replaced by the home link and not kept as an alias.
 
@@ -411,7 +412,7 @@ Not applicable: the shop runs as one process inside the xref:context-and-scope.a
 Not applicable: the shop runs as one process inside the [Hosting partner](03-context-and-scope.md#cp-hosting-partner)'s platform, which deploys it; see [CON-02](02-architecture-constraints.md#con-02).
 ```
 
-- The marker goes on a chapter-map key's section, or on the optional section 3.2 Technical context ([section 12](#chapter-3-communication-partner-strict)).
+- The marker goes on a chapter-map key's section, or on the optional section 3.2 Technical context ([section 12](#chapter-3-interface-strict)).
 - Content rules skip a Not applicable section as they skip a Not yet written one.
 - Optional topics a unit does not need (an unused chapter 8 concept, an unused sub-section) are deleted, never marked. A Subsystem documentation leaves out an optional chapter (`absent`) instead of marking it.
 - Rules: see [check-rules.md](check-rules.md) (CR-BP): a Not applicable section without an anchored reason is a warning.
@@ -479,39 +480,70 @@ Each form names which fields are **strict** (the check reads them) and which are
 
 Every diagram in these forms follows [conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), including the legend link under it, unless the 1.4 it would link to is recorded `absent` ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file), No 1.4, no legend link); the examples leave the style block and the legend link out.
 
-### Chapter 3 communication partner (strict)
+### Chapter 3 interface (strict)
 
-Under the chapter heading: the context diagram (diagram id `context-<subject key>`, the first D2 diagram of the chapter above the 3.2 sub-heading), its Notation line ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)), then one table, one row per Communication partner. The partner table is what the check recognises as the chapter's strict form (CR-SET-06).
+Under the chapter heading: the context diagram (diagram id `context-<subject key>`, the first D2 diagram of the chapter above the 3.2 sub-heading), its Notation line ([conventions-and-diagrams.md](conventions-and-diagrams.md#3-diagram-guide-and-style-file)), then one table, one row per interface with a Communication partner (ADR 0023). The interface table is what the check recognises as the chapter's strict form (CR-SET-06).
 
 | Column | Label | Strict | Holds |
 |---|---|---|---|
-| Partner | `context.partner` | yes | the partner's anchor `cp-<key>` and its name; the first anchor in the cell is the fixed one, later ones are aliases |
-| Input | `context.input` | yes | what the system receives from the partner |
-| Output | `context.output` | yes | what the system sends to the partner |
-| Interface | `context.interface` | no | the interface's anchor `if-<key>` and its name, once the interface stage has named it |
+| Partner | `context.partner` | yes | in the partner's first row, its anchor `cp-<key>` and its name (the first anchor in the cell is the fixed one, later ones are aliases); in each further row, a link to that anchor with the same name |
+| Interface | `context.interface` | yes | the interface's anchor `if-<key>` and its name; `—` when no partner of the system has a named interface |
+| Started by | `context.started-by` | yes | who starts the interaction: the partner's name as in this row, or the system's name (the first line of the subject's label) |
+| Input | `context.input` | yes | what the system receives over this interface, replies and callbacks included; `—` for nothing |
+| Output | `context.output` | yes | what the system sends over this interface, replies and callbacks included; `—` for nothing |
 
-- **Drawn.** Every row's key is a shape in the context diagram, and every partner shape in it has a row. An edge from the partner to the system stands for Input, an edge from the system to the partner for Output; the edge carries the interface's name when it has one.
-- **Interface.** The data crossing an interface is written only at its home ([section 7](#shared-elements)): in the row whose Interface cell holds its anchor.
-- **A subsystem's partner.** In a Subsystem documentation, a Partner cell may hold a home link to the system's `cp-` anchor instead of an anchor of its own; the link's key is the row's key, and an Interface cell links the home `if-` anchor the same way.
+- **One interface** stands for one purpose or contract with one partner, and carries traffic both ways. It is named after its purpose, never after its data or its direction ("Card payment", not "Payment result"). A reply or a callback that belongs to a call stays in the same interface, also when the partner opens the connection for it. When each side starts something for its own purpose, those are two interfaces. The callback rule is the plugin's own convention; sources differ on it.
+- **Who has one.** Every external system has at least one named interface. A person has one too ("Storefront", "Admin console") as soon as any partner of the system has one.
+- **Drawn.** One row is one port on the subject and one edge at that port, from the side that Started by names ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Ports). Input and Output never decide an arrow. A row without a named interface is an edge between the partner and the subject. Every partner's key is a shape in the context diagram, and every partner shape in it has a row.
+- **Order.** The rows of one partner stand together. When its first row goes, the `cp-` anchor moves to the row that is now the first.
+- **Started by** is what the architect says. It is never derived from an existing arrow, because an arrow drawn before may show the data flow.
+- **Not named yet.** The Interface cell holds an Open point and no anchor. No name is invented.
+- **Several partners at one interface**, such as a public API, get one row and one interface each, named after what that partner uses it for. A role that covers them ("API client") is one partner.
+- **A subsystem's row.** In a Subsystem documentation, a Partner cell may hold a home link to the system's `cp-` anchor (or, for a sibling subsystem, its `bb-` anchor) instead of an anchor of its own, and an Interface cell links the home `if-` anchor the same way; the link's key is the key. In a row whose Interface cell is a home link, Input and Output stay empty: the data is written only at the home ([section 7](#shared-elements)), which that link opens. Started by names the partner or the subsystem and agrees with the home (CR-VIEW-01).
+- **The former form.** A table without the column Started by, with one row per partner and an optional Interface column, is still recognised and read. It is one CR-VIEW-14 finding until `arc42-views` next writes the chapter.
 - **Default, not read:** why a partner is one, where Input and Output do not make it plain; risks of an interface go to chapter 11 through `arc42-risks`, never into this table.
-- **3.2 Technical context** is optional: the channel of each partner (protocol, network), written only with the *channel* stage. It is a sub-heading with the Label `context.technical-context` ("Technical Context"), then a `Partner | Channel` table (Labels `context.partner`, `context.channel`) whose Partner cells link the `cp-` anchors of the partner table, adding no anchor: arc42's technical context maps the domain inputs and outputs to channels. A unit that does not need it leaves it out, or keeps its heading marked Not applicable ([section 9](#not-applicable)).
-- **Technical context diagram** (optional): under the 3.2 sub-heading, above its table, one D2 diagram (diagram id `context-technical-<subject key>`) and its Notation line. It reuses the keys of the partner table: the subject and each partner carry the key, label and class they have in the context diagram (CR-STY-14, CR-STY-24). A channel may label an edge, as the technology in parentheses of the edge label ([conventions-and-diagrams.md](conventions-and-diagrams.md#8-shared-references-for-drawing)). *Drawn* holds as for the context diagram: the key of every `Partner | Channel` row is a shape in it, and every partner shape in it has a row there.
+- **3.2 Technical context** is optional: the channel of each interface (protocol, network), written only with the *channel* stage. It is a sub-heading with the Label `context.technical-context` ("Technical Context"), then an `Interface | Channel` table (Labels `context.interface`, `context.channel`) whose Interface cells link the `if-` anchors of the interface table, adding no anchor: arc42's technical context maps the domain inputs and outputs to channels, and two interfaces with one partner can use two. A partner without a named interface is linked by its `cp-` anchor instead. A unit that does not need 3.2 leaves it out, or keeps its heading marked Not applicable ([section 9](#not-applicable)).
+- **Technical context diagram** (optional): under the 3.2 sub-heading, above its table, one D2 diagram (diagram id `context-technical-<subject key>`) and its Notation line. It reuses the keys of the interface table: the subject, its ports and each partner carry the key, label and class they have in the context diagram (CR-STY-14, CR-STY-24). A channel may label an edge, as the technology in parentheses of the edge label ([conventions-and-diagrams.md](conventions-and-diagrams.md#8-shared-references-for-drawing)). *Drawn* holds as for the context diagram: the partner of every 3.2 row is a shape in it, and every partner shape in it has a row there.
 - Rules: see [check-rules.md](check-rules.md) (CR-VIEW).
 
 ```asciidoc
-[.arc42-table.arc42-partner,cols="2,3,3,2", options="header"]
+[.arc42-table.arc42-partner,cols="2,2,2,3,3", options="header"]
 |===
-| Partner | Input | Output | Interface
-| [[cp-customer,Customer]]Customer | orders, cancellations | order status, receipts |
-| [[cp-payment-provider,Payment provider]]Payment provider | payment results | card payment requests | [[if-card-payment,Card payment]]Card payment
+| Partner | Interface | Started by | Input | Output
+| [[cp-customer,Customer]]Customer | [[if-storefront,Storefront]]Storefront | Customer | orders, cancellations | order status, receipts
+| [[cp-payment-provider,Payment provider]]Payment provider | [[if-card-payment,Card payment]]Card payment | Shop | payment results | card payment requests
+| <<cp-payment-provider,Payment provider>> | [[if-disputes,Disputes]]Disputes | Payment provider | chargeback notices | proof of delivery
 |===
 ```
 
 ```markdown
-| Partner | Input | Output | Interface |
-|---|---|---|---|
-| <a id="cp-customer"></a>Customer | orders, cancellations | order status, receipts | |
-| <a id="cp-payment-provider"></a>Payment provider | payment results | card payment requests | <a id="if-card-payment"></a>Card payment |
+| Partner | Interface | Started by | Input | Output |
+|---|---|---|---|---|
+| <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders, cancellations | order status, receipts |
+| <a id="cp-payment-provider"></a>Payment provider | <a id="if-card-payment"></a>Card payment | Shop | payment results | card payment requests |
+| [Payment provider](#cp-payment-provider) | <a id="if-disputes"></a>Disputes | Payment provider | chargeback notices | proof of delivery |
+```
+
+The context diagram of this table, the style left out:
+
+```d2
+customer: "Customer\nbuys goods" {class: actor}
+shop: "Shop\nsells goods to customers" {
+  class: subject
+  if-storefront: "Storefront" {shape: port}
+  if-card-payment: "Card payment" {shape: port}
+  if-disputes: "Disputes" {shape: port}
+}
+payment-provider: "Payment provider\nsettles card payments" {class: external}
+customer -> shop.if-storefront: "places and cancels orders (HTTPS)" {class: flow}
+shop.if-card-payment -> payment-provider: "requests card payment (REST)" {class: key}
+payment-provider -> shop.if-disputes: "reports a chargeback (REST)" {class: flow}
+```
+
+A row of Payment's own chapter 3, a Subsystem documentation:
+
+```markdown
+| [Payment provider](https://github.com/example/shop-system/blob/main/docs/system/03-context-and-scope.md#cp-payment-provider) | [Card payment](https://github.com/example/shop-system/blob/main/docs/system/03-context-and-scope.md#if-card-payment) | Payment | | |
 ```
 
 ### Chapter 4 Approach (strict)
@@ -558,7 +590,13 @@ Card data goes from the customer's browser straight to the provider, so no shop 
 
 Each whitebox (the system's, and the one of each refined block) holds its D2 diagram and the Notation line under it, then one paragraph led by the Label `building-block.why-split` ("Why this split"): why the parts are cut this way. Required by the Refinement order. Then one entry per contained block, in the form below.
 
-**The whitebox diagram** has the diagram id `level-1-<subject key>` at level 1 (the first D2 diagram of chapter 5) and `whitebox-<block key>` for a refined block. Its scope is one container with class `boundary`, keyed by the key the scope has in the view above (the subject key of chapter 3 at level 1, the block key for a refined block). The blocks sit inside it; the partners it exchanges something with sit outside it, with their chapter 3 key, label and class; every edge ends on a block or a partner, never on the container.
+**The whitebox diagram** has the diagram id `level-1-<subject key>` at level 1 (the first D2 diagram of chapter 5) and `whitebox-<block key>` for a refined block. Its scope is one container with class `boundary`, keyed by the key the scope has in the view above (the subject key of chapter 3 at level 1, the block key for a refined block). The blocks sit inside it.
+
+- **Chapter 3 interfaces** are ports on the container's border, with the key and label they have in the context diagram ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Ports): all of them at level 1, and those the block handles in a refined block's whitebox. Each port has one edge without a label to every block that handles the interface, in the direction of the context diagram.
+- **Partners behind a port** are not drawn again, people included. The reader gets from the block's *Interfaces* field to the interface's row in chapter 3, which names the partner. A partner whose row has no named interface sits outside the container, with its chapter 3 key, label and class, and its edges end on a block.
+- **Neighbouring blocks** of a refined block sit outside its container.
+- Every edge ends on a block, a port or a partner, never on the container itself.
+- With a port on it, the diagram sets `direction: right` for the board and for the container, so the ports stand on the left and right.
 
 **Levels.** The level-1 blocks are the `bb-` entries at the shallowest heading level that holds a `bb-` entry in the chapter. A block is refined when `bb-` entries one heading level deeper follow it before the next entry of its own level.
 
@@ -566,32 +604,58 @@ Each whitebox (the system's, and the one of each refined block) holds its D2 dia
 **Why this split.** Payment is separate because only it handles payment data, which keeps the audit scope of [Secure payment data](01-introduction-and-goals.md#qg-04) to one team.
 ```
 
+The level-1 diagram of the shop, the style left out:
+
+```d2
+direction: right
+shop: "Shop\nsells goods to customers" {
+  class: boundary
+  direction: right
+  if-storefront: "Storefront" {shape: port}
+  if-card-payment: "Card payment" {shape: port}
+  if-disputes: "Disputes" {shape: port}
+  ordering: "Ordering\ntakes and tracks orders" {
+    class: block
+    if-order-payment: "Order payment" {shape: port}
+  }
+  payment: "Payment\ntakes card payments" {
+    class: block
+    if-order-payment: "Order payment" {shape: port}
+  }
+  if-storefront -> ordering: {class: flow}
+  ordering.if-order-payment -> payment.if-order-payment: "requests payment" {class: flow}
+  payment -> if-card-payment: {class: key}
+  if-disputes -> payment: {class: flow}
+}
+```
+
+Ordering and Payment each have their own documentation, so the interface between them is a port on both. The same port is on the border of each one's own context diagram.
+
 ### Chapter 5 level-1 interfaces (strict)
 
-The level-1 whitebox holds one *Interfaces* table, one row per interface between its blocks, mirroring the chapter 3 partner table. It is the home of these interfaces ([section 7](#shared-elements)); a Subsystem documentation links to a row and never restates its Data.
+The level-1 whitebox holds one *Interfaces* table, one row per interface between its blocks. It is the home of these interfaces ([section 7](#shared-elements)); a Subsystem documentation links to a row and never restates its Data.
 
 | Column | Label | Holds |
 |---|---|---|
-| Interface | `interfaces.interface` | the interface's anchor `if-<key>` and its name |
-| From | `interfaces.from` | the key of the block that sends, linked to its `bb-` entry |
-| To | `interfaces.to` | the key of the block that receives, linked to its `bb-` entry |
-| Data | `interfaces.data` | what crosses the interface |
+| Interface | `interfaces.interface` | the interface's anchor `if-<key>` and its name, after its purpose as in chapter 3 |
+| Started by | `interfaces.started-by` | the key of the block that starts the interaction, linked to its `bb-` entry |
+| With | `interfaces.with` | the key of the other block, linked to its `bb-` entry |
+| Data | `interfaces.data` | what crosses the interface, in both directions |
 
-An interface to a Communication partner already has its home in chapter 3: a row here may name the partner's key in From or To; its Interface cell links to the chapter 3 interface instead of holding a new anchor, and its Data cell links there instead of restating it. Rules: see [check-rules.md](check-rules.md) (CR-VIEW).
+An interface to a Communication partner has its row only in chapter 3. The block that handles it links that row in its *Interfaces* field. A table with the columns From and To instead of Started by and With is the former form: it is read, and it is one CR-VIEW-14 finding until `arc42-views` next writes the chapter, because From named the block that sends. The Labels `interfaces.from` and `interfaces.to` stay in the label files, only to recognise that form. Rules: see [check-rules.md](check-rules.md) (CR-VIEW).
 
 ```asciidoc
 [.arc42-table.arc42-interface,cols="2,1,1,3", options="header"]
 |===
-| Interface | From | To | Data
-| [[if-payment-result,Payment result]]Payment result | <<bb-payment,payment>> | <<bb-ordering,ordering>> | order id, paid amount, result
-| xref:context-and-scope.adoc#if-card-payment[Card payment] | <<bb-payment,payment>> | xref:context-and-scope.adoc#cp-payment-provider[payment-provider] | see xref:context-and-scope.adoc#if-card-payment[Card payment]
+| Interface | Started by | With | Data
+| [[if-order-payment,Order payment]]Order payment | <<bb-ordering,ordering>> | <<bb-payment,payment>> | order id and amount; paid amount and result
 |===
 ```
 
 ```markdown
-| Interface | From | To | Data |
+| Interface | Started by | With | Data |
 |---|---|---|---|
-| <a id="if-payment-result"></a>Payment result | [payment](#bb-payment) | [ordering](#bb-ordering) | order id, paid amount, result |
+| <a id="if-order-payment"></a>Order payment | [ordering](#bb-ordering) | [payment](#bb-payment) | order id and amount; paid amount and result |
 ```
 
 ### Chapter 5 level-1 entry (strict)
@@ -602,7 +666,7 @@ Fields:
 |---|---|---|---|
 | name and anchor | — | yes | the heading, with the anchor `bb-<key>` |
 | *Responsibility* | `building-block.responsibility` | yes | what the block is for, in one or two sentences |
-| *Interfaces* | `building-block.interfaces` | no | links to the `if-` or `cp-` entries the block provides or uses |
+| *Interfaces* | `building-block.interfaces` | no | links to the `if-` entries the block provides or uses, every interface whose port it has an edge to at level 1 among them (CR-VIEW-15); a `cp-` entry only for a partner without a named interface |
 | *Code* | `building-block.code` | read when present | the block's code location: a path relative to the repository root |
 | *Subsystem documentation* | `building-block.subsystem-documentation` | yes, when present | the down-link to the block's Subsystem documentation |
 
@@ -616,7 +680,7 @@ AsciiDoc:
 
 [horizontal.arc42-fields]
 Responsibility:: Takes card payments for orders and reports each result to Ordering.
-Interfaces:: xref:context-and-scope.adoc#if-card-payment[Card payment]
+Interfaces:: xref:context-and-scope.adoc#if-card-payment[Card payment], xref:context-and-scope.adoc#if-disputes[Disputes], <<if-order-payment,Order payment>>
 Subsystem documentation:: xref:payment::index.adoc#section-introduction-and-goals[Payment]
 ```
 
@@ -629,7 +693,7 @@ Markdown:
 | | |
 |---|---|
 | Responsibility | Takes card payments for orders and reports each result to Ordering. |
-| Interfaces | [Card payment](03-context-and-scope.md#if-card-payment) |
+| Interfaces | [Card payment](03-context-and-scope.md#if-card-payment), [Disputes](03-context-and-scope.md#if-disputes), [Order payment](#if-order-payment) |
 | Subsystem documentation | [Payment](https://github.com/example/payment/blob/main/docs/payment/01-introduction-and-goals.md#section-introduction-and-goals) |
 ```
 
@@ -662,7 +726,7 @@ One block per selected scenario. A runtime scenario is a heading that opens with
 |---|---|---|---|
 | id and anchor | — | yes | the heading `RS-<n> <scenario>`, with the anchor `rs-<n>` |
 | *Why kept* | `runtime.why-kept` | yes | the criterion it was selected by, or the QG or QS ids it shows |
-| sequence diagram | — | yes | one D2 `sequence-diagram` (diagram id `runtime-<short name>`) whose actors are element keys of chapters 3 and 5, each with the label and class of its home diagram copied exactly (CR-STY-14), then the Notation line |
+| sequence diagram | — | yes | one D2 sequence diagram, `layout: sequence` (diagram id `runtime-<short name>`) whose actors are element keys of chapters 3 and 5, each with the label and class of its home diagram copied exactly (CR-STY-14), then the Notation line |
 | steps | — | no | a numbered list, only for what the diagram cannot show |
 | partial-scenario note | — | no | one line naming what the scenario leaves out, when it shows only part of a flow |
 
@@ -679,14 +743,14 @@ Why kept:: Shows how xref:index.adoc#qg-02[QG-02] holds while the provider is sl
 ----
 include::partial$diagram-style.d2[]
 checkout: "Checkout when the webhook arrives late" {
-  shape: sequence-diagram
+  layout: sequence
   customer: "Customer\nbuys goods online" { class: actor }
   ordering: "Ordering\ntakes and tracks orders" { class: block }
   payment: "Payment\ntakes card payments" { class: block }
   payment-provider: "Payment provider\nsettles card payments" { class: external }
-  customer -> ordering: "submits order"
-  ordering -> payment: "requests payment"
-  payment -> payment-provider: "creates hosted payment"
+  customer -> ordering: "submits order via Storefront (HTTPS)"
+  ordering -> payment: "requests payment via Order payment"
+  payment -> payment-provider: "creates hosted payment via Card payment (REST)"
   payment-provider -> payment: "reports result (webhook, up to 10 min late)"
   payment -> ordering: "confirms payment"
   ordering -> customer: "sends receipt"
@@ -716,7 +780,7 @@ One table per environment that has a diagram, one row per node, under the enviro
 | Why | `deployment.why` | yes | why these blocks run on this node |
 
 - **Environments.** The first environment written is the reference: it stands directly under the chapter heading, led by a caption line naming it. Each further environment gets its own heading one level below the chapter heading, named after the environment, with no anchor, and its first line names the criterion it was picked by. It lists only how it differs, one line per difference starting with the node's link (a node added, removed or sized differently); it gets its own diagram and table only when its structure differs. A node already defined in the chapter keeps its one row: a further environment's table links that row instead of defining a second anchor.
-- **The deployment diagram** has the diagram id `deployment-<subject key>` for the reference and `deployment-<environment key>` for a further environment with a structure of its own. Each node is a container with class `node`; the blocks that run there sit inside it with their chapter 5 key, label and class; partners sit outside every node. Edges run from node to node (or between a node and a partner), in the direction of the node that opens the connection.
+- **The deployment diagram** has the diagram id `deployment-<subject key>` for the reference and `deployment-<environment key>` for a further environment with a structure of its own. Each node is a container with class `node`; the blocks that run there sit inside it with their chapter 5 key, label and class; partners sit outside every node. Edges run from node to node (or between a node and a partner), from the side that starts the interaction, as in chapters 3 and 5. When the other side opens the connection, the label says so ("delivers picking lists, fetched by the warehouse (SFTP)"). An edge that crosses a named interface names it after `via`.
 - **Default, not read:** a node's quality features (size, redundancy), where a scenario depends on them.
 - Rules: see [check-rules.md](check-rules.md) (CR-VIEW): an unknown *Runs* key, or a level-1 block that runs on no node, is a warning.
 
@@ -1035,7 +1099,7 @@ Table kinds:
 | 1.3 stakeholders | `stakeholder` |
 | Subsystem 1.3 System stakeholders | `system-stakeholder` |
 | Chapter 2 category tables | `constraint` |
-| Chapter 3 communication partners | `partner` |
+| Chapter 3 interfaces | `partner` |
 | Chapter 5 level-1 interfaces | `interface` |
 | Chapter 7 deployment nodes | `node` |
 | Chapter 10 fitness functions | `fitness-function` |

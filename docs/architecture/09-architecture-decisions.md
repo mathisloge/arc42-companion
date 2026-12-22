@@ -30,3 +30,5 @@
 - [ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code](../adr/0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page.md#adr-0027)
 - [ADR-0028 The review pane and the Review page draw one review view, built by the CLI](../adr/0028-the-pane-and-the-review-page-draw-one-review-view.md#adr-0028)
 - [ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file](../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file.md#adr-0029)
+- [ADR-0030 The default diagram style sets colour, and colour is never the only cue](../adr/0030-the-default-diagram-style-sets-colour.md#adr-0030)
+- [ADR-0031 Diagrams may carry static annotations, at most two each](../adr/0031-diagrams-may-carry-two-static-annotations.md#adr-0031)

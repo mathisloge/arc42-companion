@@ -105,7 +105,7 @@ The Diagram guide is the one diagram style of a system: the style file `diagram-
 
 **Contents.** The style file is the only source of D2 `classes`, and the only place that sets the layout engine and themes. Nothing else in a diagram sets them, except a per-diagram `layout-engine` override (section 5).
 
-**Default style file** (default form; the classes set only shape, border, corner, dash, 3D and stroke width, never colour, so the D2 theme and its dark theme work on light and dark pages):
+**Default style file** (default form, ADR 0030). The palette is set once for light and once for dark pages, because a class cannot switch its colour. Each palette is one line, so the block a Markdown fence carries stays short. One accent colour marks `subject`, `boundary` and `key` and is legible on both backgrounds. Fill, line width and dashes carry every meaning without it:
 
 ```d2
 vars: {
@@ -113,24 +113,34 @@ vars: {
     layout-engine: tala
     theme: 0
     dark-theme: 200
+    theme-overrides: {N1: "#172033"; N2: "#475569"; N3: "#94a3b8"; N4: "#cbd5e1"; N5: "#e2e8f0"; N6: "#f1f5f9"; N7: "#ffffff"; B1: "#51617a"; B2: "#51617a"; B3: "#dbe4f0"; B4: "#eaf0f8"; B5: "#f3f6fb"; B6: "#ffffff"; AA2: "#51617a"; AA4: "#dbe4f0"; AA5: "#eaf0f8"; AB4: "#dbe4f0"; AB5: "#eaf0f8"}
+    dark-theme-overrides: {N1: "#e8edf5"; N2: "#b3bfd0"; N3: "#64748b"; N4: "#475569"; N5: "#334155"; N6: "#1b2536"; N7: "#0d1422"; B1: "#8fa1ba"; B2: "#8fa1ba"; B3: "#2a3850"; B4: "#141e30"; B5: "#1a263b"; B6: "#223049"; AA2: "#8fa1ba"; AA4: "#2a3850"; AA5: "#1a263b"; AB4: "#2a3850"; AB5: "#1a263b"}
   }
 }
 classes: {
-  subject:  { shape: rectangle; style: { stroke-width: 3 } }
-  block:    { shape: rectangle }
-  external: { shape: rectangle; style: { stroke-dash: 4; border-radius: 8 } }
-  actor:    { shape: person }
-  boundary: { shape: rectangle; style: { stroke-dash: 2 } }
-  node:     { shape: rectangle; style: { 3d: true } }
-  flow:     { style: { stroke-width: 1 } }
-  key:      { style: { stroke-width: 3 } }
+  subject: {shape: rectangle; style: {fill: "#0f766e"; stroke: "#0d9488"; font-color: "#ffffff"; stroke-width: 3; border-radius: 10}}
+  block: {shape: rectangle; style: {border-radius: 10}}
+  external: {shape: rectangle; style: {fill: transparent; stroke-dash: 4; border-radius: 10}}
+  actor: {shape: person; label.near: outside-top-center; style: {fill: "#5b6b82"; stroke: "#8291a8"}}
+  boundary: {shape: rectangle; style: {stroke: "#0d9488"; stroke-width: 1.5; stroke-dash: 2; border-radius: 14; font-size: 20}}
+  node: {shape: rectangle; style: {3d: true; border-radius: 0}}
+  flow: {style: {stroke-width: 1.5}}
+  key: {style: {stroke: "#0d9488"; stroke-width: 3; bold: true}}
 }
 ```
 
 Node classes: `subject` (the system or subsystem the diagram is about), `block`, `external`, `actor`, `boundary`, `node` (deployment target). Edge classes: `flow`, and `key` for the one highlighted connection.
 
 - `node` is a 3D box, the UML deployment node; a cylinder reads as a database.
-- `external` has rounded corners as well as its dash, so it reads differently from `boundary`, which differs only in dash length otherwise. `boundary` is used for containers only.
+- `subject` is the one filled block. `external` has no fill and a dashed border, so it reads as not ours, also in greyscale. `boundary` is used for containers only.
+- `actor` puts its name above the figure, because edges run through a name below it.
+
+**Own colours** (ADR 0030). The user can replace the look in two ways, both through `arc42-setup`:
+
+- **Brand colours.** One accent, and optionally one neutral. The accent replaces the default's accent in `subject` (fill and stroke), `boundary` and `key`, and the subject's text becomes white or the light palette's `N1`, whichever has the higher contrast on it. The neutral replaces the line colours `B1`, `B2` and `AA2` in both palettes. Everything else stays as in the default.
+- **A complete style file of their own.** It sets the layout engine and both themes, and defines the eight classes `subject`, `block`, `external`, `actor`, `boundary`, `node`, `flow` and `key`, because skills draw with these names. Each further class has a legend entry (CR-STY-02).
+
+Setup warns when a colour the user brings has a low contrast on the light or the dark background (text under 4.5:1, lines and borders under 3:1), and does not block. A style file that exists is never replaced unasked, a new default style included: Revise offers it.
 
 **Legend (strict).** The Diagram guide renders every class with its meaning, one entry per class, and no entry without a class (CR-STY-02). Colour is never the only cue.
 
@@ -147,7 +157,7 @@ Node classes: `subject` (the system or subsystem the diagram is about), `block`,
 | `key` | The one connection the diagram is about, read like `flow` |
 ```
 
-The `flow` entry always says what the arrow direction means; the user may change the wording, never leave the meaning out, because readers disagree on whether an arrow shows data flow or the call.
+The `flow` entry always says what the arrow direction means; the user may change the wording, never leave the meaning out, because readers disagree on whether an arrow shows data flow or the call. An arrow means the same in every view of chapters 3, 5 and 7 (ADR 0023).
 
 **Legend link (default).** One text line under every diagram links to the legend, so every diagram has a reachable key: the Label `diagram.notation` ("Notation"), a colon, and a link to 1.4 (`section-documentation-conventions`; in a Subsystem documentation, the system's 1.4). With the Diagram bridge on, the line stands after the `arc42:d2 end` marker.
 
@@ -186,9 +196,12 @@ AsciiDoc: the second positional attribute is the diagram's stable id, so rendere
 [d2,context-shop]
 ----
 include::partial$diagram-style.d2[]
-shop: "Shop" { class: subject }
+shop: "Shop" {
+  class: subject
+  if-card-payment: "Card payment" { shape: port }
+}
 payment-provider: "Payment provider" { class: external }
-shop -> payment-provider: "card payment" { class: key }
+shop.if-card-payment -> payment-provider: "requests card payment (REST)" { class: key }
 ----
 ```
 
@@ -216,25 +229,49 @@ Markdown: each fence is self-contained. The style is pasted between markers and 
 vars: { d2-config: { layout-engine: tala; theme: 0; dark-theme: 200 } }
 classes: { … }
 # arc42:style end
-shop: "Shop" { class: subject }
+shop: "Shop" {
+  class: subject
+  if-card-payment: "Card payment" { shape: port }
+}
 payment-provider: "Payment provider" { class: external }
-shop -> payment-provider: "card payment" { class: key }
+shop.if-card-payment -> payment-provider: "requests card payment (REST)" { class: key }
 ```
 ````
 
 **Read as published.** Every reader of a D2 diagram (the check's rules, `d2` validation, `d2 read-back`, `d2 preview`) reads it with the style its published form sees: an AsciiDoc block with the file its include names, a Markdown fence or an adopted D2 file with its style block's own text as written, and with no style when it carries none. A diagram is never expanded with a style it does not carry, so a preview cannot show a style the site will not render, and a stale or missing style block shows as such. The class names a diagram uses stay on its shapes and edges whether or not a class is defined (D2 keeps them), so the rules that read classes read them either way.
 
-**Version** (ADR 0008). Skills write the syntax of one target D2 version, pinned once in the shared reference (currently 0.10.1) and moved forward by plugin releases, 1.0 included. Skills never fall back to older syntax. `arc42-setup` reads the renderer's version (`d2 --version`, or Kroki `/health`); when it is older than the target, it names the remedy: for a self-hosted Kroki, an image built with `--build-arg D2_VERSION=<target>`; for the public instance (`kroki-server-url` on `kroki.io`), which cannot be rebuilt, self-hosting Kroki built that way, as a CI service or a compose service, with `kroki-server-url` pointing to it. On a bump, `arc42-check` warns on deprecated syntax with its replacement (CR-STY-05), and a skill rewrites it the next time it touches that diagram. Nothing is rewritten in bulk.
+**Version** (ADR 0008). Skills write the syntax of one target D2 version, pinned once in the shared reference (currently 0.12.0) and moved forward by plugin releases, 1.0 included. Skills never fall back to older syntax. `arc42-setup` reads the renderer's version (`d2 --version`, or Kroki `/health`); when it is older than the target, it names the remedy: for a self-hosted Kroki, an image built with `--build-arg D2_VERSION=<target>`; for the public instance (`kroki-server-url` on `kroki.io`), which cannot be rebuilt, self-hosting Kroki built that way, as a CI service or a compose service, with `kroki-server-url` pointing to it. On a bump, `arc42-check` warns on deprecated syntax with its replacement (CR-STY-05), and a skill rewrites it the next time it touches that diagram. Nothing is rewritten in bulk.
 
-**One static board.** All of a diagram's meaning is in labels and the legend. No `tooltip`, layers, scenarios, steps, animation or `annotation`, except the notes of a sequence diagram (below). `link` is used only for drill-down to another page or unit (for example a chapter 5 level-1 block linking to its Subsystem documentation), and each such link is repeated as a text link next to the diagram.
+**One static board.** All of a diagram's meaning is in labels and the legend. No `tooltip`, layers, scenarios, steps or animation, no `layout: cycle`, and no connection that starts or ends at another connection (CR-STY-10). `link` is used only for drill-down to another page or unit (for example a chapter 5 level-1 block linking to its Subsystem documentation), and each such link is repeated as a text link next to the diagram.
+
+**Annotations** (ADR 0031). A diagram may carry at most two `annotation`s, in any view: a mark with a short note on a shape or an edge, to point at what the page is about, such as a risk or a timeout. The marks are `circle`, `box`, `cross` and `arrow`, and `trace` on an edge. Each note points at a fact the text of the page already states, so no fact lives only in the picture; the skill judges that, and CR-STY-10 checks the number and the marks. No `lasso` and no annotation on the board itself. A mark can cover a label nearby, so the skill looks for that in the preview. D2 marks annotations as alpha: their syntax may change with a later target version.
+
+```d2
+payment-provider -> payment: "reports result (webhook)" {
+  class: flow
+  annotation: "up to 10 min late"
+  annotation.shape: trace
+}
+```
 
 **Keys.** Short, stable, glossary-derived kebab-case keys. The same element has the same key in every view (chapters 3, 5, 6, 7), in one key space per unit, and a Shared element has the same key in every unit ([documentation-structure.md](documentation-structure.md#6-ids)). A key is the element's anchor without its prefix (`payment` for `bb-payment`), or a stakeholder slug; the label carries the readable name. A rename is its own deliberate change, applied to every diagram using the key; a Shared element is renamed only at its home.
 
-**Interface edges** (ADR 0023). An edge that crosses a named interface keeps its verb phrase and names the interface after `via`, with the technology in parentheses: `"requests card payment via Card payment (REST)"`. The interface name on an edge is not compared with the home by CR-VIEW-01.
+**Ports** (ADR 0023). A named interface is drawn as a port, `if-<key>: "<interface name>" { shape: port }`: its key is the interface's anchor, its label the interface's name, and it has no class. The same port appears with the same key and label in every view that can show it.
 
-**Sequence diagrams** (chapter 6). A runtime scenario is one `shape: sequence-diagram` board. Its actors are element keys of chapters 3 and 5, declared first, in reading order, each with the label and class of its home diagram copied exactly. Lifelines are not edges. Notes are allowed: a `shape: page` note on an actor, and an `annotation` on a message, which is static. Public Kroki may ship a D2 too old for sequence diagrams; the remedy is ADR 0008's (*Version*, above).
+| View | Where the port sits | Its edges |
+|---|---|---|
+| Context (3), technical context (3.2) | on the subject | exactly one, outside the subject, from the side that starts the interaction, with a verb phrase and the technology: `shop.if-card-payment -> payment-provider: "requests card payment (REST)"` |
+| Level 1 and refined blocks (5) | on the `boundary` container | one to each block inside that handles the interface, in the direction of the context diagram, without a label |
+| Between blocks (5) | on each of the two blocks that has its own Subsystem documentation, and in that unit on the subject | one, from the side that starts, with a verb phrase; it joins the two ports when both blocks have one: `ordering.if-order-payment -> payment.if-order-payment: "requests payment"` |
 
-**Layout.** TALA by default. A diagram may override only `layout-engine` (`elk` or `dagre`), in its own `vars` block after the style. Skills switch engine only when the user asks, a Diagram guide rule says so, or a rendered preview shows a problem the skill names.
+- An edge at a port does not repeat the interface's name.
+- A view with ports on its `boundary` sets `direction: right` for the board and for the container. The context diagram keeps the default direction, where its labels overlap less.
+
+**Interface edges without a port.** Ordinary blocks get no port, and D2 allows none in a sequence diagram. There, and in a deployment diagram, an edge or a message that crosses a named interface keeps its verb phrase and names the interface after `via`, with the technology in parentheses: `"requests card payment via Card payment (REST)"`. In a sequence diagram the first message that crosses an interface names it, and the later ones, replies and callbacks do not repeat it. In an edge label `via` is used for nothing else, and the name is compared with the interface's entry (CR-VIEW-16).
+
+**Sequence diagrams** (chapter 6). A runtime scenario is one `layout: sequence` board; `shape: sequence-diagram` is the deprecated spelling (CR-STY-05). Its actors are element keys of chapters 3 and 5, declared first, in reading order, each with the label and class of its home diagram copied exactly. Lifelines are not edges. The target version numbers the messages by itself, and alternatives may branch. Notes are allowed: a `shape: page` note on an actor, and an `annotation` on a message, within the limit of two. Public Kroki may ship a D2 too old for sequence diagrams; the remedy is ADR 0008's (*Version*, above).
+
+**Layout.** TALA by default. A diagram may override only `layout-engine` (`elk` or `dagre`), in its own `vars` block after the style. `layout: hierarchical` on a container is allowed for a view that is really layered, and `layout: grid` for real zones. Skills switch engine only when the user asks, a Diagram guide rule says so, or a rendered preview shows a problem the skill names.
 
 **After writing a diagram.** The skill runs the tool package's `d2` subcommand ([tool-package.md](tool-package.md)), which uses the embedded D2.js: write or refresh a copied style block, `d2 fmt`, `d2 validate`, and with the bridge on, render the SVG and update the hash. The skill fixes validate errors before handing back. To read a diagram back, a skill uses `arc42-companion d2 read-back` (counts and one sentence per edge, from the compiled graph; [tool-package.md](tool-package.md)), never its own reading of a picture. When the tool package cannot run, it writes the source anyway, says nothing was validated, and leaves the bridge stale for CI to catch.
 
@@ -318,15 +355,18 @@ Neither repeats this file or `d2-target.md`; each links them. One exception: a s
 **`d2-practice.md`** holds, as instructions:
 
 1. **When to draw:** only when structure or interaction is the point. A diagram never repeats the Entry text, and the text never repeats the edges (ADR 0019).
-2. **The six musts:** the title in the block title or caption, never inside the board; the legend link under the diagram (none while 1.4 is recorded `absent`, section 3); one abstraction level per diagram; every shape labelled with its name and a responsibility (`"Name\nresponsibility"`); every edge `->`, labelled with a verb phrase in its direction and the technology in parentheses (`"requests card payment (REST)"`), never a bare "uses"; classes only, no colour.
-3. **Keys, labels, containers:** section 5's keys; containers only for real boundaries; one board per diagram, a deeper level as its own diagram reached by `link` plus a text link.
+2. **The six musts:** the title in the block title or caption, never inside the board; the legend link under the diagram (none while 1.4 is recorded `absent`, section 3); one abstraction level per diagram; every shape labelled with its name and a responsibility (`"Name\nresponsibility"`); every edge `->`, labelled with a verb phrase in its direction and the technology in parentheses (`"requests card payment (REST)"`), never a bare "uses", except the unlabelled edges at a boundary's ports; classes only, no colour of its own.
+3. **Keys, labels, containers:** section 5's keys; containers only for real boundaries; one board per diagram, a deeper level as its own diagram reached by `link` plus a text link. Section 5's ports and `via` rules, with the shop's context and level-1 diagrams as the example.
 4. **Classes:** the style file is the only source; a new class comes with its legend entry in one change, written by `arc42-setup`. Any other skill draws with the nearest existing class and hands the new class and its legend row to `arc42-setup` (section 3).
-5. **Layout:** TALA by default; ELK for a pipeline, or when TALA's layout jumps between turns while the structure changes; dagre last. No `top`/`left`, no `near` to a shape, no spacer shapes, no fixed sizes; `d2 validate` is silent about TALA-only keywords under ELK. A grid only for zones that really form one.
-6. **Sequence diagrams:** section 5's rules, with `edge-group` for message groups and alternatives.
+5. **Layout:** TALA by default; ELK for a pipeline, or when TALA's layout jumps between turns while the structure changes; dagre last. No `top`/`left`, no `near` to a shape, no spacer shapes, no fixed sizes; `d2 validate` is silent about TALA-only keywords under ELK. `layout: grid` only for zones that really form one, `layout: hierarchical` only for real layers, never `layout: cycle`.
+6. **Sequence diagrams:** section 5's rules, with `edge-group` for message groups and alternatives. Section 5's annotation rules stand beside them, for every view.
 7. **Size:** a soft limit per board; split by zooming, never by shrinking labels.
-8. **Anti-patterns**, each with a bad and a lean snippet: unlabelled, undirected or two-way edges; mixed abstraction levels; too many elements on one board; colour as meaning; layout hacks; a diagram that only repeats prose; a semantically wrong symbol.
-9. **The loop** (ADR 0026): write; run `arc42-companion d2`, treating warnings as failures; read back with `d2 read-back` (counts and one sentence per edge); run `d2 preview` and look at its PNG before asking: overlaps, crossings, arrow directions, whether the subject and the `key` edge stand out, a label cut off, a layout that jumped since the last preview. Fix what fails and render again. Then hand back the Write review: the Change summary with the preview linked. The architect may open the preview. In VS Code the review-pane mod shows it beside the chat, and in the terminal the Review page shows it, since a changed diagram makes a write large (ADR 0027). When the preview is not rendered, the change goes back as text lines (`A → B: label`) and the agent relies on `d2 read-back` alone. `d2 --watch` is named as a live preview the architect may run; the plugin ships no watch helper.
-10. **Self-check before the write:** yes/no questions that cover the Check rules and the judged ones (one level? earns its place? labels specific?).
+8. **Anti-patterns**, each with a bad and a lean snippet: unlabelled, undirected or two-way edges; mixed abstraction levels; too many elements on one board; colour as meaning; layout hacks; two arrows at one port; a port named after data or a direction; an annotation that states a new fact; a diagram that only repeats prose; a semantically wrong symbol.
+9. **The loop** (ADR 0026): write; run `arc42-companion d2`, treating warnings as failures (D2's `unmatched-glob` and `overwritten-style` among them, each with what it means and its fix); read back with `d2 read-back` (counts and one sentence per edge); run `d2 preview` and look at its PNG before asking: overlaps, crossings, arrow directions, whether the subject and the `key` edge stand out, a label cut off or covered by a mark, a port name covered by a label, a layout that jumped since the last preview, a picture wider than 3:1 or higher than 1:3 that another direction would fix (a level-1 view with many ports may stay wide). Fix what fails and render again. Then hand back the Write review: the Change summary with the preview linked. The architect may open the preview. In VS Code the review-pane mod shows it beside the chat, and in the terminal the Review page shows it, since a changed diagram makes a write large (ADR 0027). When the preview is not rendered, the change goes back as text lines (`A → B: label`) and the agent relies on `d2 read-back` alone. `d2 --watch` is named as a live preview the architect may run; the plugin ships no watch helper.
+10. **Quoting:** a table of the mistakes D2 reads differently than meant, each with its fix: a label or key with a reserved character or a reserved word, a hex colour without quotes, a line break in an unquoted label.
+11. **Self-check before the write:** yes/no questions that cover the Check rules and the judged ones (one level? earns its place? labels specific?).
+
+The visual checks of item 9, the validate warnings and item 10 are adapted from the agent skill in D2's repository, in our own words. That skill is MPL-2.0 and this plugin is MIT, so no text of it is copied, and the plugin does not depend on it. Where its advice differs from this file, such as edge labels of one to three words or a title inside the diagram, this file holds.
 
 **`sketch-intake.md`** holds the intake of ADR 0020's first phase:
 

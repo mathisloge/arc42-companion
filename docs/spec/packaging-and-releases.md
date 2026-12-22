@@ -121,7 +121,7 @@ ADR 0003. The plugin (skill text, CLI, build step, manifests) is **MIT**. All ma
 | arc42 AsciiDoc and Markdown templates | adapted: chapter skeleton, condensed help text, the ISO 25010 diagram removed, CC BY-SA |
 | docs.arc42.org help texts | adapted into short per-chapter guidance where a skill needs it; the rest linked |
 | ISO 25010, Bass, IEEE quotes | never bundled |
-| Source Sans 3 font (Adobe, SIL Open Font License 1.1) | bundled unchanged inside the `arc42-companion` package for `d2 preview`, with its `OFL.txt`; listed in "Credits & licences" |
+| Source Sans 3 font, regular and bold (Adobe, SIL Open Font License 1.1) | bundled unchanged inside the `arc42-companion` package for `d2 preview`, with its `OFL.txt`; listed in "Credits & licences" |
 
 - No arc42 or Q42 material is shipped unchanged. Any non-English text derived from arc42 or Q42 counts as an adaptation.
 - `SKILL.md` bodies never paraphrase arc42 or Q42 text; they point to `references/arc42/`. A paraphrase would turn MIT text into a CC BY-SA adaptation.
