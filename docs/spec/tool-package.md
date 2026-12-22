@@ -76,7 +76,7 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
 ### The model
 
 - **Entry.** What `place` names as one (see `place` above):
-  - a body row of a table with a header row, named by its first cell. A row of the chapter 3 interface table is named, typed and paired by its Interface cell when that cell holds an `if-` anchor or link, else by its Partner cell. A `cp-` anchor in a row with an interface never pairs two rows, because it moves to the partner's next row when the first one goes;
+  - a body row of a table with a header row, named by its first cell. A row of the chapter 3 interface table is named, typed and paired by its Interface cell when that cell holds an `if-` anchor or link, else by its Partner cell. A `cp-` anchor in a row with an interface never pairs two rows, because it moves to the partner's next row when the first one goes. The one exception is a partner's row that gets a named interface (*One Entry on both sides*);
   - or a heading with an explicit anchor none of whose anchors starts with `section-`, named by its text.
 
   A constraint's detail block (a block without a heading, [documentation-structure.md](documentation-structure.md)) is part of the Entry of its summary row with the same id: its fields are fields of that Entry, and a change in them shows as a changed field of the constraint.
@@ -94,6 +94,15 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
   - **added** or **removed:** no shared anchor.
 
   An Entry is one item with one kind, the first that holds: renamed, then moved, then changed. A renamed Entry that also moved says so, and a renamed or moved Entry lists its changed fields as a changed one does, so no change is hidden behind its kind. The counts count each Entry once, by its kind.
+
+  **A partner's row that gets a named interface** stays one Entry, so the summary does not report as removed a partner that is still there. An old row without an interface that shares no anchor with a row without one on the new side is paired with the first new row of the same partner whose interface no old row has; with several such old rows, in page order. The partner is the same when both Partner cells anchor or link the same `cp-` anchor (or the same home). The pair is **changed**, never renamed, and has the kind and the name of the new side; the partner's further new rows are added. The other way round, a named interface that goes is a removal, also when its partner stays.
+
+  ```text
+  - Changed: Interface Card payment · docs/shop/03-context-and-scope.md:7
+    - Interface: — → Card payment
+    - Started by: — → Shop
+  - Added: Interface Disputes: Payment provider · Payment provider · chargeback notices · proof of delivery · docs/shop/03-context-and-scope.md:8
+  ```
 
   A rename needs a shared anchor. The same text under a new id with no shared anchor is a removal plus an addition, never guessed from similar text.
 - **Fields.** A table Entry's fields are its cells by column name; a heading Entry's fields are the fields of its form. A changed field is split into **word segments**, each `same`, `add` or `del`, in two steps:
