@@ -7,10 +7,11 @@
  * an AsciiDoc block's include kept), and it is validated as published, all with the embedded
  * D2.js. An adopted D2 file is written in place, never moved inline. The page is written
  * even when a diagram fails validation, because refreshing and formatting still help; the
- * exit code then says the document fails. In a unit with the Diagram bridge on, a diagram
- * that validates and sits between `arc42:d2` markers also gets its SVG rendered to
- * `diagrams/<id>.svg` and the hash of its source and style written into its begin marker. A
- * diagram that includes other files is left as it is.
+ * exit code then says the document fails. D2's warnings are reported and fail nothing. In a
+ * unit with the Diagram bridge on, a diagram that validates and sits between `arc42:d2`
+ * markers also gets its SVG rendered to `diagrams/<id>.svg` and the hash of its source and
+ * style written into its begin marker. A diagram that includes other files is
+ * left as it is.
  */
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -19,6 +20,7 @@ import {
   hasOtherIncludes,
   linesAs,
   loadD2,
+  recounted,
   refreshDiagram,
   renderBridge,
   textLines,
@@ -47,6 +49,8 @@ interface DiagramResult {
   /** False: it is left alone (`leftAloneWhy`). */
   validated: boolean;
   problems: { line: number; message: string }[];
+  /** What D2 warns about; the diagram is valid all the same. */
+  warnings: { line: number; message: string }[];
   /** The Diagram bridge written: its SVG (relative to the unit folder) and hash; null when none. */
   bridge: { svg: string; hash: string; changed: boolean } | null;
 }
@@ -129,6 +133,9 @@ function asText(
     return [
       `${name}:${result.line}  ${result.id ?? "diagram"}  ${state}`,
       ...result.problems.map(({ line, message }) => `  ${result.file}:${line}  d2: ${message}`),
+      ...result.warnings.map(
+        ({ line, message }) => `  ${result.file}:${line}  d2 warning: ${message}`,
+      ),
       ...(result.bridge === null
         ? []
         : [`  bridge: ${result.bridge.svg}  ${result.bridge.changed ? "updated" : "unchanged"}`]),
@@ -185,6 +192,7 @@ export async function d2(
           changed: false,
           validated: false,
           problems: [],
+          warnings: [],
           bridge: null,
         };
         results.push(result);
@@ -222,7 +230,7 @@ export async function d2(
         file: name,
         changed,
         validated: true,
-        problems: atLines(edit, first),
+        ...atLines(edit, first),
         bridge,
       });
       lines.splice(first - 1, old, ...edit.content);
@@ -246,12 +254,19 @@ export async function d2(
 const sameLines = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((line, index) => line === b[index]);
 
-/** D2's problems of a readied diagram at lines of its file, whose content starts at `first`. */
-function atLines(edit: Refreshed, first: number): DiagramResult["problems"] {
-  return edit.problems.map(({ line, message }) => ({
-    line: line === null ? first : first + line - 1,
-    message,
-  }));
+/** What D2 said about a readied diagram, at lines of its file, whose content starts at `first`. */
+function atLines(
+  { problems, warnings }: Refreshed,
+  first: number,
+): Pick<DiagramResult, "problems" | "warnings"> {
+  const fileLine = (line: number): number => first + line - 1;
+  return {
+    problems: problems.map(({ line, message }) => ({ line: fileLine(line ?? 1), message })),
+    warnings: warnings.map((warning) => {
+      const { line, message } = recounted(warning, fileLine);
+      return { line: line ?? first, message };
+    }),
+  };
 }
 
 /**
@@ -275,7 +290,7 @@ async function readyAdopted(
     file: diagram.source.file,
     changed,
     validated: true,
-    problems: atLines(edit, 1),
+    ...atLines(edit, 1),
     bridge: null,
   };
 }

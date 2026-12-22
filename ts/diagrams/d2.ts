@@ -16,6 +16,26 @@ export interface D2Problem {
   readonly message: string;
 }
 
+/** What D2 says about a source: it is valid without problems; warnings leave it valid. */
+export interface D2Report {
+  readonly problems: readonly D2Problem[];
+  readonly warnings: readonly D2Problem[];
+}
+
+/** A position a warning's text names, such as `18:15` in "The next assignment at 18:15". */
+const POSITION = /(?<= at )(\d+)(?=:\d+\b)/gu;
+
+/** A warning with its lines counted anew, those its text names too; there, a line with no new one stays. */
+export function recounted(
+  { line, message }: D2Problem,
+  newLine: (line: number) => number | null,
+): D2Problem {
+  return {
+    line: line === null ? null : newLine(line),
+    message: message.replace(POSITION, (named) => String(newLine(Number(named)) ?? named)),
+  };
+}
+
 /** The outcome of formatting: the formatted source, or why D2 cannot read it. */
 export type D2Formatted =
   | { readonly formatted: string; readonly problems?: undefined }
@@ -29,7 +49,10 @@ export interface D2Shape {
   readonly key: string;
   readonly label: string;
   readonly classes: readonly string[];
-  /** `actor`, `span`, `note`, `group`, … inside a sequence diagram; null outside one. */
+  /**
+   * `actor`, `span`, `note`, `group`, … inside a sequence diagram; null outside one. A branch
+   * of a `branched` group is a `group` too: messages under a label, and no scope for the actors.
+   */
   readonly role: string | null;
 }
 
@@ -63,8 +86,8 @@ export interface D2Edge {
 }
 
 /**
- * The root board of a compiled diagram, in source order. A sequence diagram's lifelines are
- * drawn by D2, not written, and are no edges here.
+ * The root board of a compiled diagram, in source order. A sequence diagram's lifelines and
+ * the dividers between a group's branches are drawn by D2, not written, and are no edges here.
  */
 export interface D2Graph {
   /** Its shapes, without its ports. */
@@ -89,8 +112,8 @@ export function drawnEnds({
 export interface D2 {
   /** D2's version, without a leading `v`. */
   readonly version: string;
-  /** The errors D2 reports for the source; none when it is valid. Warnings are not errors. */
-  validate(source: string): Promise<D2Problem[]>;
+  /** `d2 validate` on one source, with the warnings D2 gives only on request. */
+  validate(source: string): Promise<D2Report>;
   /** `d2 fmt` on one source. */
   format(source: string): Promise<D2Formatted>;
   /**
@@ -106,6 +129,9 @@ export interface D2 {
 
 /** How a D2 is loaded: the real D2.js, or a stand-in in tests. */
 export type D2Loader = () => Promise<D2>;
+
+/** The connections of a sequence diagram that D2 adds to the written ones. */
+const DRAWN_BY_D2 = new Set(["lifeline", "divider"]);
 
 /** `<file>:<line>:<column>: <message>`, how D2.js words a format error. */
 const FORMAT_ERROR = /^(?:.*?:)?(\d+):\d+: (.*)$/u;
@@ -138,10 +164,19 @@ export const loadD2: D2Loader = async () => {
   return {
     version,
     async validate(source) {
-      const report = await engine.validate(source);
-      const errors = report.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
-      if (errors.length === 0 && !report.valid) return [{ line: null, message: "D2 failed" }];
-      return errors.map(({ line, message }) => ({ line: line ?? null, message }));
+      const report = await engine.validate(source, {
+        warn: ["unmatched-glob", "overwritten-style"],
+      });
+      const reported = (wanted: "error" | "warning"): D2Problem[] =>
+        report.diagnostics
+          .filter(({ severity }) => severity === wanted)
+          .map(({ line, message }) => ({ line: line ?? null, message }));
+      const errors = reported("error");
+      return {
+        problems:
+          errors.length === 0 && !report.valid ? [{ line: null, message: "D2 failed" }] : errors,
+        warnings: reported("warning"),
+      };
     },
     async format(source) {
       try {
@@ -153,8 +188,13 @@ export const loadD2: D2Loader = async () => {
     render: (source) => engine.renderSVG(source),
     async graph(source) {
       const { diagram } = await engine.compile(source);
-      const labelOf = (shape: (typeof diagram.shapes)[number]): string =>
-        "label" in shape ? shape.label : shape.id;
+      const labelOf = (shape: (typeof diagram.shapes)[number]): string => {
+        if (!("label" in shape)) return shape.id;
+        // D2 draws a branch's label in brackets, and gives it with them.
+        return shape.sequenceRole === "branch"
+          ? shape.label.replace(/^\[(.*)\]$/su, "$1")
+          : shape.label;
+      };
       // D2.js lists a port among the shapes, as a rectangle: only its marker tells it apart.
       const shapes = diagram.shapes.filter(({ portMarker }) => portMarker === undefined);
       const ports = diagram.shapes
@@ -177,11 +217,11 @@ export const loadD2: D2Loader = async () => {
           key: shape.id,
           label: labelOf(shape),
           classes: shape.classes ?? [],
-          role: shape.sequenceRole ?? null,
+          role: shape.sequenceRole === "branch" ? "group" : (shape.sequenceRole ?? null),
         })),
         ports,
         edges: diagram.connections
-          .filter(({ sequenceRole }) => sequenceRole !== "lifeline")
+          .filter(({ sequenceRole = "message" }) => !DRAWN_BY_D2.has(sequenceRole))
           .map(({ id, src, dst, srcArrow, dstArrow, label, classes = [] }): D2Edge => {
             const back = srcArrow !== "none";
             const forward = dstArrow !== "none";

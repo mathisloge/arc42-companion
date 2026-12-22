@@ -17,7 +17,7 @@ export {
 export type { Board, BoardEdge } from "./board.js";
 export { d2Comment, d2Comments } from "./comments.js";
 export { bridgeHash, renderBridge, withBridgeHash } from "./bridge.js";
-export { drawnEnds, loadD2, TARGET_D2_VERSION, type D2, type D2Loader } from "./d2.js";
+export { drawnEnds, loadD2, recounted, TARGET_D2_VERSION, type D2, type D2Loader } from "./d2.js";
 export {
   d2Includes,
   d2Macros,
