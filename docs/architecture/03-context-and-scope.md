@@ -55,6 +55,6 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 | <a id="cp-user-repository"></a>User's repository | pages, Setup record, code, tracked files, git's index | unstaged pages, staged files, the ignored folder `.arc42/` |
 | <a id="cp-system-repository"></a>System's repository | pages and Setup record of the System documentation | the subsystem's level-1 entry, or a System documentation shell, when a local checkout is writable |
 | <a id="cp-npm"></a>npm registry | the package `arc42-companion` at the pinned version | dev releases under the tag `dev`, final releases under `latest` |
-| <a id="cp-github"></a>GitHub | pull request and push events | version commits, `v` tags, GitHub releases |
+| <a id="cp-github"></a>GitHub | pull request and push events | version commits, `v` tags, GitHub releases, the documentation site |
 | <a id="cp-vs-code"></a>VS Code | | the two sides of each changed file, new files, preview images |
 | <a id="cp-browser"></a>Browser | | one local HTML page per large write |

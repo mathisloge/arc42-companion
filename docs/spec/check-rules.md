@@ -1233,10 +1233,11 @@ When a diagram uses any of the following, `arc42-check` shall report CR-STY-10 a
 - `layout: cycle`, or a connection that starts or ends at another connection;
 - more than two `annotation`s, those on the messages of a sequence diagram included, reported once at the third;
 - an `annotation` on the board itself (a caption), in a class or through a glob;
-- an `annotation.shape` other than `circle`, `box`, `cross`, `arrow` or `trace`.
+- an `annotation.shape` other than `circle`, `box`, `cross`, `arrow` or `trace`;
+- an `annotation` without `annotation.shape` on a shape that holds other shapes, because D2 then draws a `brace`. In a sequence diagram that is only a message group that holds another group. A shape that holds only ports gets an allowed mark.
 
 - Good: `payment-provider -> payment: "reports result" { annotation: "up to 10 min late" }`, in any view, when the page's text states the delay
-- Bad: `shop: "Shop" { class: subject; tooltip: "the web shop" }`; or `annotation.shape: lasso`; or a third annotation.
+- Bad: `shop: "Shop" { class: subject; tooltip: "the web shop" }`; or `annotation.shape: lasso`; or `shop: "Shop" { class: boundary; annotation: "one deployment unit"; ordering: "Ordering" { class: block } }`, which names no mark; or a third annotation.
 
 #### CR-STY-11 No theme or config other than `layout-engine`
 error · owner of the page

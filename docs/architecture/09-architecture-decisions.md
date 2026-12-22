@@ -32,3 +32,4 @@
 - [ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file](../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file.md#adr-0029)
 - [ADR-0030 The default diagram style sets colour, and colour is never the only cue](../adr/0030-the-default-diagram-style-sets-colour.md#adr-0030)
 - [ADR-0031 Diagrams may carry static annotations, at most two each](../adr/0031-diagrams-may-carry-two-static-annotations.md#adr-0031)
+- [ADR-0032 The documentation is published as a versioned site, built by Zensical and mike](../adr/0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike.md#adr-0032)
