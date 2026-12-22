@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{#- The theme shows the banner when this block is not empty. -#}
+{% block announce -%}
+  {%- if config.extra.docs_version == "dev" -%}
+    This is the documentation of the development version, which is not released yet.
+  {%- endif -%}
+{%- endblock %}
+
+{% block extrahead %}
+  <style>
+    /* A diagram fits the text column; its button opens it at full size (d2_fence.py). */
+    .md-typeset .d2 { margin: 1em 0; }
+    .md-typeset .d2 > button { color: var(--md-typeset-a-color); font-size: 0.7rem; cursor: pointer; }
+    .md-typeset .d2 > [popover] { max-width: 96vw; max-height: 94vh; padding: 0; overflow: auto; border: 1px solid; }
+    .md-typeset .d2 > [popover]::backdrop { background: rgb(0 0 0 / 60%); }
+
+    /* The theme wraps each table for scrolling: join an Entry's field table to its heading. */
+    .md-typeset__scrollwrap:has(> .md-typeset__table > table.arc42-fields) { margin: 0; }
+    .md-typeset__table:has(> table.arc42-fields) { display: block; padding: 0; margin: 0; }
+
+    /* The theme styles only tables without a class, and arc42-entries.js marks the strict ones. */
+    .md-typeset table.arc42-table { border: 0.05rem solid var(--md-typeset-table-color); font-size: 0.64rem; }
+    .md-typeset table.arc42-table :is(th, td) { padding: 0.75em 1em; text-align: left; vertical-align: top; }
+    .md-typeset table.arc42-table td { border-top: 0.05rem solid var(--md-typeset-table-color); }
+  </style>
+{% endblock %}

@@ -6,7 +6,7 @@ format: markdown
 site:
   kind: plain
   playbook: null
-  presentation: plain
+  presentation: styled
 language: en
 chapters:
   "1":    { page: 01-introduction-and-goals.md, anchor: section-introduction-and-goals }
