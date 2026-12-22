@@ -36,7 +36,8 @@ import { perUnit } from "./memo.js";
 import { sharedName } from "./text.js";
 import { reachedSystemOf, systemOf } from "./system.js";
 import type { InterfaceRow } from "./interface-rows.js";
-import { context, ownKey, VIEW_CHAPTERS } from "./views.js";
+import { ownKey } from "./ports.js";
+import { context, VIEW_CHAPTERS } from "./views.js";
 
 /** The Entry kinds a Shared element may have; each has its homes in the chapters of its kind. */
 const SHARED_KINDS: readonly EntryKind[] = [

@@ -32,9 +32,11 @@ function contextPage(style: string): string {
   return `<a id="section-context-and-scope"></a>
 # Context and Scope
 
-${fence(`shop: "Shop\\nsells goods to customers" { class: subject }
+${fence(`shop: "Shop\\nsells goods to customers" { class: subject
+  if-storefront: "Storefront" { shape: port }
+}
 customer: "Customer\\nbuys goods" { class: actor }
-customer -> shop: "places orders" { class: key }
+customer -> shop.if-storefront: "places orders" { class: key }
 `)}
 | Partner | Interface | Started by | Input | Output |
 |---|---|---|---|---|
@@ -42,9 +44,11 @@ customer -> shop: "places orders" { class: key }
 
 ## Technical Context
 
-${fence(`shop: "Shop\\nsells goods to customers" { class: subject }
+${fence(`shop: "Shop\\nsells goods to customers" { class: subject
+  if-storefront: "Storefront" { shape: port }
+}
 customer: "Customer\\nbuys goods" { class: actor }
-customer -> shop: "places orders (HTTPS)" { class: key }
+customer -> shop.if-storefront: "places orders (HTTPS)" { class: key }
 `)}
 | Interface | Channel |
 |---|---|

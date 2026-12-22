@@ -1,0 +1,50 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 31,
+    "message": "port \"if-refunds\" shows no interface: no row of the interface table has its key"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 34,
+    "message": "edge \"payment-provider -> shop\" is at no port, but every interface of \"payment-provider\" has its port"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 35,
+    "message": "edge \"shop -> customer\" runs from the system, but no row of \"customer\" without a named interface is started by the system"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 36,
+    "message": "edge \"operator <-> shop\" runs from the system, but no row of \"operator\" without a named interface is started by the system"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 45,
+    "message": "the partner starts the interaction, but the context diagram has no edge from \"customer\" to \"shop\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 47,
+    "message": "the partner starts the interaction, but the context diagram has no edge from \"auditor\" to \"shop\""
+  }
+]
