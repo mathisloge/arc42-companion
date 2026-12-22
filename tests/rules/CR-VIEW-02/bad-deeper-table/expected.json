@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 48,
+    "message": "if-pick-list has no home in the System documentation yet: adopt it in the system's chapter 3 through the from subsystems round of arc42-views, then link it here"
+  }
+]

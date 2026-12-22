@@ -19,6 +19,8 @@ import {
   INTERFACE_TABLE,
   TECHNICAL_TABLE,
   type FormRow,
+  type FormTable,
+  type TableForm,
 } from "./forms.js";
 import { holdsOpenPoint } from "./gaps.js";
 import { systemOf } from "./system.js";
@@ -71,7 +73,7 @@ export interface InterfaceRow {
   readonly apart: boolean;
 }
 
-/** A row of the level-1 *Interfaces* table: one interface between two building blocks. */
+/** A row of an *Interfaces* table: one interface between two building blocks. */
 export interface BlockInterfaceRow {
   readonly line: number;
   /** Whether its table is in the former form, with From and To; both block cells are empty then. */
@@ -266,10 +268,11 @@ export function interfaceRows(
   return { rows, formerHeaders };
 }
 
-/** The rows of chapter 5's *Interfaces* tables, in page order. */
+/** The rows of chapter 5's *Interfaces* tables, in page order: of those whose header line `isIn` takes. */
 export function blockInterfaceRows(
   unit: DocumentationUnit,
   located: ChapterSection,
+  isIn: (line: number) => boolean = () => true,
 ): InterfaceTables<BlockInterfaceRow> {
   const { page, section } = located;
   const anchors = new Set(
@@ -287,7 +290,9 @@ export function blockInterfaceRows(
     line: row.line,
     interface: elementCell(unit, located, row.at("interface"), ENTRY.interface),
   });
-  const present = formTables(page, section, INTERFACE_TABLE, unit.labels).flatMap(({ rows }) =>
+  const tablesIn = <Name extends string>(form: TableForm<Name>): FormTable<Name>[] =>
+    formTables(page, section, form, unit.labels).filter(({ header }) => isIn(header));
+  const present = tablesIn(INTERFACE_TABLE).flatMap(({ rows }) =>
     rows.map((row): BlockInterfaceRow => ({
       ...named(row),
       former: false,
@@ -295,7 +300,7 @@ export function blockInterfaceRows(
       with: blockCell(row.at("with")),
     })),
   );
-  const formerTables = formTables(page, section, FORMER_INTERFACE_TABLE, unit.labels);
+  const formerTables = tablesIn(FORMER_INTERFACE_TABLE);
   const former = formerTables.flatMap(({ rows }) =>
     rows.map((row): BlockInterfaceRow => ({
       ...named(row),
