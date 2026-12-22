@@ -1294,7 +1294,7 @@ When the Setup record of a System or Single-repo documentation under Antora has 
 #### CR-STY-17 No inline style
 error · owner of the page
 
-When a shape, an edge (its arrowheads' `shape` and `style` included) or the root board of a diagram sets any `style.*` key, `shape` or `icon` outside the style file, `arc42-check` shall report CR-STY-17 as error: its look then has no legend entry. These are allowed: `shape: port`; `shape: page` on a note inside a sequence diagram; and an annotation's own `shape` (CR-STY-10). `layout: sequence`, `layout: hierarchical` and `layout: grid` are no style. The deprecated `shape: sequence-diagram` on a board is CR-STY-05's finding, not this rule's.
+When a shape, an edge (its arrowheads' `shape` and `style` included) or the root board of a diagram sets any `style.*` key, `shape` or `icon` outside the style file, `arc42-check` shall report CR-STY-17 as error: its look then has no legend entry. These are allowed: `shape: port`; `shape: page` on a note inside a sequence diagram; `shape: edge-group` on a group of messages inside a sequence diagram, in either spelling of the board; and an annotation's own `shape` (CR-STY-10). `layout: sequence`, `layout: hierarchical` and `layout: grid` are no style. The deprecated `shape: sequence-diagram` on a board is CR-STY-05's finding, not this rule's.
 
 - Good: `payment-provider: "Payment provider" { class: external }`
 - Bad: `payment-provider: "Payment provider" { class: external; style.fill: red }`
