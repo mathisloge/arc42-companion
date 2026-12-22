@@ -1,29 +1,33 @@
 /**
- * Build step: copies the Source Sans 3 font that `d2 preview` rasterises with (Adobe, SIL
- * Open Font License 1.1), unchanged, from the pinned `source-sans` package into
- * `build/fonts/`, with its licence as `OFL.txt`. The font is larger than a tracked file may
- * be, so it is never committed; the package ships `build/`.
+ * Build step: copies the Source Sans 3 fonts, regular and bold, that `d2 preview` rasterises
+ * with (Adobe, SIL Open Font License 1.1), unchanged, from the pinned `source-sans` package
+ * into `build/fonts/`, with their licence as `OFL.txt`. A font is larger than a tracked file
+ * may be, so none is ever committed; the package ships `build/`.
  *
  * Usage: node scripts/bundle-font.mjs [repo-root]
- * Exit 0 when copied, 1 when the font package is not installed.
+ * Exit 0 when copied, 1 when the font package is not installed or lacks a file.
  */
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
-const FONT = "SourceSans3-Regular.ttf";
+const FONTS = ["SourceSans3-Regular.ttf", "SourceSans3-Bold.ttf"];
+const LICENCE = "LICENSE.md";
 
 function main(root) {
   const source = path.join(root, "node_modules", "source-sans");
-  const font = path.join(source, "TTF", FONT);
-  const licence = path.join(source, "LICENSE.md");
-  if (!existsSync(font) || !existsSync(licence)) {
-    process.stderr.write(`${source}: the source-sans package is not installed\n`);
+  const missing = [...FONTS.map((font) => path.join("TTF", font)), LICENCE].filter(
+    (file) => !existsSync(path.join(source, file)),
+  );
+  if (missing.length > 0) {
+    process.stderr.write(
+      `${source}: the source-sans package is not installed or lacks ${missing.join(", ")}\n`,
+    );
     return 1;
   }
   const target = path.join(root, "build", "fonts");
   mkdirSync(target, { recursive: true });
-  copyFileSync(font, path.join(target, FONT));
-  copyFileSync(licence, path.join(target, "OFL.txt"));
+  for (const font of FONTS) copyFileSync(path.join(source, "TTF", font), path.join(target, font));
+  copyFileSync(path.join(source, LICENCE), path.join(target, "OFL.txt"));
   return 0;
 }
 
