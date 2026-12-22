@@ -4,7 +4,7 @@
  * the Antora playbook its `site.playbook` names (`ui.supplemental_files`), or the nearest
  * `mkdocs.yml` from the unit folder up to the repository root (`extra_css`). Other
  * generators are not decided. Not run for a Subsystem documentation under Antora: the
- * system's playbook publishes it and carries the stylesheet, so the rule checks that one on
+ * system's playbook publishes it and carries the stylesheet, so the rule checks that playbook on
  * the System documentation. Reported at the `site.presentation` line.
  */
 import { entryStylesheet } from "../../domain/index.js";
