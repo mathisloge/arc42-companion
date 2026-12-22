@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "the annotation mark \"lasso\" is not allowed; use circle, box, cross, arrow, or trace on an edge"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 31,
+    "message": "the annotation mark \"highlight\" is not allowed; use circle, box, cross, arrow, or trace on an edge"
+  }
+]

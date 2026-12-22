@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 31,
+    "message": "\"layout: cycle\" is not allowed; use the default layout"
+  }
+]

@@ -1,7 +1,8 @@
 /**
  * CR-STY-17 No inline style: a look set outside the style file has no legend entry. Allowed
  * are, in a sequence diagram, `shape: page` on a note and `shape: edge-group` on a message
- * group, which D2 otherwise draws as an actor. `shape: sequence-diagram` on a board is
+ * group, which D2 otherwise draws as an actor; and everywhere an annotation's own
+ * `shape`, which CR-STY-10 reads. `shape: sequence-diagram` on a board is
  * CR-STY-05's finding.
  */
 import { diagrams, type DrawnDiagram } from "../../domain/index.js";
@@ -10,6 +11,7 @@ import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 type Setting = DrawnDiagram["settings"][number];
 
 function inline({ key, value, inSequence }: Setting): boolean {
+  if (key === "annotation.shape") return false;
   const last = key.split(".").at(-1);
   if (last === "shape") {
     if (value === "sequence-diagram") return false;
