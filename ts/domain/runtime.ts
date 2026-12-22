@@ -16,7 +16,8 @@ import { formFields, RUNTIME_FIELDS } from "./forms.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, type Entry } from "./outline.js";
 import { covers, type Field } from "./readers.js";
-import { context, ownKey } from "./views.js";
+import { ownKey } from "./ports.js";
+import { context } from "./views.js";
 
 const ACTOR_ANCHOR = /^(?:cp|bb)-(.+)$/u;
 
