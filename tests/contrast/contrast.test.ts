@@ -61,6 +61,7 @@ it("reads three-digit and upper-case hex colours", async () => {
 
 it.each([
   ["a colour that is no hex colour", ["teal", "--on", "#ffffff"], "teal"],
+  ["a hex colour with alpha", ["#0d948880", "--on", "#ffffff"], "#0d948880"],
   ["a background that is no hex colour", ["#ffffff", "--on", "#12345"], "#12345"],
   ["no background", ["#ffffff"], "--on"],
 ])("%s is a usage error", async (_, args, named) => {
