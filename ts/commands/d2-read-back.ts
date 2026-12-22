@@ -8,7 +8,7 @@
  * system style cannot be read, is reported "not read" with the reason, worded as the said
  * model words a preview's (`said.ts`), and leaves the exit code alone.
  */
-import { ARROWS, readBack, type ReadBack } from "../diagrams/index.js";
+import { ARROWS, labelSaid, readBack, type ReadBack } from "../diagrams/index.js";
 import { loadEngine, pageDiagrams } from "./d2.js";
 import { plural, writeJson, type Io } from "./io.js";
 import { reasonText, unreadText } from "./said.js";
@@ -32,12 +32,18 @@ function linesOf(name: string, { read }: DiagramRead): string[] {
   if (read.kind === "rejected") {
     return read.problems.map(({ line, message }) => `  ${name}:${line}  d2: ${message}`);
   }
-  const { shapes, edges, containers } = read.counts;
+  const { shapes, edges, containers, ports } = read.counts;
+  const counts = [
+    plural(shapes, "shape"),
+    plural(edges, "edge"),
+    plural(containers, "container"),
+    ...(ports === 0 ? [] : [plural(ports, "port")]),
+  ];
   return [
-    `  ${plural(shapes, "shape")}, ${plural(edges, "edge")}, ${plural(containers, "container")}`,
+    `  ${counts.join(", ")}`,
     ...read.edges.map(
-      ({ from, to, kind, label }) =>
-        `  ${from.label} [${from.key}] ${ARROWS[kind]} ${to.label} [${to.key}]: ${label || "(no label)"}`,
+      (edge) =>
+        `  ${edge.from.label} [${edge.from.key}] ${ARROWS[edge.kind]} ${edge.to.label} [${edge.to.key}]${labelSaid(edge)}`,
     ),
     ...read.unconnected.map(({ key, label }) => `  ${label} [${key}]`),
   ];

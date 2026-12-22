@@ -4,7 +4,7 @@
  * written, and an element it cannot place sits at the diagram's first line.
  */
 import { ATTRIBUTES, statementsOf } from "./body.js";
-import type { D2Edge, D2Graph, D2Shape } from "./d2.js";
+import { drawnEnds, type D2Edge, type D2Graph, type D2Port, type D2Shape } from "./d2.js";
 import type { Diagram } from "./extract.js";
 import { isEdge, writtenEdges, type Statement } from "./syntax.js";
 
@@ -13,8 +13,15 @@ export interface BoardShape extends D2Shape {
   readonly line: number;
   /** Whether it has a label of its own: its rendered label is not its key. */
   readonly labelled: boolean;
-  /** Whether another shape sits inside it. */
+  /** Whether another shape sits inside it; a port is none. */
   readonly container: boolean;
+}
+
+/** A port of the board. */
+export interface BoardPort extends D2Port {
+  readonly line: number;
+  /** Whether it has a label of its own: its rendered label is not its key. */
+  readonly labelled: boolean;
 }
 
 /** An edge of the board. */
@@ -24,7 +31,9 @@ export interface BoardEdge extends D2Edge {
 
 /** A diagram's one board, in source order. */
 export interface Board {
+  /** The shapes, without the ports. */
   readonly shapes: readonly BoardShape[];
+  readonly ports: readonly BoardPort[];
   readonly edges: readonly BoardEdge[];
   readonly layoutEngine: string | null;
 }
@@ -108,15 +117,20 @@ export function boardOf(graph: D2Graph, diagram: Diagram): Board {
   const written = drawnAs(source, groups);
   const keys = graph.shapes.map(({ key }) => key);
   const unused = [...written.edges];
+  const placed = ({ key, label }: D2Shape | D2Port) => ({
+    line: written.shapes.get(key) ?? diagram.source.line,
+    labelled: label !== (key.split(".").at(-1) ?? key),
+  });
   return {
     shapes: graph.shapes.map((shape) => ({
       ...shape,
-      line: written.shapes.get(shape.key) ?? diagram.source.line,
-      labelled: shape.label !== (shape.key.split(".").at(-1) ?? shape.key),
+      ...placed(shape),
       container: keys.some((other) => other.startsWith(`${shape.key}.`)),
     })),
+    ports: graph.ports.map((port) => ({ ...port, ...placed(port) })),
     edges: graph.edges.map((edge) => {
-      const at = unused.findIndex(({ from, to }) => from === edge.from && to === edge.to);
+      const ends = drawnEnds(edge);
+      const at = unused.findIndex(({ from, to }) => from === ends.from && to === ends.to);
       const [place] = at === -1 ? [] : unused.splice(at, 1);
       return { ...edge, line: place?.line ?? diagram.source.line };
     }),

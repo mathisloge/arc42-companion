@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 31,
+    "message": "port \"shop.if-card-payment\" has no label of its own"
+  }
+]

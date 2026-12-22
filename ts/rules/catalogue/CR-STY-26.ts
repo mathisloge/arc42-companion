@@ -1,4 +1,7 @@
-/** CR-STY-26 Orphan shape (heuristic): a chapter 3 or 5 shape with no edge that holds no shape. */
+/**
+ * CR-STY-26 Orphan shape (heuristic): a chapter 3 or 5 shape with no edge, at one of its ports
+ * either, that holds no shape. A shape that holds only ports is no container.
+ */
 import { diagrams } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 

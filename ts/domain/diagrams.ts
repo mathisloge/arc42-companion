@@ -7,6 +7,7 @@
 import {
   borrowedClasses,
   classUses,
+  drawnEnds,
   labelsOf,
   settingsOf,
   statementsOf,
@@ -206,8 +207,10 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
 
 const ARROW = { directed: "->", undirected: "--", "two-way": "<->" } as const;
 
-/** An edge as a message names it: `shop -> payment`. */
-export function edgeName({ from, to, kind }: BoardEdge): string {
+/** An edge as a message names it, an end at a port by the port: `shop -> payment`. */
+export function edgeName(edge: BoardEdge): string {
+  const { from, to } = drawnEnds(edge);
+  const { kind } = edge;
   return `${from} ${ARROW[kind]} ${to}`;
 }
 

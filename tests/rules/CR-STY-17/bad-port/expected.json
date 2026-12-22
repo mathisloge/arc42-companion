@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 31,
+    "message": "inline \"style.fill\" on \"shop.if-card-payment\": its look has no legend entry; use a class of the style file"
+  }
+]

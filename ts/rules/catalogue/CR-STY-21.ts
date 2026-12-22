@@ -1,7 +1,8 @@
 /**
  * CR-STY-21 Every shape has a class and a label, in a diagram that uses a class (one that
  * uses none is CR-STY-07). Inside a sequence diagram only the actors are held to it: spans,
- * notes and edge groups need no class, and the sequence board itself is no element.
+ * notes and edge groups need no class, and the sequence board itself is no element. A port
+ * needs a label, but no class.
  */
 import { diagrams } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
@@ -14,7 +15,7 @@ export default defineRule({
   check({ unit, finding }) {
     return diagrams(unit).drawn.flatMap(({ diagram, board, classUses }) => {
       if (classUses.length === 0) return [];
-      return board.shapes.flatMap((shape) => {
+      const shapes = board.shapes.flatMap((shape) => {
         if (shape.role !== null && shape.role !== "actor") return [];
         const missing = [
           ...(shape.classes.length === 0 ? ["no class"] : []),
@@ -28,6 +29,12 @@ export default defineRule({
           ),
         ];
       });
+      const ports = board.ports
+        .filter(({ labelled }) => !labelled)
+        .map(({ key, line }) =>
+          finding(`port "${key}" has no label of its own`, diagram.source.at(line)),
+        );
+      return [...shapes, ...ports];
     });
   },
 });

@@ -33,15 +33,30 @@ export interface D2Shape {
   readonly role: string | null;
 }
 
+/** A port of a compiled diagram (`shape: port`): it sits on a shape and is none itself. */
+export interface D2Port {
+  /** Its full key (`shop.if-card-payment`). */
+  readonly key: string;
+  /** Its whole label, the key's last part when it has none of its own. */
+  readonly label: string;
+  /** The full key of the shape it sits on. */
+  readonly shape: string;
+}
+
 /**
- * An edge of a compiled diagram. A `back` edge (`a <- b`) is turned around, so `from` is
- * where its arrow starts.
+ * An edge of a compiled diagram, between two shapes: an edge that ends at a port is one of the
+ * shape the port sits on. A `back` edge (`a <- b`) is turned around, so `from` is where its
+ * arrow starts.
  */
 export interface D2Edge {
   /** D2's id of the edge (`shop.(web -> payment)[0]`), by which the source can refer to it. */
   readonly id: string;
   readonly from: string;
   readonly to: string;
+  /** The full key of the port it leaves; null when it leaves the shape itself. */
+  readonly fromPort: string | null;
+  /** The full key of the port it enters; null when it enters the shape itself. */
+  readonly toPort: string | null;
   readonly kind: "directed" | "undirected" | "two-way";
   readonly label: string;
   readonly classes: readonly string[];
@@ -52,10 +67,22 @@ export interface D2Edge {
  * drawn by D2, not written, and are no edges here.
  */
 export interface D2Graph {
+  /** Its shapes, without its ports. */
   readonly shapes: readonly D2Shape[];
+  readonly ports: readonly D2Port[];
   readonly edges: readonly D2Edge[];
   /** The layout engine its `d2-config` sets; null: D2's default. */
   readonly layoutEngine: string | null;
+}
+
+/** The keys an edge is drawn between: the port, at an end that has one, else the shape. */
+export function drawnEnds({
+  from,
+  to,
+  fromPort,
+  toPort,
+}: Pick<D2Edge, "from" | "to" | "fromPort" | "toPort">): { from: string; to: string } {
+  return { from: fromPort ?? from, to: toPort ?? to };
 }
 
 /** A loaded D2.js. */
@@ -126,22 +153,44 @@ export const loadD2: D2Loader = async () => {
     render: (source) => engine.renderSVG(source),
     async graph(source) {
       const { diagram } = await engine.compile(source);
+      const labelOf = (shape: (typeof diagram.shapes)[number]): string =>
+        "label" in shape ? shape.label : shape.id;
+      // D2.js lists a port among the shapes, as a rectangle: only its marker tells it apart.
+      const shapes = diagram.shapes.filter(({ portMarker }) => portMarker === undefined);
+      const ports = diagram.shapes
+        .filter(({ portMarker }) => portMarker !== undefined)
+        .map((port): D2Port => {
+          const around = shapes.filter(({ id }) => port.id.startsWith(`${id}.`));
+          const holder = around.toSorted((a, b) => b.id.length - a.id.length)[0];
+          if (holder === undefined) throw new Error(`port ${port.id} sits on no shape`);
+          return { key: port.id, label: labelOf(port), shape: holder.id };
+        });
+      const holders = new Map(ports.map(({ key, shape }) => [key, shape]));
+      const endsAt = (src: string, dst: string) => ({
+        from: holders.get(src) ?? src,
+        to: holders.get(dst) ?? dst,
+        fromPort: holders.has(src) ? src : null,
+        toPort: holders.has(dst) ? dst : null,
+      });
       return {
-        shapes: diagram.shapes.map((shape) => ({
+        shapes: shapes.map((shape) => ({
           key: shape.id,
-          label: "label" in shape ? shape.label : shape.id,
+          label: labelOf(shape),
           classes: shape.classes ?? [],
           role: shape.sequenceRole ?? null,
         })),
+        ports,
         edges: diagram.connections
           .filter(({ sequenceRole }) => sequenceRole !== "lifeline")
           .map(({ id, src, dst, srcArrow, dstArrow, label, classes = [] }): D2Edge => {
             const back = srcArrow !== "none";
             const forward = dstArrow !== "none";
-            if (back && forward) return { id, from: src, to: dst, kind: "two-way", label, classes };
-            if (back) return { id, from: dst, to: src, kind: "directed", label, classes };
+            if (back && forward) {
+              return { id, ...endsAt(src, dst), kind: "two-way", label, classes };
+            }
+            if (back) return { id, ...endsAt(dst, src), kind: "directed", label, classes };
             const kind = forward ? "directed" : "undirected";
-            return { id, from: src, to: dst, kind, label, classes };
+            return { id, ...endsAt(src, dst), kind, label, classes };
           }),
         layoutEngine: diagram.config?.layoutEngine ?? null,
       };

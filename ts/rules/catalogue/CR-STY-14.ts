@@ -2,7 +2,7 @@
  * CR-STY-14 One label per key in a unit.
  *
  * A key is an element's own key, whatever container it sits in; an element without a label
- * shows its key and is not compared. Keys are compared across diagrams only, as the rule
+ * shows its key and is not compared. A port is compared like a shape, by its key with `if-`. Keys are compared across diagrams only, as the rule
  * says ("in two diagrams"): inside one diagram D2 scopes a key by its container, so
  * `checkout.step` and `refund.step` are different elements (as are the quality tree's
  * `subsystem-<name>` nodes under different goals).
