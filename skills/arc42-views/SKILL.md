@@ -264,7 +264,7 @@ Run in a System documentation, follow "From subsystems" in `skill-behaviour.md`,
 Follow "Write and verify" in `skill-behaviour.md`, with the chapter's strict form from its reference file, for each change: the structure, one element, a move, a closing-pass fix. Your own parts:
 
 - **Draft:** in AsciiDoc, every strict table carries `arc42-table arc42-<kind>` on its attribute line too (the reference file shows each); rows and cells carry none. The help comment stays.
-- **Review:** for a diagram, also the self-check of `d2-practice.md` section 10.
+- **Review:** for a diagram, also the self-check of `d2-practice.md` section 11.
 - **Write message:** the Change summary and the preview already show what the user's answers changed, so your own words are one sentence at most: the one fact neither shows, such as why a restructure comes first.
 - **Diagrams before the check:** run `d2 <page>` and `d2 read-back` for every diagram you changed. When no form of the run command works, say also that nothing was read back.
 - **Check:** info findings count too: fix every finding owned by `arc42-views` on chapters 3, 5, 6 and 7 in what you wrote, whatever its severity, except CR-VIEW-02 for a partner handed to the System documentation and the findings on elements whose turn has not come.

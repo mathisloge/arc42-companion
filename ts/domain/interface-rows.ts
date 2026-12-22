@@ -160,7 +160,10 @@ export function namingCell(
     : { cell: partner, kind: ENTRY.partner, anchors: anchorsIn(partner.text, format) };
 }
 
-/** Whether a cell's link to `anchor` leads to the System documentation of a Subsystem documentation. */
+/**
+ * Whether a cell's link to `anchor` leads to the System documentation of a Subsystem
+ * documentation; while that is not reached, any link to another unit is taken for one.
+ */
 function linksHome(
   unit: DocumentationUnit,
   { pageName }: ChapterSection,
@@ -176,7 +179,7 @@ function linksHome(
       cell.line <= line &&
       line <= last &&
       to === anchor &&
-      (reach.state !== "reached" || reach.folder === system?.folder),
+      (system === null || reach.state !== "reached" || reach.folder === system.folder),
   );
 }
 
