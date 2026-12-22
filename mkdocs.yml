@@ -11,7 +11,7 @@ site_dir: .tmp-docs-site/html
 strict: true
 
 theme:
-  name: material
+  name: material  # Zensical's own theme under the name it keeps from MkDocs; Material is not installed
   custom_dir: docs-site/overrides
   font: false  # the system's fonts: no request to a font server
   features:
