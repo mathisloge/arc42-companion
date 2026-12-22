@@ -71,7 +71,7 @@ These quality goals are strictly ranked. When two goals conflict, the higher-ran
 | Rank | 1 (beats QG-02, QG-03, QG-04, QG-05) |
 | Statement | Every sentence a skill writes comes from the user or from evidence the user confirmed, and a missing fact stays visible as a gap. |
 | Why | A skill can turn a thin answer into fluent text that looks finished. The architect approves it, and later people and coding agents build on a reason that nobody ever gave ([ADR-0019](../adr/0019-skills-write-no-boilerplate-and-keep-gaps-visible.md#adr-0019), [ADR-0024](../adr/0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented.md#adr-0024)). |
-| Serves | [`architect`](#sh-architect), [`reader`](#sh-reader) |
+| Serves | [Architect](#sh-architect), [Reader](#sh-reader) |
 | Q42 | `#reliable`, `#groundedness` |
 | Floor | ≤ 1 sentence |
 | Not this goal | Completeness: a chapter not yet written is no defect, and an Open point is better than a decision made only to fill the page. A correct architecture: the skill challenges a weak answer, but writes what the architect decides. Agreement with the code: the architecture may define what is not implemented yet. |
@@ -85,7 +85,7 @@ These quality goals are strictly ranked. When two goals conflict, the higher-ran
 | Rank | 2 (beats QG-03, QG-04, QG-05; loses to QG-01) |
 | Statement | No change to the documentation is accepted without the user's yes, and none is committed by a skill. |
 | Why | The architect answers for what the documentation says. The skills run with their permissions on their files, so a change nobody reviewed could slip in unnoticed. |
-| Serves | [`architect`](#sh-architect) |
+| Serves | [Architect](#sh-architect) |
 | Q42 | `#usable`, `#controllability` |
 | Floor | ≤ 0 files |
 | Not this goal | Asking before a file is written unstaged: the review happens on the unstaged change |
@@ -99,7 +99,7 @@ These quality goals are strictly ranked. When two goals conflict, the higher-ran
 | Rank | 3 (beats QG-04, QG-05; loses to QG-01, QG-02) |
 | Statement | Chapters, diagrams and glossary do not contradict each other: every fact has one home, every term one meaning, and every link leads to an entry that exists. A contradiction a script can recognise is reported, the same way on every run. |
 | Why | Goals, scenarios, blocks, decisions and diagrams refer to each other, and a change to one leaves the others behind unnoticed. A reader who finds two versions of a fact cannot tell which one holds. |
-| Serves | [`architect`](#sh-architect), [`reader`](#sh-reader) |
+| Serves | [Architect](#sh-architect), [Reader](#sh-reader) |
 | Q42 | `#reliable`, `#consistency` |
 | Floor | ≤ 0 contradictions |
 | Not this goal | Whether the content is right: the check runs no language model, and the skills challenge the content in the interview. |
@@ -113,7 +113,7 @@ These quality goals are strictly ranked. When two goals conflict, the higher-ran
 | Rank | 4 (beats QG-05; loses to QG-01, QG-02, QG-03) |
 | Statement | A person or coding agent who was not in the interview answers an architecture question correctly from the documentation and the requirements it links to. Every section says only what its reader needs and links to where they go next, so they open only the sections and work items that hold the answer. |
 | Why | People and coding agents build from the documentation without having been in the interview. What they misread becomes wrong code, and every section they open without needing it costs an agent tokens and a person patience. Agents start from the architecture and fetch only the requirements that apply to their task. |
-| Serves | [`reader`](#sh-reader) |
+| Serves | [Reader](#sh-reader) |
 | Q42 | `#usable`, `#understandability`, `#conciseness`, `#discoverability` |
 | Floor | ≥ 8 of 10 |
 | Not this goal | Short text: a reason, a number or a consequence is never cut to save tokens. The cost of writing: how much an interview takes is not counted. |
@@ -127,7 +127,7 @@ These quality goals are strictly ranked. When two goals conflict, the higher-ran
 | Rank | 5 (loses to QG-01, QG-02, QG-03, QG-04) |
 | Statement | The skills work on the documentation a team has, in its format, its site and its repositories, and leave these as they are. Support for another format or site is added without changing how chapters are written or checked. |
 | Why | One system uses one format and one Site, and the skills never convert between them ([ADR-0001](../adr/0001-links-not-includes-antora-opt-in.md#adr-0001)), so a setup the skills do not know is a system they cannot document. |
-| Serves | [`architect`](#sh-architect) |
+| Serves | [Architect](#sh-architect) |
 | Q42 | `#flexible`, `#adaptability`, `#extensibility` |
 | Floor | ≤ 0 Fixtures |
 | Not this goal | One published site over several repositories when the team's site tool cannot build it: the units are held together by links. |
@@ -138,13 +138,13 @@ These quality goals are strictly ranked. When two goals conflict, the higher-ran
 
 | ID | Role | Concerns | Expectations |
 |---|---|---|---|
-| <a id="sh-architect"></a>`architect` | Architect: documents a system with the plugin, in chat | The document says what they decided, in their format and language, and nothing changes behind their back | <!-- arc42:todo --> Open point: no source states what a user expects from this documentation, beside the README. |
-| <a id="sh-maintainer"></a>`maintainer` | Maintainer: decides on spec changes and releases, and does the manual release check | A release that installs and runs, and licences that are respected | <!-- arc42:todo --> Open point: the maintainer has not stated what this documentation has to answer. |
-| <a id="sh-contributor"></a>`contributor` | Contributor: a person or a coding agent that builds a ticket | Where a change belongs, what it must not import, and which checks it has to pass | The modules with their interfaces ([chapter 5](05-building-block-view.md#bb-tool-package)) and the rules that span them ([chapter 8](08-concepts.md#section-concepts)) |
+| <a id="sh-architect"></a>`architect` | Architect: documents a system with the plugin, in chat | The document says what they decided, in their format and language, and nothing changes behind their back | What the plugin reads, writes and fetches on their machine ([chapter 3](03-context-and-scope.md#section-context-and-scope)), and why it works that way ([chapter 9](09-architecture-decisions.md#section-design-decisions)) |
+| <a id="sh-reader"></a>`reader` | Reader: a person or coding agent who works from a documentation written with the plugin, without having been in the interview | Finds the right answer in few sections, can tell a decision from a gap, and never meets two versions of a fact | A finished example: how chapters, ids and links lead from a question to its answer |
+| <a id="sh-maintainer"></a>`maintainer` | Maintainer: decides on spec changes and releases, and does the manual release check | A release that installs and runs, and licences that are respected | Which goal wins in a conflict ([1.2](#section-quality-goals)), why a decision was made ([chapter 9](09-architecture-decisions.md#section-design-decisions)) and which risks are open ([chapter 11](11-technical-risks.md#section-technical-risks)), before they decide on a spec change |
+| <a id="sh-contributor"></a>`contributor` | Contributor: a person or a coding agent that builds a ticket | A change stays inside one module, and the local checks show a mistake before the pull request | Where a change belongs and what it must not import: the modules with their interfaces ([chapter 5](05-building-block-view.md#bb-tool-package)) and the rules that span them ([chapter 8](08-concepts.md#section-concepts)) |
 | <a id="sh-arc42-authors"></a>`arc42-authors` | arc42 authors: own arc42 and Q42, the upstream of the bundled material | Adapted material is credited and stays under CC BY-SA 4.0 | Which files hold adapted material ([CON-01](02-architecture-constraints.md#con-01)) |
 
-<!-- arc42:todo -->
-Open point: Major stakeholders are not named yet, and the maintainer has not confirmed the roles, concerns and expectations above.
+Major stakeholders: [Architect](#sh-architect), [Reader](#sh-reader)
 
 <a id="section-documentation-conventions"></a>
 ### Documentation Conventions
