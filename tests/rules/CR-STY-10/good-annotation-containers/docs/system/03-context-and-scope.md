@@ -1,0 +1,38 @@
+<a id="section-context-and-scope"></a>
+# Context and Scope
+
+The Shop talks to the payment provider.
+
+```d2
+# arc42:style begin
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+    dark-theme: 200
+  }
+}
+classes: {
+  subject:  { shape: rectangle; style: { stroke-width: 3 } }
+  block:    { shape: rectangle }
+  external: { shape: rectangle; style: { stroke-dash: 4 } }
+  actor:    { shape: person }
+  boundary: { shape: rectangle; style: { stroke-dash: 2; fill-pattern: none } }
+  node:     { shape: cylinder }
+  flow:     { style: { stroke-width: 1 } }
+  key:      { style: { stroke-width: 3 } }
+}
+# arc42:style end
+shop: "Shop" {
+  class: boundary
+  annotation: "one deployment unit"
+  ordering: "Ordering" { class: block }
+}
+shop.annotation.shape: box
+payment-provider: "Payment provider" {
+  class: external
+  annotation: "outside our control"
+  if-card-payment: "Card payment" { shape: port }
+}
+shop.ordering -> payment-provider.if-card-payment: "requests card payment" { class: key }
+```

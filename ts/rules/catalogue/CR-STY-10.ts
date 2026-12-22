@@ -2,6 +2,7 @@
  * CR-STY-10 No interactive or unsupported D2 features: a diagram is one static board, with at
  * most two static annotations (ADR 0031). An annotation D2 would place by itself, on the
  * board, through a class or through a glob, is reported for that alone and does not count.
+ * Whether an annotation without a mark becomes a `brace` is read from the compiled diagram.
  */
 import { diagrams, type D2Diagram } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
@@ -55,6 +56,7 @@ function annotationProblems(annotations: readonly Annotation[]): Problem[] {
 
 function problemsOf({
   annotations,
+  braces,
   cycles,
   interactiveKeys,
   joinedConnections,
@@ -73,6 +75,10 @@ function problemsOf({
       message: "a connection starts or ends at another connection; connect shapes only",
     })),
     ...annotationProblems(annotations),
+    ...braces.map(({ line, name }) => ({
+      line,
+      message: `the annotation on "${name}" names no mark, so D2 draws a brace; set annotation.shape to circle, box, cross or arrow`,
+    })),
   ];
 }
 

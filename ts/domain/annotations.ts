@@ -3,7 +3,7 @@
  * however many lines set it, so two spellings of an element (`a -> b: { annotation: … }` and
  * `(a -> b)[0].annotation.shape: …`) name the same one.
  */
-import { isEdge, writtenEdges, type Statement } from "../diagrams/index.js";
+import { isEdge, splitKey, writtenEdges, type Board, type Statement } from "../diagrams/index.js";
 
 /** One line that sets an annotation, or its mark. */
 export interface Annotation {
@@ -26,6 +26,9 @@ const QUOTED = /"[^"]*"|'[^']*'/gu;
 const REFERENCE = /^\((.*)\)\[(\d+)\]$/u;
 
 const isGlob = (key: string): boolean => key.replace(QUOTED, "").includes("*");
+
+/** The name of the shape a path leads to. */
+const shapeName = (path: readonly string[]): string => JSON.stringify(path);
 
 type Mark = Annotation["mark"];
 
@@ -58,7 +61,7 @@ export function annotationsOf(statements: readonly Statement[]): Annotation[] {
   const elementNames = (path: readonly string[]): string[] => {
     const reference = REFERENCE.exec(path.at(-1) ?? "");
     return reference === null
-      ? [JSON.stringify(path)]
+      ? [shapeName(path)]
       : edgeNames(reference[1] ?? "", path.slice(0, -1), Number(reference[2]));
   };
 
@@ -104,6 +107,29 @@ export function annotationsOf(statements: readonly Statement[]): Annotation[] {
   };
   read(statements, [], null, null);
   return found;
+}
+
+/**
+ * The shapes whose annotation sets no mark and that D2 marks with a `brace`, because they hold
+ * other shapes, each at the first line that annotates it. One annotated only through a class
+ * or a glob is left out.
+ */
+export function bracesOf(
+  annotations: readonly Annotation[],
+  board: Board,
+): { line: number; name: string }[] {
+  return board.shapes.flatMap(({ key, mark }) => {
+    if (mark !== "brace") return [];
+    // D2 reads a key in any case.
+    const shape = shapeName(splitKey(key)).toLowerCase();
+    const own = annotations.filter(
+      ({ on, names }) => on === "elements" && names.some((name) => name.toLowerCase() === shape),
+    );
+    const [first] = own;
+    return first === undefined || own.some((annotation) => annotation.mark !== null)
+      ? []
+      : [{ line: first.line, name: key }];
+  });
 }
 
 /** Whether a key writes a connection that starts or ends at another connection. */

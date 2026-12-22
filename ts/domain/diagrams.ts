@@ -31,7 +31,7 @@ import {
   type DiagramStyle,
   type DocumentationUnit,
 } from "../workspace/index.js";
-import { annotationsOf, joinsConnection, type Annotation } from "./annotations.js";
+import { annotationsOf, bracesOf, joinsConnection, type Annotation } from "./annotations.js";
 import { perUnit } from "./memo.js";
 import { edgeDescription } from "./text.js";
 
@@ -52,6 +52,11 @@ export interface D2Diagram {
   readonly interactiveKeys: readonly { line: number; word: string }[];
   /** Every line that sets an annotation or its mark, in source order. */
   readonly annotations: readonly Annotation[];
+  /**
+   * Every shape D2 marks with a `brace` because its annotation sets no mark, at the line of the
+   * annotation; none when D2.js did not compile the diagram.
+   */
+  readonly braces: readonly { line: number; name: string }[];
   /** Every `layout: cycle`, of the board, a container or a class. */
   readonly cycles: readonly { line: number }[];
   /** Every connection that starts or ends at another connection. */
@@ -188,18 +193,21 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
   const holder = unit.page(diagram.page);
   const start = holder === null ? null : sectionAt(holder, diagram.line).start;
   const check: D2Check = unit.diagramChecks.get(diagram) ?? { kind: "skipped" };
+  const board = check.kind === "validated" ? check.board : null;
+  const annotations = annotationsOf(statements);
   const { effective } = unit.diagramStyle;
   return {
     diagram,
     ...keyed(statements),
     interactiveKeys: interactiveKeys(statements),
-    annotations: annotationsOf(statements),
+    annotations,
+    braces: board === null ? [] : bracesOf(annotations, board),
     classUses: classUses(statements),
     borrowed: effective === null ? [] : borrowedClasses(statements, effective),
     labels: labelsOf(statements),
     settings: settingsOf(statements),
     check,
-    edges: edgesOf(check.kind === "validated" ? check.board : null),
+    edges: edgesOf(board),
     inSection: (other, line) =>
       holder !== null && other === diagram.page && sectionAt(holder, line).start === start,
     get textLinksAround() {

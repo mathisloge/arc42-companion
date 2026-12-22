@@ -54,6 +54,8 @@ export interface D2Shape {
    * of a `branched` group is a `group` too: messages under a label, and no scope for the actors.
    */
   readonly role: string | null;
+  /** The mark of its annotation, D2's own choice where the source sets none; null without one. */
+  readonly mark: string | null;
 }
 
 /** A port of a compiled diagram (`shape: port`): it sits on a shape and is none itself. */
@@ -218,6 +220,7 @@ export const loadD2: D2Loader = async () => {
           label: labelOf(shape),
           classes: shape.classes ?? [],
           role: shape.sequenceRole === "branch" ? "group" : (shape.sequenceRole ?? null),
+          mark: shape.annotation?.shape ?? null,
         })),
         ports,
         edges: diagram.connections

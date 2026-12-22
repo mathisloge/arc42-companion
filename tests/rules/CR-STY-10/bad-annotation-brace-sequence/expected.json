@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 32,
+    "message": "the annotation on \"declined\" names no mark, so D2 draws a brace; set annotation.shape to circle, box, cross or arrow"
+  }
+]

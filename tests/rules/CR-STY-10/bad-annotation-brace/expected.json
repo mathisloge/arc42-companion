@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "the annotation on \"shop\" names no mark, so D2 draws a brace; set annotation.shape to circle, box, cross or arrow"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 35,
+    "message": "the annotation on \"payment-provider.payouts\" names no mark, so D2 draws a brace; set annotation.shape to circle, box, cross or arrow"
+  }
+]
