@@ -68,8 +68,8 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 | <a id="cp-user-repository"></a>User's repository | <a id="if-working-tree"></a>Working tree | arc42-companion | pages, Setup record, code, tracked files, git's index | unstaged pages, staged files, the ignored folder `.arc42/` |
 | <a id="cp-system-repository"></a>System's repository | <a id="if-system-link"></a>System link | arc42-companion | pages and Setup record of the System documentation | the subsystem's level-1 entry, or a System documentation shell, when a local checkout is writable |
 | <a id="cp-npm"></a>npm registry | <a id="if-installation"></a>Installation | arc42-companion | the package `arc42-companion` at the pinned version | — |
-| [npm registry](#cp-npm) | <a id="if-publishing"></a>Publishing | arc42-companion | — | dev releases under the tag `dev`, final releases under `latest` |
-| <a id="cp-github"></a>GitHub | <a id="if-ci"></a>CI | GitHub | pull request and push events | — |
+| [npm registry](#cp-npm) | <a id="if-publishing"></a>Publishing | arc42-companion | whether the published version is available | dev releases under the tag `dev`, final releases under `latest` |
+| <a id="cp-github"></a>GitHub | <a id="if-ci"></a>CI | GitHub | pull request and push events | check results |
 | [GitHub](#cp-github) | <a id="if-releases"></a>Releases | arc42-companion | — | version commits, `v` tags, GitHub releases |
 | [GitHub](#cp-github) | <a id="if-documentation-site"></a>Documentation site | arc42-companion | — | this documentation as a website, one version per release and one for `develop` |
 | <a id="cp-vs-code"></a>VS Code | <a id="if-editor-view"></a>Editor view | arc42-companion | — | the two sides of each changed file, new files, preview images |
