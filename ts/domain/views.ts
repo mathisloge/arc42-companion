@@ -32,6 +32,9 @@ import { sharedName } from "./text.js";
 import { linkTarget, sectionsBelow, type Section } from "../document/index.js";
 import type { Board } from "../diagrams/index.js";
 
+/** The View chapters. */
+export const VIEW_CHAPTERS: readonly ChapterKey[] = ["3", "5", "6", "7"];
+
 /** 3.2 Technical context: chapter 3's sub-heading titled with the Label `context.technical-context`. */
 export interface TechnicalContext {
   readonly line: number;
