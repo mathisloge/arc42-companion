@@ -98,7 +98,8 @@ A runtime scenario is one `layout: sequence` board (`shape: sequence-diagram` is
 - Its actors are element keys of chapters 3 and 5, with the label and class of their home diagram copied exactly, declared first, in reading order. They have no ports.
 - Every message is `->`, labelled with a verb phrase; a reply is its own message back. D2 numbers the messages. A message needs no class.
 - The first message that crosses a named interface names it after `via`; the later ones, replies and callbacks do not repeat it.
-- `shape: edge-group` on every group of messages and every alternative, labelled with its condition. Without it D2 draws the group as another actor, and `d2 validate` says nothing.
+- `shape: edge-group` on every group of messages, labelled with its condition. Without it D2 draws the group as another actor, and `d2 validate` says nothing.
+- Alternatives are the branches of one group with `shape: edge-group { branched: true }`: each branch is labelled with its condition, has no `shape`, and every message of the group sits in a branch. A single error case stays a plain group.
 - A note is a `shape: page` shape on an actor (`shop.waiting: "waits for the result" { shape: page }`), or an annotation on a message.
 
 ```d2
@@ -112,9 +113,14 @@ payment-provider -> shop: "reports payment result (webhook)" {
   annotation: "up to 10 min late"
   annotation.shape: trace
 }
-declined: "payment declined" {
-  shape: edge-group
-  shop -> customer: "asks for another card"
+outcome: "payment result" {
+  shape: edge-group { branched: true }
+  accepted: "payment accepted" {
+    shop -> customer: "confirms order"
+  }
+  declined: "payment declined" {
+    shop -> customer: "asks for another card"
+  }
 }
 ```
 
@@ -225,7 +231,7 @@ ordering -> payment: "requests payment" {
 ## 9. The loop
 
 1. Write the diagram in the page. A diagram the page draws from an adopted D2 file (`d2::…[svg]`, see [`skill-behaviour.md`](skill-behaviour.md), *D2*) is changed in that file, in place, never moved inline.
-2. Run the run command's `d2 <page>` (see [`run-command.md`](run-command.md)); it readies the page's adopted D2 files too. Fix every error it prints.
+2. Run the run command's `d2 <page>` (see [`run-command.md`](run-command.md)); it readies the page's adopted D2 files too. Fix every error (`d2:`) and every warning (`d2 warning:`) it prints: a warning leaves the exit code at 0, but it is a failure here.
 3. Read it back with `d2 read-back <page> [--id <diagram-id>]`: counts and one sentence per edge, from the compiled graph. Compare the counts and every sentence with what you meant; never trust your own reading of a picture. An element you did not mean, or a label cut short, is a quoting mistake (section 10).
 4. Run `d2 preview <page> [--id <diagram-id>]` (`--id` only for a diagram that has an id) and read the PNG it writes into `.arc42/sketch/` before you ask anything. Go through every row of *What to look for*, fix what fails and render again. When it prints `preview: not rendered (…)`, rely on the read-back alone. The architect may run `d2 --watch` for a live preview; the plugin ships no watch helper.
 5. Hand back the Write review ([`skill-behaviour.md`](skill-behaviour.md), *Write review*): the Change summary with the preview linked, or, when it was not rendered, the change lines `d2 preview` printed. Never a source diff.
@@ -242,14 +248,14 @@ ordering -> payment: "requests payment" {
 | A layout that jumped since the last preview | ELK, while the structure still changes |
 | A picture wider than 3:1 or higher than 1:3 | the other `direction`, unless it only turns the strip; then split by zooming. A level-1 view with many ports may stay wide |
 
-### Warnings D2 gives only on request
+### Two warnings of the loop
 
-The run command's `d2` prints what D2 rejects, never its warnings. Two of them matter when an adopted diagram holds globs or styles of its own. To see them, run D2 itself ([`d2-target.md`](d2-target.md)) as `d2 validate --warn unmatched-glob --warn overwritten-style <file>` on a copy of the source in `.arc42/sketch/`, without its AsciiDoc `include::` line. Treat both as failures.
+They matter when an adopted diagram holds globs or styles of its own.
 
 | Warning | Means | Fix |
 |---|---|---|
-| `unmatched-glob` | a selector such as `(ordering -> *)[*]` matches nothing, so its class or style reaches no element: often a renamed or mistyped key | correct the key, or delete the glob and set the class on the element |
-| `overwritten-style` | an element's own style is set twice, and only the last one counts | delete both and use a class |
+| "The selector … did not match any …" (`unmatched-glob`) | a selector such as `(ordering -> *)[*]` matches nothing, so its class or style reaches no element: often a renamed or mistyped key | correct the key, or delete the glob and set the class on the element |
+| "The next assignment … replaces …" (`overwritten-style`) | an element's own style is set twice, and only the last one counts | delete both and use a class |
 
 Neither finds a mistyped class name: compare the classes with the style file.
 
@@ -282,7 +288,7 @@ Answer each with yes or no; fix or ask about every no.
 5. Is there at most one `key` edge, and is it the connection the diagram is about?
 6. Is there no `style`, `shape` or `icon` outside the style file (except `port`, `page`, `edge-group` and an annotation's mark), no position, size or `near` to a shape, and nothing interactive or animated?
 7. Does every key match its key, label and class in the unit's other views?
-8. Does every named interface show as its port, or after `via` where no port can be, with the name of its entry? Is every message group an `edge-group`? Does each port in the context view have exactly one arrow, from the side that starts?
+8. Does every named interface show as its port, or after `via` where no port can be, with the name of its entry? Is every message group an `edge-group`, with alternatives as its branches? Does each port in the context view have exactly one arrow, from the side that starts?
 9. Are there at most two annotations, each with its mark set and its fact stated in the page's text?
 10. Are there at most about 25 shapes, and does every shape in a context or building block diagram have an edge?
 11. Does every `link` have its text link next to the diagram, and are the title outside the board and the Notation line under it (none while 1.4 is recorded `absent`)?

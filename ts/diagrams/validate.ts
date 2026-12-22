@@ -30,7 +30,7 @@ export async function validated(
   diagram: Diagram,
   { text, styleLines }: Published,
 ): Promise<Extract<D2Check, { kind: "validated" }>> {
-  const problems = await d2.validate(text);
+  const { problems } = await d2.validate(text);
   let board: Board | null = null;
   if (problems.length === 0) {
     board = await d2.graph(text).then(

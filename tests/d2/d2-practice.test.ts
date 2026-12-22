@@ -34,7 +34,7 @@ function goodSnippets(reference: string, chapter: string): string {
   });
 }
 
-it("every good snippet of the drawing reference compiles and gives no style finding", async () => {
+it("every good snippet of the drawing reference compiles without a warning and gives no style finding", async () => {
   const root = await tempRoot();
   const folder = path.join(root, "docs", "system");
   await mkdir(folder, { recursive: true });
@@ -54,7 +54,7 @@ it("every good snippet of the drawing reference compiles and gives no style find
 
   for (const { page } of Object.values(PAGES)) {
     const written = await cli(root, "d2", `docs/system/${page}`);
-    expect(written.out).not.toContain("d2:");
+    expect(written.out).not.toMatch(/ d2(?: warning)?: /u);
     expect(written.code).toBe(0);
   }
 

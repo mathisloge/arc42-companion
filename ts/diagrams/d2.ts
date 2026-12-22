@@ -16,6 +16,26 @@ export interface D2Problem {
   readonly message: string;
 }
 
+/** What D2 says about a source: it is valid without problems; warnings leave it valid. */
+export interface D2Report {
+  readonly problems: readonly D2Problem[];
+  readonly warnings: readonly D2Problem[];
+}
+
+/** A position a warning's text names, such as `18:15` in "The next assignment at 18:15". */
+const POSITION = /(?<= at )(\d+)(?=:\d+\b)/gu;
+
+/** A warning with its lines counted anew, those its text names too; there, a line with no new one stays. */
+export function recounted(
+  { line, message }: D2Problem,
+  newLine: (line: number) => number | null,
+): D2Problem {
+  return {
+    line: line === null ? null : newLine(line),
+    message: message.replace(POSITION, (named) => String(newLine(Number(named)) ?? named)),
+  };
+}
+
 /** The outcome of formatting: the formatted source, or why D2 cannot read it. */
 export type D2Formatted =
   | { readonly formatted: string; readonly problems?: undefined }
@@ -92,8 +112,8 @@ export function drawnEnds({
 export interface D2 {
   /** D2's version, without a leading `v`. */
   readonly version: string;
-  /** The errors D2 reports for the source; none when it is valid. Warnings are not errors. */
-  validate(source: string): Promise<D2Problem[]>;
+  /** `d2 validate` on one source, with the warnings D2 gives only on request. */
+  validate(source: string): Promise<D2Report>;
   /** `d2 fmt` on one source. */
   format(source: string): Promise<D2Formatted>;
   /**
@@ -144,10 +164,19 @@ export const loadD2: D2Loader = async () => {
   return {
     version,
     async validate(source) {
-      const report = await engine.validate(source);
-      const errors = report.diagnostics.filter((diagnostic) => diagnostic.severity === "error");
-      if (errors.length === 0 && !report.valid) return [{ line: null, message: "D2 failed" }];
-      return errors.map(({ line, message }) => ({ line: line ?? null, message }));
+      const report = await engine.validate(source, {
+        warn: ["unmatched-glob", "overwritten-style"],
+      });
+      const reported = (wanted: "error" | "warning"): D2Problem[] =>
+        report.diagnostics
+          .filter(({ severity }) => severity === wanted)
+          .map(({ line, message }) => ({ line: line ?? null, message }));
+      const errors = reported("error");
+      return {
+        problems:
+          errors.length === 0 && !report.valid ? [{ line: null, message: "D2 failed" }] : errors,
+        warnings: reported("warning"),
+      };
     },
     async format(source) {
       try {
