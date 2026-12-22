@@ -77,7 +77,7 @@ Up to four messages over the scope, in this order, each one numbered round with 
 1. **Transcribe**, in four sub-steps:
    1. **Check the page:** run step 1 of "Write review" in `skill-behaviour.md` on it.
    2. **Write the diagram:** turn the input into the view's D2 diagram by `d2-practice.md` and write it into the page, unstaged (it removes the chapter's `arc42:not-yet-written` marker and line). An option the architect picked in step 1 counts as their input. Transcribe faithfully: a line drawn without an arrowhead is `--`, a line without words has no label, a box without a job has only its name; each is fixed in the page only after the architect answered.
-   3. **Validate:** run the loop of `d2-practice.md` section 9: `d2 <page>` and fix every error, `d2 read-back <page> --id <diagram-id>`, then `d2 preview <page> --id <diagram-id>` and read its PNG before you ask.
+   3. **Validate:** run the loop of `d2-practice.md` section 9: `d2 <page>` and fix every `d2:` and `d2 warning:` line, `d2 read-back <page> --id <diagram-id>`, then `d2 preview <page> --id <diagram-id>` and read its PNG before you ask.
    4. **Ask the read-back round:** a numbered round of the read-back. Its heading says the diagram is written and not staged yet, then the counts, then one item per edge in the read-back's wording (`Customer → Shop: "places orders"`), the readings you are unsure of first, then the preview linked. An unlabelled box or arrow, or an arrow without a head, is a question with your proposal for its label or direction; a line that may be the answer to another one is asked as that, and an answer gets no arrow. Propose each shape's name and job from the architect's words in the same round, as the diagram will read them: "**Accounting system**, which keeps the club's bookkeeping"; its key and D2 label stay in the page.
 
    When the architect rejects the transcription as a whole, run `git restore` on the page (with the Diagram bridge, its SVG too), and ask for the corrected input.
@@ -273,7 +273,7 @@ Run in a System documentation, follow "From subsystems" in `skill-behaviour.md`,
   endif::[]
   // arc42:d2 end
   ```
-- After every write of a diagram: run `d2 <page>`, fix every error and warning, read its content back with `d2 read-back` (never from the picture), and look at its layout in the `d2 preview` PNG before the message that shows it (`d2-practice.md` section 9).
+- After every write of a diagram: run `d2 <page>`, fix every `d2:` and `d2 warning:` line, read its content back with `d2 read-back` (never from the picture), and look at its layout in the `d2 preview` PNG before the message that shows it (`d2-practice.md` section 9).
 - Text never repeats an edge the diagram shows, and an Entry's text never repeats its diagram.
 
 ## Write and verify

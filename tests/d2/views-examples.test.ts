@@ -60,7 +60,7 @@ it("the Markdown examples of the view references form one unit without a finding
   const root = await exampleUnit("markdown");
   for (const { page } of CHAPTERS) {
     const written = await cli(root, "d2", `docs/system/${page}.md`);
-    expect(written.out).not.toContain("d2:");
+    expect(written.out).not.toMatch(/d2(?: warning)?:/u);
     expect(written.code).toBe(0);
   }
 
