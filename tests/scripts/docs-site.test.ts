@@ -4,7 +4,7 @@
  * repository; building the real site needs the network and is a CI job of its own.
  */
 import { existsSync } from "node:fs";
-import { readFile, rm } from "node:fs/promises";
+import { chmod, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
 import { beforeEach, expect, it } from "vitest";
@@ -94,7 +94,11 @@ it("points an image outside the site to its raw file, and rewrites a link defini
 });
 
 it("fails on every link whose target does not exist, naming page and line", async () => {
-  await write(root, "docs/guide/faq.md", "# FAQ\n\n[a](../../ts/gone.ts)\n[b](gone.md#x)\n");
+  await write(
+    root,
+    "docs/guide/faq.md",
+    "# FAQ\n\n[a](../../ts/gone.ts)\n[b](gone.md#x)\n[c](100%.md)\n",
+  );
   await write(root, "docs/adr/0002.md", "# Two\n\n[c](../../../outside.md)\n");
 
   const result = stage();
@@ -103,6 +107,7 @@ it("fails on every link whose target does not exist, naming page and line", asyn
     [
       "docs/guide/faq.md:3: ../../ts/gone.ts does not exist",
       "docs/guide/faq.md:4: gone.md#x does not exist",
+      "docs/guide/faq.md:5: 100%.md is not a valid URL; write % as %25",
       "docs/adr/0002.md:3: ../../../outside.md does not exist",
       "",
     ].join("\n"),
@@ -142,7 +147,7 @@ it("raises every heading by one level on a page without a title", async () => {
   stage();
 
   expect(await staged("architecture/05.md")).toBe(
-    '<a id="section-five"></a>\n# Five\n\n## Part\n\n```sh\n## no heading\n```\n',
+    '<a id="section-five"></a>\n\n# Five\n\n## Part\n\n```sh\n## no heading\n```\n',
   );
 });
 
@@ -176,6 +181,7 @@ it("writes lists the way Python-Markdown reads them: four spaces deep, after a b
       "Why:",
       "",
       "- one",
+      "",
       `    - two [x](${GITHUB}/blob/develop/ts/x.ts)`,
       "",
       "        ```sh",
@@ -184,7 +190,6 @@ it("writes lists the way Python-Markdown reads them: four spaces deep, after a b
       "",
       "1. three",
       "    goes on",
-      "",
       "    - four",
       "",
     ].join("\n"),
@@ -196,7 +201,7 @@ it("puts a blank line before a list item that follows a later paragraph of the i
 
   stage();
 
-  expect(await staged("guide/faq.md")).toBe("# FAQ\n\n- one\n\n    more\n\n- two\n- three\n");
+  expect(await staged("guide/faq.md")).toBe("# FAQ\n\n- one\n\n    more\n\n- two\n\n- three\n");
 });
 
 it("puts a blank line before a list item that follows code or a table in the item above", async () => {
@@ -235,6 +240,7 @@ it("puts a blank line before a list item that follows code or a table in the ite
       "# FAQ",
       "",
       "- a",
+      "",
       "- b",
       "",
       "    ```sh",
@@ -248,6 +254,7 @@ it("puts a blank line before a list item that follows code or a table in the ite
       "    | 1 |",
       "",
       "- d",
+      "",
       "    - e",
       "",
       "        ```sh",
@@ -260,56 +267,90 @@ it("puts a blank line before a list item that follows code or a table in the ite
   );
 });
 
-it("fails on Markdown that the site would show as plain text, naming page and line", async () => {
+it("puts every block of a list on its own as soon as one blank line is in it", async () => {
   await write(
     root,
     "docs/guide/faq.md",
-    [
-      "# FAQ",
-      "",
-      "1) one",
-      "2) two",
-      "",
-      "<details>",
-      "<summary>More</summary>",
-      "",
-      "- a",
-      "- b",
-      "",
-      "</details>",
-      "",
-      "> - a",
-      ">   - b",
-      ">",
-      "> text",
-      "> - c",
-      "",
-      "[x](100%.md)",
-      "",
-    ].join("\n"),
+    "# FAQ\n\n1. a\n\n   b\n   - c\n   - d\n\nText\n\n- a\n  - b\n\n    more\n  - c\n- d\n  > e\n",
   );
 
-  const result = stage();
+  stage();
 
-  expect(result.err.trimEnd().split("\n").toSorted()).toEqual([
-    "docs/guide/faq.md:15: in a quote, indent what belongs to a list item by four spaces",
-    "docs/guide/faq.md:18: in a quote, put an empty line before this",
-    "docs/guide/faq.md:20: 100%.md is not a valid URL; write % as %25",
-    "docs/guide/faq.md:3: a list numbered 1) is plain text on the site; write 1.",
-    "docs/guide/faq.md:9: Markdown inside <details> is plain text on the site",
-  ]);
+  expect(await staged("guide/faq.md")).toBe(
+    "# FAQ\n\n1. a\n\n    b\n\n    - c\n\n    - d\n\nText\n\n- a\n\n    - b\n\n        more\n\n    - c\n\n- d\n\n    > e\n",
+  );
+});
+
+it("keeps the rows of a table together", async () => {
+  const page = "# FAQ\n\n| x |\n|---|\n| 1 |\n| 2 |\n| 3 |\n";
+  await write(root, "docs/guide/faq.md", page);
+
+  stage();
+
+  expect(await staged("guide/faq.md")).toBe(page);
+});
+
+/** Build with a stand-in for `uv`: the site generator's pages are given, as the pinned one writes them. */
+async function build(faq: string, html: string): Promise<Outcome> {
+  const bin = await emptySandbox();
+  await write(bin, "uv", "#!/bin/sh\n");
+  await chmod(path.join(bin, "uv"), 0o755);
+  await write(root, "ts/diagrams/d2.ts", 'const TARGET_D2_VERSION = "0.0.0";\n');
+  await write(root, "docs/guide/faq.md", faq);
+  const pages = {
+    "guide/index.html": "<h1>Guide</h1>",
+    "architecture/index.html": "<h1>Architecture</h1>",
+    "adr/0001-first/index.html": "<h1>First</h1>",
+    "guide/faq/index.html": html,
+  };
+  for (const [name, body] of Object.entries(pages)) {
+    await write(root, `.tmp-docs-site/html/${name}`, `<body><article>${body}</article></body>`);
+  }
+  return runScript("docs-site.mjs", ["build"], {
+    cwd: root,
+    env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env["PATH"] ?? ""}` },
+  });
+}
+
+it.each([
+  ["a list numbered 1)", 3, "1) one\n2) two\n", "<p>1) one\n2) two</p>"],
+  ["a footnote", 3, "Text[^1].\n\n[^1]: Note.\n", '<p>Text<a href="Note.">^1</a>.</p>'],
+  [
+    "Markdown inside <details>",
+    7,
+    "<details>\n\n<summary>More</summary>\n\n- a\n- b\n\n</details>\n",
+    "<details>\n\n<summary>More</summary>\n\n- a\n- b\n\n</details>",
+  ],
+  [
+    "a nested list that a quote makes flat",
+    4,
+    "> - a\n>   - b\n",
+    "<blockquote>\n<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n</blockquote>",
+  ],
+  [
+    "a table that lost a row",
+    6,
+    "| x |\n|---|\n| 1 |\n| 2 |\n",
+    "<table><thead><tr><th>x</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>\n<p>| 2 |</p>",
+  ],
+])("fails when the site does not show %s as GitHub does", async (_, line, faq, html) => {
+  const result = await build(`# FAQ\n\n${faq}`, `<h1>FAQ</h1>\n${html}`);
+
+  expect(result.err).toBe(
+    `docs/guide/faq.md:${line}: the site does not show this as GitHub does; ` +
+      "put empty lines around it or write it in a simpler form\n",
+  );
   expect(result.code).toBe(1);
 });
 
-it("accepts HTML that is closed, and lists in a quote that the site shows", async () => {
-  const page =
-    "# FAQ\n\n<!-- <p> note -->\n<div>\n<br>\n<b>x</b>\n</div>\n\n- a\n\n> 1. **a**\n>    b\n> 2. c\n>\n>     - d\n";
-  await write(root, "docs/guide/faq.md", page);
-
-  const result = stage();
+it("builds a page that the site shows as GitHub does, apart from what the site adds", async () => {
+  const result = await build(
+    '# FAQ\n\n<a id="x"></a>\n## A & `b`\n\n- [x] a\n  - b **c**\n\n```sh\nrun\n```\n\n```d2\na -> b\n```\n\n<!-- note -->\n| x |\n|---|\n| <kbd>1</kbd> |\n',
+    '<h1>FAQ</h1><p><a id="x"></a></p><h2>A &amp; <code>b</code><a class="headerlink">&para;</a></h2><ul class="task-list"><li><input type="checkbox" checked> a<ul><li>b <strong>c</strong></li></ul></li></ul><div class="highlight"><pre><span></span><code><span>run</span>\n</code></pre></div><div class="d2"><svg><text>a</text></svg><button>Show</button></div><!-- note --><table><thead><tr><th>x</th></tr></thead><tbody><tr><td><kbd>1</kbd></td></tr></tbody></table>',
+  );
 
   expect(result.err).toBe("");
-  expect(await staged("guide/faq.md")).toBe(page);
+  expect(result.code).toBe(0);
 });
 
 it("names an arc42 chapter with its number, for the navigation", async () => {
