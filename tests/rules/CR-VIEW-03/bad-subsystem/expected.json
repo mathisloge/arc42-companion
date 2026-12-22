@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 18,
+    "message": "port \"if-storefront\" is labelled \"Shop front\", but the interface is named \"Storefront\""
+  }
+]

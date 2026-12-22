@@ -8,6 +8,7 @@
  * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
 import type { DocumentationUnit } from "../workspace/index.js";
+import { linksIn, linkTarget } from "../document/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields } from "./forms.js";
@@ -19,6 +20,7 @@ import {
 } from "./interface-rows.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, type Entry } from "./outline.js";
+import { ownKey, portedShape, type PortedShape } from "./ports.js";
 import type { Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
@@ -36,8 +38,18 @@ export interface BuildingBlock {
   readonly refined: boolean;
   /** The fields its Entry writes, a refined block's whitebox text among them. */
   readonly fields: Partial<Record<BlockFieldName, Field>>;
+  /** The `if-` anchors its *Interfaces* field links. */
+  readonly interfaceAnchors: readonly string[];
   /** The *Code* field as written, a link read as its text; null when the entry has none. */
   readonly code: { readonly line: number; readonly path: string } | null;
+}
+
+/** The boundary of the level-1 diagram: the system, drawn around its blocks. */
+export interface Boundary extends PortedShape {
+  /** Its full key. */
+  readonly key: string;
+  /** Its own key. */
+  readonly name: string;
 }
 
 /** Chapter 5 of a unit. */
@@ -49,6 +61,10 @@ export interface BuildingBlockView {
   readonly blocks: readonly BuildingBlock[];
   /** The first D2 diagram of chapter 5, compiled; null when there is none or D2.js did not compile it. */
   readonly levelOneDiagram: DrawnDiagram | null;
+  /** Its one `boundary` shape; null without a diagram, or with none or several. */
+  readonly boundary: Boundary | null;
+  /** The key of the level-1 block that a shape, by its full key, is or is nested in; null outside every one. */
+  readonly levelOneBlockAt: (path: string) => string | null;
   /** Its *Interfaces* tables. */
   readonly interfaces: InterfaceTables<BlockInterfaceRow>;
 }
@@ -105,6 +121,16 @@ function blockOf(entry: Entry) {
     : { entry, section, heading, anchor, key };
 }
 
+/** The one `boundary` shape of a level-1 diagram; null unless exactly one. */
+function boundaryOf(diagram: DrawnDiagram | null): Boundary | null {
+  const [boundary, ...others] = (diagram?.board.shapes ?? []).filter(({ classes }) =>
+    classes.includes("boundary"),
+  );
+  if (diagram === null || boundary === undefined || others.length > 0) return null;
+  const { key } = boundary;
+  return { ...portedShape(diagram.board, key), key, name: ownKey(key) };
+}
+
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
 export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockView | null => {
   const located = readableChapter(unit, "5");
@@ -121,17 +147,23 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
       levelOne: heading.level === firstLevel,
       refined: inside.some((below) => below.heading?.level === heading.level + 1),
       fields,
+      interfaceAnchors: linksIn(fields.interfaces?.value ?? "", located.page.format)
+        .map(({ target }) => linkTarget(target).anchor ?? "")
+        .filter((id) => keyOf(ENTRY.interface, id) !== null),
       code: fields.code === undefined ? null : { line: fields.code.line, path: fields.code.text },
     };
   });
   const [first] = diagrams(unit).d2.filter((diagram) => diagram.chapter === "5");
   const levelOneDiagram =
     diagrams(unit).drawn.find((drawn) => drawn.diagram === first?.diagram) ?? null;
+  const levelOne = new Set(blocks.flatMap((block) => (block.levelOne ? [block.key] : [])));
   return {
     file: located.pageName,
     line: located.heading.line,
     blocks,
     levelOneDiagram,
+    boundary: boundaryOf(levelOneDiagram),
+    levelOneBlockAt: (path) => path.split(".").findLast((key) => levelOne.has(key)) ?? null,
     interfaces: blockInterfaceRows(unit, located),
   };
 });

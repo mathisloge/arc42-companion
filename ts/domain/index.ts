@@ -34,7 +34,7 @@ export { diagrams, edgeName, type D2Diagram, type DrawnDiagram } from "./diagram
 export { edgeRows } from "./edge-rows.js";
 export { interfaceMentions } from "./interface-names.js";
 export type { BlockInterfaceRow, InterfaceRow } from "./interface-rows.js";
-export { ownKey, type Join } from "./ports.js";
+export { ownKey, type InterfacePort, type Join } from "./ports.js";
 export { chapter, chapters, notInForm } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";

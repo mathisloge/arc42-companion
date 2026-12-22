@@ -1,0 +1,25 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+customer: "Customer\nbuys goods" { class: actor }
+shop: "Shop\nsells goods to customers" {
+  class: subject
+  if-storefront: "Storefront" { shape: port }
+  if-card-payment: "Card payment" { shape: port }
+}
+payment-provider: "Payment provider\nsettles card payments" { class: external }
+customer -> shop.if-storefront: "places orders (HTTPS)" { class: flow }
+shop.if-card-payment -> payment-provider: "requests card payment (REST)" { class: key }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="2,2,2,3,3", options="header"]
+|===
+| Partner | Interface | Started by | Input | Output
+| [[cp-customer,Customer]]Customer | [[if-storefront,Storefront]]Storefront | Customer | orders, cancellations | order status
+| [[cp-payment-provider,Payment provider]]Payment provider | [[if-card-payment,Card payment]]Card payment | Shop | payment results | card payment requests
+|===

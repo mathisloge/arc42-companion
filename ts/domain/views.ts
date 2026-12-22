@@ -62,12 +62,6 @@ export interface ContextSubject extends PortedShape {
   readonly name: string;
   /** The system's name: the first line of its label, as names are compared. */
   readonly label: string;
-  /**
-   * The context diagram's first arrow between `partner` and the subject, inbound (partner to
-   * subject) or outbound; an arrow into a shape nested in the subject is one to the subject.
-   * Null when it draws none.
-   */
-  arrow(partner: string, inbound: boolean): Arrow | null;
 }
 
 /** Chapter 3 of a unit: its page, interface tables, context diagram and 3.2. */
@@ -152,25 +146,17 @@ export function arrowsOf(
   });
 }
 
-/** The one `subject` shape of a context diagram, with its arrows to partners; null unless exactly one. */
+/** The one `subject` shape of a context diagram; null unless exactly one. */
 function subjectOf(diagram: DrawnDiagram | null): ContextSubject | null {
   const subjects = (diagram?.board.shapes ?? []).filter(({ classes }) =>
     classes.includes("subject"),
   );
   const [subject] = subjects;
   if (diagram === null || subject === undefined || subjects.length > 1) return null;
-  const SUBJECT = "\u0000subject";
-  const arrows = arrowsOf(diagram.board, (path) =>
-    path === subject.key || path.startsWith(`${subject.key}.`) ? SUBJECT : ownKey(path),
-  );
   return {
     ...portedShape(diagram.board, subject.key),
     name: ownKey(subject.key),
     label: sharedName(subject.label),
-    arrow: (partner, inbound) =>
-      arrows.find(({ from, to }) =>
-        inbound ? from === partner && to === SUBJECT : from === SUBJECT && to === partner,
-      ) ?? null,
   };
 }
 
