@@ -5,15 +5,12 @@
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
+import { parseMarkdown } from "./markdown.mjs";
 
 /** What a list item's content is indented by in Python-Markdown. */
 const LIST_INDENT = 4;
-/** The nodes that hold blocks of Markdown, HTML blocks among them. */
-const CONTAINERS = new Set(["root", "blockquote", "listItem"]);
-const VOID_TAGS = new Set(["br", "hr", "img", "input", "link", "meta", "source", "wbr"]);
+/** The nodes that hold blocks of Markdown and that staging may put blank lines into. */
+const CONTAINERS = new Set(["root", "list", "listItem"]);
 
 /** A node of a Markdown tree and everything below it. */
 const nodesOf = (node) => [node, ...(node.children ?? []).flatMap(nodesOf)];
@@ -109,123 +106,69 @@ function nameDiagrams(text, nodes) {
   return edits;
 }
 
-/** The first tag that an HTML block opens and does not close; undefined when there is none. */
-function openTag(html) {
-  const open = [];
-  const tags = html.replaceAll(/<!--.*?-->/gsu, "").matchAll(/<(\/?)([a-z][\w-]*)[^>]*?(\/?)>/giu);
-  for (const [, closing, tag, closed] of tags) {
-    const name = tag.toLowerCase();
-    if (!closing) {
-      if (!closed && !VOID_TAGS.has(name)) open.push(name);
-    } else if (open.includes(name)) {
-      open.length = open.lastIndexOf(name);
-    }
-  }
-  return open[0];
-}
+const isBlank = (line) => line.trim() === "";
 
-/** What the site would show as plain text, because Python-Markdown does not read it as GitHub does. */
-function findPlainText(text, nodes, file) {
-  const problems = [];
-  for (const parent of nodes.filter(({ type }) => CONTAINERS.has(type) || type === "list")) {
-    const { offset, line } = parent.position.start;
-    const numbered = /^\d+\)/u.exec(text.slice(offset))?.[0];
-    if (parent.type === "list" && numbered) {
-      const number = numbered.slice(0, -1);
-      problems.push(
-        `${file}:${line}: a list numbered ${numbered} is plain text on the site; write ${number}.`,
-      );
-    }
-    for (const [index, node] of parent.children.entries()) {
-      const next = parent.children[index + 1];
-      const tag = node.type === "html" ? openTag(node.value) : undefined;
-      if (tag !== undefined && next !== undefined && next.type !== "html") {
-        problems.push(
-          `${file}:${next.position.start.line}: Markdown inside <${tag}> is plain text on the site`,
-        );
-      }
-    }
-  }
-  return problems;
-}
-
-/** Whether the item, or the last item of the list it ends with, ends with a block after its text. */
-function endsWithBlock(item) {
-  const last = item.children.at(-1);
-  return last?.type === "list" ? endsWithBlock(last.children.at(-1)) : item.children.length > 1;
-}
-
-/** Whether Python-Markdown reads a node as part of the one right above it. */
-function needsBlankLine(node, previous, parent) {
-  if (node.type === "table") return true;
-  // The list right after the one-line text of a list item is read as nested.
-  if (node.type === "list") {
-    const { start, end } = previous.position;
-    return parent.type !== "listItem" || start.line !== end.line;
-  }
-  return node.type === "listItem" && endsWithBlock(previous);
-}
+/** Whether a list holds only text and lists that hold only text. */
+const isPlainList = (list) =>
+  list.children.every(
+    ({ children: [text, nested, ...others] }) =>
+      text?.type === "paragraph" &&
+      (nested === undefined || (nested.type === "list" && isPlainList(nested))) &&
+      others.length === 0,
+  );
 
 /**
- * The edits that write lists and tables the way Python-Markdown reads them. In a quote, where
- * every line starts with `>`, they are problems for the author instead.
+ * The edits that write lists and other blocks the way Python-Markdown reads them. Every block
+ * follows a blank line, except in a list of plain text without any. A list with one blank line
+ * needs all of them: Python-Markdown reads a line without one as part of the block above.
+ * It differs in rarer cases too, and in quotes nothing is corrected: `compare.mjs` finds those.
  */
-function fitBlocks(text, tree, file) {
+function fitBlocks(text, tree) {
   const lines = text.split("\n");
-  const problems = [];
   /** The spaces to add to each line, and the lines that need a blank line before them. */
   const indents = lines.map(() => 0);
   const separated = new Set();
 
-  const visit = (parent, isQuoted) => {
-    for (const [index, node] of (parent.children ?? []).entries()) {
+  const isTight = (node) =>
+    node.type === "list" &&
+    isPlainList(node) &&
+    !lines.slice(node.position.start.line - 1, node.position.end.line).some(isBlank);
+
+  const visit = (parent, isInTightList) => {
+    if (!CONTAINERS.has(parent.type)) return;
+    for (const [index, node] of parent.children.entries()) {
       const { start, end } = node.position;
-      const previous = parent.children[index - 1];
-      if (
-        previous?.position.end.line === start.line - 1 &&
-        needsBlankLine(node, previous, parent)
-      ) {
-        if (isQuoted) {
-          problems.push(`${file}:${start.line}: in a quote, put an empty line before this`);
-        } else {
-          separated.add(start.line);
-        }
-      }
-      if (
-        isQuoted &&
-        parent.type === "listItem" &&
-        index > 0 &&
-        start.column - parent.position.start.column !== LIST_INDENT
-      ) {
-        problems.push(
-          `${file}:${start.line}: in a quote, indent what belongs to a list item by four spaces`,
-        );
-      }
-      if (node.type === "listItem" && !isQuoted) {
+      if (index > 0 && !isInTightList && !isBlank(lines[start.line - 2])) separated.add(start.line);
+      if (node.type === "listItem") {
         const marker = /^(?:[-*+]|\d+[.)]) */u.exec(text.slice(start.offset))[0];
         for (let line = start.line + 1; line <= end.line; line += 1) {
-          if (lines[line - 1].trim() !== "") indents[line - 1] += LIST_INDENT - marker.length;
+          if (!isBlank(lines[line - 1])) indents[line - 1] += LIST_INDENT - marker.length;
         }
       }
-      visit(node, node.type === "blockquote" ? true : isQuoted);
+      // The outermost list decides for the lists in it.
+      visit(node, parent.type === "root" ? isTight(node) : isInTightList);
     }
   };
   visit(tree, false);
 
   let offset = 0;
-  const edits = lines.flatMap((line, index) => {
+  return lines.flatMap((line, index) => {
     const start = offset;
     offset += line.length + 1;
     const added = (separated.has(index + 1) ? "\n" : "") + " ".repeat(Math.max(0, indents[index]));
     return added === "" ? [] : [{ start, end: start, text: added }];
   });
-  return { edits, problems };
 }
 
-/** The text with every edit applied; edits do not overlap. */
+/**
+ * The text with every edit applied; edits do not overlap. What one inserts at the start of a
+ * replaced part goes before the replacement.
+ */
 function apply(text, edits) {
   let result = text;
-  for (const { start, end, text: replacement } of edits.toSorted((a, b) => b.start - a.start)) {
+  for (const { start, end, text: replacement } of edits.toSorted(
+    (a, b) => b.start - a.start || b.end - a.end,
+  )) {
     result = result.slice(0, start) + replacement + result.slice(end);
   }
   return result;
@@ -237,22 +180,15 @@ function apply(text, edits) {
  * the `repository` and git `ref` that every other link leads to.
  */
 export function fitPage(text, file, site) {
-  const tree = fromMarkdown(text, {
-    extensions: [gfm()],
-    mdastExtensions: [gfmFromMarkdown()],
-  });
+  const tree = parseMarkdown(text);
   const nodes = nodesOf(tree);
   const links = checkLinks(text, nodes, file, site);
-  const blocks = fitBlocks(text, tree, file);
   const edits = [
     ...links.edits,
-    ...blocks.edits,
+    ...fitBlocks(text, tree),
     ...raiseHeadings(text, nodes),
     ...nameDiagrams(text, nodes),
     ...numberTitle(nodes, file),
   ];
-  return {
-    text: apply(text, edits),
-    problems: [...links.problems, ...blocks.problems, ...findPlainText(text, nodes, file)],
-  };
+  return { text: apply(text, edits), problems: links.problems };
 }

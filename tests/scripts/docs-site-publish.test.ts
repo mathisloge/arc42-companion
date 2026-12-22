@@ -13,7 +13,7 @@ import { emptySandbox, git, GIT_ENV, runScript, write, type Outcome } from "./su
 /** `mike deploy … <version>` and `mike set-default <version>`, as commits to the local `gh-pages`. */
 const UV = `#!/usr/bin/env node
 import { execFileSync, execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const git = (args, input = "") => execFileSync("git", args, { input, encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }).trim();
 const attempt = (args) => { try { return git(args); } catch { return ""; } };
@@ -22,6 +22,11 @@ const version = options.pop();
 const parent = attempt(["rev-parse", "--verify", "refs/heads/gh-pages"]);
 const files = { "versions.json": attempt(["show", "refs/heads/gh-pages:versions.json"]) || "[]", "index.html": attempt(["show", "refs/heads/gh-pages:index.html"]) };
 if (command === "deploy") {
+  const html = { guide: "<h1>Guide</h1><p>" + (process.env.SHOWN ?? "x") + "</p>", architecture: "<h1>Architecture</h1>", "adr/0001-first": "<h1>First</h1>" };
+  for (const [page, body] of Object.entries(html)) {
+    mkdirSync(".tmp-docs-site/html/" + page, { recursive: true });
+    writeFileSync(".tmp-docs-site/html/" + page + "/index.html", "<article>" + body + "</article>");
+  }
   const others = JSON.parse(files["versions.json"]).filter((entry) => entry.version !== version);
   const page = readFileSync(".tmp-docs-site/pages/guide/index.md", "utf8");
   const release = options.find((option) => option.startsWith("release="))?.slice("release=".length);
@@ -145,6 +150,28 @@ it("refuses to replace a version with an older release, and repeats the same one
 /** Whether `dev` was built with a link to the newest final version. */
 const linksToNewest = (): boolean | undefined =>
   versions().find(({ version }) => version === "dev")?.linksToNewest;
+
+it("pushes nothing when a page does not show what GitHub shows", async () => {
+  await publish("0.2.0");
+  const before = git(remote, "rev-parse", "gh-pages");
+
+  const result = await publish("0.2.1", { SHOWN: "[x]" });
+
+  expect(result.err).toContain("docs/guide/index.md:3: the site does not show this");
+  expect(result.code).toBe(1);
+  expect(git(remote, "rev-parse", "gh-pages")).toBe(before);
+});
+
+it("publishes to a gh-pages that holds no versions.json", async () => {
+  const tree = git(root, "hash-object", "-t", "tree", "-w", "/dev/null").trim();
+  const commit = git(root, "commit-tree", tree, "-m", "empty").trim();
+  git(root, "push", "--quiet", "origin", `${commit}:refs/heads/gh-pages`);
+
+  const result = await publish("0.2.0");
+
+  expect(result.err).toBe("");
+  expect(Object.keys(published())).toEqual(["0.2"]);
+});
 
 it("lets dev link to the newest final version once there is one", async () => {
   await publish("0.2.0-dev.7");

@@ -4,7 +4,7 @@
  *
  *     stage   copy the pages to .tmp-docs-site/pages/, in the form the site generator reads
  *     build   stage, then build the site into .tmp-docs-site/html/; a broken link, anchor or
- *             diagram fails it
+ *             diagram fails it, and a page that does not show what GitHub shows
  *     serve   stage, then serve the site on http://localhost:8000; `stage` in a second
  *             terminal shows a change
  *     mike    stage, then run mike with the arguments after `--`, for example
@@ -23,8 +23,9 @@
  * - A page whose first heading is `##` (the arc42 chapters) gets it as its title: every
  *   heading moves up one level. The navigation shows a chapter with its number.
  * - A diagram is named after the heading it stands under.
- * - Lists are indented by four spaces and follow a blank line. GitHub reads them either way,
- *   Python-Markdown only so. Markdown that the site cannot show and no copy corrects fails.
+ * - Lists are indented by four spaces, and blocks follow a blank line. GitHub reads them either
+ *   way, Python-Markdown only so. What still differs, `docs-site/compare.mjs` finds in the built
+ *   pages: `build`, `mike -- deploy` and `publish` then fail, before anything is pushed.
  *
  * The site generator and mike run at the versions and hashes that `docs-site/tools.py` and its
  * lockfile pin. D2 is pinned by its version alone, `TARGET_D2_VERSION` in `ts/diagrams/d2.ts`.
@@ -40,11 +41,13 @@ import { parseArgs } from "node:util";
 
 import { parse } from "yaml";
 
+import { firstDifference } from "../docs-site/compare.mjs";
 import { fitPage } from "../docs-site/page.mjs";
 
 /** Holds the built versions, one folder each. */
 const BRANCH = "refs/heads/gh-pages";
 const PAGES = ".tmp-docs-site/pages";
+const HTML = ".tmp-docs-site/html";
 /** The folders of `docs/` that are on the site. */
 const FOLDERS = ["guide", "architecture", "adr"];
 
@@ -113,11 +116,31 @@ function runTool(args, env = {}) {
   return result.status ?? 1;
 }
 
+/** Compare each built page with its source; 1 when the site shows one differently than GitHub. */
+function compare() {
+  let status = 0;
+  for (const folder of FOLDERS) {
+    for (const name of filesOf(`docs/${folder}`).filter((file) => file.endsWith(".md"))) {
+      const file = `docs/${folder}/${name}`;
+      const page = name.replace(/(?:(^|\/)(?:index|README))?\.md$/u, "$1");
+      const html = readFileSync(path.join(HTML, folder, page, "index.html"), "utf8");
+      const line = firstDifference(readFileSync(file, "utf8"), html);
+      if (line === undefined) continue;
+      console.error(
+        `${file}:${line}: the site does not show this as GitHub does; ` +
+          "put empty lines around it or write it in a simpler form",
+      );
+      status = 1;
+    }
+  }
+  return status;
+}
+
 const TOOLS = {
   stage: () => 0,
-  build: () => runTool(["zensical", "build", "--clean"]),
+  build: () => runTool(["zensical", "build", "--clean"]) || compare(),
   serve: () => runTool(["zensical", "serve"]),
-  mike: (args, env) => runTool(["mike", ...args], env),
+  mike: (args, env) => runTool(["mike", ...args], env) || (args[0] === "deploy" ? compare() : 0),
 };
 
 /** Stage the pages, with links to GitHub at the git ref, and run a tool on them. */
@@ -143,7 +166,10 @@ function publish() {
   let versions = [];
   if (git("ls-remote", "origin", BRANCH) !== "") {
     git("fetch", "--quiet", "origin", `+${BRANCH}:${BRANCH}`);
-    versions = JSON.parse(git("show", `${BRANCH}:versions.json`));
+    // Without the file, as on a branch made by hand, mike starts an empty list too.
+    if (git("ls-tree", BRANCH, "versions.json") !== "") {
+      versions = JSON.parse(git("show", `${BRANCH}:versions.json`));
+    }
   }
   // A run that is started again later must not bring an older state back.
   const held = versions.find(({ version }) => version === name)?.properties?.release;
