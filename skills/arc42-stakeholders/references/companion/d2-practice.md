@@ -55,15 +55,15 @@ vars: { d2-config: { layout-engine: elk } }
 
 ## 6. Sequence diagrams
 
-A runtime scenario is one `shape: sequence-diagram` board.
+A runtime scenario is one `layout: sequence` board.
 
 - Its actors are element keys of chapters 3 and 5, with their labels and classes, declared first, in reading order.
 - Every message is `->`, labelled with a verb phrase; a reply is its own message back.
 - Notes: a `shape: page` note on an actor, or an `annotation` on a message. Both are static.
-- `edge-group` for a group of messages or an alternative, labelled with its condition.
+- `shape: edge-group` on every group of messages and every alternative, labelled with its condition. Without it D2 draws the group as another actor, and `d2 validate` says nothing.
 
 ```d2
-shape: sequence-diagram
+layout: sequence
 customer: "Customer" { class: actor }
 shop: "Shop" { class: subject }
 payment-provider: "Payment provider" { class: external }
@@ -71,6 +71,7 @@ customer -> shop: "places order"
 shop -> payment-provider: "requests card payment (REST)" { annotation: "times out after 30 s" }
 payment-provider -> shop: "reports payment result (webhook)"
 declined: "payment declined" {
+  shape: edge-group
   shop -> customer: "asks for another card"
 }
 ```

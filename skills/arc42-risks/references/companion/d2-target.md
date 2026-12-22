@@ -5,7 +5,7 @@ Skills write the syntax of one D2 version, pinned here and nowhere else. It move
 The target is the version in the command below. Run D2 as `d2` when one is on `PATH`, otherwise as:
 
 ```sh
-uvx d2lang@0.10.1 <d2 arguments>
+uvx d2lang@0.12.0 <d2 arguments>
 ```
 
 Check the renderer with `d2 --version`, or Kroki's `/health` on Antora setups. When it is older than the target, name the remedy: for a self-hosted Kroki, an image built with `--build-arg D2_VERSION=<target>`; for the public instance (`kroki-server-url` on `kroki.io`), which cannot be rebuilt, a self-hosted Kroki built that way (a CI service or a compose service) with `kroki-server-url` pointing to it.
