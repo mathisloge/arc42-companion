@@ -1,0 +1,15 @@
+Context and Scope — docs/shop/03-context-and-scope.md:4
+section text changed
+- Section text: Context and Scope · docs/shop/03-context-and-scope.md:4
+  - Changed: Partner | Interface | Input | Output → Partner | Interface | Started by | Input | Output · docs/shop/03-context-and-scope.md:4
+
+Building Block View › Ordering — docs/shop/05-building-block-view.md:9
+section text changed
+- Section text: Building Block View · docs/shop/05-building-block-view.md:9
+  - Changed: Limit | Value → Limit | Value | Reason · docs/shop/05-building-block-view.md:9
+  - Added: Alarm | Receiver · docs/shop/05-building-block-view.md:18
+
+Context and Scope — docs/payment/03-context-and-scope.adoc:6
+section text changed
+- Section text: Context and Scope · docs/payment/03-context-and-scope.adoc:6
+  - Changed: Partner | Interface | Input | Output → Partner | Interface | Started by | Input | Output · docs/payment/03-context-and-scope.adoc:6

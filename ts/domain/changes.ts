@@ -15,12 +15,21 @@
 import path from "node:path";
 
 import { diagramKey, extractDiagrams, matchBefore, type Diagram } from "../diagrams/index.js";
-import { proseLineOf, sectionsBelow, titleOf, type Brought, type Page } from "../document/index.js";
+import {
+  isFieldBlock,
+  proseLineOf,
+  rowLine,
+  sectionsBelow,
+  titleOf,
+  type Brought,
+  type Page,
+} from "../document/index.js";
 import { groupOf, idToken } from "../entries/index.js";
 import type { ChapterKey } from "../workspace/index.js";
 import { readingMode, type ReadingMode } from "./chapters.js";
 import {
   outlineOf,
+  sectionOf,
   type Block as OutlineBlock,
   type Entry as OutlineEntry,
   type Section as OutlineSection,
@@ -459,10 +468,12 @@ interface Help {
   readonly within: readonly string[];
 }
 
-/** A paragraph or table row outside every Entry. */
+/** A paragraph or table row outside every Entry, a table's header row among them. */
 interface Loose extends Omit<Help, "text"> {
   readonly key: string;
   readonly text: Words;
+  /** Whether it is the header row of a table, which is compared with header rows only. */
+  readonly header: boolean;
 }
 
 /**
@@ -661,12 +672,19 @@ function modelOf(version: PageVersion): Model {
   /** The model's Entry of each row Entry of the outline, for the parts of its detail block. */
   const rowEntries = new Map<OutlineEntry, Entry>();
 
+  /** The header rows of the page's tables, in page order: a field block has none. */
+  const headers = page.tables.flatMap((table) => {
+    const text = wordsOf(table.header.cells.map((cell) => show(cell.text)).join(" | "));
+    return isFieldBlock(table) ? [] : [{ line: rowLine(table.header), text }];
+  });
+
   /** A section's own blocks with what is open around them. */
   const read = (section: OutlineSection, around: Around): void => {
     const looseOf = (key: string, text: Words, line: number): Loose => ({
       section: around.section?.key ?? "",
       key: key || textKey(text),
       text,
+      header: false,
       line,
       within: around.within,
     });
@@ -691,7 +709,17 @@ function modelOf(version: PageVersion): Model {
       unitOf([...prefix, ...shown], shown, { line, group: line, id });
     };
     const { open } = around;
+    // A header row belongs to no Entry, so it is section text, also where an Entry is open around it.
+    const above = headers.filter(({ line }) => sectionOf(outline, line) === section);
+    const headersBefore = (line: number): void => {
+      while (above[0] !== undefined && above[0].line < line) {
+        const { text, line: at } = above[0];
+        model.loose.push({ ...looseOf(`header:${textKey(text)}`, text, at), header: true });
+        above.shift();
+      }
+    };
     for (const block of section.blocks) {
+      headersBefore(block.start);
       const piece = pieceOf(page, block, version);
       if (piece === null) continue;
       // A block of a detail block is a part of its row's Entry (docs/architecture/05-building-block-view.md, *Decorated outline*).
@@ -779,6 +807,7 @@ function modelOf(version: PageVersion): Model {
         }
       }
     }
+    headersBefore(Infinity);
     for (const inner of section.sections) read(inner, opened(inner, around));
   };
 
@@ -1353,8 +1382,10 @@ function sectionText(
     for (const [mi, mj] of [...pairs, [a.length, b.length] as const]) {
       const gone = a.slice(i, mi);
       const come = b.slice(j, mj);
-      for (const [index, item] of gone.entries()) {
-        const partner = come[index];
+      for (const item of gone) {
+        // The first one left of its kind: a header row is never the other version of a text.
+        const at = come.findIndex(({ header }) => header === item.header);
+        const [partner] = at === -1 ? [] : come.splice(at, 1);
         found.push(
           partner === undefined
             ? { kind: "removed", ...onOld(item.line), ...none, text: item.text, oldLine: item.line }
@@ -1368,7 +1399,7 @@ function sectionText(
               },
         );
       }
-      for (const item of come.slice(gone.length)) {
+      for (const item of come) {
         found.push({ kind: "added", ...onNew(item.line), ...none, text: item.text });
       }
       i = mi + 1;

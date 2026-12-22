@@ -3,8 +3,8 @@
     {
       "file": "qr.adoc",
       "header": "Quality Requirements › Quality Requirements — qr.adoc:5",
-      "counts_line": "1 added · 1 restructured · 1 diagram changed",
-      "change_lines": 3,
+      "counts_line": "1 added · 1 restructured · 1 diagram changed · section text changed",
+      "change_lines": 5,
       "counts": {
         "added": 1,
         "changed": 0,
@@ -17,7 +17,7 @@
         "sections_removed": 0,
         "sections_moved": 0,
         "diagrams_changed": 1,
-        "section_text_changed": false
+        "section_text_changed": true
       },
       "items": [
         {
@@ -65,6 +65,31 @@
               "children": []
             }
           ]
+        },
+        {
+          "kind": "section_text",
+          "headline": "Section text: Quality Requirements",
+          "badge": "section text",
+          "place": {
+            "line": 3,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Quality Requirements",
+          "units": [
+            {
+              "kind": "removed",
+              "headline": "Removed: ID | Requirement | Status",
+              "badge": "removed",
+              "place": {
+                "line": 8,
+                "side": "old"
+              },
+              "collapsed": true,
+              "text": "ID | Requirement | Status"
+            }
+          ],
+          "children": []
         }
       ],
       "reworded_title": null,
@@ -74,13 +99,13 @@
   "review": {
     "format": 1,
     "title": "Review of this write",
-    "totals": "1 file · 1 added · 1 restructured · 1 diagram changed",
+    "totals": "1 file · 1 added · 1 restructured · 1 diagram changed · section text changed",
     "blocks": [
       {
         "kind": "heading",
         "name": "qr.adoc",
         "folder": null,
-        "counts": "1 added · 1 restructured · 1 diagram changed"
+        "counts": "1 added · 1 restructured · 1 diagram changed · section text changed"
       },
       {
         "kind": "card",
@@ -142,9 +167,58 @@
             "body": []
           }
         ]
+      },
+      {
+        "kind": "card",
+        "key": "0.2",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Quality Requirements",
+        "place": {
+          "label": "line 3",
+          "link": {
+            "file": "qr.adoc",
+            "line": 3
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.2.0",
+            "level": "unit",
+            "badge": {
+              "text": "removed",
+              "tone": "removed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "was line 8",
+              "link": null
+            },
+            "note": null,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
+            "body": [
+              {
+                "kind": "text",
+                "text": "ID | Requirement | Status",
+                "tone": "removed"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
-  "summary": "Quality Requirements › Quality Requirements — qr.adoc:5\n1 added · 1 restructured · 1 diagram changed\n- Diagram qr-1: 0 edges added, 1 removed · :5\n- Added: Quality goal QG-01 Safe error handling · qr.adoc:6\n  - Restructured: Quality scenario QS-02 from :9 (was QS02) · qr.adoc:9\n",
+  "summary": "Quality Requirements › Quality Requirements — qr.adoc:5\n1 added · 1 restructured · 1 diagram changed · section text changed\n- Diagram qr-1: 0 edges added, 1 removed · :5\n- Added: Quality goal QG-01 Safe error handling · qr.adoc:6\n  - Restructured: Quality scenario QS-02 from :9 (was QS02) · qr.adoc:9\n- Section text: Quality Requirements · qr.adoc:3\n  - Removed: ID | Requirement | Status · :8\n",
   "exit_code": 0
 }

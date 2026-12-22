@@ -1,0 +1,12 @@
+[#section-context-and-scope]
+== Context and Scope
+
+[options="header"]
+|===
+| Partner | Interface | Input | Output
+
+| [[cp-bank]]Bank
+| —
+| statements
+| payout orders
+|===

@@ -4,6 +4,7 @@ Quality Requirements › Quality Requirements — qr.adoc:4
   - Added: This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly… (48 words more) · qr.adoc:4
   - Added: Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed… (43 words more) · qr.adoc:8
   - Removed: template text (1 paragraph) · :31
+  - Removed: ID | Requirement | Status · :35
 - Added: Quality goal QG-01 Safe error handling · qr.adoc:32
   - Restructured: Quality scenario QS-02 from :39 (was QS02) · qr.adoc:37
 - Added: Quality goal QG-02 Quick error resolution · qr.adoc:45
