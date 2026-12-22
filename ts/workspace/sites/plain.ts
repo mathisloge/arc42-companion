@@ -263,7 +263,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     entryFolder: path.posix.dirname(styleFileOf(record)).replace(/^\.$/u, ""),
 
-    buildFile: () => nearestMkdocs(folder, run.root),
+    buildFile: () => nearestMkdocs(folder, run.root, run.repositories),
 
     // Only a page's header sets attributes: a plain Site renders each file on its own.
     attributes: () => Promise.resolve({ hard: new Map(), soft: new Map() }),

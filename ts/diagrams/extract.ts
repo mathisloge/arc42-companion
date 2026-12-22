@@ -145,6 +145,9 @@ const BRIDGE_HASH = /\bsrc=([0-9A-Za-z]+)/u;
 const IMAGE_FILE = /\.(png|svg|jpe?g|gif|webp)(?:[?#].*)?$/iu;
 const D2_FILE = /\.d2$/u;
 
+/** Whether a file is a D2 source file, by its name. */
+export const isD2File = (file: string): boolean => D2_FILE.test(file);
+
 /** The source of a diagram whose D2 text runs over `line` to `end` of `file`. */
 function sourceIn(file: string, line: number, end: number, adopted: boolean): DiagramSource {
   return { file, line, end, adopted, at: (at) => ({ file, line: at }) };
@@ -184,7 +187,7 @@ export function d2Includes(diagram: Diagram): Include[] {
   const others = diagram.includes.filter(({ line }) => line !== style?.number);
   const first: Include[] =
     style === null ? [] : [{ line: style.number, target: style.target, resolvable: true }];
-  return [...first, ...others].filter(({ target }) => D2_FILE.test(target));
+  return [...first, ...others].filter(({ target }) => isD2File(target));
 }
 
 /**
@@ -298,7 +301,7 @@ function d2Fields(
   if (format.styleCarrier === "pasted") {
     return { ...pastedFields(content), includes: block.includes };
   }
-  const include = block.includes.find(({ target }) => D2_FILE.test(target) && isStyle(target));
+  const include = block.includes.find(({ target }) => isD2File(target) && isStyle(target));
   const styleLine = content.find(({ number }) => number === include?.line);
   return {
     body: content.filter((line) => line !== styleLine),

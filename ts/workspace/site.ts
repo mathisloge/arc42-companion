@@ -21,6 +21,7 @@ import type { Diagram, IsStyleTarget } from "../diagrams/index.js";
 import type { Page, PageLink } from "../document/index.js";
 import type { DiagramStyle } from "./diagram-style.js";
 import type { BuildFile } from "./entry-stylesheet.js";
+import type { Repositories } from "./repository.js";
 import type { Outcome, Reach, ResolvedTarget, SystemOutcome } from "./reach.js";
 import type { ChapterTarget, RecordFile, SetupRecord } from "./setup-record.js";
 import type { AdrFolder, SiteAttributes, SystemLink, UnitTitle } from "./unit.js";
@@ -40,6 +41,7 @@ export interface SiteRun {
   /** The folders of every unit of the run, in discovery order. */
   readonly folders: readonly string[];
   readonly reach: Reach;
+  readonly repositories: Repositories;
 }
 
 /** A link of a unit's page that leads into another unit, before that unit is reached. */

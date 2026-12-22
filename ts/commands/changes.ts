@@ -14,6 +14,7 @@ import path from "node:path";
 
 import {
   diagramChange,
+  isD2File,
   type D2,
   type Diagram,
   type DrawableChange,
@@ -33,6 +34,7 @@ import {
 } from "../domain/index.js";
 import {
   indexVersion,
+  OnDisk,
   pageVersion,
   unitOf,
   type DocumentationUnit,
@@ -410,9 +412,21 @@ export async function changes(
   io: Io,
 ): Promise<number> {
   const compared = await compare(options.files, options.proposed, io);
+  // A file is reviewed in the unit that holds it, but a `d2::` macro of any unit may name a D2 file.
+  const files = compared.map(({ file }) => file);
+  const holding = files.some(isD2File) ? undefined : files;
+  const disk = new OnDisk();
   const [earlier, later] = await Promise.all([
-    openFor(io, { pages: new Map(compared.map(({ file, before }) => [file, before])) }),
-    openFor(io, { pages: new Map(compared.map(({ file, after }) => [file, after])) }),
+    openFor(io, {
+      pages: new Map(compared.map(({ file, before }) => [file, before])),
+      holding,
+      disk,
+    }),
+    openFor(io, {
+      pages: new Map(compared.map(({ file, after }) => [file, after])),
+      holding,
+      disk,
+    }),
   ]);
   const reviewer = options.open ? reviewerFor(io) : null;
   let loaded: Promise<D2 | null> | undefined;
