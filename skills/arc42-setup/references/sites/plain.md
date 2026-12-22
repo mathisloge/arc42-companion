@@ -69,7 +69,7 @@ site:
 
 ## 4. Diagram style
 
-- **System or Single-repo documentation:** the style file is `diagram-style.d2` beside the 1.4 page (the unit folder in a scaffolded unit, or when 1.4 is `absent`), a byte-for-byte copy of `companion/diagram-style.d2`. An AsciiDoc unit always has it (SKILL.md step 4); a Markdown unit only with the Diagram guide.
+- **System or Single-repo documentation:** the style file is `diagram-style.d2` beside the 1.4 page (the unit folder in a scaffolded unit, or when 1.4 is `absent`), a byte-for-byte copy of `companion/diagram-style.d2` unless the user picked another look (`diagram-look.md`). An AsciiDoc unit always has it (SKILL.md step 4); a Markdown unit only with the Diagram guide.
 - **Subsystem documentation:** keeps a copy of the system's style file below the source header (`companion/default-conventions.md`, Subsystem 1.4), at the same place; `arc42-check` compares the two (CR-STY-03). Reach the system's file as `companion/skill-behaviour.md` says. An AsciiDoc subsystem always gets it. When the system's file cannot be reached, leave the copy out and hand off "`arc42-setup`: Revise, copy the system's `diagram-style.d2` once `system_checkout` names a local checkout"; CR-STY-33 reports the gap until then. A System documentation shell in AsciiDoc has its style file (SKILL.md step 4), so its subsystem copies it.
 
 ## 5. Renderer

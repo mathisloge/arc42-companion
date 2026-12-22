@@ -8,6 +8,7 @@ import { Command, CommanderError } from "@commander-js/extra-typings";
 
 import { bridgeVerify } from "../commands/bridge.js";
 import { changes } from "../commands/changes.js";
+import { contrast } from "../commands/contrast.js";
 import { d2 } from "../commands/d2.js";
 import { d2Preview } from "../commands/d2-preview.js";
 import { d2ReadBack } from "../commands/d2-read-back.js";
@@ -49,7 +50,7 @@ const UNIT_HELP =
 const OWNER_HELP = "Report only what this skill, or user, owns; repeat for more.";
 
 /** Collects a repeated option's values in the order given. */
-function collect(value: string, previous: readonly string[]): string[] {
+function collect(value: string, previous: readonly string[] = []): string[] {
   return [...previous, value];
 }
 
@@ -214,6 +215,14 @@ export async function run(argv: readonly string[], io: Io): Promise<number> {
     .requiredOption("--format <format>", "The page format, as the Setup record names it.")
     .action(async (options) => {
       exitCode = await markup({ format: options.format }, io);
+    });
+  program
+    .command("contrast")
+    .description("Print the contrast ratio of colours on backgrounds, and the limits it misses.")
+    .argument("<colour...>", 'The colours, as quoted hex values ("#0f766e").')
+    .requiredOption("--on <background>", "A background; repeat for more.", collect)
+    .action((colours, options) => {
+      exitCode = contrast({ colours, backgrounds: options.on }, io);
     });
   try {
     await program.parseAsync([...argv], { from: "user" });
