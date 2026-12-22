@@ -2467,7 +2467,7 @@ commands  ──▶ workspace, engine, report, domain, diagrams, q42
 engine    ──▶ rules, workspace, domain (Open points)
 report    ──▶ engine, workspace (types of the result; `commentIn` for the ignore comment)
 rules     ──▶ domain, q42, workspace (types: `DocumentationUnit`, `Location`, `ChapterKey`)
-domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, the style markers, a page's diagrams and their identity)
+domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, how a D2 key is read, the style markers, a page's diagrams and their identity)
 workspace ──▶ document, diagrams, labels, entries (the ADR id and the `bb-` prefix)
 diagrams  ──▶ document          (a page's diagram blocks and its Format)
 document, labels, q42, entries: import no other module
@@ -2479,7 +2479,7 @@ An inline <code>import { type … }</code> in <code>hooks/</code> leaves a side-
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/.dependency-cruiser.cjs">dependency rules</a></p>
 <p><a id="concept-async-shell"></a></p>
 <h3 id="async-shell-pure-core">Async shell, pure core<a class="headerlink" href="#async-shell-pure-core" title="Permanent link">&para;</a></h3>
-<p>All waiting happens once, up front: <code>openWorkspace</code> reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram, and returns an immutable snapshot.
+<p>All waiting happens once, up front: <code>openWorkspace</code> reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram of the run's units, and returns an immutable snapshot.
 <code>domain</code>, <code>rules</code>, <code>engine</code> and <code>report</code> are synchronous and pure over that snapshot.</p>
 <p><strong>Why.</strong> There are three waits, the file reads, the fetch and D2.js, and all fit in the load phase.
 Async from the ground up was rejected: every reader and rule would return a promise, and rules would gain <code>await</code> and the risk of floating promises with no benefit.</p>
@@ -2533,7 +2533,7 @@ When a behaviour is hard to reach through the command line, the module has the w
 <ul>
 <li><strong>Rule cases.</strong> One vitest file runs every <code>tests/rules/&lt;rule-id&gt;/good*</code> and <code>bad*</code> folder through <code>run(["check", "--json"], io)</code> and compares with <code>expected.json</code> (good: no finding of that rule). Adding a rule never touches the harness.</li>
 <li><strong>Git in rule cases.</strong> A case folder holding the marker <code>repository</code> is staged as a git repository that tracks every file in it, for the rules that read tracked files. Every other case runs outside any repository: the harness stops git's search for a repository above the staging folder. The marker is the harness's one rule-agnostic switch for git, beside <code>siblings/</code>, <code>remotes/</code>, <code>args.json</code> and <code>no-d2</code>.</li>
-<li><strong>Subcommand cases.</strong> <code>tree</code>, <code>d2</code>, <code>d2 read-back</code>, <code>d2 preview</code>, <code>q42</code>, <code>todos</code>, <code>bridge verify</code>, <code>changes</code>, <code>place</code> and <code>markup</code> are tested the same way.</li>
+<li><strong>Subcommand cases.</strong> <code>tree</code>, <code>d2</code>, <code>d2 read-back</code>, <code>d2 preview</code>, <code>q42</code>, <code>todos</code>, <code>bridge verify</code>, <code>changes</code>, <code>place</code>, <code>markup</code> and <code>contrast</code> are tested the same way.</li>
 <li><strong><code>changes</code> cases</strong> compare the text, the <code>--json</code> and, for <code>--open</code> outside VS Code, the written Review page and the recording browser's calls with expected files. The optional <code>options.json</code> adds arguments to every run (<code>--preview</code>) and a stand-in rasteriser that fails. The review view is part of each case's expected <code>--json</code>, each sketch's SVG text in full, so the review pane's layout is tested through <code>run</code>.</li>
 <li><strong>What tests pass as <code>io</code>:</strong> the working copy of a case folder and string buffers, the redirecting fetcher and, where they need one, a recording editor, a recording browser, or a stand-in D2.js or rasteriser. The reviewers are real in every test: a <code>changes --open</code> case runs them over the recording editor or browser.</li>
 <li><strong>Coverage.</strong> The rule registry, the catalogue in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/check-rules.md">check rules</a> and the case folders must agree, which the rule-coverage check verifies from the TypeScript registry.</li>
@@ -2554,6 +2554,7 @@ Another holds <code>{ &lt;format&gt;: &lt;SHA-256 of review-view.ts&gt; }</code>
 <li><strong>Forms</strong> live in <code>ts/domain/forms.ts</code>, and a reader takes their rows typed by column name (<code>FormRow</code>), never by position.</li>
 <li><strong>Entry kinds</strong> live in <a href="../05-building-block-view/#bb-entries">entries</a>, the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.</li>
 <li><strong>Text forms</strong> live in <code>ts/domain/text.ts</code> (<a href="../05-building-block-view/#text-forms">Text forms</a>). No rule or reader composes one inline.</li>
+<li><strong>What a cell of an interface table names</strong> is decided in <code>ts/domain/interface-rows.ts</code>, for rules, Shared elements and the Change summary alike.</li>
 <li><strong>Facts two rules need</strong> are offered by a view. The <code>diagrams</code> view gives an edge's label without its technology, once per edge, as its <em>edge description</em> (CR-BP-06, CR-STY-25). <code>isEnglish</code> (<code>ts/domain/labels.ts</code>) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads <code>record.language</code>.</li>
 </ul>
 <p><strong>Why.</strong> CR-SET-06 says whether a chapter is in its form, and a reader then reads that form, so two matchers could disagree about the same page.</p>
