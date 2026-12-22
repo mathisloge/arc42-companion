@@ -34,7 +34,7 @@ import { diagrams } from "./diagrams.js";
 import { perUnit } from "./memo.js";
 import { sharedName } from "./text.js";
 import { reachedSystemOf, systemOf } from "./system.js";
-import { ownKey } from "./views.js";
+import { ownKey, VIEW_CHAPTERS } from "./views.js";
 
 /** The Entry kinds a Shared element may have; each has its homes in the chapters of its kind. */
 const SHARED_KINDS: readonly EntryKind[] = [
@@ -44,9 +44,6 @@ const SHARED_KINDS: readonly EntryKind[] = [
   ENTRY.node,
 ];
 export type SharedKind = EntryKind;
-
-/** The View chapters, where home links and shapes are read. */
-const VIEW_CHAPTERS: readonly ChapterKey[] = ["3", "5", "6", "7"];
 
 /** A Shared element at its home in the System documentation. */
 export interface Home {
