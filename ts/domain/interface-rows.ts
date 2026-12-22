@@ -317,15 +317,27 @@ export function technicalRows(
   region: ChapterSection["section"],
   rows: readonly InterfaceRow[],
 ): TechnicalRow[] {
-  const partnerIn = (written: string): string | null =>
-    namedIn(written, page.format, ENTRY.partner, PARTNER_LINKS)?.key ?? null;
+  const partnerIn = (written: string): string | null => {
+    const named = namedIn(written, page.format, ENTRY.partner, PARTNER_LINKS);
+    if (named === null) return null;
+    // An alias names the partner of the row that holds it.
+    const home = rows.find(
+      ({ partner: { by, anchors } }) => by === "anchor" && anchors.includes(named.anchor),
+    );
+    return home?.partner.key ?? named.key;
+  };
   const present = formTables(page, region, TECHNICAL_TABLE, unit.labels).flatMap((table) =>
     table.rows.map((row): TechnicalRow => {
       const written = row.cell("interface");
-      const interfaceKey = namedIn(written, page.format, ENTRY.interface)?.key ?? null;
-      const home = rows.find(({ interface: { key } }) => key !== null && key === interfaceKey);
-      const partnerKey = interfaceKey === null ? partnerIn(written) : (home?.partner.key ?? null);
-      return { line: row.line, interfaceKey, partnerKey };
+      const named = namedIn(written, page.format, ENTRY.interface);
+      if (named === null)
+        return { line: row.line, interfaceKey: null, partnerKey: partnerIn(written) };
+      const home = rows.find(({ interface: { anchors } }) => anchors.includes(named.anchor));
+      return {
+        line: row.line,
+        interfaceKey: home?.interface.key ?? named.key,
+        partnerKey: home?.partner.key ?? null,
+      };
     }),
   );
   const former = formTables(page, region, FORMER_TECHNICAL_TABLE, unit.labels).flatMap((table) =>
