@@ -254,6 +254,18 @@ it("renders the font: a diagram of text only rasterises to a picture that isn't 
   await expect(stat(sketch(root, "03-context-and-scope-1.before.svg"))).rejects.toThrow(/ENOENT/u);
 });
 
+/** How much ink a preview PNG holds that draws one text label, bold or not. */
+async function labelInk(bold: boolean): Promise<number> {
+  const label = `x: "Requests card payment" {shape: text; style: {font-size: 40; bold: ${bold}}}\n`;
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(label)}`, { committed: MD_HEAD });
+  expect((await preview(root, [page])).code).toBe(0);
+  return inked(await readFile(sketch(root, "03-context-and-scope-1.after.png")));
+}
+
+it("draws a bold label with the bundled bold font", async () => {
+  expect(await labelInk(true)).toBeGreaterThan((await labelInk(false)) * 1.15);
+});
+
 it("when rasterising fails it prints the change lines only and says so: exit 0", async () => {
   const { root, page } = await unit(`${MD_HEAD}\n${fence(AFTER)}`, {
     committed: `${MD_HEAD}\n${fence(BEFORE)}`,
