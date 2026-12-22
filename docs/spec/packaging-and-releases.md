@@ -60,6 +60,8 @@ README.md                               # includes "Credits & licences" and the 
 CONTRIBUTING.md                         # how to report, propose and build a change; points to AGENTS.md
 SECURITY.md                             # how to report a vulnerability privately
 CHANGELOG.md
+docs/guide/                             # the user documentation, published on the documentation site
+mkdocs.yml, docs-site/                  # the documentation site: configuration, look, D2 diagrams, locked tools (ADR 0032)
 ```
 
 **Where material goes.** Instructions live as files in the skill: plugin-authored ones in `shared/companion/` → `references/companion/`, arc42/Q42-derived ones in `shared/arc42-cc-by-sa/` → `references/arc42/`. Data a deterministic step needs lives in the package, and skills read it through the CLI (for example `arc42-companion q42`). Instructions never come from the CLI: a skill must work without the tool, and the run command cannot come from the tool it starts.
@@ -147,6 +149,11 @@ ADR 0014. Plugin, marketplace, package and repository share one name and one ver
 - **Version forms:** SemVer 2 everywhere (`0.3.0-dev.57`); dev releases are published to npm with `--tag dev`, so `latest` always names a final release.
 - **While private:** nothing goes to npm except an empty `0.0.0` placeholder that reserves the name; the tool runs from the working tree during development.
 - **Once public:** published from this repository's CI through npm Trusted Publishing (`id-token: write`, protected `npm` environment, provenance). The steps are in section 7.
+- **Documentation site** (ADR 0032): every release also publishes the user documentation (`docs/guide/`) and the architecture documentation with its ADRs to GitHub Pages, `https://mathisloge.github.io/arc42-companion/`.
+  - **Versions.** A dev release publishes the version `dev`, with a banner that it is not released. A final release publishes its minor version (`0.3.0` and `0.3.1` both publish `0.3`). An older release never replaces a newer one, and other versions stay as they are. The root address opens the newest final version, and `dev` until there is one.
+  - **Sources.** The Markdown files stay as they are and keep rendering on GitHub. A link to a file that is not on the site leads to GitHub, at the release's tag for a final version and at `develop` for `dev`.
+  - **Jobs.** They run after the release job. The release, the npm publish and the release check do not depend on them, so a failed site job leaves all three alone. The job that runs the site's tools has no permission to deploy, and the job that deploys runs none of these tools.
+  - **Repository settings.** The Pages source is "GitHub Actions", and the environment `github-pages` allows `develop` and `main`.
 
 ## 6. CI
 
@@ -158,7 +165,8 @@ ADR 0014. Plugin, marketplace, package and repository share one name and one ver
 | every PR | each structural grader passes its known-good and fails its known-bad document ([evaluation.md](evaluation.md)) |
 | every PR | the review-pane mod's tests: `node scripts/test-mod.mjs` runs `claude plugin test` (offline, no model) in the packaging smoke-test job, which already installs `claude`; `AGENTS.md` lists it among the local checks too (ADR 0028) |
 | every PR | the CLI test suite: every Check rule against its good and bad snippet ([check-rules.md](check-rules.md)) |
-| push to `develop` / `main` | bump, commit, tag, build, release as in section 5 |
+| every PR | the documentation site builds, and nothing is published: a link, an anchor or a diagram that is broken fails it, and so does a page whose text, lists or tables differ from GitHub's reading of its source |
+| push to `develop` / `main` | bump, commit, tag, build, release and documentation site as in section 5 |
 | release, once public | the run command, written exactly as in the shared reference, resolves with `npx` |
 | on demand, and before 1.0 and each release after it | the full Harbor suite ([evaluation.md](evaluation.md)) |
 
