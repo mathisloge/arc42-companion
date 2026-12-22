@@ -54,6 +54,14 @@ export function compared(written: string): string {
   return unmarked(plainText(written));
 }
 
+/**
+ * A name as the names of Shared elements are compared: the *compared* form of its first line,
+ * case kept (`termKey` is the same without case).
+ */
+export function sharedName(written: string): string {
+  return compared(written.split("\n")[0] ?? "");
+}
+
 /** The *prose words* form: what prose rules read, links as their text, inline code and link targets dropped. */
 export function proseWords(written: string): string {
   return spaced(wordsOf(plainText(written)));
@@ -65,6 +73,18 @@ export function proseWords(written: string): string {
  */
 export function edgeDescription(label: string): string {
   return compared(label.replace(TECHNOLOGY, ""));
+}
+
+/** The word `via` with the text after its last use in an edge description. */
+const AFTER_VIA = /^(?:.*\s)?via(?:\s+(.*))?$/u;
+
+/**
+ * The interface an *edge description* names: the text after its last `via`; empty when none
+ * follows, null when the description does not hold the word.
+ */
+export function interfaceAfterVia(description: string): string | null {
+  const match = AFTER_VIA.exec(description);
+  return match === null ? null : compared(match[1] ?? "");
 }
 
 /**

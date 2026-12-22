@@ -7,13 +7,20 @@
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
  * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
-import type { DocumentationUnit } from "../workspace/index.js";
+import { contains, type DocumentationUnit } from "../workspace/index.js";
+import { linksIn, linkTarget } from "../document/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
-import { BLOCK_FIELDS, type FieldOf, formFields, formTables, INTERFACE_TABLE } from "./forms.js";
+import { BLOCK_FIELDS, type FieldOf, formFields } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
+import {
+  blockInterfaceRows,
+  type BlockInterfaceRow,
+  type InterfaceTables,
+} from "./interface-rows.js";
 import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, type Entry } from "./outline.js";
+import { ownKey, portedShape, type PortedShape } from "./ports.js";
 import type { Field } from "./readers.js";
 
 type BlockFieldName = FieldOf<typeof BLOCK_FIELDS>;
@@ -31,8 +38,17 @@ export interface BuildingBlock {
   readonly refined: boolean;
   /** The fields its Entry writes, a refined block's whitebox text among them. */
   readonly fields: Partial<Record<BlockFieldName, Field>>;
+  /** The `if-` anchors its *Interfaces* field links. */
+  readonly interfaceAnchors: readonly string[];
   /** The *Code* field as written, a link read as its text; null when the entry has none. */
   readonly code: { readonly line: number; readonly path: string } | null;
+}
+
+/** The boundary of the level-1 diagram: the system, drawn around its blocks. */
+export interface Boundary extends PortedShape {
+  /** Its full key. */
+  readonly key: string;
+  readonly ownKey: string;
 }
 
 /** Chapter 5 of a unit. */
@@ -44,8 +60,16 @@ export interface BuildingBlockView {
   readonly blocks: readonly BuildingBlock[];
   /** The first D2 diagram of chapter 5, compiled; null when there is none or D2.js did not compile it. */
   readonly levelOneDiagram: DrawnDiagram | null;
-  /** The lines of the rows of the level-1 *Interfaces* tables (Interface, From, To, Data). */
-  readonly interfaceRows: ReadonlySet<number>;
+  /** Its one `boundary` shape; null without a diagram, or with none or several. */
+  readonly boundary: Boundary | null;
+  /** The key of the level-1 block that a shape, by its full key, is or is nested in; null outside every one. */
+  readonly levelOneBlockAt: (path: string) => string | null;
+  /** Whether a line lies in the level-1 whitebox: in the chapter, and in no block entry. */
+  readonly inLevelOneWhitebox: (line: number) => boolean;
+  /** The level-1 *Interfaces* table; the tables below level 1 are no home of an interface. */
+  readonly interfaces: InterfaceTables<BlockInterfaceRow>;
+  /** The lines of the rows of every *Interfaces* table, those below level 1 included. */
+  readonly interfaceLines: readonly number[];
 }
 
 /** The code of the repository that holds a unit, as the *Code* rules read it. */
@@ -100,11 +124,20 @@ function blockOf(entry: Entry) {
     : { entry, section, heading, anchor, key };
 }
 
+/** The one `boundary` shape of a level-1 diagram; null unless exactly one. */
+function boundaryOf(diagram: DrawnDiagram | null): Boundary | null {
+  const [boundary, ...others] = (diagram?.board.shapes ?? []).filter(({ classes }) =>
+    classes.includes("boundary"),
+  );
+  if (diagram === null || boundary === undefined || others.length > 0) return null;
+  const { key } = boundary;
+  return { ...portedShape(diagram.board, key), key, ownKey: ownKey(key) };
+}
+
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
 export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockView | null => {
   const located = readableChapter(unit, "5");
   if (located === null) return null;
-  const { page, section } = located;
   const entries = entriesIn(chapterOutline(unit, located)).flatMap((entry) => blockOf(entry) ?? []);
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
   const blocks = entries.map(({ entry, section: own, heading, anchor, key }): BuildingBlock => {
@@ -117,22 +150,27 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
       levelOne: heading.level === firstLevel,
       refined: inside.some((below) => below.heading?.level === heading.level + 1),
       fields,
+      interfaceAnchors: linksIn(fields.interfaces?.value ?? "", located.page.format)
+        .map(({ target }) => linkTarget(target).anchor ?? "")
+        .filter((id) => keyOf(ENTRY.interface, id) !== null),
       code: fields.code === undefined ? null : { line: fields.code.line, path: fields.code.text },
     };
   });
   const [first] = diagrams(unit).d2.filter((diagram) => diagram.chapter === "5");
   const levelOneDiagram =
     diagrams(unit).drawn.find((drawn) => drawn.diagram === first?.diagram) ?? null;
-  const interfaceRows = new Set(
-    formTables(page, section, INTERFACE_TABLE, unit.labels).flatMap(({ rows }) =>
-      rows.map(({ line }) => line),
-    ),
-  );
+  const levelOne = new Set(blocks.flatMap((block) => (block.levelOne ? [block.key] : [])));
+  const inLevelOneWhitebox = (line: number): boolean =>
+    contains(located.section, line) && !entries.some(({ section }) => contains(section, line));
   return {
     file: located.pageName,
     line: located.heading.line,
     blocks,
     levelOneDiagram,
-    interfaceRows,
+    boundary: boundaryOf(levelOneDiagram),
+    levelOneBlockAt: (path) => path.split(".").findLast((key) => levelOne.has(key)) ?? null,
+    inLevelOneWhitebox,
+    interfaces: blockInterfaceRows(unit, located, inLevelOneWhitebox),
+    interfaceLines: blockInterfaceRows(unit, located).rows.map(({ line }) => line),
   };
 });

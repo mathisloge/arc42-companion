@@ -118,6 +118,11 @@ export function linksIn(text: string, format: Format): TextLink[] {
   return format.lines.links(text);
 }
 
+/** The ids of the explicit anchors in a text of a page in `format`, in the order written. */
+export function anchorsIn(text: string, format: Format): string[] {
+  return format.lines.anchors(text);
+}
+
 /** A prose line without its line markup, and whether it opens a paragraph of its own. */
 export function proseLineOf(
   text: string,

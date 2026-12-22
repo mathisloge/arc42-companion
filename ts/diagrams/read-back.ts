@@ -3,12 +3,15 @@
  * drawn (tool-package.md, `d2 read-back`). The diagram is compiled as published,
  * as it is validated; the page is not touched.
  */
-import type { D2, D2Edge, D2Graph } from "./d2.js";
+import { drawnEnds, type D2, type D2Edge, type D2Graph } from "./d2.js";
 import type { Diagram } from "./extract.js";
 import { published, type SkipReason, type UnitStyle } from "./published.js";
 import { validated } from "./validate.js";
 
-/** A shape as read back: its full key and the first line of its label. */
+/**
+ * A shape or a port as read back: its full key and the first line of its label, a port's after
+ * its shape's (`Shop · Card payment`).
+ */
 export interface ShapeRead {
   readonly key: string;
   readonly label: string;
@@ -20,22 +23,31 @@ export interface EdgeRead {
   readonly to: ShapeRead;
   readonly kind: D2Edge["kind"];
   readonly label: string;
+  /** Whether it ends at a port of a `boundary` shape, where it has no label by design. */
+  readonly atBoundary: boolean;
 }
 
 /** What reading one diagram back gave; `W` is why a unit's style is unread. */
 export type ReadBack<W> =
   | {
       readonly kind: "read";
-      readonly counts: { shapes: number; edges: number; containers: number };
+      /** A port counts as no shape, and a shape that holds only ports as no container. */
+      readonly counts: { shapes: number; edges: number; containers: number; ports: number };
       /** In source order. */
       readonly edges: readonly EdgeRead[];
-      /** The shapes no edge touches, in source order. */
+      /** The shapes no edge touches, then the ports, each in source order. */
       readonly unconnected: readonly ShapeRead[];
     }
   /** D2 rejects it: its errors, at lines of the page. */
   | { readonly kind: "rejected"; readonly problems: readonly { line: number; message: string }[] }
   /** Not read: it includes other files, or the style it follows is unread. */
   | { readonly kind: "skipped"; readonly why: SkipReason<W> };
+
+/** An edge's label as a line of text ends with it: `: <label>`, or nothing for none by design. */
+export function labelSaid({ label, atBoundary }: Pick<EdgeRead, "label" | "atBoundary">): string {
+  if (label !== "") return `: ${label}`;
+  return atBoundary ? "" : ": (no label)";
+}
 
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
 
@@ -57,15 +69,29 @@ export async function readBack<W>(
     return { kind: "rejected", problems: [{ line: diagram.line, message }] };
   }
   const read = readGraph(graph);
-  const edges = read.edges.map(({ from, to, kind, label }) => ({ from, to, kind, label }));
-  const touched = new Set(edges.flatMap(({ from, to }) => [from.key, to.key]));
+  const edges = read.edges.map(({ from, to, kind, label, atBoundary }) => ({
+    from,
+    to,
+    kind,
+    label,
+    atBoundary,
+  }));
+  // An edge at a port touches the port and the shape it sits on.
+  const touched = new Set(
+    graph.edges.flatMap(({ from, to, fromPort, toPort }) => [from, to, fromPort, toPort]),
+  );
   const keys = read.shapes.map(({ key }) => key);
   const containers = keys.filter((key) => keys.some((other) => other.startsWith(`${key}.`)));
   return {
     kind: "read",
-    counts: { shapes: keys.length, edges: edges.length, containers: containers.length },
+    counts: {
+      shapes: keys.length,
+      edges: edges.length,
+      containers: containers.length,
+      ports: read.ports.length,
+    },
     edges,
-    unconnected: read.shapes
+    unconnected: [...read.shapes, ...read.ports]
       .filter(({ key }) => !touched.has(key))
       .map(({ key, label }) => ({
         key,
@@ -74,9 +100,12 @@ export async function readBack<W>(
   };
 }
 
-/** A shape of a graph read: its key, the first line of its label and its classes. */
+/** A shape or a port of a graph read, with its classes. */
 interface GraphShape extends ShapeRead {
+  /** The first line of its own label: a port's without its shape's. */
+  readonly name: string;
   readonly classes: readonly string[];
+  readonly port: boolean;
 }
 
 /** An edge of a graph read, with D2's id of it and its classes. */
@@ -85,45 +114,45 @@ interface GraphEdge extends EdgeRead {
   readonly classes: readonly string[];
 }
 
-/**
- * A compiled graph as it is read back: the shapes, without the copies of an actor a sequence
- * diagram's group refers to, and the edges with their ends joined to those actors.
- */
+/** A compiled graph as it is read back: labels by their first line, and edges with both ends. */
 export function readGraph(graph: D2Graph): {
   shapes: readonly GraphShape[];
+  ports: readonly GraphShape[];
   edges: readonly GraphEdge[];
 } {
-  const roles = new Map(graph.shapes.map(({ key, role }) => [key, role]));
-  const actor = (key: string): string => referencedActor(key, roles) ?? key;
-  const shapes = graph.shapes
-    .filter(({ key }) => actor(key) === key)
-    .map(({ key, label, classes }) => ({ key, label: firstLine(label), classes }));
-  const labels = new Map(shapes.map(({ key, label }) => [key, label]));
+  const shapes = graph.shapes.map(({ key, label, classes }) => {
+    const name = firstLine(label);
+    return { key, label: name, name, classes, port: false };
+  });
+  const names = new Map(shapes.map(({ key, name }) => [key, name]));
+  const ports = graph.ports.map(({ key, label, shape: holder }) => {
+    const name = firstLine(label);
+    return {
+      key,
+      label: `${names.get(holder) ?? holder} · ${name}`,
+      name,
+      classes: [],
+      port: true,
+    };
+  });
+  const labels = new Map([...shapes, ...ports].map(({ key, label }) => [key, label]));
+  const boundaries = new Set(
+    shapes.flatMap(({ key, classes }) => (classes.includes("boundary") ? [key] : [])),
+  );
   const shape = (key: string): ShapeRead => ({ key, label: labels.get(key) ?? key });
-  const edges = graph.edges.map(({ id, from, to, kind, label, classes }) => ({
-    id,
-    from: shape(actor(from)),
-    to: shape(actor(to)),
-    kind,
-    label: firstLine(label),
-    classes,
-  }));
-  return { shapes, edges };
-}
-
-const parentOf = (key: string): string => key.slice(0, Math.max(key.lastIndexOf("."), 0));
-
-/**
- * The actor a message end inside a sequence diagram's group stands for: D2 compiles
- * `declined: { payment -> customer }` with ends `declined.payment` and `declined.customer`,
- * which refer to the actors `payment` and `customer` of the diagram around the group. Null
- * for a shape that sits in no group, or names no actor there.
- */
-function referencedActor(key: string, roles: ReadonlyMap<string, string | null>): string | null {
-  let around = parentOf(key);
-  if (roles.get(around) !== "group") return null;
-  while (roles.get(around) === "group") around = parentOf(around);
-  const own = key.slice(key.lastIndexOf(".") + 1);
-  const actor = around === "" ? own : `${around}.${own}`;
-  return roles.get(actor) === "actor" ? actor : null;
+  const edges = graph.edges.map((edge) => {
+    const { id, from, to, fromPort, toPort, kind, label, classes } = edge;
+    const ends = drawnEnds(edge);
+    return {
+      id,
+      from: shape(ends.from),
+      to: shape(ends.to),
+      kind,
+      label: firstLine(label),
+      atBoundary:
+        (fromPort !== null && boundaries.has(from)) || (toPort !== null && boundaries.has(to)),
+      classes,
+    };
+  });
+  return { shapes, ports, edges };
 }

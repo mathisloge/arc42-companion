@@ -1,5 +1,7 @@
-Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5
-2 added · 1 restructured · 8 reworded
+Quality Requirements — docs/10-quality-requirements.md:2
+2 added · 1 restructured · 8 reworded · section text changed
+- Section text: Quality Requirements · docs/10-quality-requirements.md:2
+  - Removed: ID | Requirement | State · :4
 - Added: Quality goal QG-01 Safe driving · docs/10-quality-requirements.md:5
   - Restructured: Quality scenario QS-01 The rover stops within 200 ms of an encoder fault from :6 (was QS1) · docs/10-quality-requirements.md:8
     - Response: added Every motor stops

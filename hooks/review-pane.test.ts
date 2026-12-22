@@ -412,7 +412,7 @@ test("a diagram starts collapsed, then shows its sketches at the view's widths a
     expect(drawn).toContain("Before: context-court-booking");
     expect(drawn.indexOf("After:")).toBeLessThan(drawn.indexOf("Before:"));
     expect(svgs.map((svg) => String(svg.props.source).startsWith("<svg"))).toEqual([true, true]);
-    expect(svgs.map((svg) => svg.props.width)).toEqual([640, 547]);
+    expect(svgs.map((svg) => svg.props.width)).toEqual([640, 531]);
     expect(svgs.map((svg) => svg.props.alt)).toEqual([CHANGE_LINE, CHANGE_LINE]);
     expect(runsOf(await ui.findAll({ type: "Text", text: CHANGE_LINE }))).toHaveLength(1);
     await ui.press({ key: `show:${DIAGRAM}` });
@@ -438,7 +438,7 @@ test("where the surface has no Svg, or the SVG is too large for it, a sketch is 
 
   // The card stays open: the toggles are the pane's, not one surface's.
   const desktop = await $.ui.mount({ ...PANE, surface: "desktop" });
-  expect((await desktop.findAll({ type: "Svg" })).map((svg) => svg.props.width)).toEqual([547]);
+  expect((await desktop.findAll({ type: "Svg" })).map((svg) => svg.props.width)).toEqual([531]);
   await desktop.unmount();
 });
 

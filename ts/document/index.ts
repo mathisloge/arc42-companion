@@ -7,10 +7,12 @@ import type { Page } from "./page.js";
 
 export type * from "./page.js";
 export { FORMATS, formatOf } from "./formats/index.js";
+export { isFieldBlock } from "./lines.js";
 export { anchorAt, contains, sectionAt } from "./section.js";
 export { blocksIn, rowLine, sectionsAt, sectionsBelow, titleOf } from "./outline.js";
 export {
   afterInlineComment,
+  anchorsIn,
   firstLinkText,
   linkTarget,
   toCellEnd,

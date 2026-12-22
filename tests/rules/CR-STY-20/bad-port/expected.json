@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 35,
+    "message": "edge \"shop.if-storefront -> shop.ordering\" is drawn twice, first at line 34"
+  }
+]

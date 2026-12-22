@@ -3,15 +3,17 @@ vars: {
     layout-engine: tala
     theme: 0
     dark-theme: 200
+    theme-overrides: {N1: "#172033"; N2: "#475569"; N3: "#94a3b8"; N4: "#cbd5e1"; N5: "#e2e8f0"; N6: "#f1f5f9"; N7: "#ffffff"; B1: "#51617a"; B2: "#51617a"; B3: "#dbe4f0"; B4: "#eaf0f8"; B5: "#f3f6fb"; B6: "#ffffff"; AA2: "#51617a"; AA4: "#dbe4f0"; AA5: "#eaf0f8"; AB4: "#dbe4f0"; AB5: "#eaf0f8"}
+    dark-theme-overrides: {N1: "#e8edf5"; N2: "#b3bfd0"; N3: "#64748b"; N4: "#475569"; N5: "#334155"; N6: "#1b2536"; N7: "#0d1422"; B1: "#8fa1ba"; B2: "#8fa1ba"; B3: "#2a3850"; B4: "#141e30"; B5: "#1a263b"; B6: "#223049"; AA2: "#8fa1ba"; AA4: "#2a3850"; AA5: "#1a263b"; AB4: "#2a3850"; AB5: "#1a263b"}
   }
 }
 classes: {
-  subject:  { shape: rectangle; style: { stroke-width: 3 } }
-  block:    { shape: rectangle }
-  external: { shape: rectangle; style: { stroke-dash: 4 } }
-  actor:    { shape: person }
-  boundary: { shape: rectangle; style: { stroke-dash: 2; fill-pattern: none } }
-  node:     { shape: rectangle; style: { 3d: true } }
-  flow:     { style: { stroke-width: 1 } }
-  key:      { style: { stroke-width: 3 } }
+  subject: {shape: rectangle; style: {fill: "#0f766e"; stroke: "#0d9488"; font-color: "#ffffff"; stroke-width: 3; border-radius: 10}}
+  block: {shape: rectangle; style: {border-radius: 10}}
+  external: {shape: rectangle; style: {fill: transparent; stroke-dash: 4; border-radius: 10}}
+  actor: {shape: person; label.near: outside-top-center; style: {fill: "#5b6b82"; stroke: "#8291a8"}}
+  boundary: {shape: rectangle; style: {stroke: "#0d9488"; stroke-width: 1.5; stroke-dash: 2; border-radius: 14; font-size: 20}}
+  node: {shape: rectangle; style: {3d: true; border-radius: 0}}
+  flow: {style: {stroke-width: 1.5}}
+  key: {style: {stroke: "#0d9488"; stroke-width: 3; bold: true}}
 }

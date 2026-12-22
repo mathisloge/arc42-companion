@@ -1,0 +1,25 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,context-shop]
+----
+include::diagram-style.d2[]
+shop: "Shop\nsells goods" {
+  class: subject
+  if-shipping: "Shipping" { shape: port }
+  if-tracking: "Tracking" { shape: port }
+}
+warehouse: "Warehouse\nships goods" { class: external }
+carrier: "Carrier\ndelivers parcels" { class: external }
+shop.if-shipping -> warehouse: "sends shipping orders (REST)" { class: key }
+carrier -> shop.if-tracking: "reports parcel positions (REST)" { class: flow }
+----
+
+Notation: xref:01-introduction-and-goals.adoc#section-documentation-conventions[Documentation Conventions]
+
+[cols="2,2,2,3,3", options="header"]
+|===
+| Partner | Interface | Started by | Input | Output
+| [[cp-warehouse,Warehouse]]Warehouse | [[if-shipping,Shipping]]Shipping | Shop | stock levels | shipping orders
+| [[cp-carrier,Carrier]]Carrier | [[if-tracking,Tracking]]Tracking | Carrier | parcel positions | —
+|===

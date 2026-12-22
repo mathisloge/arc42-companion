@@ -32,6 +32,9 @@ export { deployment } from "./deployment.js";
 export { workItems } from "./work-items.js";
 export { diagrams, edgeName, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
 export { edgeRows } from "./edge-rows.js";
+export { interfaceMentions } from "./interface-names.js";
+export { NOTHING, type BlockInterfaceRow, type InterfaceRow } from "./interface-rows.js";
+export { matchPorts, ownKey, type Join, type NamedRow, type PortMatch } from "./ports.js";
 export { chapter, chapters, notInForm } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";
@@ -82,12 +85,19 @@ export {
   homes,
   levelOneEntry,
   ownElements,
-  sharedName,
   sharedShapes,
+  starterMismatches,
   type SharedKind,
 } from "./shared-elements.js";
 export { stakeholders } from "./stakeholders.js";
-export { firstDifference, likelyTypoOf, type PageAt } from "./text.js";
-export { withoutTrailingBlanks } from "../diagrams/index.js";
-export { arrowsOf, context, elementKeys, isScopeShape, ownKey, viewChapters } from "./views.js";
+export { firstDifference, likelyTypoOf, sharedName, type PageAt } from "./text.js";
+export { drawnEnds, withoutTrailingBlanks } from "../diagrams/index.js";
+export {
+  arrowsOf,
+  context,
+  elementKeys,
+  isScopeShape,
+  viewChapters,
+  type Context,
+} from "./views.js";
 export { STYLE_BEGIN, STYLE_END, stripCopyHeader, TARGET_D2_VERSION } from "../diagrams/index.js";

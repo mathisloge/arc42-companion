@@ -1,5 +1,7 @@
 Quality Requirements › Quality Requirements — qr.adoc:5
-1 added · 1 restructured · 1 diagram changed
+1 added · 1 restructured · 1 diagram changed · section text changed
 - Diagram qr-1: 0 edges added, 1 removed · :5
 - Added: Quality goal QG-01 Safe error handling · qr.adoc:6
   - Restructured: Quality scenario QS-02 from :9 (was QS02) · qr.adoc:9
+- Section text: Quality Requirements · qr.adoc:3
+  - Removed: ID | Requirement | Status · :8

@@ -10,7 +10,7 @@
  * caller's.
  */
 import { borrowedClasses, expandStyle, sourceText, statementsOf } from "./body.js";
-import type { D2, D2Problem } from "./d2.js";
+import { recounted, type D2, type D2Problem } from "./d2.js";
 import {
   d2Includes,
   openingLines,
@@ -153,6 +153,11 @@ export interface Refreshed extends Content {
   readonly source: string;
   /** D2's errors; each line counts from 1 in `content`, or is null when it names no line. */
   readonly problems: readonly D2Problem[];
+  /**
+   * D2's warnings, their lines counted likewise. One about the style is left out: it is the
+   * style file's, whatever diagram carries it.
+   */
+  readonly warnings: readonly D2Problem[];
 }
 
 /**
@@ -199,16 +204,22 @@ export async function refreshDiagram(
       // A problem inside the style block sits at its begin marker.
       return { line: line >= begin && line <= end ? begin : line, message };
     });
-    return { ...planned, source: sourceText(unformatted), problems };
+    return { ...planned, source: sourceText(unformatted), problems, warnings: [] };
   }
   const { body, opening } = apart(textLines(result.formatted), carried.adopted);
   const content = styledContent({ ...carried, opening }, body, unit);
   const source = sourceText(body);
   // D2 counts lines in the published source; the problems belong to the body.
   const { text, styleLines } = expandStyle(source, content.style);
-  const problems = (await d2.validate(text)).map(({ line, message }) => ({
-    line: line === null || line <= styleLines ? null : content.contentLine(line - styleLines),
+  const contentLine = (line: number): number | null =>
+    line <= styleLines ? null : content.contentLine(line - styleLines);
+  const report = await d2.validate(text);
+  const problems = report.problems.map(({ line, message }) => ({
+    line: line === null ? null : contentLine(line),
     message,
   }));
-  return { ...content, source, problems };
+  const warnings = report.warnings
+    .filter(({ line }) => line === null || line > styleLines)
+    .map((warning) => recounted(warning, contentLine));
+  return { ...content, source, problems, warnings };
 }

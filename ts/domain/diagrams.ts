@@ -7,11 +7,13 @@
 import {
   borrowedClasses,
   classUses,
+  drawnEnds,
   labelsOf,
   settingsOf,
   statementsOf,
   values,
   walk,
+  writtenShape,
   type Board,
   type BoardEdge,
   type D2Check,
@@ -20,9 +22,9 @@ import {
   type Statement,
 } from "../diagrams/index.js";
 import {
+  atItsSource,
   chapterAt,
   differingStyles,
-  pageLineOf,
   type Adopter,
   contains,
   sectionAt,
@@ -30,8 +32,15 @@ import {
   type DiagramStyle,
   type DocumentationUnit,
 } from "../workspace/index.js";
+import { annotationsOf, bracesOf, joinsConnection, type Annotation } from "./annotations.js";
 import { perUnit } from "./memo.js";
 import { edgeDescription } from "./text.js";
+
+/** An attribute set on an element of the board. */
+interface PlacedSetting extends Setting {
+  /** Whether the element is a note of a sequence diagram; false while D2.js did not compile it. */
+  readonly onNote: boolean;
+}
 
 /** A D2 diagram, read. */
 export interface D2Diagram {
@@ -48,6 +57,17 @@ export interface D2Diagram {
   readonly links: readonly { line: number; target: string }[];
   /** Every interactive key, outermost only: what is inside one is not listed again. */
   readonly interactiveKeys: readonly { line: number; word: string }[];
+  /** Every line that sets an annotation or its mark, in source order. */
+  readonly annotations: readonly Annotation[];
+  /**
+   * Every shape D2 marks with a `brace` because its annotation sets no mark, at the line of the
+   * annotation; none when D2.js did not compile the diagram.
+   */
+  readonly braces: readonly { line: number; name: string }[];
+  /** Every `layout: cycle`, of the board, a container or a class. */
+  readonly cycles: readonly { line: number }[];
+  /** Every connection that starts or ends at another connection. */
+  readonly joinedConnections: readonly { line: number }[];
   /** Every use of a class (definitions are no use). */
   readonly classUses: readonly { line: number; name: string }[];
   /**
@@ -59,7 +79,7 @@ export interface D2Diagram {
   /** Every element with a label, by its own key. */
   readonly labels: readonly { line: number; key: string; label: string }[];
   /** Every attribute set on an element of the board, outside `classes` and `vars`. */
-  readonly settings: readonly Setting[];
+  readonly settings: readonly PlacedSetting[];
   /** What D2.js said, with the style expanded. */
   readonly check: D2Check;
   /**
@@ -93,6 +113,8 @@ export interface DescribedEdge {
   readonly to: string;
   /** Its label without the technology that ends it (*edge description*, `text.ts`). */
   readonly description: string;
+  /** Whether it joins a port of a `boundary` shape and a shape inside that boundary. */
+  readonly insideBoundary: boolean;
 }
 
 /** A D2 diagram the drawing rules read (CR-STY-17 to CR-STY-27): D2.js compiled its board. */
@@ -124,7 +146,7 @@ export interface DiagramsView {
 /** The D2 keys that make a diagram interactive. */
 const INTERACTIVE = new Set(
   (
-    "tooltip layers scenarios steps annotation animated animate-interval animate-duration " +
+    "tooltip layers scenarios steps animated animate-interval animate-duration " +
     "animate-progress animate-progress-color"
   ).split(" "),
 );
@@ -140,11 +162,13 @@ function interactiveKeys(statements: readonly Statement[]): { line: number; word
 /** The keyed facts of the statement tree, in one walk. */
 function keyed(
   statements: readonly Statement[],
-): Pick<D2Diagram, "configKeys" | "keywordValues" | "links"> {
+): Pick<D2Diagram, "configKeys" | "cycles" | "joinedConnections" | "keywordValues" | "links"> {
   const configKeys: D2Diagram["configKeys"][number][] = [];
+  const cycles: { line: number }[] = [];
+  const joinedConnections: { line: number }[] = [];
   const keywordValues: D2Diagram["keywordValues"][number][] = [];
   const links: D2Diagram["links"][number][] = [];
-  for (const [path, { line, value }] of walk(statements)) {
+  for (const [path, { line, key, value }] of walk(statements)) {
     const last = path.at(-1) ?? "";
     if (path[0] === "vars" && path[1] === "d2-config" && path.length === 3) {
       configKeys.push({ line, key: last });
@@ -152,9 +176,21 @@ function keyed(
       const keyword: "shape" | "constraint" = last;
       keywordValues.push(...values(value).map((item) => ({ line, keyword, value: item })));
     }
+    if (last === "layout" && value === "cycle" && path[0] !== "vars") cycles.push({ line });
+    if (joinsConnection(key)) joinedConnections.push({ line });
     if (last === "link" && value) links.push({ line, target: value });
   }
-  return { configKeys, keywordValues, links };
+  return { configKeys, cycles, joinedConnections, keywordValues, links };
+}
+
+/** Whether an edge joins a port of a `boundary` shape and a shape inside that boundary. */
+function joinsBoundaryInside({ shapes }: Board, edge: BoardEdge): boolean {
+  const { from, to, fromPort, toPort } = edge;
+  const joins = (port: string | null, holder: string, other: string): boolean =>
+    port !== null &&
+    other.startsWith(`${holder}.`) &&
+    shapes.some(({ key, classes }) => key === holder && classes.includes("boundary"));
+  return joins(fromPort, from, to) || joins(toPort, to, from);
 }
 
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
@@ -168,6 +204,7 @@ function edgesOf(board: Board | null): D2Diagram["edges"] {
     from: labels.get(edge.from) ?? edge.from,
     to: labels.get(edge.to) ?? edge.to,
     description: edgeDescription(edge.label),
+    insideBoundary: joinsBoundaryInside(board, edge),
   }));
 }
 
@@ -176,17 +213,24 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
   const holder = unit.page(diagram.page);
   const start = holder === null ? null : sectionAt(holder, diagram.line).start;
   const check: D2Check = unit.diagramChecks.get(diagram) ?? { kind: "skipped" };
+  const board = check.kind === "validated" ? check.board : null;
+  const annotations = annotationsOf(statements);
   const { effective } = unit.diagramStyle;
   return {
     diagram,
     ...keyed(statements),
     interactiveKeys: interactiveKeys(statements),
+    annotations,
+    braces: board === null ? [] : bracesOf(annotations, board),
     classUses: classUses(statements),
     borrowed: effective === null ? [] : borrowedClasses(statements, effective),
     labels: labelsOf(statements),
-    settings: settingsOf(statements),
+    settings: settingsOf(statements).map((setting) => ({
+      ...setting,
+      onNote: board !== null && writtenShape(board, setting.element)?.role === "note",
+    })),
     check,
-    edges: edgesOf(check.kind === "validated" ? check.board : null),
+    edges: edgesOf(board),
     inSection: (other, line) =>
       holder !== null && other === diagram.page && sectionAt(holder, line).start === start,
     get textLinksAround() {
@@ -206,8 +250,10 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
 
 const ARROW = { directed: "->", undirected: "--", "two-way": "<->" } as const;
 
-/** An edge as a message names it: `shop -> payment`. */
-export function edgeName({ from, to, kind }: BoardEdge): string {
+/** An edge as a message names it, an end at a port by the port: `shop -> payment`. */
+export function edgeName(edge: BoardEdge): string {
+  const { from, to } = drawnEnds(edge);
+  const { kind } = edge;
   return `${from} ${ARROW[kind]} ${to}`;
 }
 
@@ -217,14 +263,11 @@ export function edgeName({ from, to, kind }: BoardEdge): string {
  * that references it).
  */
 function readHere(unit: DocumentationUnit, diagram: Diagram): boolean {
-  if (diagram.kind !== "d2") return false;
-  const { source } = diagram;
-  if (!source.adopted) return true;
-  const first = pageLineOf(unit, source.file, source.line);
+  const { kind, source } = diagram;
   return (
-    first?.page === diagram.page &&
-    first.line === diagram.line &&
-    unit.adopters(source.file)[0]?.unit === unit.name
+    kind === "d2" &&
+    atItsSource(unit, diagram) &&
+    (!source.adopted || unit.adopters(source.file)[0]?.unit === unit.name)
   );
 }
 

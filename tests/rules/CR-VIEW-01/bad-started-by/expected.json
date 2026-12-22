@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 44,
+    "message": "row \"Storefront\" is started by \"Ordering\"; its home if-storefront in the System documentation (03-context-and-scope.md:37) is started by \"Customer\""
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 45,
+    "message": "row \"Card payment\" is started by \"Payment provider\"; its home if-card-payment in the System documentation (03-context-and-scope.md:38) is started by \"Shop\""
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 46,
+    "message": "row \"Order payment\" is started by \"Payment\"; its home if-payment in the System documentation (05-building-block-view.md:36) is started by \"ordering\""
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 47,
+    "message": "row \"Refund notice\" is started by \"Ordering\"; its home if-refund-notice in the System documentation (05-building-block-view.md:37) is started by \"payment\""
+  }
+]

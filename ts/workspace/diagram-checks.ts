@@ -5,59 +5,71 @@
  */
 import {
   checkDiagram,
-  type D2,
   type D2Check,
+  type D2Compiler,
   type D2Loader,
   type Diagram,
 } from "../diagrams/index.js";
+import { once } from "./reach.js";
 import type { CheckedUnit, ResolvedUnit } from "./unit.js";
 
-/** D2.js for a run: loaded when the first D2 diagram needs it, stopped when the workspace is open. */
+/**
+ * D2.js for a run: loaded when the first D2 diagram needs it, stopped when the workspace is
+ * open. It is asked about a source once, however many units of the run read the diagram.
+ */
 export class D2Session {
   readonly #load: D2Loader;
-  #engine: Promise<D2 | null> | null = null;
+  readonly #validated = once<Awaited<ReturnType<D2Compiler["validate"]>>>();
+  readonly #graphs = once<Awaited<ReturnType<D2Compiler["graph"]>>>();
+  #engine: ReturnType<D2Loader> | null = null;
 
   constructor(load: D2Loader) {
     this.#load = load;
   }
 
   /** The loaded D2.js, or null when it cannot load. */
-  get(): Promise<D2 | null> {
-    this.#engine ??= this.#load().catch(() => null);
-    return this.#engine;
+  async get(): Promise<D2Compiler | null> {
+    this.#engine ??= this.#load();
+    const engine = await this.#engine.catch(() => null);
+    return engine === null
+      ? null
+      : {
+          validate: (source) => this.#validated(source, () => engine.validate(source)),
+          graph: (source) => this.#graphs(source, () => engine.graph(source)),
+        };
   }
 
   async dispose(): Promise<void> {
-    await (await this.#engine)?.dispose();
+    await (await this.#engine?.catch(() => null))?.dispose();
   }
 }
 
 /**
- * Validate every D2 diagram of a unit with D2.js, its style expanded, which compiles each
- * valid one; no session: validate none.
+ * Validate the D2 diagrams of a unit that `isAsked` takes with D2.js, its style expanded, which
+ * compiles each valid one; no session: validate none.
  */
 async function checkDiagrams(
   unit: ResolvedUnit,
   session: D2Session | null,
+  isAsked: (diagram: Diagram) => boolean,
 ): Promise<Map<Diagram, D2Check>> {
   const checks = new Map<Diagram, D2Check>();
   const d2Diagrams = unit.diagrams.filter((diagram) => diagram.kind === "d2");
-  if (d2Diagrams.length === 0) return checks;
-  if (session === null) {
-    for (const diagram of d2Diagrams) checks.set(diagram, { kind: "skipped" });
-    return checks;
-  }
-  const engine = await session.get();
   for (const diagram of d2Diagrams) {
-    checks.set(diagram, await checkDiagram(engine, diagram, unit.diagramStyle));
+    const check: D2Check =
+      session === null || !isAsked(diagram)
+        ? { kind: "skipped" }
+        : await checkDiagram(await session.get(), diagram, unit.diagramStyle);
+    checks.set(diagram, check);
   }
   return checks;
 }
 
-/** The unit with what D2.js said about its diagrams. */
+/** The unit with what D2.js said about its diagrams, those `isAsked` leaves out skipped. */
 export async function withDiagramChecks(
   unit: ResolvedUnit,
   session: D2Session | null,
+  isAsked: (diagram: Diagram) => boolean = () => true,
 ): Promise<CheckedUnit> {
-  return Object.freeze({ ...unit, diagramChecks: await checkDiagrams(unit, session) });
+  return Object.freeze({ ...unit, diagramChecks: await checkDiagrams(unit, session, isAsked) });
 }

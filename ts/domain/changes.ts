@@ -15,12 +15,21 @@
 import path from "node:path";
 
 import { diagramKey, extractDiagrams, matchBefore, type Diagram } from "../diagrams/index.js";
-import { proseLineOf, sectionsBelow, titleOf, type Brought, type Page } from "../document/index.js";
+import {
+  isFieldBlock,
+  proseLineOf,
+  rowLine,
+  sectionsBelow,
+  titleOf,
+  type Brought,
+  type Page,
+} from "../document/index.js";
 import { groupOf, idToken } from "../entries/index.js";
 import type { ChapterKey } from "../workspace/index.js";
 import { readingMode, type ReadingMode } from "./chapters.js";
 import {
   outlineOf,
+  sectionOf,
   type Block as OutlineBlock,
   type Entry as OutlineEntry,
   type Section as OutlineSection,
@@ -433,14 +442,14 @@ interface SectionNode {
 }
 
 interface Entry {
-  /** What it is matched by: its anchors, or for a row without one, its first cell. */
+  /** What it is matched by: its anchors, or for a row without one, the cell that names it. */
   readonly keys: readonly string[];
   /** Its own id: its first anchor that is not a group's; null for a row without anchors. */
   readonly id: string | null;
   readonly kind: string | null;
   readonly name: string;
-  /** Whether it is a table row, whose first cell is its name; else a heading. */
-  readonly row: boolean;
+  /** The field (`fieldKey`) that holds a table row's name; null for a heading. */
+  readonly nameField: string | null;
   readonly line: number;
   /** The innermost heading around it, Entry or section, the page's title aside. */
   readonly parent: Entry | SectionNode | null;
@@ -459,10 +468,12 @@ interface Help {
   readonly within: readonly string[];
 }
 
-/** A paragraph or table row outside every Entry. */
+/** A paragraph or table row outside every Entry, a table's header row among them. */
 interface Loose extends Omit<Help, "text"> {
   readonly key: string;
   readonly text: Words;
+  /** Whether it is the header row of a table, which is compared with header rows only. */
+  readonly header: boolean;
 }
 
 /**
@@ -552,6 +563,8 @@ type Piece =
       /** Its Entry kind name, as the outline decorates the row. */
       readonly entryKind: string | null;
       readonly anchors: readonly string[];
+      /** The index of the cell that names its Entry. */
+      readonly naming: number;
       readonly cells: readonly (readonly [FieldName, string])[];
       /** The line of each cell. */
       readonly lines: readonly number[];
@@ -613,7 +626,9 @@ function pieceOf(page: Page, block: OutlineBlock, version: PageVersion): Piece |
         return [name === "" ? { kind: "column", column: column + 1 } : name, show(text)];
       });
       const lines = row.cells.map(({ line }) => line);
-      return { type: "row", start, anchors, entryKind, cells, lines };
+      const nameCell = block.holder?.nameCell ?? null;
+      const naming = nameCell === null ? 0 : row.cells.indexOf(nameCell);
+      return { type: "row", start, anchors, entryKind, naming, cells, lines };
     }
     case "field": {
       if (block.row !== null) {
@@ -657,12 +672,19 @@ function modelOf(version: PageVersion): Model {
   /** The model's Entry of each row Entry of the outline, for the parts of its detail block. */
   const rowEntries = new Map<OutlineEntry, Entry>();
 
+  /** The header rows of the page's tables, in page order: a field block has none. */
+  const headers = page.tables.flatMap((table) => {
+    const text = wordsOf(table.header.cells.map((cell) => show(cell.text)).join(" | "));
+    return isFieldBlock(table) ? [] : [{ line: rowLine(table.header), text }];
+  });
+
   /** A section's own blocks with what is open around them. */
   const read = (section: OutlineSection, around: Around): void => {
     const looseOf = (key: string, text: Words, line: number): Loose => ({
       section: around.section?.key ?? "",
       key: key || textKey(text),
       text,
+      header: false,
       line,
       within: around.within,
     });
@@ -687,7 +709,17 @@ function modelOf(version: PageVersion): Model {
       unitOf([...prefix, ...shown], shown, { line, group: line, id });
     };
     const { open } = around;
+    // A header row belongs to no Entry, so it is section text, also where an Entry is open around it.
+    const above = headers.filter(({ line }) => sectionOf(outline, line) === section);
+    const headersBefore = (line: number): void => {
+      while (above[0] !== undefined && above[0].line < line) {
+        const { text, line: at } = above[0];
+        model.loose.push({ ...looseOf(`header:${textKey(text)}`, text, at), header: true });
+        above.shift();
+      }
+    };
     for (const block of section.blocks) {
+      headersBefore(block.start);
       const piece = pieceOf(page, block, version);
       if (piece === null) continue;
       // A block of a detail block is a part of its row's Entry (docs/architecture/05-building-block-view.md, *Decorated outline*).
@@ -711,25 +743,25 @@ function modelOf(version: PageVersion): Model {
             model.loose.push(looseOf("", text, piece.start));
             break;
           }
-          const [first] = piece.cells;
-          const name = first?.[1] ?? "";
+          const [column, name] = piece.cells[piece.naming] ?? ["", ""];
+          const nameField = fieldKey(column);
           const { anchors } = piece;
           const entry: Entry = {
             keys:
               anchors.length > 0
                 ? anchors.map((anchor) => `#${anchor}`)
-                : [`row:${first === undefined ? "" : fieldKey(first[0])}:${name}`],
+                : [`row:${nameField}:${name}`],
             id: anchors[0] ?? null,
             kind: piece.entryKind,
             name,
-            row: true,
+            nameField,
             line: piece.start,
             parent: around.parent,
             owner: around.owner,
             fields: new Map(
-              piece.cells.map(([column, text]) => [
-                fieldKey(column),
-                { name: column, value: wordsOf(text), line: piece.start },
+              piece.cells.map(([cellName, text]) => [
+                fieldKey(cellName),
+                { name: cellName, value: wordsOf(text), line: piece.start },
               ]),
             ),
             within: around.within,
@@ -775,6 +807,7 @@ function modelOf(version: PageVersion): Model {
         }
       }
     }
+    headersBefore(Infinity);
     for (const inner of section.sections) read(inner, opened(inner, around));
   };
 
@@ -798,7 +831,7 @@ function modelOf(version: PageVersion): Model {
         id: anchors.find((id) => groupOf(id) === null) ?? anchors[0] ?? null,
         kind: section.entryKind,
         name,
-        row: false,
+        nameField: null,
         line: heading.line,
         parent: around.parent,
         owner: around.owner,
@@ -883,12 +916,11 @@ const diagram = (
 const byOrder = <T extends Placed & { readonly kind: Item["kind"] }>(a: T, b: T): number =>
   a.order - b.order || RANK[a.kind] - RANK[b.kind];
 
-/** An Entry's fields after its name (a row's cells after its first) that hold a value. */
+/** An Entry's fields beside its name (a row's cells but the one that names it) that hold a value. */
 const valuesOf = (entry: Entry): FieldValue[] =>
-  [...entry.fields.values()]
-    .slice(entry.row ? 1 : 0)
-    .filter(({ value }) => value.length > 0)
-    .map(({ name, value }) => ({ field: name, value }));
+  [...entry.fields]
+    .filter(([key, { value }]) => key !== entry.nameField && value.length > 0)
+    .map(([, { name, value }]) => ({ field: name, value }));
 
 /**
  * A changed field from its segments: each side's words, and each changed run as a span of
@@ -925,7 +957,7 @@ function changedFields(was: Entry, now: Entry, language: string): FieldChange[] 
   const compared = (a: Words, b: Words): Segment[] =>
     segmentsOf(sentencesOf(a, language), sentencesOf(b, language), keyOf);
   const changed: FieldChange[] = [];
-  if (!now.row && was.name !== now.name) {
+  if (now.nameField === null && was.name !== now.name) {
     const segments = compared(wordsOf(was.name), wordsOf(now.name));
     changed.push(fieldChange({ field: TITLE, line: now.line, old: false }, segments));
   }
@@ -968,7 +1000,7 @@ const LONG_UNIT = 4;
  */
 function entryWords(entry: Entry): { words: string[]; spots: [string | null, number][] } {
   const parts: [string | null, Words][] = [
-    ...(entry.row ? [] : [[null, wordsOf(entry.name)] as [null, Words]]),
+    ...(entry.nameField !== null ? [] : [[null, wordsOf(entry.name)] as [null, Words]]),
     ...[...entry.fields].map(([key, { value }]): [string, Words] => [key, value]),
   ];
   const words: string[] = [];
@@ -1350,8 +1382,10 @@ function sectionText(
     for (const [mi, mj] of [...pairs, [a.length, b.length] as const]) {
       const gone = a.slice(i, mi);
       const come = b.slice(j, mj);
-      for (const [index, item] of gone.entries()) {
-        const partner = come[index];
+      for (const item of gone) {
+        // The first one left of its kind: a header row is never the other version of a text.
+        const at = come.findIndex(({ header }) => header === item.header);
+        const [partner] = at === -1 ? [] : come.splice(at, 1);
         found.push(
           partner === undefined
             ? { kind: "removed", ...onOld(item.line), ...none, text: item.text, oldLine: item.line }
@@ -1365,7 +1399,7 @@ function sectionText(
               },
         );
       }
-      for (const item of come.slice(gone.length)) {
+      for (const item of come) {
         found.push({ kind: "added", ...onNew(item.line), ...none, text: item.text });
       }
       i = mi + 1;

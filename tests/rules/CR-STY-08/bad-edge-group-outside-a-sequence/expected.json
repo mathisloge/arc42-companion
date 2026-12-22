@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "d2 validate: edge-group must be inside a sequence-diagram or another edge-group"
+  }
+]

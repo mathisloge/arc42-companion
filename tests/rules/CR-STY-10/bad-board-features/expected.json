@@ -37,7 +37,7 @@
     "owner": "arc42-views",
     "file": "03-context-and-scope.md",
     "line": 36,
-    "message": "\"annotation\" makes a diagram interactive; a diagram is one static board"
+    "message": "an annotation on the board itself is a caption; write it on the shape or edge it points at"
   },
   {
     "unit": "docs/system",

@@ -61,6 +61,21 @@ it("marks a strict table by its header Labels, and leaves another table alone", 
   expect(classesOf(document, "#other")).toEqual([]);
 });
 
+it.each([
+  { header: ["Partner", "Interface", "Started by", "Input", "Output"], kind: "arc42-partner" },
+  { header: ["Partner", "Input", "Output", "Interface"], kind: "arc42-partner" },
+  { header: ["Interface", "Started by", "With", "Data"], kind: "arc42-interface" },
+  { header: ["Interface", "From", "To", "Data"], kind: "arc42-interface" },
+])("marks an interface table with the header $header as $kind", ({ header, kind }) => {
+  const document = styled(`
+    <table>
+      <thead><tr>${header.map((name) => `<th>${name}</th>`).join("")}</tr></thead>
+      <tbody><tr>${header.map(() => "<td>x</td>").join("")}</tr></tbody>
+    </table>`);
+
+  expect(classesOf(document, "table")).toEqual(["arc42-table", kind]);
+});
+
 it("keeps marking ADR chips: the value in its chip, the reason outside", () => {
   const document = styled(`
     <p><a id="adr-07"></a></p>

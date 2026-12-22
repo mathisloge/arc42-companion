@@ -6,7 +6,7 @@
  */
 import type { D2 } from "./d2.js";
 import type { Diagram } from "./extract.js";
-import { readGraph } from "./read-back.js";
+import { labelSaid, readGraph } from "./read-back.js";
 import { published, type SkipReason, type UnitStyle } from "./published.js";
 import { validated } from "./validate.js";
 
@@ -109,8 +109,8 @@ function marked(
     ...marks.edges.map(({ id }) => `${id}.style.stroke: "${MARK}"`),
     ...marks.shapes.map(({ key }) => `${key}.style.stroke: "${MARK}"`),
     ...ghosts.shapes.map(
-      ({ key, label, classes }) =>
-        `${key}: ${JSON.stringify(label)} {${classesOf(classes)}${GHOST_STYLE}}`,
+      ({ key, name, classes, port }) =>
+        `${key}: ${JSON.stringify(name)} {${port ? "shape: port; " : classesOf(classes)}${GHOST_STYLE}}`,
     ),
     ...ghosts.edges.map(
       ({ from, to, kind, label, classes }) =>
@@ -209,23 +209,27 @@ async function drawn<W>(
   old: { source: string; read: Read } | null,
 ): Promise<Preview<W>> {
   const edges = edgeChanges(old?.read.edges ?? [], now.read.edges);
-  const oldShapes = new Map((old?.read.shapes ?? []).map((shape) => [shape.key, shape]));
-  const newKeys = new Set(now.read.shapes.map(({ key }) => key));
-  const addedShapes = now.read.shapes.filter(({ key }) => !oldShapes.has(key));
-  const changedShapes = now.read.shapes.flatMap((shape) => {
+  // A port is marked, ghosted and listed as a shape is; the ghost of its shape comes before its own.
+  const newShapes = [...now.read.shapes, ...now.read.ports];
+  const oldShapes = new Map(
+    [...(old?.read.shapes ?? []), ...(old?.read.ports ?? [])].map((shape) => [shape.key, shape]),
+  );
+  const newKeys = new Set(newShapes.map(({ key }) => key));
+  const addedShapes = newShapes.filter(({ key }) => !oldShapes.has(key));
+  const changedShapes = newShapes.flatMap((shape) => {
     const was = oldShapes.get(shape.key);
-    return was !== undefined && was.label !== shape.label ? [{ shape, was }] : [];
+    return was !== undefined && was.name !== shape.name ? [{ shape, was }] : [];
   });
-  const removedShapes = (old?.read.shapes ?? []).filter(({ key }) => !newKeys.has(key));
+  const removedShapes = [...oldShapes.values()].filter(({ key }) => !newKeys.has(key));
   const changes = [
     ...now.read.edges.flatMap((edge) => {
-      if (edges.added.includes(edge)) return [`+ ${ends(edge)}: ${labelOf(edge.label)}`];
+      if (edges.added.includes(edge)) return [`+ ${ends(edge)}${labelSaid(edge)}`];
       const change = edges.changed.find((found) => found.edge === edge);
       if (change === undefined) return [];
       return [`~ ${ends(edge)}: ${labelOf(change.old.label)} → ${labelOf(edge.label)}`];
     }),
-    ...edges.removed.map((edge) => `- ${ends(edge)}: ${labelOf(edge.label)}`),
-    ...now.read.shapes.flatMap((shape) => {
+    ...edges.removed.map((edge) => `- ${ends(edge)}${labelSaid(edge)}`),
+    ...newShapes.flatMap((shape) => {
       if (addedShapes.includes(shape)) return [`+ ${shape.label}`];
       const change = changedShapes.find((found) => found.shape === shape);
       return change === undefined ? [] : [`~ ${change.was.label} → ${shape.label}`];

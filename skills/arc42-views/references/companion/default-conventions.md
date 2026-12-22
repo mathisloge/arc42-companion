@@ -75,7 +75,8 @@ A row with a qualifier in parentheses is for writers and is not checked by `arc4
 
 The Diagram guide is the style file plus a legend.
 The default style file is `diagram-style.d2` beside this file: copy it byte for byte.
-It sets the layout engine and themes and is the only source of D2 `classes`.
+It sets the layout engine, the themes and one palette each for light and dark pages, and is the only source of D2 `classes`.
+One accent colour marks `subject`, `boundary` and `key`; fill, line width and dashes carry the same meaning in greyscale: `subject` is the one filled block, `external` has no fill and a dashed border.
 
 ```markdown
 #### Diagram guide
@@ -92,8 +93,8 @@ A diagram may switch to ELK or dagre in its own `vars` block when TALA lays it o
 | `actor` | A person or role |
 | `boundary` | A grouping: a system boundary or a level of the quality tree |
 | `node` | A deployment target |
-| `flow` | A connection |
-| `key` | The one connection the diagram is about |
+| `flow` | A connection: the arrow points from the side that starts the interaction, and the label says what it does |
+| `key` | The one connection the diagram is about, read like `flow` |
 ```
 
 ### The same drafts in AsciiDoc
@@ -168,8 +169,8 @@ A diagram may switch to ELK or dagre in its own `vars` block when TALA lays it o
 | `actor` | A person or role
 | `boundary` | A grouping: a system boundary or a level of the quality tree
 | `node` | A deployment target
-| `flow` | A connection
-| `key` | The one connection the diagram is about
+| `flow` | A connection: the arrow points from the side that starts the interaction, and the label says what it does
+| `key` | The one connection the diagram is about, read like `flow`
 |===
 ```
 
@@ -179,6 +180,7 @@ With the Diagram bridge on, add one line after the engine lines: "Each diagram i
 The link to the style file is relative to the 1.4 page; the style file sits in the same folder as the 1.4 page.
 
 **Legend rule (strict, CR-STY-02).** One legend row per class of the style file, and no row without a class.
+The user may reword the `flow` row, but it always says what the arrow direction means: readers disagree on whether an arrow shows data flow or the call.
 A skill that needs a new class proposes it in the style file and its legend row in the same change, never inline in a diagram.
 
 ## Subsystem 1.4

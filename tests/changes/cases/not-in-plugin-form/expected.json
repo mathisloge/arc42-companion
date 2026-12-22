@@ -54,7 +54,7 @@
       "file": "docs/12-glossary.md",
       "header": "Glossary — docs/12-glossary.md:4",
       "counts_line": "section text changed",
-      "change_lines": 3,
+      "change_lines": 4,
       "counts": {
         "added": 0,
         "changed": 0,
@@ -81,6 +81,17 @@
           "collapsed": false,
           "title": "Glossary",
           "units": [
+            {
+              "kind": "removed",
+              "headline": "Removed: Term | Definition",
+              "badge": "removed",
+              "place": {
+                "line": 4,
+                "side": "old"
+              },
+              "collapsed": true,
+              "text": "Term | Definition"
+            },
             {
               "kind": "changed",
               "headline": "Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel.",
@@ -209,6 +220,33 @@
             "key": "1.0.0",
             "level": "unit",
             "badge": {
+              "text": "removed",
+              "tone": "removed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "was line 4",
+              "link": null
+            },
+            "note": null,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
+            "body": [
+              {
+                "kind": "text",
+                "text": "Term | Definition",
+                "tone": "removed"
+              }
+            ]
+          },
+          {
+            "kind": "card",
+            "key": "1.0.1",
+            "level": "unit",
+            "badge": {
               "text": "changed",
               "tone": "changed"
             },
@@ -238,7 +276,7 @@
           },
           {
             "kind": "card",
-            "key": "1.0.1",
+            "key": "1.0.2",
             "level": "unit",
             "badge": {
               "text": "changed",
@@ -272,6 +310,6 @@
       }
     ]
   },
-  "summary": "Quality Requirements › QS2 — docs/10-quality-requirements.md:7\nsection text changed\n- Section text: Quality Requirements · docs/10-quality-requirements.md:7\n  - Changed: QS2 | Telemetry reaches the ground station in time | agreed → QS2 | Telemetry reaches the ground station within 2 s | proposed · docs/10-quality-requirements.md:7\n\nGlossary — docs/12-glossary.md:4\nsection text changed\n- Section text: Glossary · docs/12-glossary.md:4\n  - Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel. · docs/12-glossary.md:4\n  - Changed: Ramp | The slope the rover leaves the lander by. → Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:5\n",
+  "summary": "Quality Requirements › QS2 — docs/10-quality-requirements.md:7\nsection text changed\n- Section text: Quality Requirements · docs/10-quality-requirements.md:7\n  - Changed: QS2 | Telemetry reaches the ground station in time | agreed → QS2 | Telemetry reaches the ground station within 2 s | proposed · docs/10-quality-requirements.md:7\n\nGlossary — docs/12-glossary.md:4\nsection text changed\n- Section text: Glossary · docs/12-glossary.md:4\n  - Removed: Term | Definition · :4\n  - Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel. · docs/12-glossary.md:4\n  - Changed: Ramp | The slope the rover leaves the lander by. → Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:5\n",
   "exit_code": 0
 }

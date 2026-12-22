@@ -1,7 +1,7 @@
 /**
  * The package tarball (`npm pack`) ships what the installed CLI reads at run time: the built
  * CLI, the English Labels, the Q42 characteristic list with its own LICENSE and ATTRIBUTION.md,
- * the Setup record schema, and the bundled font with its licence. Needs the build output
+ * the Setup record schema, and the bundled fonts with their licence. Needs the build output
  * (`pnpm test` builds first).
  */
 import { execFileSync } from "node:child_process";
@@ -45,8 +45,9 @@ it("holds the Setup record schema and the package's own LICENSE", () => {
   expect(paths).toContain("LICENSE");
 });
 
-it("holds the Source Sans 3 font d2 preview rasterises with, and its OFL.txt", () => {
+it("holds the Source Sans 3 fonts d2 preview rasterises with, regular and bold, and their OFL.txt", () => {
   expect(paths).toContain("build/fonts/SourceSans3-Regular.ttf");
+  expect(paths).toContain("build/fonts/SourceSans3-Bold.ttf");
   expect(paths).toContain("build/fonts/OFL.txt");
 });
 

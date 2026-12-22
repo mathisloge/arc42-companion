@@ -1,0 +1,22 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 27
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 65,
+    "message": "shape \"payment-provider\" of the technical context diagram has no 3.2 row: no row is for an interface of this partner"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "info",
+    "file": "03-context-and-scope.md",
+    "line": 75,
+    "message": "3.2 row \"customer\" has no shape: the technical context diagram does not show the key \"customer\""
+  }
+]

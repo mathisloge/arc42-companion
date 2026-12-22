@@ -83,6 +83,7 @@ interface Report {
     changed: boolean;
     validated: boolean;
     problems: { line: number; message: string }[];
+    warnings: { line: number; message: string }[];
   }[];
 }
 
@@ -174,6 +175,64 @@ it("a diagram D2 rejects is still written, and the exit code says the document f
   expect(written).toContain("# arc42:style begin");
   const problemLine = report.diagrams[0]?.problems[0]?.line ?? 0;
   expect(written.split("\n")[problemLine - 1]).toContain('shop: "Shop" {');
+});
+
+/** Lines D2 only warns about: a selector that matches nothing, and a style set twice. */
+const WARNED = `shop: "Shop"
+(shop -> pay)[*].style.stroke-dash: 3
+shop.style.fill: red
+bank: "Bank" {
+  style.fill: red
+  style.fill: blue
+}
+`;
+
+it("D2's warnings are printed at the page's lines, those D2 gives only on request among them, and fail nothing", async () => {
+  const { root, page } = await unit(`${CONTEXT_HEAD}\n${fence(null, WARNED)}`);
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  const lines = (await read(root, page)).split("\n");
+  const glob = lines.indexOf("(shop -> pay)[*].style.stroke-dash: 3") + 1;
+  const fill = lines.indexOf("  style.fill: red") + 1;
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  diagram  updated",
+      `  03-context-and-scope.md:${glob}  d2 warning: The selector "(shop -> pay)[*]" did not match any connections while compiling this diagram.`,
+      `  03-context-and-scope.md:${fill}  d2 warning: The next assignment at ${fill + 1}:3 replaces red with blue. Remove the earlier assignment.`,
+      "D2 0.12.0",
+      "",
+    ].join("\n"),
+  );
+  const report = jsonReport((await d2(root, [page, "--json"])).out);
+  expect(report.exit_code).toBe(0);
+  expect(report.diagrams[0]?.problems).toEqual([]);
+  expect(report.diagrams[0]?.warnings.map(({ line }) => line)).toEqual([glob, fill]);
+});
+
+it("a warning in an adopted D2 file is reported at the file's own line", async () => {
+  const { root, page } = await adopted(`# The shop.\n${WARNED}pay: "Pay" {class: subject}\n`);
+
+  const result = await d2(root, [page]);
+
+  expect(result.code).toBe(0);
+  expect(result.out).toContain("\n  context.d2:9  d2 warning: The selector ");
+  expect(result.out).toContain("\n  context.d2:12  d2 warning: The next assignment at 13:3 ");
+});
+
+it("what D2 warns about in the style is no warning of a diagram that carries it", async () => {
+  const { root, page } = await unit(`${CONTEXT_HEAD}\n${fence(null, 'shop: "Shop"\n')}`);
+  await writeFile(
+    path.join(root, "docs", "system", "diagram-style.d2"),
+    `${STYLE}(** -> **)[*].style.stroke-dash: 3\n`,
+  );
+
+  const result = await d2(root, [page]);
+
+  expect(await read(root, page)).toContain("(** -> **)[*]");
+  expect(result.out).not.toContain("d2 warning:");
+  expect(result.code).toBe(0);
 });
 
 it("--id readies one diagram and leaves the others", async () => {

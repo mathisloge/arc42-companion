@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 31,
+    "message": "key \"if-card-payment\" is labelled \"Payments\" here and \"Card payment\" in 03-context-and-scope.md:30"
+  }
+]

@@ -160,6 +160,7 @@ export const RISK_FIELDS = fieldForm("block", {
 /** The fields of a block entry (chapter 5). */
 export const BLOCK_FIELDS = fieldForm("block", {
   responsibility: "building-block.responsibility",
+  interfaces: "building-block.interfaces",
   code: "building-block.code",
   whyRefined: "building-block.why-refined",
 });
@@ -268,15 +269,20 @@ export const HELPS_TABLE = tableForm(
   { entry: ENTRY.goal },
 );
 
-/** The chapter 3 partner table; a subsystem's rows link the home of each Shared element. */
-export const PARTNER_TABLE = tableForm(
+/**
+ * The chapter 3 interface table; a subsystem's rows link the home of each Shared element.
+ * Without the column Started by it is in its former form, one row per partner. A row whose
+ * Interface cell names no interface is the Entry of its partner (`outline.ts`).
+ */
+export const CONTEXT_TABLE = tableForm(
   {
     partner: "context.partner",
     input: "context.input",
     output: "context.output",
     interface: "context.interface",
+    startedBy: "context.started-by",
   },
-  { optional: ["interface"], entry: ENTRY.partner },
+  { optional: ["interface", "startedBy"], entry: ENTRY.partner },
 );
 
 /** The chapter 7 node table, one per environment. */
@@ -310,12 +316,29 @@ export const PAIR_TABLE = tableForm({
 
 /** The 3.2 table of the technical context. */
 export const TECHNICAL_TABLE = tableForm({
+  interface: "context.interface",
+  channel: "context.channel",
+});
+
+/** The former 3.2 table, by partner. */
+export const FORMER_TECHNICAL_TABLE = tableForm({
   partner: "context.partner",
   channel: "context.channel",
 });
 
 /** The level-1 *Interfaces* table of chapter 5. */
 export const INTERFACE_TABLE = tableForm(
+  {
+    interface: "interfaces.interface",
+    startedBy: "interfaces.started-by",
+    with: "interfaces.with",
+    data: "interfaces.data",
+  },
+  { entry: ENTRY.interface },
+);
+
+/** The former *Interfaces* table: From named the block that sends, not the one that starts. */
+export const FORMER_INTERFACE_TABLE = tableForm(
   {
     interface: "interfaces.interface",
     from: "interfaces.from",
@@ -370,7 +393,7 @@ const FORMS: Readonly<Record<FormKey, readonly [system: Form, subsystem: Form]>>
   "2": [{ tables: [CONSTRAINT_TABLE] }, { leadIn: "constraints.inherits" }],
   "1.2": [{ tables: [OVERVIEW_TABLE] }, { tables: [HELPS_TABLE] }],
   "1.3": [{ tables: [ROLE_TABLE] }, { tables: [SYSTEM_STAKEHOLDER_TABLE, ROLE_TABLE] }],
-  "3": [{ tables: [PARTNER_TABLE] }, { tables: [PARTNER_TABLE] }],
+  "3": [{ tables: [CONTEXT_TABLE] }, { tables: [CONTEXT_TABLE] }],
   "4": [{ anchor: ENTRY.approach }, { anchor: ENTRY.approach }],
   "5": [{ anchor: ENTRY.block }, { fields: LEVEL_ONE_UP_LINK }],
   "6": [{ anchor: ENTRY.runtime }, { anchor: ENTRY.runtime }],
@@ -587,12 +610,14 @@ const TABLE_FORMS: readonly TableForm[] = [
   SYSTEM_STAKEHOLDER_TABLE,
   OVERVIEW_TABLE,
   HELPS_TABLE,
-  PARTNER_TABLE,
+  CONTEXT_TABLE,
   NODE_TABLE,
   TERM_TABLE,
   INTERFACE_TABLE,
+  FORMER_INTERFACE_TABLE,
   PAIR_TABLE,
   TECHNICAL_TABLE,
+  FORMER_TECHNICAL_TABLE,
   FITNESS_TABLE,
   LEGEND_TABLE,
   AVOID_TABLE,

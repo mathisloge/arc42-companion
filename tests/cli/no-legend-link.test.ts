@@ -32,23 +32,27 @@ function contextPage(style: string): string {
   return `<a id="section-context-and-scope"></a>
 # Context and Scope
 
-${fence(`shop: "Shop\\nsells goods to customers" { class: subject }
+${fence(`shop: "Shop\\nsells goods to customers" { class: subject
+  if-storefront: "Storefront" { shape: port }
+}
 customer: "Customer\\nbuys goods" { class: actor }
-customer -> shop: "places orders" { class: key }
+customer -> shop.if-storefront: "places orders" { class: key }
 `)}
-| Partner | Input | Output | Interface |
-|---|---|---|---|
-| <a id="cp-customer"></a>Customer | orders | | |
+| Partner | Interface | Started by | Input | Output |
+|---|---|---|---|---|
+| <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders | — |
 
 ## Technical Context
 
-${fence(`shop: "Shop\\nsells goods to customers" { class: subject }
+${fence(`shop: "Shop\\nsells goods to customers" { class: subject
+  if-storefront: "Storefront" { shape: port }
+}
 customer: "Customer\\nbuys goods" { class: actor }
-customer -> shop: "places orders (HTTPS)" { class: key }
+customer -> shop.if-storefront: "places orders (HTTPS)" { class: key }
 `)}
-| Partner | Channel |
+| Interface | Channel |
 |---|---|
-| [Customer](#cp-customer) | HTTPS over the internet |
+| [Storefront](#if-storefront) | HTTPS over the internet |
 `;
 }
 

@@ -102,7 +102,7 @@ export function writtenEdges(key: string): WrittenEdge[] {
 }
 
 /** Split a key at dots outside quotes and parentheses; an edge stays whole. */
-function splitKey(key: string): string[] {
+export function splitKey(key: string): string[] {
   if (isEdge(key)) return [key.trim()];
   return splitOutside(key, ["."]).parts.map((part) => unquote(part.trim()));
 }

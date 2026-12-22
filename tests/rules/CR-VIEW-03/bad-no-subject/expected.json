@@ -1,0 +1,24 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 33,
+    "message": "the partner starts the interaction, but the level-1 diagram has no edge from \"customer\" to a level-1 block"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 30,
+    "message": "edge \"shop.payment -> shop.if-card-payment\" runs against the starter: \"Card payment\" is started by the partner"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "file": "05-building-block-view.md",
+    "line": 34,
+    "message": "the level-1 diagram has an edge from \"ordering\" to \"customer\", but no row of \"customer\" without a named interface is started by the system"
+  }
+]

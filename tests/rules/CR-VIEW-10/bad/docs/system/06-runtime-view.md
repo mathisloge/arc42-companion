@@ -25,7 +25,7 @@ classes: {
 }
 # arc42:style end
 checkout: "Checkout when the webhook arrives late" {
-  shape: sequence-diagram
+  layout: sequence
   customer: "Customer\nbuys goods" { class: actor }
   ordering: "Ordering\ntakes orders" { class: block }
   payment: "Payment\ntakes card payments" { class: block }

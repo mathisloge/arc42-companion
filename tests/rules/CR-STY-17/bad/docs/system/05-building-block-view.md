@@ -32,4 +32,5 @@ audit: "Audit log\nkeeps every change" {
 }
 note: "Remember" { shape: page }
 payment -> payment-provider: "requests card payment (REST)" { class: key; style.stroke-dash: 3 }
+audit.annotation: "grows without limit" { style.stroke: red }
 ```

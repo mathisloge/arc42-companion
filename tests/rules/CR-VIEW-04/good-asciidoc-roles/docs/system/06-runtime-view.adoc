@@ -11,7 +11,7 @@ Why kept:: Shows how ordering stays consistent while the provider is slow.
 ----
 include::diagram-style.d2[]
 checkout: "Checkout when the webhook arrives late" {
-  shape: sequence-diagram
+  layout: sequence
   customer: "Customer\nbuys goods" { class: actor }
   ordering: "Ordering\ntakes orders" { class: block }
   payment: "Payment\ntakes card payments" { class: block }

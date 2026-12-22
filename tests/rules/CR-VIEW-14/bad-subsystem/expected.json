@@ -1,0 +1,16 @@
+[
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "file": "03-context-and-scope.adoc",
+    "line": 19,
+    "message": "row \"Card payment\" is not complete: Output is written here, but the data has its home in the System documentation"
+  },
+  {
+    "unit": "docs/payment",
+    "severity": "warning",
+    "file": "03-context-and-scope.adoc",
+    "line": 21,
+    "message": "row \"Refund\" is not complete: Output is empty"
+  }
+]

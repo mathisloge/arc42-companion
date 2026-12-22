@@ -30,7 +30,7 @@ commands  ──▶ workspace, engine, report, domain, diagrams, q42
 engine    ──▶ rules, workspace, domain (Open points)
 report    ──▶ engine, workspace (types of the result; `commentIn` for the ignore comment)
 rules     ──▶ domain, q42, workspace (types: `DocumentationUnit`, `Location`, `ChapterKey`)
-domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, the style markers, a page's diagrams and their identity)
+domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, how a D2 key is read, the style markers, a page's diagrams and their identity)
 workspace ──▶ document, diagrams, labels, entries (the ADR id and the `bb-` prefix)
 diagrams  ──▶ document          (a page's diagram blocks and its Format)
 document, labels, q42, entries: import no other module
@@ -47,7 +47,7 @@ An inline `import { type … }` in `hooks/` leaves a side-effect import behind, 
 <a id="concept-async-shell"></a>
 #### Async shell, pure core
 
-All waiting happens once, up front: `openWorkspace` reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram, and returns an immutable snapshot.
+All waiting happens once, up front: `openWorkspace` reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram of the run's units, and returns an immutable snapshot.
 `domain`, `rules`, `engine` and `report` are synchronous and pure over that snapshot.
 
 **Why.** There are three waits, the file reads, the fetch and D2.js, and all fit in the load phase.
@@ -133,7 +133,7 @@ When a behaviour is hard to reach through the command line, the module has the w
 
 - **Rule cases.** One vitest file runs every `tests/rules/<rule-id>/good*` and `bad*` folder through `run(["check", "--json"], io)` and compares with `expected.json` (good: no finding of that rule). Adding a rule never touches the harness.
 - **Git in rule cases.** A case folder holding the marker `repository` is staged as a git repository that tracks every file in it, for the rules that read tracked files. Every other case runs outside any repository: the harness stops git's search for a repository above the staging folder. The marker is the harness's one rule-agnostic switch for git, beside `siblings/`, `remotes/`, `args.json` and `no-d2`.
-- **Subcommand cases.** `tree`, `d2`, `d2 read-back`, `d2 preview`, `q42`, `todos`, `bridge verify`, `changes`, `place` and `markup` are tested the same way.
+- **Subcommand cases.** `tree`, `d2`, `d2 read-back`, `d2 preview`, `q42`, `todos`, `bridge verify`, `changes`, `place`, `markup` and `contrast` are tested the same way.
 - **`changes` cases** compare the text, the `--json` and, for `--open` outside VS Code, the written Review page and the recording browser's calls with expected files. The optional `options.json` adds arguments to every run (`--preview`) and a stand-in rasteriser that fails. The review view is part of each case's expected `--json`, each sketch's SVG text in full, so the review pane's layout is tested through `run`.
 - **What tests pass as `io`:** the working copy of a case folder and string buffers, the redirecting fetcher and, where they need one, a recording editor, a recording browser, or a stand-in D2.js or rasteriser. The reviewers are real in every test: a `changes --open` case runs them over the recording editor or browser.
 - **Coverage.** The rule registry, the catalogue in [check rules](../spec/check-rules.md) and the case folders must agree, which the rule-coverage check verifies from the TypeScript registry.
@@ -158,6 +158,7 @@ A strict form, an Entry kind, a text form or a fact two rules need is declared i
 - **Forms** live in `ts/domain/forms.ts`, and a reader takes their rows typed by column name (`FormRow`), never by position.
 - **Entry kinds** live in [entries](05-building-block-view.md#bb-entries), the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.
 - **Text forms** live in `ts/domain/text.ts` ([Text forms](05-building-block-view.md#text-forms)). No rule or reader composes one inline.
+- **What a cell of an interface table names** is decided in `ts/domain/interface-rows.ts`, for rules, Shared elements and the Change summary alike.
 - **Facts two rules need** are offered by a view. The `diagrams` view gives an edge's label without its technology, once per edge, as its *edge description* (CR-BP-06, CR-STY-25). `isEnglish` (`ts/domain/labels.ts`) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads `record.language`.
 
 **Why.** CR-SET-06 says whether a chapter is in its form, and a reader then reads that form, so two matchers could disagree about the same page.

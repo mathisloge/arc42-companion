@@ -2,22 +2,65 @@
   {
     "unit": "docs/system",
     "severity": "warning",
+    "owner": "arc42-views",
     "file": "03-context-and-scope.md",
-    "line": 37,
-    "message": "partner \"customer\" has an Output, but the context diagram has no edge from \"shop\" to \"customer\""
+    "line": 52,
+    "message": "interface \"Storefront\" has no port: the context diagram shows no \"if-storefront\" on \"shop\""
   },
   {
     "unit": "docs/system",
     "severity": "warning",
+    "owner": "arc42-views",
     "file": "03-context-and-scope.md",
-    "line": 38,
-    "message": "partner \"payment-provider\" has an Input, but the context diagram has no edge from \"payment-provider\" to \"shop\""
+    "line": 53,
+    "message": "port \"if-card-payment\" is labelled \"Payment result\", but the interface is named \"Card payment\""
   },
   {
     "unit": "docs/system",
     "severity": "warning",
+    "owner": "arc42-views",
     "file": "03-context-and-scope.md",
-    "line": 39,
-    "message": "partner \"warehouse\" has no Output, but the context diagram has an edge from \"shop\" to \"warehouse\""
+    "line": 54,
+    "message": "port \"if-refunds\" has 0 edges to shapes outside \"shop\", but an interface is exactly one (a two-way edge counts as two)"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 55,
+    "message": "port \"if-disputes\" has 2 edges to shapes outside \"shop\", but an interface is exactly one (a two-way edge counts as two)"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 56,
+    "message": "port \"if-settlement\" has 2 edges to shapes outside \"shop\", but an interface is exactly one (a two-way edge counts as two)"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 57,
+    "message": "port \"if-fulfilment\" has its edge to \"payment-provider\", but the partner of \"Fulfilment\" is \"warehouse\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 58,
+    "message": "edge \"warehouse -> shop.if-stock\" runs against the starter: \"Stock\" is started by the system"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 59,
+    "message": "edge \"shop.if-returns -> warehouse\" runs against the starter: \"Returns\" is started by the partner"
   }
 ]

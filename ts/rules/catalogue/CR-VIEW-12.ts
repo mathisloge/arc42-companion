@@ -3,10 +3,10 @@
  * and 7: a shape (not `subject`, not `boundary`) whose own key is no `cp-`, `bb-` or `node-`
  * anchor of the unit and no home link's key in that chapter; and a partner row, block entry
  * or node row whose key no diagram of its chapter shows. When 3.2 holds a technical context
- * diagram: a 3.2 row whose key it does not show, and a shape of it whose key is a partner
- * row's or a chapter 3 home link's key and has no 3.2 row. Every part but the first decides
- * nothing for a chapter with a D2 diagram that D2.js did not compile; 3.2 marked Not
- * applicable is not compared.
+ * diagram: a 3.2 row whose partner (that of the interface it links) it does not show, and a
+ * shape of it whose key is a partner key of the interface table and has no 3.2 row. Once per
+ * key. Every part but the first decides nothing for a chapter with a D2 diagram that D2.js did
+ * not compile; 3.2 marked Not applicable is not compared.
  */
 import {
   context,
@@ -17,6 +17,19 @@ import {
   type DrawnDiagram,
 } from "../../domain/index.js";
 import { defineRule, type Finding, type RuleContext } from "../rule.js";
+
+/** A finding with the key it names. */
+interface Keyed {
+  readonly key: string;
+  readonly finding: Finding;
+}
+
+/** The first finding of each key. */
+function oncePerKey(findings: readonly Keyed[]): Finding[] {
+  const first = new Map<string, Finding>();
+  for (const { key, finding } of findings) if (!first.has(key)) first.set(key, finding);
+  return [...first.values()];
+}
 
 /** The shapes of the diagrams, each by its own key and its place. */
 function shapesOf(drawn: readonly DrawnDiagram[]) {
@@ -36,8 +49,7 @@ function shapesOf(drawn: readonly DrawnDiagram[]) {
 function technicalFindings(
   { unit, finding }: RuleContext,
   drawn: readonly DrawnDiagram[],
-  homeLinkKeys: ReadonlySet<string>,
-): Finding[] {
+): Keyed[] {
   const chapter = context(unit);
   const technical = chapter?.technical ?? null;
   if (chapter === null || technical === null || technical.notApplicable) return [];
@@ -45,24 +57,32 @@ function technicalFindings(
   if (diagram.length === 0) return [];
   const shapes = shapesOf(diagram);
   const shown = new Set(shapes.map(({ own }) => own));
-  const rows = new Set(technical.rows.flatMap(({ key }) => (key === null ? [] : [key])));
-  const partners = new Set(chapter.partners.flatMap(({ key }) => (key === null ? [] : [key])));
+  const rows = new Set(
+    technical.rows.flatMap(({ partnerKey: key }) => (key === null ? [] : [key])),
+  );
+  const partners = new Set(
+    chapter.interfaces.rows.flatMap(({ partner: { key } }) => (key === null ? [] : [key])),
+  );
   const withoutRow = shapes
-    .filter(({ own }) => (partners.has(own) || homeLinkKeys.has(own)) && !rows.has(own))
-    .map(({ own, at }) =>
-      finding(
-        `shape "${own}" of the technical context diagram has no 3.2 row: no row of the Partner | Channel table has its key`,
+    .filter(({ own }) => partners.has(own) && !rows.has(own))
+    .map(({ own, at }) => ({
+      key: own,
+      finding: finding(
+        `shape "${own}" of the technical context diagram has no 3.2 row: no row is for an interface of this partner`,
         at,
       ),
-    );
-  const withoutShape = technical.rows.flatMap(({ key, line }) =>
+    }));
+  const withoutShape = technical.rows.flatMap(({ partnerKey: key, line }) =>
     key === null || shown.has(key)
       ? []
       : [
-          finding(
-            `3.2 row "${key}" has no shape: the technical context diagram does not show the key "${key}"`,
-            { file: chapter.file, line },
-          ),
+          {
+            key,
+            finding: finding(
+              `3.2 row "${key}" has no shape: the technical context diagram does not show the key "${key}"`,
+              { file: chapter.file, line },
+            ),
+          },
         ],
   );
   return [...withoutRow, ...withoutShape];
@@ -76,31 +96,34 @@ export default defineRule({
   check(rule) {
     const { unit, finding } = rule;
     const known = elementKeys(unit);
-    return viewChapters(unit).flatMap((chapter) => {
+    const findings = viewChapters(unit).flatMap((chapter): Keyed[] => {
       const { key, file, entries, homeLinkKeys, drawn, allDrawn } = chapter;
       const shapes = shapesOf(drawn);
       const withoutEntry = shapes
         .filter(
           (shape) => !isScopeShape(shape) && !known.has(shape.own) && !homeLinkKeys.has(shape.own),
         )
-        .map(({ own, at }) =>
-          finding(
+        .map(({ own, at }) => ({
+          key: own,
+          finding: finding(
             `shape "${own}" has no Entry: no cp-, bb- or node- anchor of the unit and no home link in chapter ${key} has its key`,
             at,
           ),
-        );
+        }));
       if (!allDrawn) return withoutEntry;
       const shown = new Set(shapes.map(({ own }) => own));
       const withoutShape = entries
         .filter((entry) => !shown.has(entry.key))
-        .map(({ anchor, key: entryKey, line }) =>
-          finding(
+        .map(({ anchor, key: entryKey, line }) => ({
+          key: entryKey,
+          finding: finding(
             `Entry "${anchor}" has no shape: no diagram of chapter ${key} shows the key "${entryKey}"`,
             { file, line },
           ),
-        );
-      const technical = key === "3" ? technicalFindings(rule, drawn, homeLinkKeys) : [];
+        }));
+      const technical = key === "3" ? technicalFindings(rule, drawn) : [];
       return [...withoutEntry, ...withoutShape, ...technical];
     });
+    return oncePerKey(findings);
   },
 });

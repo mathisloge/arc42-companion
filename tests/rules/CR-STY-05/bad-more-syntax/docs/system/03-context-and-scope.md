@@ -26,4 +26,6 @@ classes: {
 vars: { d2-config: { theme-id: 4 } }
 items: { shape: sql_table; id: int { constraint: primary_key } }
 flow: { shape: sequence_diagram; a -> b }
+later: { shape: sequence-diagram; a -> b }
+levels: { shape: hierarchy; a -> b }
 ```

@@ -2,9 +2,9 @@
   "files": [
     {
       "file": "docs/10-quality-requirements.md",
-      "header": "Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5",
-      "counts_line": "2 added · 1 restructured · 8 reworded",
-      "change_lines": 13,
+      "header": "Quality Requirements — docs/10-quality-requirements.md:2",
+      "counts_line": "2 added · 1 restructured · 8 reworded · section text changed",
+      "change_lines": 15,
       "counts": {
         "added": 2,
         "changed": 0,
@@ -17,9 +17,34 @@
         "sections_removed": 0,
         "sections_moved": 0,
         "diagrams_changed": 0,
-        "section_text_changed": false
+        "section_text_changed": true
       },
       "items": [
+        {
+          "kind": "section_text",
+          "headline": "Section text: Quality Requirements",
+          "badge": "section text",
+          "place": {
+            "line": 2,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Quality Requirements",
+          "units": [
+            {
+              "kind": "removed",
+              "headline": "Removed: ID | Requirement | State",
+              "badge": "removed",
+              "place": {
+                "line": 4,
+                "side": "old"
+              },
+              "collapsed": true,
+              "text": "ID | Requirement | State"
+            }
+          ],
+          "children": []
+        },
         {
           "kind": "added",
           "headline": "Added: Quality goal QG-01 Safe driving",
@@ -188,17 +213,66 @@
   "review": {
     "format": 1,
     "title": "Review of this write",
-    "totals": "1 file · 2 added · 1 restructured · 8 reworded",
+    "totals": "1 file · 2 added · 1 restructured · 8 reworded · section text changed",
     "blocks": [
       {
         "kind": "heading",
         "name": "10-quality-requirements.md",
         "folder": "docs",
-        "counts": "2 added · 1 restructured · 8 reworded"
+        "counts": "2 added · 1 restructured · 8 reworded · section text changed"
       },
       {
         "kind": "card",
         "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Quality Requirements",
+        "place": {
+          "label": "line 2",
+          "link": {
+            "file": "docs/10-quality-requirements.md",
+            "line": 2
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "removed",
+              "tone": "removed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "was line 4",
+              "link": null
+            },
+            "note": null,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
+            "body": [
+              {
+                "kind": "text",
+                "text": "ID | Requirement | State",
+                "tone": "removed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
         "level": "item",
         "badge": {
           "text": "added",
@@ -218,7 +292,7 @@
         "body": [
           {
             "kind": "card",
-            "key": "0.0.0",
+            "key": "0.1.0",
             "level": "item",
             "badge": {
               "text": "restructured",
@@ -262,7 +336,7 @@
           },
           {
             "kind": "card",
-            "key": "0.0.1",
+            "key": "0.1.1",
             "level": "item",
             "badge": {
               "text": "added",
@@ -382,6 +456,6 @@
       }
     ]
   },
-  "summary": "Quality Requirements › QG-01 Safe driving — docs/10-quality-requirements.md:5\n2 added · 1 restructured · 8 reworded\n- Added: Quality goal QG-01 Safe driving · docs/10-quality-requirements.md:5\n  - Restructured: Quality scenario QS-01 The rover stops within 200 ms of an encoder fault from :6 (was QS1) · docs/10-quality-requirements.md:8\n    - Response: added Every motor stops\n    - Target: added ≤ 200 ms\n  - Added: Quality scenario QS-02 The rover reports an encoder fault to the ground station: QG-01 · The rover stops within 200 ms of an encoder fault and reports the fault to the ground… (2 words more) · docs/10-quality-requirements.md:18\nRemoved or reworded\n- QS2: Telemetry reaches the ground station in time · :7\n- QS2: agreed · :7\n- QS3: Fast · :8\n- QS3: agreed · :8\n- QS4: Every motor stops when the battery runs low. · :10\n- Open question: which radio link do we use? · :12\n- Q1 Every wheel keeps its own speed limit. · :14\n- A-1 The arm folds before the rover drives. · :16\n",
+  "summary": "Quality Requirements — docs/10-quality-requirements.md:2\n2 added · 1 restructured · 8 reworded · section text changed\n- Section text: Quality Requirements · docs/10-quality-requirements.md:2\n  - Removed: ID | Requirement | State · :4\n- Added: Quality goal QG-01 Safe driving · docs/10-quality-requirements.md:5\n  - Restructured: Quality scenario QS-01 The rover stops within 200 ms of an encoder fault from :6 (was QS1) · docs/10-quality-requirements.md:8\n    - Response: added Every motor stops\n    - Target: added ≤ 200 ms\n  - Added: Quality scenario QS-02 The rover reports an encoder fault to the ground station: QG-01 · The rover stops within 200 ms of an encoder fault and reports the fault to the ground… (2 words more) · docs/10-quality-requirements.md:18\nRemoved or reworded\n- QS2: Telemetry reaches the ground station in time · :7\n- QS2: agreed · :7\n- QS3: Fast · :8\n- QS3: agreed · :8\n- QS4: Every motor stops when the battery runs low. · :10\n- Open question: which radio link do we use? · :12\n- Q1 Every wheel keeps its own speed limit. · :14\n- A-1 The arm folds before the rover drives. · :16\n",
   "exit_code": 0
 }

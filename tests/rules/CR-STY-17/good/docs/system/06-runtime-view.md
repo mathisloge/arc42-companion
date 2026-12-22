@@ -23,9 +23,14 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
-shape: sequence-diagram
+layout: sequence
 payment: "Payment" { class: block }
 payment-provider: "Payment provider" { class: external }
+payment.annotation: "single point of failure" { shape: box }
 payment.note: "retries once" { shape: page }
-payment -> payment-provider: "requests card payment" { class: flow }
+payment -> payment-provider: "requests card payment" { class: flow; annotation: "times out after 30 s"; annotation.shape: trace }
+declined: "payment declined" {
+  shape: edge-group
+  payment-provider -> payment: "reports the refusal" { class: flow }
+}
 ```

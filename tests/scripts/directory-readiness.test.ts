@@ -133,7 +133,7 @@ describe("runner commands of the shared reference", () => {
     "npx --yes arc42-companion@1.2.3 check",
     "npx --yes arc42-companion@0.1.0-dev.57 check",
     "pnpm dlx arc42-companion@1.2.3 check",
-    "uvx d2lang@0.10.1 --version",
+    "uvx d2lang@0.12.0 --version",
     "uvx --from git+https://example.invalid/x.git@v1.2.3 arc42-companion",
   ])("pass with an exact pin: %s", async (line) => {
     await edit(root, RUN_COMMAND, (text) => `${text}\n    ${line}\n`);

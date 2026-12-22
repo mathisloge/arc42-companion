@@ -233,6 +233,65 @@ it("marks an added edge on top of its own class and draws a removed one as a das
   expect(svg).toContain("syncs");
 });
 
+/** Level 1 of the Shop with one port. */
+const withPort = (port: string) => `shop: "Shop" {
+  class: boundary
+  ${port}
+  payment: "Payment"
+}
+bank: "Bank" {class: external}
+`;
+
+it("an added and a removed port are marked with their edges, like any other change", async () => {
+  const { root, page } = await unit(
+    `${MD_HEAD}\n${fence(`${withPort('if-card-payment: "Card payment" {shape: port}')}shop.payment -> shop.if-card-payment\n`)}`,
+    {
+      committed: `${MD_HEAD}\n${fence(`${withPort('if-refund: "Refund" {shape: port}')}shop.if-refund -> bank: "refunds"\n`)}`,
+    },
+  );
+
+  const result = await preview(root, [page]);
+
+  expect(result.out).toBe(
+    [
+      "03-context-and-scope.md:6  03-context-and-scope-1",
+      "  .arc42/sketch/docs/system/03-context-and-scope.md/03-context-and-scope-1.after.png",
+      "  + Payment → Shop · Card payment",
+      "  - Shop · Refund → Bank: refunds",
+      "  + Shop · Card payment",
+      "  - Shop · Refund",
+      "",
+    ].join("\n"),
+  );
+  const svg = await readFile(sketch(root, "03-context-and-scope-1.after.svg"), "utf8");
+  const document = new JSDOM(svg, { contentType: "image/svg+xml" }).window.document;
+  /** The group D2 draws an element in: its class is the element's key in base64. */
+  const portOf = (key: string) =>
+    [...document.querySelectorAll("g")].find(({ classList }) => classList.contains(btoa(key)));
+  expect(portOf("shop.if-card-payment")?.outerHTML).toContain("#d6336c");
+  expect(portOf("shop.if-refund")?.outerHTML).toContain("#9e9e9e");
+  expect(svg).toContain("Refund");
+  expect(svg).not.toContain("Shop · Refund");
+});
+
+/** The Shop in context, its port named `name`. */
+const portNamed = (name: string) => `shop: "Shop" {
+  class: subject
+  if-card-payment: "${name}" {shape: port}
+}
+shop.if-card-payment -> bank: "pays"
+`;
+
+it("a port's new name is one changed line, and its unchanged edge none", async () => {
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(portNamed("Card payment"))}`, {
+    committed: `${MD_HEAD}\n${fence(portNamed("Cards"))}`,
+  });
+
+  const result = await preview(root, [page]);
+
+  expect(result.out.split("\n").slice(2)).toEqual(["  ~ Shop · Cards → Shop · Card payment", ""]);
+});
+
 it("renders the font: a diagram of text only rasterises to a picture that isn't blank", async () => {
   const { root, page } = await unit(`${MD_HEAD}\n${fence('note: "Hello" {shape: text}\n')}`);
 
@@ -252,6 +311,18 @@ it("renders the font: a diagram of text only rasterises to a picture that isn't 
   );
   // A page that git's index does not hold has no before.
   await expect(stat(sketch(root, "03-context-and-scope-1.before.svg"))).rejects.toThrow(/ENOENT/u);
+});
+
+/** How much ink a preview PNG holds that draws one text label, bold or not. */
+async function labelInk(bold: boolean): Promise<number> {
+  const label = `x: "Requests card payment" {shape: text; style: {font-size: 40; bold: ${bold}}}\n`;
+  const { root, page } = await unit(`${MD_HEAD}\n${fence(label)}`, { committed: MD_HEAD });
+  expect((await preview(root, [page])).code).toBe(0);
+  return inked(await readFile(sketch(root, "03-context-and-scope-1.after.png")));
+}
+
+it("draws a bold label with the bundled bold font", async () => {
+  expect(await labelInk(true)).toBeGreaterThan((await labelInk(false)) * 1.15);
 });
 
 it("when rasterising fails it prints the change lines only and says so: exit 0", async () => {

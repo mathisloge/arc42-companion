@@ -44,7 +44,7 @@ Material adapted from arc42 and Q42 is CC BY-SA 4.0 and lives apart in `shared/a
 
 The Q42 characteristic list that `arc42-companion q42` and the check read (names, dimension tags, page URLs and synonyms, no definitions) is CC BY-SA 4.0 data inside the package, in `data/q42/`, with its own `LICENSE` and `ATTRIBUTION.md`.
 
-`arc42-companion d2 preview` rasterises diagrams with [Source Sans 3](https://github.com/adobe-fonts/source-sans) by Adobe, under the SIL Open Font License 1.1. The package ships the font unchanged, from Adobe's `source-sans` npm package, in `build/fonts/` with its licence as `OFL.txt`. The package's licence is `MIT AND CC-BY-SA-4.0 AND OFL-1.1`.
+`arc42-companion d2 preview` rasterises diagrams with [Source Sans 3](https://github.com/adobe-fonts/source-sans) (regular and bold) by Adobe, under the SIL Open Font License 1.1. The package ships both fonts unchanged, from Adobe's `source-sans` npm package, in `build/fonts/` with their licence as `OFL.txt`. The package's licence is `MIT AND CC-BY-SA-4.0 AND OFL-1.1`.
 
 The excerpt of `writing-for-agents` in `shared/companion/writing-for-agents/` and the term practice in `shared/companion/domain-modeling/` (adapted from the `domain-modeling` skill) are from [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, MIT; each folder holds its notice.
 

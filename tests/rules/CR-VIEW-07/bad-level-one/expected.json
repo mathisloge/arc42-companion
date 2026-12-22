@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 28,
+    "message": "port \"if-refunds\" of \"payment\" shows no interface: no row of the Interfaces table has its key"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 40,
+    "message": "\"ordering\" starts the interaction, but the level-1 diagram has no edge from \"ordering\" to \"payment\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 41,
+    "message": "\"ordering\" starts the interaction, but the level-1 diagram has no edge from \"ordering\" to \"warehouse\""
+  }
+]

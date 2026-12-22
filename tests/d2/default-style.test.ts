@@ -86,6 +86,27 @@ it("the built-in default style equals the style file arc42-setup copies", async 
   expect(verified.code).toBe(0);
 });
 
+it("a unit without a style file draws with the default style: filled subject, visible boundary, bold key label, own palettes for light and dark", async () => {
+  const { root, folder } = await bridgeUnit(
+    CONTEXT.replace(
+      "shop -> payment-provider",
+      'warehouse: "Warehouse" {class: boundary; stock: "Stock" {class: block}}\nshop -> payment-provider',
+    ),
+  );
+
+  expect((await cli(root, "d2", PAGE)).code).toBe(0);
+
+  const svg = await readFile(path.join(folder, "diagrams", "context-shop.svg"), "utf8");
+  expect(svg).toMatch(/<rect[^>]*fill="#0f766e"/iu); // the subject is the filled block
+  const boundary = /<rect[^>]*stroke="#0d9488"[^>]*stroke-dasharray[^>]*>/iu.exec(svg)?.[0];
+  expect(boundary).toBeDefined();
+  expect(boundary).not.toContain("opacity"); // D2 0.11 drew it at 30 %
+  expect(svg).toMatch(/<path[^>]*stroke="#0d9488"[^>]*stroke-width:\s?3/iu); // the key edge
+  expect(svg).toMatch(/<text[^>]*class="text-bold[^>]*>card payment/u);
+  expect(svg).toContain("#172033"); // N1 of the light palette
+  expect(svg).toContain("#e8edf5"); // N1 of the dark palette
+});
+
 it("the default style draws a deployment node as a 3D box, which a cylinder is not", async () => {
   const { root, folder } = await bridgeUnit(DEPLOYMENT);
   await writeFile(path.join(folder, "diagram-style.d2"), await readFile(SHARED_STYLE, "utf8"));

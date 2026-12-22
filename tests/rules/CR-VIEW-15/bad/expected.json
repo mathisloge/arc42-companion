@@ -1,0 +1,42 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 48,
+    "message": "the level-1 diagram joins \"ordering\" to the port \"if-storefront\", but its Interfaces field does not link \"Storefront\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 48,
+    "message": "the level-1 diagram joins \"ordering\" to the port \"if-disputes\", but its Interfaces field does not link \"Disputes\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 56,
+    "message": "the level-1 diagram joins \"payment\" to the port \"if-storefront\", but its Interfaces field does not link \"Storefront\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 56,
+    "message": "the level-1 diagram joins \"payment\" to the port \"if-card-payment\", but its Interfaces field does not link \"Card payment\""
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 56,
+    "message": "the level-1 diagram joins \"payment\" to the port \"if-disputes\", but its Interfaces field does not link \"Disputes\""
+  }
+]

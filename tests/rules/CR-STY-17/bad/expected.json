@@ -40,5 +40,12 @@
     "file": "05-building-block-view.md",
     "line": 34,
     "message": "inline \"style.stroke-dash\" on \"payment -> payment-provider\": its look has no legend entry; use a class of the style file"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "05-building-block-view.md",
+    "line": 35,
+    "message": "inline \"annotation.style.stroke\" on \"audit\": its look has no legend entry; use a class of the style file"
   }
 ]

@@ -4,7 +4,7 @@
  * description (its label without the parenthesised technology that ends it) and its target
  * label. The edges are read from D2.js's compiled graph; a diagram D2.js did not compile
  * decides nothing. A table row that writes out a diagram's edges by design (`edgeRows`:
- * partner, *Interfaces* and node rows) is no restatement here.
+ * interface, 3.2, *Interfaces* and node rows) is no restatement here.
  */
 import { diagrams, edgeRows, prose, STOP_WORDS, wordsIn } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
