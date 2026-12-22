@@ -14,7 +14,7 @@ In the chat, always: every write message shows what changed, grouped by entry. O
 
 ## AsciiDoc? Antora?
 
-Both. Your documentation is Markdown or AsciiDoc, as plain files or an Antora site, and the skills never convert one into the other.
+Both. Each arc42 documentation is written in one format, Markdown or AsciiDoc, which you confirm when you set it up. If you have several, for example one per repository, each can have its own format. AsciiDoc pages can also be part of an Antora site. The skills never convert one format into the other.
 
 ## My system is spread over several repositories
 

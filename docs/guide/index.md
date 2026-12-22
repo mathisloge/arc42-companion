@@ -17,7 +17,7 @@ To see it at work, read the [example](example.md). For a real result, read the [
 
 You need [Claude Code](https://claude.com/claude-code) and Node 24 or later. The [FAQ](faq.md#what-if-node-24-is-missing) says what still works without Node.
 
-The plugin is pre-1.0: skills, check rules and `arc42.yml`, the file that holds your documentation's settings, can still change between minor versions.
+The plugin is pre-1.0: skills, Check rules and the Setup record can still change between minor versions. The Setup record is the file `arc42.yml` in your documentation's folder: it states the format, language and layout you confirmed once, and every skill reads it instead of asking again. A Check rule is one condition the check tests, such as "every quality goal a scenario names exists".
 
 ## Installation
 
