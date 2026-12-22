@@ -212,7 +212,7 @@ function elementCell(
 
 /**
  * The rows of chapter 3's interface tables. `system` is the system's name, the first line of
- * the subject's label; null leaves every row's starter undecided.
+ * the subject's label; null leaves undecided every row that the partner does not start.
  */
 export function interfaceRows(
   unit: DocumentationUnit,
@@ -255,7 +255,7 @@ export function interfaceRows(
       startedBy,
       input: textCell(unit, row.at("input")),
       output: textCell(unit, row.at("output")),
-      starter: system === null || byPartner === bySystem ? null : byPartner ? "partner" : "system",
+      starter: byPartner === bySystem ? null : byPartner ? "partner" : "system",
       partnerName,
       apart: !samePartner(index - 1) && read.slice(0, index).some((_, at) => samePartner(at)),
     };

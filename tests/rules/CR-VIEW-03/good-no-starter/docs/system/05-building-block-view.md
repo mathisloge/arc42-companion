@@ -31,7 +31,7 @@ shop: "Shop\nsells goods to customers" { class: boundary
 }
 customer: "Customer\nbuys goods" { class: actor }
 shop.ordering -> shop.payment: "requests payment (in-process)" { class: key }
-shop.ordering -> customer: "shows order status (HTTPS)" { class: flow }
+customer -> shop.ordering: "places orders (HTTPS)" { class: flow }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)

@@ -30,5 +30,5 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 
 | Partner | Interface | Started by | Input | Output |
 |---|---|---|---|---|
-| <a id="cp-customer"></a>Customer | — | Customer | data | data |
+| <a id="cp-customer"></a>Customer | — | Shop | data | data |
 | <a id="cp-payment-provider"></a>Payment provider | <a id="if-card-payment"></a>Card payment | Shop | payment results | card payment requests |
