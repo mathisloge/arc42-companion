@@ -9,6 +9,10 @@
  *             terminal shows a change
  *     mike    stage, then run mike with the arguments after `--`, for example
  *             `mike --ref v0.2.0 -- deploy 0.2`; mike builds the site itself
+ *     publish build the version that the release in `package.json` stands for, set the version
+ *             the root address opens, and push both to the branch `gh-pages` of `origin`.
+ *             0.3.0-dev.57 becomes `dev`; 0.2.1 becomes `0.2`, with links to the tag v0.2.1.
+ *             The local `gh-pages` is replaced by the remote one first
  *
  * The sources render on GitHub and stay as they are. The staged copies differ in this:
  *
@@ -20,9 +24,10 @@
  *   Python-Markdown only so.
  *
  * Usage: node scripts/docs-site.mjs stage|build|serve|mike [--ref <git ref>] [-- <mike arguments>]
+ *        node scripts/docs-site.mjs publish
  * Exit 0 when done, 1 on a broken page or a failed build, 2 on a wrong call.
  */
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -47,6 +52,8 @@ const MIKE =
 /** Holds back newer releases of what the two depend on; move it with their versions. */
 const EXCLUDE_NEWER = "2026-12-22T00:00:00Z";
 
+/** Holds the built versions, one folder each. */
+const BRANCH = "refs/heads/gh-pages";
 const PAGES = ".tmp-docs-site/pages";
 /** The folders of `docs/` that are on the site. */
 const FOLDERS = ["guide", "architecture", "adr"];
@@ -250,21 +257,54 @@ const TOOLS = {
   mike: (args) => runTool(["--from", MIKE, "--with", ZENSICAL, "mike", ...args]),
 };
 
+/** Stage the pages, with links to GitHub at the git ref, and run a tool on them. */
+function run(command, ref, args) {
+  const problems = stage(ref);
+  for (const problem of problems) console.error(problem);
+  return problems.length > 0 ? 1 : TOOLS[command](args);
+}
+
+const git = (...args) =>
+  execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+
+/** Publish the release in `package.json` as a version of the site. */
+function publish() {
+  // The first run finds no branch: mike creates it.
+  if (git("ls-remote", "origin", BRANCH) !== "") {
+    git("fetch", "--quiet", "origin", `+${BRANCH}:${BRANCH}`);
+  }
+  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  const minor = /^(\d+\.\d+)\.\d+$/u.exec(version)?.[1];
+  const deployed = minor
+    ? run("mike", `v${version}`, ["deploy", minor])
+    : run("mike", "develop", ["deploy", "dev"]);
+  if (deployed !== 0) return deployed;
+  const newest = JSON.parse(git("show", `${BRANCH}:versions.json`))
+    .map((entry) => entry.version)
+    .filter((name) => /^\d/u.test(name))
+    .toSorted((a, b) => a.localeCompare(b, "en", { numeric: true }))
+    .at(-1);
+  const opened = TOOLS.mike(["set-default", newest ?? "dev"]);
+  if (opened !== 0) return opened;
+  git("push", "--quiet", "origin", BRANCH);
+  return 0;
+}
+
 function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { ref: { type: "string", default: "develop" } },
+    options: { ref: { type: "string" } },
   });
   const [command, ...args] = positionals;
+  if (command === "publish" && args.length === 0 && values.ref === undefined) return publish();
   if (!Object.hasOwn(TOOLS, command ?? "") || (command !== "mike" && args.length > 0)) {
     console.error(
-      "usage: node scripts/docs-site.mjs stage|build|serve|mike [--ref <git ref>] [-- <mike arguments>]",
+      "usage: node scripts/docs-site.mjs stage|build|serve|mike [--ref <git ref>] [-- <mike arguments>]\n" +
+        "       node scripts/docs-site.mjs publish",
     );
     return 2;
   }
-  const problems = stage(values.ref);
-  for (const problem of problems) console.error(problem);
-  return problems.length > 0 ? 1 : TOOLS[command](args);
+  return run(command, values.ref ?? "develop", args);
 }
 
 process.exitCode = main();
