@@ -58,8 +58,7 @@ export interface Arrow {
 
 /** The subject of the context diagram: the system in the middle, with its ports and edges. */
 export interface ContextSubject extends PortedShape {
-  /** Its own key. */
-  readonly name: string;
+  readonly ownKey: string;
   /** The system's name: the first line of its label, as names are compared. */
   readonly label: string;
 }
@@ -155,7 +154,7 @@ function subjectOf(diagram: DrawnDiagram | null): ContextSubject | null {
   if (diagram === null || subject === undefined || subjects.length > 1) return null;
   return {
     ...portedShape(diagram.board, subject.key),
-    name: ownKey(subject.key),
+    ownKey: ownKey(subject.key),
     label: sharedName(subject.label),
   };
 }

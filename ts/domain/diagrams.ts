@@ -13,6 +13,7 @@ import {
   statementsOf,
   values,
   walk,
+  writtenShape,
   type Board,
   type BoardEdge,
   type D2Check,
@@ -21,9 +22,9 @@ import {
   type Statement,
 } from "../diagrams/index.js";
 import {
+  atItsSource,
   chapterAt,
   differingStyles,
-  pageLineOf,
   type Adopter,
   contains,
   sectionAt,
@@ -34,6 +35,12 @@ import {
 import { annotationsOf, bracesOf, joinsConnection, type Annotation } from "./annotations.js";
 import { perUnit } from "./memo.js";
 import { edgeDescription } from "./text.js";
+
+/** An attribute set on an element of the board. */
+interface PlacedSetting extends Setting {
+  /** Whether the element is a note of a sequence diagram; false while D2.js did not compile it. */
+  readonly onNote: boolean;
+}
 
 /** A D2 diagram, read. */
 export interface D2Diagram {
@@ -72,7 +79,7 @@ export interface D2Diagram {
   /** Every element with a label, by its own key. */
   readonly labels: readonly { line: number; key: string; label: string }[];
   /** Every attribute set on an element of the board, outside `classes` and `vars`. */
-  readonly settings: readonly Setting[];
+  readonly settings: readonly PlacedSetting[];
   /** What D2.js said, with the style expanded. */
   readonly check: D2Check;
   /**
@@ -106,6 +113,8 @@ export interface DescribedEdge {
   readonly to: string;
   /** Its label without the technology that ends it (*edge description*, `text.ts`). */
   readonly description: string;
+  /** Whether it joins a port of a `boundary` shape and a shape inside that boundary. */
+  readonly insideBoundary: boolean;
 }
 
 /** A D2 diagram the drawing rules read (CR-STY-17 to CR-STY-27): D2.js compiled its board. */
@@ -174,6 +183,16 @@ function keyed(
   return { configKeys, cycles, joinedConnections, keywordValues, links };
 }
 
+/** Whether an edge joins a port of a `boundary` shape and a shape inside that boundary. */
+function joinsBoundaryInside({ shapes }: Board, edge: BoardEdge): boolean {
+  const { from, to, fromPort, toPort } = edge;
+  const joins = (port: string | null, holder: string, other: string): boolean =>
+    port !== null &&
+    other.startsWith(`${holder}.`) &&
+    shapes.some(({ key, classes }) => key === holder && classes.includes("boundary"));
+  return joins(fromPort, from, to) || joins(toPort, to, from);
+}
+
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
 
 /** The edges of a diagram D2.js compiled, described; null when it was not compiled. */
@@ -185,6 +204,7 @@ function edgesOf(board: Board | null): D2Diagram["edges"] {
     from: labels.get(edge.from) ?? edge.from,
     to: labels.get(edge.to) ?? edge.to,
     description: edgeDescription(edge.label),
+    insideBoundary: joinsBoundaryInside(board, edge),
   }));
 }
 
@@ -205,7 +225,10 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
     classUses: classUses(statements),
     borrowed: effective === null ? [] : borrowedClasses(statements, effective),
     labels: labelsOf(statements),
-    settings: settingsOf(statements),
+    settings: settingsOf(statements).map((setting) => ({
+      ...setting,
+      onNote: board !== null && writtenShape(board, setting.element)?.role === "note",
+    })),
     check,
     edges: edgesOf(board),
     inSection: (other, line) =>
@@ -240,14 +263,11 @@ export function edgeName(edge: BoardEdge): string {
  * that references it).
  */
 function readHere(unit: DocumentationUnit, diagram: Diagram): boolean {
-  if (diagram.kind !== "d2") return false;
-  const { source } = diagram;
-  if (!source.adopted) return true;
-  const first = pageLineOf(unit, source.file, source.line);
+  const { kind, source } = diagram;
   return (
-    first?.page === diagram.page &&
-    first.line === diagram.line &&
-    unit.adopters(source.file)[0]?.unit === unit.name
+    kind === "d2" &&
+    atItsSource(unit, diagram) &&
+    (!source.adopted || unit.adopters(source.file)[0]?.unit === unit.name)
   );
 }
 

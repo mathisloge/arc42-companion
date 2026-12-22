@@ -19,10 +19,15 @@ import {
   INTERFACE_TABLE,
   TECHNICAL_TABLE,
   type FormRow,
+  type FormTable,
+  type TableForm,
 } from "./forms.js";
 import { holdsOpenPoint } from "./gaps.js";
 import { systemOf } from "./system.js";
 import { compared } from "./text.js";
+
+/** What a cell holds when there is nothing: no named interface, no data in that direction. */
+export const NOTHING = "—";
 
 /** A cell as rules compare it. */
 export interface TextCell {
@@ -36,6 +41,8 @@ export interface TextCell {
 export interface ElementCell extends TextCell {
   /** The key of its first anchor of the kind, else of its first such link; null when it has neither. */
   readonly key: string | null;
+  /** What a message calls the element: its text, or its key when a link has no text of its own. */
+  readonly shownName: string;
   /** The anchor that key is read from; null when it has none. */
   readonly anchor: string | null;
   /** Every anchor of the kind it holds, the fixed one and its aliases; for a link, the anchor it names. */
@@ -71,7 +78,7 @@ export interface InterfaceRow {
   readonly apart: boolean;
 }
 
-/** A row of the level-1 *Interfaces* table: one interface between two building blocks. */
+/** A row of an *Interfaces* table: one interface between two building blocks. */
 export interface BlockInterfaceRow {
   readonly line: number;
   /** Whether its table is in the former form, with From and To; both block cells are empty then. */
@@ -93,6 +100,8 @@ export interface TechnicalRow {
 /** The interface tables of a chapter. */
 export interface InterfaceTables<Row> {
   readonly rows: readonly Row[];
+  /** The rows of the tables in the present form: those that decide something about a diagram. */
+  readonly present: readonly Row[];
   /** The header line of each table in the former form. */
   readonly formerHeaders: readonly number[];
 }
@@ -199,7 +208,7 @@ function elementCell(
   const read = textCell(unit, cell);
   const named = cell === null ? null : namedIn(cell.text, located.page.format, kind, linked);
   if (cell === null || named === null) {
-    return { ...read, key: null, anchor: null, anchors: [], by: null };
+    return { ...read, key: null, shownName: read.text, anchor: null, anchors: [], by: null };
   }
   const { key, anchor } = named;
   const by = named.by === "link" && linksHome(unit, located, cell, anchor) ? "home-link" : named.by;
@@ -207,12 +216,13 @@ function elementCell(
     named.by === "link"
       ? [anchor]
       : anchorsIn(cell.text, located.page.format).filter((id) => keyOf(kind, id) !== null);
-  return { ...read, text: named.label === "" ? "" : read.text, key, anchor, anchors, by };
+  const text = named.label === "" ? "" : read.text;
+  return { ...read, text, key, shownName: text === "" ? key : text, anchor, anchors, by };
 }
 
 /**
  * The rows of chapter 3's interface tables. `system` is the system's name, the first line of
- * the subject's label; null leaves every row's starter undecided.
+ * the subject's label; null leaves undecided every row that the partner does not start.
  */
 export function interfaceRows(
   unit: DocumentationUnit,
@@ -255,7 +265,7 @@ export function interfaceRows(
       startedBy,
       input: textCell(unit, row.at("input")),
       output: textCell(unit, row.at("output")),
-      starter: system === null || byPartner === bySystem ? null : byPartner ? "partner" : "system",
+      starter: byPartner === bySystem ? null : byPartner ? "partner" : "system",
       partnerName,
       apart: !samePartner(index - 1) && read.slice(0, index).some((_, at) => samePartner(at)),
     };
@@ -263,13 +273,14 @@ export function interfaceRows(
   const formerHeaders = tables.flatMap(({ columns, header }) =>
     columns.has("startedBy") ? [] : [header],
   );
-  return { rows, formerHeaders };
+  return { rows, present: rows.filter(({ former }) => !former), formerHeaders };
 }
 
-/** The rows of chapter 5's *Interfaces* tables, in page order. */
+/** The rows of chapter 5's *Interfaces* tables, in page order: of those whose header line `isIn` takes. */
 export function blockInterfaceRows(
   unit: DocumentationUnit,
   located: ChapterSection,
+  isIn: (line: number) => boolean = () => true,
 ): InterfaceTables<BlockInterfaceRow> {
   const { page, section } = located;
   const anchors = new Set(
@@ -287,7 +298,9 @@ export function blockInterfaceRows(
     line: row.line,
     interface: elementCell(unit, located, row.at("interface"), ENTRY.interface),
   });
-  const present = formTables(page, section, INTERFACE_TABLE, unit.labels).flatMap(({ rows }) =>
+  const tablesIn = <Name extends string>(form: TableForm<Name>): FormTable<Name>[] =>
+    formTables(page, section, form, unit.labels).filter(({ header }) => isIn(header));
+  const present = tablesIn(INTERFACE_TABLE).flatMap(({ rows }) =>
     rows.map((row): BlockInterfaceRow => ({
       ...named(row),
       former: false,
@@ -295,7 +308,7 @@ export function blockInterfaceRows(
       with: blockCell(row.at("with")),
     })),
   );
-  const formerTables = formTables(page, section, FORMER_INTERFACE_TABLE, unit.labels);
+  const formerTables = tablesIn(FORMER_INTERFACE_TABLE);
   const former = formerTables.flatMap(({ rows }) =>
     rows.map((row): BlockInterfaceRow => ({
       ...named(row),
@@ -306,6 +319,7 @@ export function blockInterfaceRows(
   );
   return {
     rows: [...present, ...former].toSorted((a, b) => a.line - b.line),
+    present,
     formerHeaders: formerTables.map(({ header }) => header),
   };
 }
@@ -317,15 +331,27 @@ export function technicalRows(
   region: ChapterSection["section"],
   rows: readonly InterfaceRow[],
 ): TechnicalRow[] {
-  const partnerIn = (written: string): string | null =>
-    namedIn(written, page.format, ENTRY.partner, PARTNER_LINKS)?.key ?? null;
+  const partnerIn = (written: string): string | null => {
+    const named = namedIn(written, page.format, ENTRY.partner, PARTNER_LINKS);
+    if (named === null) return null;
+    // An alias names the partner of the row that holds it.
+    const home = rows.find(
+      ({ partner: { by, anchors } }) => by === "anchor" && anchors.includes(named.anchor),
+    );
+    return home?.partner.key ?? named.key;
+  };
   const present = formTables(page, region, TECHNICAL_TABLE, unit.labels).flatMap((table) =>
     table.rows.map((row): TechnicalRow => {
       const written = row.cell("interface");
-      const interfaceKey = namedIn(written, page.format, ENTRY.interface)?.key ?? null;
-      const home = rows.find(({ interface: { key } }) => key !== null && key === interfaceKey);
-      const partnerKey = interfaceKey === null ? partnerIn(written) : (home?.partner.key ?? null);
-      return { line: row.line, interfaceKey, partnerKey };
+      const named = namedIn(written, page.format, ENTRY.interface);
+      if (named === null)
+        return { line: row.line, interfaceKey: null, partnerKey: partnerIn(written) };
+      const home = rows.find(({ interface: { anchors } }) => anchors.includes(named.anchor));
+      return {
+        line: row.line,
+        interfaceKey: home?.interface.key ?? named.key,
+        partnerKey: home?.partner.key ?? null,
+      };
     }),
   );
   const former = formTables(page, region, FORMER_TECHNICAL_TABLE, unit.labels).flatMap((table) =>

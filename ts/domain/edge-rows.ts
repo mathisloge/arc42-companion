@@ -35,11 +35,7 @@ export const edgeRows = perUnit(
         ...(chapter3.technical?.rows ?? []).map(({ line }) => line),
       ]);
     const blocks = buildingBlocks(unit);
-    if (blocks !== null)
-      add(
-        blocks.file,
-        blocks.interfaces.rows.map(({ line }) => line),
-      );
+    if (blocks !== null) add(blocks.file, blocks.interfaceLines);
     const nodes = deployment(unit);
     if (nodes !== null)
       add(

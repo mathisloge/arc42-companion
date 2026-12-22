@@ -4,7 +4,7 @@
       "file": "qr.adoc",
       "header": "Quality Requirements › Quality Requirements — qr.adoc:4",
       "counts_line": "6 added · 4 restructured · 1 reworded · section text changed",
-      "change_lines": 15,
+      "change_lines": 16,
       "counts": {
         "added": 6,
         "changed": 0,
@@ -65,6 +65,17 @@
               "paragraphs": [
                 "Content: This section contains all quality requirements as quality tree with scenarios. The most important ones have already been described in section 1.2."
               ]
+            },
+            {
+              "kind": "removed",
+              "headline": "Removed: ID | Requirement | Status",
+              "badge": "removed",
+              "place": {
+                "line": 35,
+                "side": "old"
+              },
+              "collapsed": true,
+              "text": "ID | Requirement | Status"
             }
           ],
           "children": []
@@ -362,6 +373,33 @@
                 "tone": "removed"
               }
             ]
+          },
+          {
+            "kind": "card",
+            "key": "0.0.3",
+            "level": "unit",
+            "badge": {
+              "text": "removed",
+              "tone": "removed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "was line 35",
+              "link": null
+            },
+            "note": null,
+            "toggle": {
+              "show": "Show its text",
+              "hide": "Hide its text"
+            },
+            "body": [
+              {
+                "kind": "text",
+                "text": "ID | Requirement | Status",
+                "tone": "removed"
+              }
+            ]
           }
         ]
       },
@@ -629,6 +667,6 @@
       }
     ]
   },
-  "summary": "Quality Requirements › Quality Requirements — qr.adoc:4\n6 added · 4 restructured · 1 reworded · section text changed\n- Section text: Quality Requirements · qr.adoc:4\n  - Added: This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly… (48 words more) · qr.adoc:4\n  - Added: Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed… (43 words more) · qr.adoc:8\n  - Removed: template text (1 paragraph) · :31\n- Added: Quality goal QG-01 Safe error handling · qr.adoc:32\n  - Restructured: Quality scenario QS-02 from :39 (was QS02) · qr.adoc:37\n- Added: Quality goal QG-02 Quick error resolution · qr.adoc:45\n  - Restructured: Quality scenario QS-03 from :44 (was QR03) · qr.adoc:50\n  - Added: Quality scenario QS-04: The running system shall be resettable to a previous ready to use state at any time, e.g. during an… (11 words more) · qr.adoc:58\n- Added: Quality goal QG-03 Intuitive operation without training · qr.adoc:66\n  - Restructured: Quality scenario QS-05 from :49 (was QU05) · qr.adoc:71\n- Added: Quality goal QG-04 Clear separation of components · qr.adoc:79\n- Added: Quality goal QG-05 Simple installation on target hardware and development hardware · qr.adoc:84\n  - Restructured: Quality scenario QS-01 from :36 (was QI01) · qr.adoc:89\nRemoved or reworded\n- QR04: The running system shall be resettable to a ready to use state at any time · :47\n",
+  "summary": "Quality Requirements › Quality Requirements — qr.adoc:4\n6 added · 4 restructured · 1 reworded · section text changed\n- Section text: Quality Requirements · qr.adoc:4\n  - Added: This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly… (48 words more) · qr.adoc:4\n  - Added: Scenario states: open (waits on a named decision), proposed (number not yet agreed), agreed… (43 words more) · qr.adoc:8\n  - Removed: template text (1 paragraph) · :31\n  - Removed: ID | Requirement | Status · :35\n- Added: Quality goal QG-01 Safe error handling · qr.adoc:32\n  - Restructured: Quality scenario QS-02 from :39 (was QS02) · qr.adoc:37\n- Added: Quality goal QG-02 Quick error resolution · qr.adoc:45\n  - Restructured: Quality scenario QS-03 from :44 (was QR03) · qr.adoc:50\n  - Added: Quality scenario QS-04: The running system shall be resettable to a previous ready to use state at any time, e.g. during an… (11 words more) · qr.adoc:58\n- Added: Quality goal QG-03 Intuitive operation without training · qr.adoc:66\n  - Restructured: Quality scenario QS-05 from :49 (was QU05) · qr.adoc:71\n- Added: Quality goal QG-04 Clear separation of components · qr.adoc:79\n- Added: Quality goal QG-05 Simple installation on target hardware and development hardware · qr.adoc:84\n  - Restructured: Quality scenario QS-01 from :36 (was QI01) · qr.adoc:89\nRemoved or reworded\n- QR04: The running system shall be resettable to a ready to use state at any time · :47\n",
   "exit_code": 0
 }

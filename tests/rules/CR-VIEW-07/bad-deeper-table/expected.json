@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "05-building-block-view.md",
+    "line": 34,
+    "message": "port \"if-pick-list\" of \"picking\" shows no interface: no row of the Interfaces table has its key"
+  }
+]

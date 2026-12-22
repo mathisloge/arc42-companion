@@ -6,5 +6,6 @@ section text changed
 Glossary — docs/12-glossary.md:4
 section text changed
 - Section text: Glossary · docs/12-glossary.md:4
+  - Removed: Term | Definition · :4
   - Changed: Encoder | Counts the turns of one wheel. → Encoder: Counts the turns of one wheel. · docs/12-glossary.md:4
   - Changed: Ramp | The slope the rover leaves the lander by. → Ramp: The slope the rover leaves the lander by. · docs/12-glossary.md:5

@@ -127,7 +127,7 @@ function addHome(
   for (const id of own) if (!homes.has(id)) homes.set(id, home);
 }
 
-/** The homes in a column of the tables of a chapter's section in the form, the column there. */
+/** The homes in a column of the tables of a chapter's section in the form, the column there: of the rows whose line `isIn` takes. */
 function tableHomes<Name extends string>(
   homes: Map<string, Home>,
   unit: DocumentationUnit,
@@ -135,12 +135,13 @@ function tableHomes<Name extends string>(
   form: TableForm<Name>,
   column: Name,
   kind: SharedKind,
+  isIn: (line: number) => boolean = () => true,
 ): void {
   const { page, section, pageName } = located;
   for (const { rows } of formTables(page, section, { ...form, required: [column] }, unit.labels)) {
     for (const row of rows) {
       const written = row.at(column);
-      if (written === null) continue;
+      if (written === null || !isIn(row.line)) continue;
       const ids = page.anchors.filter(({ line }) => line === written.line).map(({ id }) => id);
       addHome(homes, kind, ids, {
         name: sharedName(written.text),
@@ -174,8 +175,10 @@ export const homes = perUnit((system: DocumentationUnit): Homes => {
   const blocks = readableChapter(system, "5");
   if (blocks !== null) {
     blockHomes(byAnchor, blocks);
-    tableHomes(byAnchor, system, blocks, INTERFACE_TABLE, "interface", ENTRY.interface);
-    tableHomes(byAnchor, system, blocks, FORMER_INTERFACE_TABLE, "interface", ENTRY.interface);
+    const levelOne = buildingBlocks(system)?.inLevelOneWhitebox;
+    const tables = [byAnchor, system, blocks] as const;
+    tableHomes(...tables, INTERFACE_TABLE, "interface", ENTRY.interface, levelOne);
+    tableHomes(...tables, FORMER_INTERFACE_TABLE, "interface", ENTRY.interface, levelOne);
   }
   const deployment = readableChapter(system, "7");
   if (deployment !== null) tableHomes(byAnchor, system, deployment, NODE_TABLE, "node", ENTRY.node);

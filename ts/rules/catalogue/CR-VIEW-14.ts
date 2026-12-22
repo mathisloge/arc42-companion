@@ -9,15 +9,13 @@ import {
   buildingBlocks,
   chapter,
   context,
+  NOTHING,
   ownKey,
   type BlockInterfaceRow,
   type Context,
   type InterfaceRow,
 } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
-
-/** What a cell holds when there is nothing. */
-const NOTHING = "—";
 
 /** What the rows of chapter 3 are compared with. */
 interface Around {
@@ -111,7 +109,7 @@ function contextProblems({ interfaces, subject, diagram }: Context): Problem[] {
       .filter(({ classes }) => classes.includes("external"))
       .map(({ key }) => ownKey(key)),
   );
-  const rows = interfaces.rows.filter(({ former }) => !former);
+  const { present: rows } = interfaces;
   const around = { system: subject?.label ?? null, externals, rows };
   return rows.flatMap((row) =>
     incomplete(row.line, (row.interface.key === null ? row.partner : row.interface).text, [
@@ -156,9 +154,9 @@ export default defineRule({
             inside.file,
             inside.interfaces.formerHeaders,
             `the Interfaces table is in the former form, with the columns ${label("interfaces.from")} and ${label("interfaces.to")} instead of ${label("interfaces.started-by")} and ${label("interfaces.with")}`,
-            inside.interfaces.rows
-              .filter(({ former }) => !former)
-              .flatMap((row) => incomplete(row.line, row.interface.text, blockProblems(row))),
+            inside.interfaces.present.flatMap((row) =>
+              incomplete(row.line, row.interface.text, blockProblems(row)),
+            ),
           )),
     ];
   },

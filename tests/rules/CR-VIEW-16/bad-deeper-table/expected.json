@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.md",
+    "line": 41,
+    "message": "edge \"checkout.payment -> checkout.ordering\" names \"Pick list\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  }
+]

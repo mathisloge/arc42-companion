@@ -14,7 +14,7 @@ export {
   values,
   type Setting,
 } from "./body.js";
-export type { Board, BoardEdge } from "./board.js";
+export { writtenShape, type Board, type BoardEdge } from "./board.js";
 export { d2Comment, d2Comments } from "./comments.js";
 export { bridgeHash, renderBridge, withBridgeHash } from "./bridge.js";
 export { drawnEnds, loadD2, recounted, TARGET_D2_VERSION, type D2, type D2Loader } from "./d2.js";
@@ -49,4 +49,4 @@ export {
 } from "./style.js";
 export { isEdge, splitKey, walk, writtenEdges, type Statement } from "./syntax.js";
 export type { SkipReason } from "./published.js";
-export { checkDiagram, type D2Check } from "./validate.js";
+export { checkDiagram, type D2Check, type D2Compiler } from "./validate.js";

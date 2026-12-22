@@ -1,0 +1,9 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "file": "06-runtime-view.md",
+    "line": 28,
+    "message": "inline \"shape\" on \"payment-provider\": its look has no legend entry; use a class of the style file"
+  }
+]

@@ -7,7 +7,7 @@
  * level of the chapter's entries. A **refined block** is followed, before the next entry of
  * its own level or above, by entries one heading level deeper: its sections in the page outline.
  */
-import type { DocumentationUnit } from "../workspace/index.js";
+import { contains, type DocumentationUnit } from "../workspace/index.js";
 import { linksIn, linkTarget } from "../document/index.js";
 import { readableChapter } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
@@ -48,8 +48,7 @@ export interface BuildingBlock {
 export interface Boundary extends PortedShape {
   /** Its full key. */
   readonly key: string;
-  /** Its own key. */
-  readonly name: string;
+  readonly ownKey: string;
 }
 
 /** Chapter 5 of a unit. */
@@ -65,8 +64,12 @@ export interface BuildingBlockView {
   readonly boundary: Boundary | null;
   /** The key of the level-1 block that a shape, by its full key, is or is nested in; null outside every one. */
   readonly levelOneBlockAt: (path: string) => string | null;
-  /** Its *Interfaces* tables. */
+  /** Whether a line lies in the level-1 whitebox: in the chapter, and in no block entry. */
+  readonly inLevelOneWhitebox: (line: number) => boolean;
+  /** The level-1 *Interfaces* table; the tables below level 1 are no home of an interface. */
   readonly interfaces: InterfaceTables<BlockInterfaceRow>;
+  /** The lines of the rows of every *Interfaces* table, those below level 1 included. */
+  readonly interfaceLines: readonly number[];
 }
 
 /** The code of the repository that holds a unit, as the *Code* rules read it. */
@@ -128,7 +131,7 @@ function boundaryOf(diagram: DrawnDiagram | null): Boundary | null {
   );
   if (diagram === null || boundary === undefined || others.length > 0) return null;
   const { key } = boundary;
-  return { ...portedShape(diagram.board, key), key, name: ownKey(key) };
+  return { ...portedShape(diagram.board, key), key, ownKey: ownKey(key) };
 }
 
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
@@ -157,6 +160,8 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
   const levelOneDiagram =
     diagrams(unit).drawn.find((drawn) => drawn.diagram === first?.diagram) ?? null;
   const levelOne = new Set(blocks.flatMap((block) => (block.levelOne ? [block.key] : [])));
+  const inLevelOneWhitebox = (line: number): boolean =>
+    contains(located.section, line) && !entries.some(({ section }) => contains(section, line));
   return {
     file: located.pageName,
     line: located.heading.line,
@@ -164,6 +169,8 @@ export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockVi
     levelOneDiagram,
     boundary: boundaryOf(levelOneDiagram),
     levelOneBlockAt: (path) => path.split(".").findLast((key) => levelOne.has(key)) ?? null,
-    interfaces: blockInterfaceRows(unit, located),
+    inLevelOneWhitebox,
+    interfaces: blockInterfaceRows(unit, located, inLevelOneWhitebox),
+    interfaceLines: blockInterfaceRows(unit, located).rows.map(({ line }) => line),
   };
 });

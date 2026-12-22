@@ -25,7 +25,7 @@ Under the chapter heading (`label:chapter.6`, anchor `section-runtime-view`) sta
 - the first message is the **Trigger**; every message is `->` with a verb phrase in its direction, a reply its own message back; the technology in parentheses only when the architect named or confirmed it. The first message that crosses a named interface names it after `via`, as its row in chapter 3 or 5 writes it (CR-VIEW-16): `"requests card payment via Card payment (REST)"`; later messages, replies and callbacks do not repeat it. Actors have no ports;
 - a self-message (`booking -> booking: "locks the slot"`) only for a step the scenario turns on;
 - an **Error variant** is a group with `shape: edge-group`, labelled with its condition, with no class (`declined: "payment declined" { shape: edge-group; … }`); alternatives are the branches of one group (`d2-practice.md` section 6);
-- an annotation, only on a fact the page states (SKILL.md "Diagrams"): here in the scenario's heading, its *Why kept* or a step;
+- an annotation (`d2-practice.md` section 6) takes its fact from the scenario's heading, its *Why kept* or a step;
 - no prose that walks through the messages (CR-BP-06): what the diagram shows is not written again.
 
 Markdown:
