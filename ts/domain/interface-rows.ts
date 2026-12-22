@@ -41,6 +41,8 @@ export interface TextCell {
 export interface ElementCell extends TextCell {
   /** The key of its first anchor of the kind, else of its first such link; null when it has neither. */
   readonly key: string | null;
+  /** What a message calls the element: its text, or its key when a link has no text of its own. */
+  readonly shownName: string;
   /** The anchor that key is read from; null when it has none. */
   readonly anchor: string | null;
   /** Every anchor of the kind it holds, the fixed one and its aliases; for a link, the anchor it names. */
@@ -98,6 +100,8 @@ export interface TechnicalRow {
 /** The interface tables of a chapter. */
 export interface InterfaceTables<Row> {
   readonly rows: readonly Row[];
+  /** The rows of the tables in the present form: those that decide something about a diagram. */
+  readonly present: readonly Row[];
   /** The header line of each table in the former form. */
   readonly formerHeaders: readonly number[];
 }
@@ -204,7 +208,7 @@ function elementCell(
   const read = textCell(unit, cell);
   const named = cell === null ? null : namedIn(cell.text, located.page.format, kind, linked);
   if (cell === null || named === null) {
-    return { ...read, key: null, anchor: null, anchors: [], by: null };
+    return { ...read, key: null, shownName: read.text, anchor: null, anchors: [], by: null };
   }
   const { key, anchor } = named;
   const by = named.by === "link" && linksHome(unit, located, cell, anchor) ? "home-link" : named.by;
@@ -212,7 +216,8 @@ function elementCell(
     named.by === "link"
       ? [anchor]
       : anchorsIn(cell.text, located.page.format).filter((id) => keyOf(kind, id) !== null);
-  return { ...read, text: named.label === "" ? "" : read.text, key, anchor, anchors, by };
+  const text = named.label === "" ? "" : read.text;
+  return { ...read, text, key, shownName: text === "" ? key : text, anchor, anchors, by };
 }
 
 /**
@@ -268,7 +273,7 @@ export function interfaceRows(
   const formerHeaders = tables.flatMap(({ columns, header }) =>
     columns.has("startedBy") ? [] : [header],
   );
-  return { rows, formerHeaders };
+  return { rows, present: rows.filter(({ former }) => !former), formerHeaders };
 }
 
 /** The rows of chapter 5's *Interfaces* tables, in page order: of those whose header line `isIn` takes. */
@@ -314,6 +319,7 @@ export function blockInterfaceRows(
   );
   return {
     rows: [...present, ...former].toSorted((a, b) => a.line - b.line),
+    present,
     formerHeaders: formerTables.map(({ header }) => header),
   };
 }

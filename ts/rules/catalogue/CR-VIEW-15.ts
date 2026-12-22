@@ -4,7 +4,7 @@
  * *Interfaces* field, by the fixed anchor or an alias. The direction of the edge does not
  * matter, and a table in the former form names no interface here.
  */
-import { buildingBlocks, context } from "../../domain/index.js";
+import { buildingBlocks, context, matchPorts } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -15,15 +15,13 @@ export default defineRule({
   skipsOn: ["3", "5"],
   check({ unit, finding }) {
     const inside = buildingBlocks(unit);
-    const rows = (context(unit)?.interfaces.rows ?? []).filter(({ former }) => !former);
     if (!inside?.boundary) return [];
     const { file, blocks, boundary, levelOneBlockAt } = inside;
-    const handled = boundary.ports.flatMap(({ key: port, interfaceKey, joins }) => {
-      const named = rows.find(
-        ({ interface: { key } }) => key !== null && key === interfaceKey,
-      )?.interface;
-      const by = new Set(joins.map(({ other }) => levelOneBlockAt(other)));
-      return named === undefined ? [] : [{ port, named, by }];
+    const { rowsAt } = matchPorts(boundary, context(unit)?.interfaces.present ?? []);
+    const handled = boundary.ports.flatMap((port) => {
+      const [row] = rowsAt(port);
+      const by = new Set(port.joins.map(({ other }) => levelOneBlockAt(other)));
+      return row === undefined ? [] : [{ port: port.key, named: row.interface, by }];
     });
     return blocks
       .filter(({ levelOne }) => levelOne)
@@ -35,7 +33,7 @@ export default defineRule({
           )
           .map(({ port, named }) =>
             finding(
-              `the level-1 diagram joins "${key}" to the port "${port}", but its Interfaces field does not link "${named.text === "" ? port : named.text}"`,
+              `the level-1 diagram joins "${key}" to the port "${port}", but its Interfaces field does not link "${named.shownName}"`,
               { file, line },
             ),
           ),

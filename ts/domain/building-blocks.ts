@@ -48,8 +48,7 @@ export interface BuildingBlock {
 export interface Boundary extends PortedShape {
   /** Its full key. */
   readonly key: string;
-  /** Its own key. */
-  readonly name: string;
+  readonly ownKey: string;
 }
 
 /** Chapter 5 of a unit. */
@@ -132,7 +131,7 @@ function boundaryOf(diagram: DrawnDiagram | null): Boundary | null {
   );
   if (diagram === null || boundary === undefined || others.length > 0) return null;
   const { key } = boundary;
-  return { ...portedShape(diagram.board, key), key, name: ownKey(key) };
+  return { ...portedShape(diagram.board, key), key, ownKey: ownKey(key) };
 }
 
 /** Chapter 5 of the unit, written and in plugin form; null otherwise. */
