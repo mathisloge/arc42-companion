@@ -1,7 +1,8 @@
 /**
  * Shared elements across units (ADR 0023, documentation-structure.md section 7): the homes a
  * System documentation holds, and what a Subsystem documentation's View chapters show of
- * them: its home links, the shapes those links name and the element anchors it defines.
+ * them: its home links, the shapes and ports those links name, the interface rows that name
+ * another starter than their home, and the element anchors it defines.
  *
  * A **home** is where a Shared element is defined in the System documentation: a `bb-` entry
  * of its chapter 5 (the heading names it), a `cp-` anchor in a chapter 3 Partner cell, an
@@ -11,7 +12,7 @@
  * markup is removed and runs of spaces are collapsed; a label by its first line.
  */
 import { linksIn, sectionsBelow, type Page } from "../document/index.js";
-import { ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
+import { anchorOf, ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
 import {
   CHAPTER_KEYS,
   contains,
@@ -34,8 +35,9 @@ import { diagrams } from "./diagrams.js";
 import { perUnit } from "./memo.js";
 import { sharedName } from "./text.js";
 import { reachedSystemOf, systemOf } from "./system.js";
+import type { InterfaceRow } from "./interface-rows.js";
 import { ownKey } from "./ports.js";
-import { VIEW_CHAPTERS } from "./views.js";
+import { context, VIEW_CHAPTERS } from "./views.js";
 
 /** The Entry kinds a Shared element may have; each has its homes in the chapters of its kind. */
 const SHARED_KINDS: readonly EntryKind[] = [
@@ -82,14 +84,16 @@ export interface HomeLink {
   readonly home: Home;
 }
 
-/** A shape of a View chapter's diagram that shows a Shared element. */
+/** A shape or a port of a View chapter's diagram that shows a Shared element. */
 export interface SharedShape {
+  readonly element: "shape" | "port";
+  /** Its own key; a port's is its interface's anchor. */
   readonly key: string;
   /** Its label as names are compared. */
   readonly label: string;
   readonly file: string;
   readonly line: number;
-  /** The home that a home link in the same chapter names by the shape's key. */
+  /** The home a home link in the same chapter leads to; the key is that home's or the link's. */
   readonly home: Home;
 }
 
@@ -162,10 +166,10 @@ function blockHomes(homes: Map<string, Home>, located: ChapterSection): void {
 /** The homes of a unit read as a System documentation. */
 export const homes = perUnit((system: DocumentationUnit): Homes => {
   const byAnchor = new Map<string, Home>();
-  const context = readableChapter(system, "3");
-  if (context !== null) {
-    tableHomes(byAnchor, system, context, CONTEXT_TABLE, "partner", ENTRY.partner);
-    tableHomes(byAnchor, system, context, CONTEXT_TABLE, "interface", ENTRY.interface);
+  const outside = readableChapter(system, "3");
+  if (outside !== null) {
+    tableHomes(byAnchor, system, outside, CONTEXT_TABLE, "partner", ENTRY.partner);
+    tableHomes(byAnchor, system, outside, CONTEXT_TABLE, "interface", ENTRY.interface);
   }
   const blocks = readableChapter(system, "5");
   if (blocks !== null) {
@@ -237,31 +241,44 @@ export const homeLinks = perUnit((unit: DocumentationUnit): readonly HomeLink[] 
   );
 });
 
-/** The shapes of a Subsystem documentation's View chapters whose key a home link of the same chapter names. */
+/**
+ * The shapes and ports of a Subsystem documentation's View chapters whose key a home link of the
+ * same chapter names. A port's key is its interface's anchor, and only a port shows an interface.
+ */
 export const sharedShapes = perUnit((unit: DocumentationUnit): readonly SharedShape[] => {
   const links = homeLinks(unit);
   return VIEW_CHAPTERS.flatMap((key) => {
-    const named = new Map<string, Home>();
-    for (const link of links)
-      if (link.chapter === key && !named.has(link.key)) named.set(link.key, link.home);
+    const shapes = new Map<string, Home>();
+    const ports = new Map<string, Home>();
+    for (const { chapter: at, anchor, key: linked, home } of links) {
+      if (at !== key) continue;
+      const [named, names] =
+        home.kind === ENTRY.interface
+          ? [ports, [anchor, home.anchor]]
+          : [shapes, [linked, home.key]];
+      for (const name of names) if (!named.has(name)) named.set(name, home);
+    }
     return diagrams(unit)
       .drawn.filter((drawn) => drawn.chapter === key)
-      .flatMap(({ diagram, board }) =>
-        board.shapes.flatMap((shape): SharedShape[] => {
-          const own = ownKey(shape.key);
-          const home = named.get(own);
-          return home === undefined
-            ? []
-            : [
-                {
-                  key: own,
-                  label: sharedName(shape.label),
-                  ...diagram.source.at(shape.line),
-                  home,
-                },
-              ];
-        }),
-      );
+      .flatMap(({ diagram, board }) => {
+        const shared = (
+          element: "shape" | "port",
+          drawn: readonly { key: string; label: string; line: number }[],
+          named: ReadonlyMap<string, Home>,
+        ): SharedShape[] =>
+          drawn.flatMap(({ key: path, label, line }) => {
+            const own = ownKey(path);
+            const home = named.get(own);
+            const place = diagram.source.at(line);
+            return home === undefined
+              ? []
+              : [{ element, key: own, label: sharedName(label), ...place, home }];
+          });
+        return [
+          ...shared("shape", board.shapes, shapes),
+          ...shared("port", board.ports, ports),
+        ].toSorted((a, b) => a.line - b.line);
+      });
   });
 });
 
@@ -291,3 +308,69 @@ export function levelOneEntry(subsystem: DocumentationUnit): Home | null {
   }
   return null;
 }
+
+/** Who starts a home interface, seen from one Subsystem documentation. */
+interface HomeStarter {
+  /** The subsystem's own side is the system; null when it is not decided. */
+  readonly starter: InterfaceRow["starter"];
+  /** The Started by cell of the home, in the *compared* form. */
+  readonly startedBy: string;
+}
+
+/** The starters of the System documentation's interfaces by their homes; none for a home in the former form. */
+function homeStarters(
+  system: DocumentationUnit,
+  subsystem: Home | null,
+): ReadonlyMap<Home, HomeStarter> {
+  const { byAnchor } = homes(system);
+  const isSubsystem = ({ key }: { readonly key: string | null }): boolean =>
+    key !== null && subsystem !== null && byAnchor.get(anchorOf(ENTRY.block, key)) === subsystem;
+  const outside = (context(system)?.interfaces.rows ?? []).map((row) => ({
+    row,
+    starter: row.starter,
+  }));
+  const inside = (buildingBlocks(system)?.interfaces.rows ?? []).map((row) => {
+    const starts = isSubsystem(row.startedBy);
+    const answers = isSubsystem(row.with);
+    return {
+      row,
+      starter: starts === answers ? null : starts ? ("system" as const) : ("partner" as const),
+    };
+  });
+  return new Map(
+    [...outside, ...inside].flatMap(({ row, starter }): [Home, HomeStarter][] => {
+      const home = row.interface.by === "anchor" ? byAnchor.get(row.interface.anchor ?? "") : null;
+      return row.former || !home ? [] : [[home, { starter, startedBy: row.startedBy.text }]];
+    }),
+  );
+}
+
+/** An interface row of a Subsystem documentation that names another starter than its home. */
+export interface StarterMismatch {
+  readonly file: string;
+  readonly line: number;
+  /** The row's Started by cell, in the *compared* form. */
+  readonly startedBy: string;
+  readonly home: Home;
+  /** The home's Started by cell, in the *compared* form. */
+  readonly homeStartedBy: string;
+}
+
+/** The chapter 3 rows of a Subsystem documentation whose starter differs from their home's. */
+export const starterMismatches = perUnit((unit: DocumentationUnit): readonly StarterMismatch[] => {
+  const system = systemOf(unit);
+  const view = context(unit);
+  if (system === null || view === null) return [];
+  const links = homeLinks(unit).filter(({ chapter: key }) => key === "3");
+  const starters = homeStarters(system, levelOneEntry(unit));
+  return view.interfaces.rows.flatMap((row): StarterMismatch[] => {
+    if (row.interface.by !== "home-link" || row.starter === null) return [];
+    const home = links.find(({ anchor }) => anchor === row.interface.anchor)?.home;
+    const at = home === undefined ? undefined : starters.get(home);
+    if (home === undefined || !at || at.starter === null || at.starter === row.starter) return [];
+    const { line, startedBy } = row;
+    return [
+      { file: view.file, line, startedBy: startedBy.text, home, homeStartedBy: at.startedBy },
+    ];
+  });
+});

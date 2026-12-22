@@ -614,9 +614,10 @@ export async function openWorkspace({
           if (unit === null) return null;
           const site = await openSite(unit, sites);
           const base = await readUnit(folder, unit, [], cache, site, repositories);
-          // A System documentation is read for what the unit needs of it; its diagrams are not validated.
+          // Of another unit's diagrams, only the system's name in a System documentation's context diagram is read (CR-VIEW-01).
+          const asked = base.record.mode === "system" ? session : null;
           const [read] = withAdopters([
-            await withDiagramChecks(await resolvePeer(site, base), null),
+            await withDiagramChecks(await resolvePeer(site, base), asked),
           ]);
           return read ?? null;
         })();
