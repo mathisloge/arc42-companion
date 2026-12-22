@@ -1,0 +1,3678 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Claude Code plugin that writes and maintains arc42 architecture documentation">
+      
+      
+      
+        <link rel="canonical" href="https://mathisloge.github.io/arc42-companion/dev/architecture/05-building-block-view/">
+      
+      
+      
+      
+        <link rel="prev" href="../04-solution-strategy/">
+      
+      
+        <link rel="next" href="../06-runtime-view/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>5. Building Block View - arc42-companion</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../arc42-entries.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  <style>
+    /* A diagram is a popover that also shows while it is closed, fitted to the text column. Its
+       button opens it at full size (d2_fence.py). */
+    .md-typeset .d2 { margin: 1em 0; }
+    .md-typeset .d2 button { color: var(--md-typeset-a-color); font-size: 0.7rem; cursor: pointer; }
+    .md-typeset .d2 svg { display: block; }
+    .md-typeset .d2 [popover] { padding: 0; border: 0; color: inherit; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]:not(:popover-open) { display: block; position: static; width: auto; overflow: visible; }
+    .md-typeset .d2 [popover]:not(:popover-open) > button { display: none; }
+    .md-typeset .d2 [popover]:popover-open { display: grid; max-width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+    .md-typeset .d2 [popover]:popover-open > * { grid-area: 1 / 1; }
+    .md-typeset .d2 [popover]:popover-open > svg { width: var(--d2-width); max-width: none; }
+    .md-typeset .d2 [popover]:popover-open > button { position: sticky; top: 0.4rem; right: 0.4rem; place-self: start end; width: 2.4rem; height: 2.4rem; border: 0.05rem solid; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]::backdrop { background: rgb(0 0 0 / 60%); }
+
+    /* The theme wraps each table for scrolling: join an Entry's field table to its heading. */
+    .md-typeset__scrollwrap:has(> .md-typeset__table > table.arc42-fields) { margin: 0; }
+    .md-typeset__table:has(> table.arc42-fields) { display: block; padding: 0; margin: 0; }
+
+    /* On a phone the label of a field leaves the room to its value. */
+    @media (max-width: 44.98em) {
+      .md-typeset table.arc42-fields td:first-child { width: 5.5rem; white-space: normal; }
+    }
+
+    /* The theme's rules for a table without a class: arc42-entries.js gives the strict ones a class. */
+    .md-typeset table.arc42-table { border: 0.05rem solid var(--md-typeset-table-color); border-radius: 0.1rem; font-size: 0.64rem; }
+    .md-typeset table.arc42-table :is(th, td) { padding: 0.9375em 1.25em; text-align: left; vertical-align: top; }
+    .md-typeset table.arc42-table th { min-width: 5rem; font-weight: 700; }
+    .md-typeset table.arc42-table td { border-top: 0.05rem solid var(--md-typeset-table-color); }
+    .md-typeset table.arc42-table a { word-break: normal; }
+  </style>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            This is the documentation of the development version, which is not released yet.
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="arc42-companion" class="md-header__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            arc42-companion
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              5. Building Block View
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="arc42-companion" class="md-nav__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    arc42-companion
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skills
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Architecture
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction-and-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Introduction and Goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. Architecture Constraints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-context-and-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. Context and Scope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Solution Strategy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Building Block View
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Building Block View
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Skills
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shared reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-pane" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Review pane
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation data
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ci-and-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CI and release
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tool-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tool package
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tool package">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        document
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="document">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#page-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Page formats
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#page-outline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Page outline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        entries
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#workspace" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        workspace
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        domain
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="domain">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#decorated-outline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Decorated outline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-forms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Text forms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#change-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change model
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        engine
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#report" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        report
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        diagrams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q42" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        q42
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        commands
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="commands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sketches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sketches
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#said-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Said model
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#review-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Review view
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reviewers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reviewers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        cli
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  6. Runtime View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  7. Deployment View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Cross-cutting Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  9. Architecture Decisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  10. Quality Requirements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-technical-risks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  11. Risks and Technical Debts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_13" id="__nav_2_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decision records (ADRs)
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_13_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_13">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decision records (ADRs)
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0001-links-not-includes-antora-opt-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0001 Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0002-quality-goals-are-system-only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0002 Quality goals belong to the System documentation only; subsystems refine them through scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0003-mit-plugin-cc-by-sa-reference-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0003 The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0004-strictly-ranked-quality-goals-with-pairwise-guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0004 Quality goals are strictly ranked, and every pair is settled with a Guarantee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0005-harbor-evals-with-simulated-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0005 Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0006-diagram-style-copied-or-antora-partial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0006 The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0007-inline-self-contained-d2-with-removable-github-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0007 D2 source stays inline and self-contained, with a removable GitHub bridge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0008-skills-target-latest-d2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0008 Skills write the latest D2, and renderers are upgraded to match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0009-setup-record-never-duplicates-owned-facts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0009 One Setup record per documentation unit, never duplicating a fact another file owns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0010-quality-scenarios-use-sei-six-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0010 Quality scenarios use the SEI six parts, with a requirement title and a split measure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0011-late-quality-goals-must-pass-a-challenge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0011 A quality goal added late must pass a challenge before it is written
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0012-deterministic-tools-in-one-pinned-python-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0012 All deterministic tooling lives in one Python package, pinned to the plugin version
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0013-documentation-grows-with-the-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0013 The documentation grows with the project: gaps not yet reached are info
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0014-commitizen-releases-from-develop-and-main-in-lockstep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0014 Releases are cut by commitizen: develop publishes dev releases, main final ones, in lockstep
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0015-tool-package-in-typescript-on-node/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0015 The tool package is TypeScript on Node, run with npx
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0016-skills-invoke-arc42-glossary-for-new-terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0016 Every skill loads arc42-glossary, so new domain terms are settled when they come up
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0017-skills-refine-one-entry-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0017 Skills refine one Entry at a time, and write it before the next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0018-purpose-and-constraints-skills-in-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0018 v1 adds arc42-purpose for 1.1 and arc42-constraints for chapter 2, before the goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0019-skills-write-no-boilerplate-and-keep-gaps-visible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0019 Skills write no Boilerplate, and every gap stays visible
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0020-view-chapters-settle-the-structure-before-its-entries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0020 View chapters settle the structure before refining its Entries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0021-four-skills-cover-the-remaining-chapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0021 Four skills cover the remaining chapters: views, decisions, concepts and risks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0022-a-subsystem-may-come-first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0022 A subsystem may come first: setup scaffolds the System documentation shell
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0023-shared-elements-have-one-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0023 Shared elements have one home in the System documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0024 Chapter 4 is a map of Approaches, and decisions are never invented
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0025-presentation-is-a-site-setting-the-source-never-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0025 Presentation is a Site setting; the source never changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0026 Skills present through text rules and the CLI; a write is reviewed unstaged
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0028-the-pane-and-the-review-page-draw-one-review-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0030-the-default-diagram-style-sets-colour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0030 The default diagram style sets colour, and colour is never the only cue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0031-diagrams-may-carry-two-static-annotations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0031 Diagrams may carry static annotations, at most two each
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0032 The documentation is published as a versioned site, built by Zensical and mike
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Skills
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shared reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-pane" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Review pane
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation data
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ci-and-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CI and release
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tool-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tool package
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tool package">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        document
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="document">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#page-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Page formats
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#page-outline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Page outline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        entries
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#workspace" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        workspace
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        domain
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="domain">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#decorated-outline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Decorated outline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-forms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Text forms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#change-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change model
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        engine
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#report" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        report
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        diagrams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q42" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        q42
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        commands
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="commands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sketches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sketches
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#said-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Said model
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#review-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Review view
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reviewers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reviewers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        cli
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<p><a id="section-building-block-view"></a></p>
+<h1 id="building-block-view">Building Block View<a class="headerlink" href="#building-block-view" title="Permanent link">&para;</a></h1>
+<div class="d2"><div style="max-width:2376px;aspect-ratio:2376/1675"><div popover id="full-d2-2526451681" style="--d2-width:2376px"><button type="button" autofocus popovertarget="full-d2-2526451681" popovertargetaction="hide" aria-label="Close">&times;</button><svg role="img" aria-label="Diagram: Building Block View" xmlns="http://www.w3.org/2000/svg" data-d2-version="v0.10.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 2376 1675"><svg class="d2-2526451681 d2-svg" width="2376" height="1675" viewBox="-101 -142 2376 1675"><rect x="-101" y="-142" width="2376" height="1675" class=" fill-N7" stroke-width="0"/><style>.d2-2526451681 .text{font-family:d2-2526451681-font-regular}@font-face{font-family:d2-2526451681-font-regular;src:url(data:font/woff2;base64,d09GMgABAAAAAAWMAAoAAAAACEwAAAVDAAILhQAAAAAAAAAAAAAAAAAAAAAAAAAABmAAfAqKcIhMCyoAATYCJANQBCAFPAcggyYDAICqqqrqn1XNItLTNLbMisi0qIxI94zIiHAPj/CMjIiKjHLz8IjwJSMqFg8vC4/0WCoywzMzPDIKsirSIyOrCirr4B5ZGVngnlmQVZBVmZWVWZFZlVmZEVUAlVBRFZBRVZkJmQVLZGZUViWAuXtCVSZAJVRlVEFWZlZlQVVWHqrCLDtpZi+fqn7KeMk3g8XDYrF4+E2eYXFx8fABTwTrhqrHSR040oMEODqf7EUCQMO0HUCjbyNkLUpJLkBZAsfxHKV8D+i/ADhASdc6bC2ogU5V6T01EeCukQU6kFEKOjJL9wHQdfDfBBwIgCTw2AJARBo4aKBDMUpRDh82oBf92IIhPK+qvbxVz014BoOGpHpT/UW9oV5Xj6pH1FH1sHpQfUvdP58/gtLL9PUAFgHkBECN97DetEGjIF8cqgoSseY2/MQzLxGyM+dl5GSkJaUnLzSKOVkC4/mktnCMhOLe0MdnhbCiL/08ziJRUCFHOK2siXwnEUVB8FtfOBYjoXicRaKGmvHPhLCiIBhlkcvG2tOKLxwbA8WbcQkeSE+KRosIV55UOpNDMSGssAQGzzkKc1TgQheE8IyFMo61sY/iLHI1u/wuD63Iw7J7vc1Y6DFLH0VQUdZE4mQROwSjbQlsGXuDOUFFEcIxcxu6OOWcqcTUxb2vsTzPm+8LYaWEtoVjZvtYlEXOkdDZS/mTsQskdCwiQ834JSH8BYJjU3mfRs9vQ/1Xw5xAvF4GBoEGz7PIicXLjn3COlnH4Wg2G41ru6Ilahc634ktFQ4pWe2MxOOXll1vfZQ9o6CieE58wxi8jITiS4QDH4odJIn0McogwEsYGMdoQnichD5gkTEET55nVe76WvernoNp2nnv6guf0H75MGO93tzRsrmr0NHPLXEbMmpzr5p2vZDSI60wpGMBq+mTpIBbrgk8LVlLHMtG3rD9ml3kMOV7Kltlvz3nUGtFUosOi1htv6Uq0OK2BjZUrereuH1Tskas55vWdK3OPXbkq59d2Zfy+AZr0+NlbhfkafkC3aBrMpU2r+7pLpcNjjMleccdPZBnHYlO7q9Gk7Hyp9/bm8uKGut7OOaYKuwNPbLBcWZFAIFsLafZNGVl1hQm+SVrwC1bA35JsvRK1oDstgZ6Jcle3eRv9TT1VVub+zytzX48OTPh6OOYq8C41jcSkM3b1lZV5tiyM4nn2HMJFpe/021e79TerFZZDDvxHL3cnrrHDNn9qXUTZala28o9lfielXfnG0ce2nXGkv+0mSR/LKtWt88gtbtaipu1k1uHvTrTWNbi63+PF9l1X5sK9LWuAtxmLktHfXK9tZGfv8v5yg77jpRiFCZfm/i/4jZGR2556sRAss3HB1JtoQbR3SiG0mwBPpBi860WXaFbG538cIr9ZX4o1fG6nYN+5bp1O/c6h8pWSc4qvb3o3L3tneXWjl5/m8X24tBIo+u1rZlTdei7Pz31KFen4SffjpVePqWtSNv/1G6vzXsK+h+qZ6shz8qzaBDvZIp3RfGumHkHNB8LASTikZdAAcAJYIJOgmgFkmzn8uPDBetSLf9oOO43ALjWfeSoD/+Gf0XFnHnuR80ANw2lhKhRRBvhzv0BaA7MmefMmgHFWpsvne5BB6YB8hDlZBom8idMVAcZD+DkqiDTXMh0KUzUCJl0QSbvIYvIEOkViOQ+lpP7WEBWwYAHkAH14hb26diNJPgxL8MvEK/KRQt1GSE/H4koBNCKAWzDoBZzrBU+PIutcGMQAyiGjF70YRs2w4fBCbwCUK+g1EcIAAAAAAAwAA==)}.d2-2526451681 .text-bold{font-family:d2-2526451681-font-bold}@font-face{font-family:d2-2526451681-font-bold;src:url(data:font/woff2;base64,d09GMgABAAAAAApIAAoAAAAAD9wAAAn/AAILhQAAAAAAAAAAAAAAAAAAAAAAAAAABmAAbAqZAJMYC1wAATYCJAOBNAQgBTYHIIPzBQCAqqqq6p9NzTwzwtQzMzIzItIj0iPDIzzCIzzcPTKWpSLSY/GI8FjS3WP1JWPxyIjKjMrMyPCMzIysjKjKzb1yqWz3qKqsdM+syKqszMqq3Cszq7syKyu3yK0yKzJybcg0j8iEhqrqWrK7s7KrMhK6C6orqyvN7z3x/0sz5ZY1614PD4PFYjCYvVeG4mEwWJwIlnBuzo7TqaQJddQBlqSQc5AAxEvmADD5MsK0IoNRA4SOZ1mOJYRrA/kVAAsTug1lJTVQQCGK5GdxHMDeZyYrwOzegooZIwEAigreyYAFA0AKDm0AwhEGFhwUSIIWpahCLexYildEsY4JGTXAiFrUox3LRVH8FkT8v3hJvCieEU+Ln4jHevKEUR3EviYAOQA7BHCPAMgByFAmo2QqNjYTkExc49UrWTCiKIr48ox9JD5kSmiIXMorpNyEkEmhmpApE6P5CDo9fELU+Kg06aSICWHxEWHScDo1WRYxMT5aPnUcJ53crKDxH47E8x8Ic+ZSJ2/nrVRCfcEg3EIWrgbhFgS+ifruMJ7rPE+oj/Hc5vl278gI4xkdpb5ggfXwdd4rCHAHqe+OxiZQyQRIQcFjAmgcrd1bFVW3RFGEgc+nMTxDyTmBSigoQzme5QmVUI4OMh0Cz4M9OmzAXtnI2yHaPWak4FY7Tgep7wLjuZ5vP3l7hBlwVp6CezjPNkwLrkAlPDMBPNfuHWFYSuaAjgb0BdpKG/cE4+hHo8pm2mLz9sGvHbvO895rL9jPjlJfEISP5w8KDt9ZDSPchPtQu3ckhVfwEgrrx6PUFwzCLQh23yjj4b16HPqsnfdrV1vP8LTDcTbJdko4QopR6htW25lja26HT+6VVrORINw7w6V7gtRXYzslNFHPZd57k7I842DacPBqhHX7ft57BKDgic07cpfxOJj9xxjP8STmMBXUo9SXTcFve39IVLxXtRfu05QVdrcgNAmHzvO89xzcg42+O4znJM97T0YehHv4XqBWduwG4VnPMd57KplQCSXUQa2NvN0KKvAllHMfor53ptkCJyhL42gVTXdBtvCuVb0fm12KfMinkgnhxUdHHRFDzCZpOyW04r3XU2xo9ukcLyhLbfT4KPXtU0LsZpoK8PMdp4ep72PGc/iMav/ty4xnIKj67bGGezh7361LcN8DC4ZnHA4qHi7gHqS+A9Nse68QQ3oeI0ep76yGpYS380cE2kRt7wdj6O7RWAedk5m32P28fdfIDH6nILfSZju17TgaRd/7ZLqDWm28/d1j0fzAEZnV5j0Z6di2j/ouTJ/e1Hjm/1kQbPYbozO8Xt57m/HcobTZ22y3U6uVspRIvOcZzwXqG4T7nK3RpJ88YPk7JDys+t33+GK06zJ3XNb126s3fH+54duZ9O5Q0ruw9H9TtlheZCzSaOvXcvKS2YbS0oZlyRWtm4w5oUpVbFb5wYZX5mhOFDSghdb/yVQfcHVZB/pr64vmZTAW56YupbYyPcVZMt/WXZn8fZ+luW4uLP0DqyXrv1719fZJq2Hpf291yDvfrf7uD3TRxi0ma8DVZR94q9ZR0ZE5ZnZuXJNintv94vzm7ubwxtNLu/p+1oYt1cHS7//9298D/YGwb8Ng6ff3w9L/98oVKmNzjdnY3pNqrPuqvrJvYeZv+jJY+h8blyWUOqorC1vK/dy+1T/WPW4z519MS7uab8ZUWrx2ZkzDfJ0tMTn1Ukysdo9VOeF8onFmTr5jYWbZC92aHbNb/vcsSXVbPuONLQ1xB4wNxpy8ZlcuboYdX/1s9fEwWOi6jdv2tgZcbXmm3NxZpjbXm617X9uG81d8Oy0zf4jseMgFp3UI5pnbv/BhkJbV2Iuq1zu2TgxTqWN/zcpq+3enMn9uh2u5vG8r97g8fvyyqPJ4hyX0TIzsHyijcSWKO9yJnkH/EdY0XCqP1zsKUpeabbP6Wgsdvapso3mTXdt/I30NZNS4RF+8or6houdlfVlqeczJslatIrvQZCguNKfJhNS8uTW2aDylLUu8r9Tlr2gtyFKvel1iOuQf7NvC7TDGM72yebIbcUfDldklFVWpZZhBK5YVGHrq60p6FhfOqmgpTO0sm5olU28zZqRn16bNaXTG7Mg7rp6vjW9F05oSl4Gbnq201WSWxs76JXrxlYB0+l9VMxp7Gtfg6d18Z1SvVl+exGkPxE5/uo57O7lUo8+rdiZla+lni2s6PeF5mVUOZW7MoxmRUyera1va8kszS2tX6aquxSxSJy2MiVmQrF6U3JXxn6hp3YmZUeTTA1HymzAM+o+Mm3NqdkpGXWWnM8sflzOkkPetrIFh8K2t3M4rHxy9cUa5u/tiYfmrGKLm/CaT0q+exoRK2mond50oh2Gsbzf3s1Gbnl2cksRUpaXXzu50ZvnjcoYUiWKNPy5nSJH4pAaGsb5d3B9mbUZdZaczyx+XM6SQ962sQQQtWqIvXVHfUNqzRF9U5NKX9jTUl65w6QtX6nTmYoPOpEvVmgzFWjOKPz/Yt4UbroxPalqwucc2q7e1MEdxZoCrfrtaqco2mjfZNTtvpK+BYawv1M7tMaWpIk4Epq39Yn2Y/Fq6Andp+kuJrYZm2Y+xcSNTJ1+9u+NvH/WpjQtttjy76p8Ghz87Oi9Jttn57PLm1NIFLRBpS/Ui+3CZyyQJW//qht6e3qGUhBjpRn9kZ+JiBGldZaczyx+XfV8hb2yp9I/18WXsD1UaHN//JFD0KDDFvJ3bNMUcKH70xp4nCKx6snXmQ2tohY3rkFa9lvNwXe7DDRMrOriOkIr5qQ83r3xyRHv1RalxAbeAN76ouYqJ7zBv/rRLUxNoCnArolfE1Qy89XxgbNfMuhOLT3Ab8jeq6tB7KVLyfVR3W3hIYs/ORee/C5QLeyYbA9zysPLXZglvfPxfV661Wg3TpRhLT14xRziibEpWOVUZmVWG+uZeuNrlX3IbAtwG+ZcwjPnHkJf4QKl8kJj4QKl8AOUXsa8/jFq8VcnHvKR+6v8pJ7bRnAOiQgqA8dDACxAVtADGQ4N+AMBFAEAugK/IPfGWqMc35B4YAIRuVG7VJ82dpP8lhGH/BQD3nR9sAICvXpqZ8zz3+ZUQF/sUDFiQjxrSP89h7z9/AoQMPM99nhviyuLbPrOOfIpaXANIgfiMOGEh5UglCbAQKSxkLVLJh7AwOliIFRbSAQvRQkm0iCI7UEW04m9kElJIAQzMPSSQAiSRcUhgbJCRSMSTWTAw4chlIsVbJAEGZgYMbCMMRA8D0SCBFMDAvAkDcxYRzDpMJi9ATyikbAhkhGAiCYWU0SKV0cLMhMMAiEeZSPEWE9Y6bIEU8zA+w8ZkDix76pT/J+7lQjEOCQAa0I2XsRzz0IEGtGMJelCL5eiGDiXoRhfmoxYlAPE2Mny4AAAAAAAAAw==)}.d2-2526451681 .text-italic{font-family:d2-2526451681-font-italic}@font-face{font-family:d2-2526451681-font-italic;src:url(data:font/woff2;base64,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)}.shape{shape-rendering:geometricPrecision;stroke-linejoin:round}.connection{stroke-linecap:round;stroke-linejoin:round}.d2-2526451681 .fill-N1{fill:#0A0F25}.d2-2526451681 .fill-N2{fill:#676C7E}.d2-2526451681 .fill-N7{fill:#FFFFFF}.d2-2526451681 .fill-B1{fill:#0D32B2}.d2-2526451681 .fill-B3{fill:#E3E9FD}.d2-2526451681 .fill-B4{fill:#E3E9FD}.d2-2526451681 .fill-B5{fill:#EDF0FD}.d2-2526451681 .fill-B6{fill:#F7F8FE}.d2-2526451681 .stroke-B1{stroke:#0D32B2}.d2-2526451681 .stroke-B2{stroke:#0D32B2}.appendix text.text{fill:#0A0F25}[data-md-color-scheme="slate"]{.d2-2526451681 .fill-N1{fill:#CDD6F4}.d2-2526451681 .fill-N2{fill:#BAC2DE}.d2-2526451681 .fill-N7{fill:#1E1E2E}.d2-2526451681 .fill-B1{fill:#CBA6f7}.d2-2526451681 .fill-B3{fill:#6C7086}.d2-2526451681 .fill-B4{fill:#585B70}.d2-2526451681 .fill-B5{fill:#45475A}.d2-2526451681 .fill-B6{fill:#313244}.d2-2526451681 .stroke-B1{stroke:#CBA6f7}.d2-2526451681 .stroke-B2{stroke:#CBA6f7}.appendix text.text{fill:#CDD6F4}} </style><g class="YXJjaGl0ZWN0 actor"><g class="shape"><path d="M 1203 120 H 1043 V 118 C 1043 98 1061 79 1088 70 C 1073 63 1064 52 1064 39 C 1064 18 1090 0 1123 0 C 1156 0 1182 18 1182 39 C 1182 52 1173 63 1158 71 C 1186 80 1203 98 1203 119 V 121 H 1203 Z" class=" stroke-B1 fill-B3" style="stroke-width:2;"/></g><text x="1123" y="-26" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1123" dy="0">Architect</tspan><tspan x="1123" dy="18.5">documents a system</tspan></text></g><g class="Y2xhdWRlLWNvZGU= external"><g class="shape"><rect x="1092" y="1350" width="152" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="1168" y="1388.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1168" dy="0">Claude Code</tspan><tspan x="1168" dy="18.5">runs the plugin</tspan></text></g><g class="YXJjNDItY29tcGFuaW9u boundary"><g class="shape"><rect x="445" y="246" width="909" height="954" class=" stroke-B2 fill-B4" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="899.5" y="279" class="text fill-N1" style="text-anchor:middle;font-size:28px"><tspan x="899.5" dy="0">arc42-companion</tspan><tspan x="899.5" dy="32">writes arc42 chapters</tspan></text></g><g class="dXNlci1yZXBvc2l0b3J5 external"><g class="shape"><rect x="1798" y="732" width="316" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="1956" y="770.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1956" dy="0">User&#39;s repository</tspan><tspan x="1956" dy="18.5">holds the documentation and the code</tspan></text></g><g class="c3lzdGVtLXJlcG9zaXRvcnk= external"><g class="shape"><rect x="1798" y="834" width="316" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="1956" y="872.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1956" dy="0">System&#39;s repository</tspan><tspan x="1956" dy="18.5">holds the System documentation</tspan></text></g><g class="bnBt external"><g class="shape"><rect x="145" y="683" width="150" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="220" y="721.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="220" dy="0">npm registry</tspan><tspan x="220" dy="18.5">serves the tool</tspan></text></g><g class="Z2l0aHVi external"><g class="shape"><rect x="0" y="522" width="226" height="120" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="113" y="579.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="113" dy="0">GitHub</tspan><tspan x="113" dy="18.5">hosts the plugin and its CI</tspan></text></g><g class="dnMtY29kZQ== external"><g class="shape"><rect x="446" y="1350" width="223" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="557.5" y="1388.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="557.5" dy="0">VS Code</tspan><tspan x="557.5" dy="18.5">shows diffs and previews</tspan></text></g><g class="YnJvd3Nlcg== external"><g class="shape"><rect x="689" y="1350" width="223" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="800.5" y="1388.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="800.5" dy="0">Browser</tspan><tspan x="800.5" dy="18.5">shows the Review page</tspan></text></g><g class="YXJjNDItY29tcGFuaW9uLnNraWxscw== block"><g class="shape"><rect x="951" y="596" width="343" height="160" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1122.5" y="673.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1122.5" dy="0">Skills</tspan><tspan x="1122.5" dy="18.5">interview the architect and write chapters</tspan></text></g><g class="YXJjNDItY29tcGFuaW9uLnNoYXJlZC1yZWZlcmVuY2U= block"><g class="shape"><rect x="505" y="320" width="297" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="653.5" y="358.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="653.5" dy="0">Shared reference</tspan><tspan x="653.5" dy="18.5">holds what several skills follow</tspan></text></g><g class="YXJjNDItY29tcGFuaW9uLnRvb2wtcGFja2FnZQ== block"><g class="shape"><rect x="796" y="847" width="252" height="120" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="922" y="904.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="922" dy="0">Tool package</tspan><tspan x="922" dy="18.5">runs every deterministic step</tspan></text></g><g class="YXJjNDItY29tcGFuaW9uLnJldmlldy1wYW5l block"><g class="shape"><rect x="996" y="1058" width="253" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1122.5" y="1096.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1122.5" dy="0">Review pane</tspan><tspan x="1122.5" dy="18.5">shows a write beside the chat</tspan></text></g><g class="YXJjNDItY29tcGFuaW9uLmV2YWx1YXRpb24= block"><g class="shape"><rect x="505" y="422" width="297" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="653.5" y="460.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="653.5" dy="0">Evaluation data</tspan><tspan x="653.5" dy="18.5">holds Fixtures, Personas and judges</tspan></text></g><g class="YXJjNDItY29tcGFuaW9uLmNpLXNjcmlwdHM= block"><g class="shape"><rect x="542" y="596" width="260" height="120" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="672" y="653.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="672" dy="0">CI and release</tspan><tspan x="672" dy="18.5">checks and releases the plugin</tspan></text></g><g class="KGFyY2hpdGVjdCAtJmd0OyBhcmM0Mi1jb21wYW5pb24uc2tpbGxzKVswXQ== key"><marker id="mk-2526451681-2q1ox5_" markerWidth="13" markerHeight="16" refX="8.5" refY="8" viewBox="0 0 13 16" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 13,8 0,16" class="connection fill-B1" stroke-width="3"/></marker><g mask="url(#d2-2526451681-cg0)"><path d="M 1096 122.5 L 1096 590.5" fill="none" class="connection stroke-B1" style="stroke-width:3;" marker-end="url(#mk-2526451681-2q1ox5_)" mask="url(#d2-2526451681)"/></g><text x="967.5" y="483" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">answers, corrects and decides in chat</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi5za2lsbHMgLSZndDsgYXJjaGl0ZWN0KVswXQ== flow"><marker id="mk-2526451681-1jqy9ej_" markerWidth="10" markerHeight="12" refX="8.5" refY="6" viewBox="0 0 10 12" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,6 0,12" class="connection fill-B1" stroke-width="1"/></marker><path d="M 1149 594.5 L 1149 122.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1288.5" y="233" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">asks, challenges and shows each change</text></g><g class="KGNsYXVkZS1jb2RlIC0mZ3Q7IGFyYzQyLWNvbXBhbmlvbi5za2lsbHMpWzBd flow"><path d="M 1245.5 1391 L 2164 1391 S 2174 1391 2174 1381 L 2174 674 S 2174 664 2164 664 L 1296.5 664" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="2042.5" y="1058" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">loads the skills and runs their tool calls</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi5yZXZpZXctcGFuZSAtJmd0OyBjbGF1ZGUtY29kZSlbMF0= flow"><path d="M 1168 1141.5 L 1168 1347.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1273" y="1251" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">registers the tool review_write</text></g><g class="YXJjNDItY29tcGFuaW9uLihza2lsbHMgLSZndDsgdG9vbC1wYWNrYWdlKVswXQ== flow"><path d="M 999 757.5 L 999 844.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1150.5" y="807" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">runs a subcommand via Run command (npx)</text></g><g class="YXJjNDItY29tcGFuaW9uLihza2lsbHMgLSZndDsgcmV2aWV3LXBhbmUpWzBd flow"><g mask="url(#d2-2526451681-cg5)"><path d="M 1148 757.5 L 1148 1055.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/></g><text x="1148" y="837" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">hands over a write via review_write</text></g><g class="YXJjNDItY29tcGFuaW9uLih0b29sLXBhY2thZ2UgLSZndDsgcmV2aWV3LXBhbmUpWzBd flow"><path d="M 1022 968.5 L 1022 1055.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1179.5" y="1018" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">gives the laid-out write via Review view (JSON)</text></g><g class="YXJjNDItY29tcGFuaW9uLihzaGFyZWQtcmVmZXJlbmNlIC0mZ3Q7IHNraWxscylbMF0= flow"><path d="M 803.5 361 L 1112 361 S 1122 361 1122 371 L 1122 593.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="885" y="367" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">is copied into each skill</text></g><g class="YXJjNDItY29tcGFuaW9uLihldmFsdWF0aW9uIC0mZ3Q7IHNraWxscylbMF0= flow"><path d="M 704 505.5 L 704 540 S 704 550 714 550 L 1112 550 S 1122 550 1122 560 L 1122 593.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="913" y="540" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">sets the cases that test</text></g><g class="YXJjNDItY29tcGFuaW9uLihjaS1zY3JpcHRzIC0mZ3Q7IHRvb2wtcGFja2FnZSlbMF0= flow"><g mask="url(#d2-2526451681-cg9)"><path d="M 803.5 656 L 866 656 S 876 656 876 666 L 876 844.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/></g><text x="789.5" y="786" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">tests, versions and packs</text></g><g class="KG5wbSAtJmd0OyBhcmM0Mi1jb21wYW5pb24uc2tpbGxzKVswXQ== flow"><path d="M 296.5 736 L 948.5 736" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="623.5" y="758" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">gives the tool (npx)</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi5za2lsbHMgLSZndDsgdXNlci1yZXBvc2l0b3J5KVswXQ== flow"><path d="M 1295.5 710 L 1536 710 S 1546 710 1546 720 L 1546 749 S 1546 759 1556 759 L 1795.5 759" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1546.5" y="740" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">writes pages and stages accepted changes</text></g><g class="KHVzZXItcmVwb3NpdG9yeSAtJmd0OyBhcmM0Mi1jb21wYW5pb24udG9vbC1wYWNrYWdlKVswXQ== flow"><g mask="url(#d2-2526451681-cg12)"><path d="M 1796.5 786 L 1433 786 S 1423 786 1423 796 L 1423 917 S 1423 927 1413 927 L 1050.5 927" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/></g><text x="1687" y="792" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">gives pages, code and git state</text></g><g class="KHN5c3RlbS1yZXBvc2l0b3J5IC0mZ3Q7IGFyYzQyLWNvbXBhbmlvbi50b29sLXBhY2thZ2UpWzBd flow"><path d="M 1796.5 888 L 1433 888 S 1423 888 1423 898 L 1423 917 S 1423 927 1413 927 L 1050.5 927" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1620" y="910" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">gives the System documentation (shallow git fetch)</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi5za2lsbHMgLSZndDsgc3lzdGVtLXJlcG9zaXRvcnkpWzBd flow"><path d="M 1295.5 710 L 1536 710 S 1546 710 1546 720 L 1546 851 S 1546 861 1556 861 L 1795.5 861" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="1634.5" y="867" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">add the level-1 entry or a shell (local checkout)</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi50b29sLXBhY2thZ2UgLSZndDsgdnMtY29kZSlbMF0= flow"><path d="M 896 968.5 L 896 1073 S 896 1083 886 1083 L 567 1083 S 557 1083 557 1093 L 557 1347.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="437" y="1225" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">opens diff tabs and previews (code)</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi50b29sLXBhY2thZ2UgLSZndDsgYnJvd3NlcilbMF0= flow"><path d="M 896 968.5 L 896 1073 S 896 1083 886 1083 L 802 1083 S 792 1083 792 1093 L 792 1347.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="924.5" y="1172" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">opens the Review page of a large write</text></g><g class="KGdpdGh1YiAtJmd0OyBhcmM0Mi1jb21wYW5pb24uY2ktc2NyaXB0cylbMF0= flow"><path d="M 227.5 559 L 597 559 S 607 559 607 569 L 607 593.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="570.5" y="549" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">starts CI on pull requests and pushes</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi5jaS1zY3JpcHRzIC0mZ3Q7IGdpdGh1YilbMF0= flow"><path d="M 540.5 619 L 228.5 619" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="376" y="609" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">pushes version commits, tags and releases</text></g><g class="KGFyYzQyLWNvbXBhbmlvbi5jaS1zY3JpcHRzIC0mZ3Q7IG5wbSlbMF0= flow"><path d="M 540.5 662 L 270 662 S 260 662 260 672 L 260 680.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-2526451681-1jqy9ej_)" mask="url(#d2-2526451681)"/><text x="314.5" y="652" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">publishes the tool</text></g><mask id="d2-2526451681" maskUnits="userSpaceOnUse" x="-101" y="-142" width="2376" height="1675"><rect x="-101" y="-142" width="2376" height="1675" fill="white"/><rect x="843" y="467" width="249" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1153" y="217" width="271" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1914" y="1042" width="257" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1172" y="1235" width="202" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1003" y="791" width="295" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1030" y="821" width="236" height="21" fill="black"/><rect x="1026" y="1002" width="307" height="21" fill="rgba(0,0,0,0.75)"/><rect x="808" y="351" width="154" height="21" fill="black"/><rect x="836" y="524" width="154" height="21" fill="rgba(0,0,0,0.75)"/><rect x="706" y="770" width="167" height="21" fill="rgba(0,0,0,0.75)"/><rect x="560" y="742" width="127" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1405" y="724" width="283" height="21" fill="black"/><rect x="1584" y="776" width="206" height="21" fill="black"/><rect x="1452" y="894" width="336" height="21" fill="rgba(0,0,0,0.75)"/><rect x="1481" y="851" width="307" height="21" fill="black"/><rect x="320" y="1209" width="234" height="21" fill="rgba(0,0,0,0.75)"/><rect x="796" y="1156" width="257" height="21" fill="rgba(0,0,0,0.75)"/><rect x="448" y="533" width="245" height="21" fill="rgba(0,0,0,0.75)"/><rect x="234" y="593" width="284" height="21" fill="rgba(0,0,0,0.75)"/><rect x="254" y="636" width="121" height="21" fill="rgba(0,0,0,0.75)"/></mask><mask id="d2-2526451681-cg0" maskUnits="userSpaceOnUse" x="-101" y="-142" width="2376" height="1675"><rect x="-101" y="-142" width="2376" height="1675" fill="white"/><circle cx="1096" cy="361" r="8" fill="black"/><circle cx="1096" cy="550" r="8" fill="black"/></mask><mask id="d2-2526451681-cg5" maskUnits="userSpaceOnUse" x="-101" y="-142" width="2376" height="1675"><rect x="-101" y="-142" width="2376" height="1675" fill="white"/><circle cx="1148" cy="927" r="4" fill="black"/></mask><mask id="d2-2526451681-cg9" maskUnits="userSpaceOnUse" x="-101" y="-142" width="2376" height="1675"><rect x="-101" y="-142" width="2376" height="1675" fill="white"/><circle cx="876" cy="736" r="4" fill="black"/></mask><mask id="d2-2526451681-cg12" maskUnits="userSpaceOnUse" x="-101" y="-142" width="2376" height="1675"><rect x="-101" y="-142" width="2376" height="1675" fill="white"/><circle cx="1546" cy="786" r="4" fill="black"/></mask></svg></svg>
+</div></div><button type="button" popovertarget="full-d2-2526451681">Show at full size</button></div>
+<p>Notation: <a href="../01-introduction-and-goals/#section-documentation-conventions">Documentation Conventions</a></p>
+<p><strong>Why this split.</strong> The skills hold only instructions, so that they stay portable and still work when the tool cannot start, and every step a script decides sits in the tool package, where it is tested without a language model (<a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/packaging-and-releases.md#1-repository-layout">Repository layout</a>).
+The review pane is separate because it needs Claude Code's mod runtime, and nothing depends on it (<a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/#adr-0026">ADR-0026</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>From</th>
+<th>To</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="if-run-command"></a>Run command</td>
+<td><a href="#bb-skills">skills</a></td>
+<td><a href="#bb-tool-package">tool-package</a></td>
+<td>a subcommand with its files and flags, answered by text and an exit code</td>
+</tr>
+<tr>
+<td><a id="if-review-write"></a>review_write</td>
+<td><a href="#bb-skills">skills</a></td>
+<td><a href="#bb-review-pane">review-pane</a></td>
+<td>the paths of the files of one write</td>
+</tr>
+<tr>
+<td><a id="if-review-view"></a>Review view</td>
+<td><a href="#bb-tool-package">tool-package</a></td>
+<td><a href="#bb-review-pane">review-pane</a></td>
+<td>the blocks of one write in order, each sketch's SVG text, and the number of the view's <code>format</code></td>
+</tr>
+</tbody>
+</table>
+<p><a id="bb-skills"></a></p>
+<h2 id="skills">Skills<a class="headerlink" href="#skills" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Twelve instruction sets that interview the architect, write the chapters they own, and hand findings to each other through hand-off lists.</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><a href="../03-context-and-scope/#cp-architect">Architect</a>, <a href="../03-context-and-scope/#cp-claude-code">Claude Code</a>, <a href="../03-context-and-scope/#cp-user-repository">User's repository</a>, <a href="../03-context-and-scope/#cp-npm">npm registry</a>, <a href="#if-run-command">Run command</a>, <a href="#if-review-write">review_write</a></td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>skills/</code></td>
+</tr>
+</tbody>
+</table>
+<p><a id="bb-shared-reference"></a></p>
+<h2 id="shared-reference">Shared reference<a class="headerlink" href="#shared-reference" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>The one source of what several skills follow: shared behaviour, forms, the run command, the default conventions, and the material adapted from arc42 and Q42.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>shared/</code></td>
+</tr>
+</tbody>
+</table>
+<p><a id="bb-review-pane"></a></p>
+<h2 id="review-pane">Review pane<a class="headerlink" href="#review-pane" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Draws the review view of one write beside the chat and turns a click on Yes or No into staging or undoing it.</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><a href="../03-context-and-scope/#cp-claude-code">Claude Code</a>, <a href="#if-review-write">review_write</a>, <a href="#if-review-view">Review view</a></td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>hooks/</code></td>
+</tr>
+</tbody>
+</table>
+<p>The mod is a module of the plugin, not of the tool package (<a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/packaging-and-releases.md#1-repository-layout">packaging and releases</a>).
+It reaches the tool package in two ways only:</p>
+<ul>
+<li>one CLI call per write, <code>changes &lt;file&gt;… --json --preview</code>;</li>
+<li>a type-only import of the review view's types from <code>ts/commands/review-view.ts</code>, by <code>draw-view.ts</code> alone, which re-exports <code>ReviewView</code> to the rest of the mod. The import is erased before the mod runs, so neither the installed plugin nor the mod's test copy needs <code>ts/</code>.</li>
+</ul>
+<p>It draws the output's <code>review</code>, the view the Review page draws too, on every surface except the terminal, when its <code>format</code> is the mod's <code>FORMAT</code>.
+It is split in three:</p>
+<ul>
+<li><code>draw-view.ts</code> draws the view through a small drawing interface (<code>Draw</code>), exhaustive over the block kinds, and holds the format check (<code>viewOf</code>).</li>
+<li><code>choose-cli.ts</code> (<code>chooseCli({ root, version, exists, run })</code>) picks the CLI of the plugin's own tree: the checkout's <code>build/cli/bin.js</code> first, then the run command's forms, each under the version check.</li>
+<li><code>register.tsx</code> keeps what needs the mod runtime's <code>claude-code</code> types: the drawing interface in the engine's elements, the Yes and No buttons, git, and the wiring of <code>chooseCli</code> to the engine's file and process calls. It keeps a chosen CLI per mod load, and it does not keep a failed choice.</li>
+</ul>
+<p>The first two are engine-free and typechecked with the package.
+Only <code>register.tsx</code> and the mod's tests stay outside the <code>tsconfig</code>, because the <code>claude-code</code> types exist only in the mod runtime.</p>
+<p><a id="bb-evaluation"></a></p>
+<h2 id="evaluation-data">Evaluation data<a class="headerlink" href="#evaluation-data" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>The frozen inputs that show whether a skill does its job: Fixtures, Personas with their hidden Answer keys, and the judges' rubrics.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>evals/</code></td>
+</tr>
+</tbody>
+</table>
+<p><a id="bb-ci-scripts"></a></p>
+<h2 id="ci-and-release">CI and release<a class="headerlink" href="#ci-and-release" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Decides whether a pull request may merge, copies the shared reference into the skills, cuts every release with one version for plugin and tool, and publishes the documentation site.</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><a href="../03-context-and-scope/#cp-github">GitHub</a>, <a href="../03-context-and-scope/#cp-npm">npm registry</a></td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>scripts/</code>, <code>docs-site/</code></td>
+</tr>
+</tbody>
+</table>
+<p>The workflows that call these scripts are in <code>.github/workflows/</code>.</p>
+<p><a id="bb-tool-package"></a></p>
+<h2 id="tool-package">Tool package<a class="headerlink" href="#tool-package" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Runs every step a script can decide: the check, the diagrams, the quality tree, the Change summary and the Review page.</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><a href="../03-context-and-scope/#cp-user-repository">User's repository</a>, <a href="../03-context-and-scope/#cp-system-repository">System's repository</a>, <a href="../03-context-and-scope/#cp-vs-code">VS Code</a>, <a href="../03-context-and-scope/#cp-browser">Browser</a>, <a href="#if-run-command">Run command</a>, <a href="#if-review-view">Review view</a></td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/</code></td>
+</tr>
+<tr>
+<td>Why refined</td>
+<td><a href="../01-introduction-and-goals/#sh-contributor">Contributors</a> need to know which module a change belongs to, and CI fails an import against the module arrows.</td>
+</tr>
+</tbody>
+</table>
+<div class="d2"><div style="max-width:1511px;aspect-ratio:1511/1695"><div popover id="full-d2-3202088303" style="--d2-width:1511px"><button type="button" autofocus popovertarget="full-d2-3202088303" popovertargetaction="hide" aria-label="Close">&times;</button><svg role="img" aria-label="Diagram: Tool package" xmlns="http://www.w3.org/2000/svg" data-d2-version="v0.10.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1511 1695"><svg class="d2-3202088303 d2-svg" width="1511" height="1695" viewBox="-101 -101 1511 1695"><rect x="-101" y="-101" width="1511" height="1695" class=" fill-N7" stroke-width="0"/><style>.d2-3202088303 .text{font-family:d2-3202088303-font-regular}@font-face{font-family:d2-3202088303-font-regular;src:url(data:font/woff2;base64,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)}.d2-3202088303 .text-bold{font-family:d2-3202088303-font-bold}@font-face{font-family:d2-3202088303-font-bold;src:url(data:font/woff2;base64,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)}.d2-3202088303 .text-italic{font-family:d2-3202088303-font-italic}@font-face{font-family:d2-3202088303-font-italic;src:url(data:font/woff2;base64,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)}.shape{shape-rendering:geometricPrecision;stroke-linejoin:round}.connection{stroke-linecap:round;stroke-linejoin:round}.d2-3202088303 .fill-N1{fill:#0A0F25}.d2-3202088303 .fill-N2{fill:#676C7E}.d2-3202088303 .fill-N7{fill:#FFFFFF}.d2-3202088303 .fill-B1{fill:#0D32B2}.d2-3202088303 .fill-B4{fill:#E3E9FD}.d2-3202088303 .fill-B5{fill:#EDF0FD}.d2-3202088303 .fill-B6{fill:#F7F8FE}.d2-3202088303 .stroke-B1{stroke:#0D32B2}.d2-3202088303 .stroke-B2{stroke:#0D32B2}.appendix text.text{fill:#0A0F25}[data-md-color-scheme="slate"]{.d2-3202088303 .fill-N1{fill:#CDD6F4}.d2-3202088303 .fill-N2{fill:#BAC2DE}.d2-3202088303 .fill-N7{fill:#1E1E2E}.d2-3202088303 .fill-B1{fill:#CBA6f7}.d2-3202088303 .fill-B4{fill:#585B70}.d2-3202088303 .fill-B5{fill:#45475A}.d2-3202088303 .fill-B6{fill:#313244}.d2-3202088303 .stroke-B1{stroke:#CBA6f7}.d2-3202088303 .stroke-B2{stroke:#CBA6f7}.appendix text.text{fill:#CDD6F4}} </style><g class="c2tpbGxz block"><g class="shape"><rect x="483" y="0" width="343" height="82" class=" stroke-B1 fill-B6" style="stroke-width:2;"/></g><text x="654.5" y="38.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="654.5" dy="0">Skills</tspan><tspan x="654.5" dy="18.5">interview the architect and write chapters</tspan></text></g><g class="dG9vbC1wYWNrYWdl boundary"><g class="shape"><rect x="0" y="195" width="1309" height="1298" class=" stroke-B2 fill-B4" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="654.5" y="1452" class="text fill-N1" style="text-anchor:middle;font-size:28px"><tspan x="654.5" dy="0">Tool package</tspan><tspan x="654.5" dy="32">runs every deterministic step</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmNsaQ== block"><g class="shape"><rect x="491" y="269" width="327" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="654.5" y="307.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="654.5" dy="0">cli</tspan><tspan x="654.5" dy="18.5">parses arguments and sets the exit code</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmNvbW1hbmRz block"><g class="shape"><rect x="552" y="538" width="206" height="120" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="655" y="595.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="655" dy="0">commands</tspan><tspan x="655" dy="18.5">runs one subcommand</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmVuZ2luZQ== block"><g class="shape"><rect x="689" y="808" width="243" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="810.5" y="846.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="810.5" dy="0">engine</tspan><tspan x="810.5" dy="18.5">runs the rules over the units</tspan></text></g><g class="dG9vbC1wYWNrYWdlLnJlcG9ydA== block"><g class="shape"><rect x="908" y="506" width="192" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1004" y="544.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1004" dy="0">report</tspan><tspan x="1004" dy="18.5">lays out the findings</tspan></text></g><g class="dG9vbC1wYWNrYWdlLnJ1bGVz block"><g class="shape"><rect x="681" y="1068" width="258" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="810" y="1106.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="810" dy="0">rules</tspan><tspan x="810" dy="18.5">decides one condition per rule</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmRvbWFpbg== block"><g class="shape"><rect x="514" y="1300" width="270" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="649" y="1338.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="649" dy="0">domain</tspan><tspan x="649" dy="18.5">reads chapters into typed views</tspan></text></g><g class="dG9vbC1wYWNrYWdlLndvcmtzcGFjZQ== block"><g class="shape"><rect x="552" y="931" width="195" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="649.5" y="969.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="649.5" dy="0">workspace</tspan><tspan x="649.5" dy="18.5">loads every unit once</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmRpYWdyYW1z block"><g class="shape"><rect x="60" y="880" width="284" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="202" y="918.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="202" dy="0">diagrams</tspan><tspan x="202" dy="18.5">validates, formats and renders D2</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmRvY3VtZW50 block"><g class="shape"><rect x="60" y="982" width="284" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="202" y="1020.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="202" dy="0">document</tspan><tspan x="202" dy="18.5">reads one page in its format</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmVudHJpZXM= block"><g class="shape"><rect x="1006" y="1249" width="243" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1127.5" y="1287.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1127.5" dy="0">entries</tspan><tspan x="1127.5" dy="18.5">declares Entry kinds and ids</tspan></text></g><g class="dG9vbC1wYWNrYWdlLmxhYmVscw== block"><g class="shape"><rect x="1006" y="1351" width="243" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1127.5" y="1389.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1127.5" dy="0">labels</tspan><tspan x="1127.5" dy="18.5">resolves Label texts</tspan></text></g><g class="dG9vbC1wYWNrYWdlLnE0Mg== block"><g class="shape"><rect x="908" y="608" width="192" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1004" y="646.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1004" dy="0">q42</tspan><tspan x="1004" dy="18.5">looks up quality tags</tspan></text></g><g class="KHNraWxscyAtJmd0OyB0b29sLXBhY2thZ2UuY2xpKVswXQ== flow"><marker id="mk-3202088303-1jqy9ej_" markerWidth="10" markerHeight="12" refX="8.5" refY="6" viewBox="0 0 10 12" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,6 0,12" class="connection fill-B1" stroke-width="1"/></marker><path d="M 654 83.5 L 654 266.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="805.5" y="181" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">runs a subcommand via Run command (npx)</text></g><g class="dG9vbC1wYWNrYWdlLihjbGkgLSZndDsgY29tbWFuZHMpWzBd flow"><path d="M 655 352.5 L 655 535.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="771.5" y="450" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">hands over the parsed arguments</text></g><g class="dG9vbC1wYWNrYWdlLihjb21tYW5kcyAtJmd0OyB3b3Jrc3BhY2UpWzBd flow"><path d="M 620 659.5 L 620 928.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="646" y="800" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">opens</text></g><g class="dG9vbC1wYWNrYWdlLihjb21tYW5kcyAtJmd0OyBlbmdpbmUpWzBd flow"><path d="M 723 659.5 L 723 805.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="782.5" y="739" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">asks for findings</text></g><g class="dG9vbC1wYWNrYWdlLihjb21tYW5kcyAtJmd0OyByZXBvcnQpWzBd flow"><path d="M 759.5 563 L 905.5 563" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="818" y="553" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">asks for the text</text></g><g class="dG9vbC1wYWNrYWdlLihjb21tYW5kcyAtJmd0OyBxNDIpWzBd flow"><path d="M 759.5 563 L 823 563 S 833 563 833 573 L 833 639 S 833 649 843 649 L 905.5 649" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="849" y="671" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">looks up tags in</text></g><g class="dG9vbC1wYWNrYWdlLihlbmdpbmUgLSZndDsgcnVsZXMpWzBd flow"><path d="M 839 891.5 L 839 1065.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="860" y="985" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">runs</text></g><g class="dG9vbC1wYWNrYWdlLihydWxlcyAtJmd0OyBkb21haW4pWzBd key"><marker id="mk-3202088303-2q1ox5_" markerWidth="13" markerHeight="16" refX="8.5" refY="8" viewBox="0 0 13 16" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 13,8 0,16" class="connection fill-B1" stroke-width="3"/></marker><path d="M 732 1152.5 L 732 1294.5" fill="none" class="connection stroke-B1" style="stroke-width:3;" marker-end="url(#mk-3202088303-2q1ox5_)" mask="url(#d2-3202088303)"/><text x="784.5" y="1231" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">asks for views</text></g><g class="dG9vbC1wYWNrYWdlLihkb21haW4gLSZndDsgd29ya3NwYWNlKVswXQ== flow"><path d="M 616 1298.5 L 616 1015.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="539" y="1162" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">reads the snapshot of</text></g><g class="dG9vbC1wYWNrYWdlLihkb21haW4gLSZndDsgZW50cmllcylbMF0= flow"><path d="M 785.5 1341 L 885 1341 S 895 1341 895 1331 L 895 1300 S 895 1290 905 1290 L 1003.5 1290" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="895.5" y="1321" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">takes Entry kinds from</text></g><g class="dG9vbC1wYWNrYWdlLihkb21haW4gLSZndDsgbGFiZWxzKVswXQ== flow"><path d="M 785.5 1341 L 885 1341 S 895 1341 895 1351 L 895 1382 S 895 1392 905 1392 L 1003.5 1392" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="895" y="1372" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">matches Labels with</text></g><g class="dG9vbC1wYWNrYWdlLih3b3Jrc3BhY2UgLSZndDsgZG9jdW1lbnQpWzBd flow"><path d="M 550.5 972 L 458 972 S 448 972 448 982 L 448 1013 S 448 1023 438 1023 L 346.5 1023" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="409" y="1045" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">reads pages with</text></g><g class="dG9vbC1wYWNrYWdlLih3b3Jrc3BhY2UgLSZndDsgZGlhZ3JhbXMpWzBd flow"><path d="M 550.5 972 L 458 972 S 448 972 448 962 L 448 931 S 448 921 438 921 L 346.5 921" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3202088303-1jqy9ej_)" mask="url(#d2-3202088303)"/><text x="448" y="952" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">checks each diagram with</text></g><mask id="d2-3202088303" maskUnits="userSpaceOnUse" x="-101" y="-101" width="1511" height="1695"><rect x="-101" y="-101" width="1511" height="1695" fill="white"/><rect x="658" y="165" width="295" height="21" fill="rgba(0,0,0,0.75)"/><rect x="659" y="434" width="225" height="21" fill="rgba(0,0,0,0.75)"/><rect x="624" y="784" width="44" height="21" fill="rgba(0,0,0,0.75)"/><rect x="727" y="723" width="111" height="21" fill="rgba(0,0,0,0.75)"/><rect x="764" y="537" width="108" height="21" fill="rgba(0,0,0,0.75)"/><rect x="796" y="655" width="106" height="21" fill="rgba(0,0,0,0.75)"/><rect x="843" y="969" width="34" height="21" fill="rgba(0,0,0,0.75)"/><rect x="737" y="1215" width="95" height="21" fill="rgba(0,0,0,0.75)"/><rect x="465" y="1146" width="148" height="21" fill="rgba(0,0,0,0.75)"/><rect x="821" y="1305" width="149" height="21" fill="black"/><rect x="826" y="1356" width="138" height="21" fill="black"/><rect x="351" y="1029" width="116" height="21" fill="rgba(0,0,0,0.75)"/><rect x="361" y="936" width="174" height="21" fill="black"/></mask></svg></svg>
+</div></div><button type="button" popovertarget="full-d2-3202088303">Show at full size</button></div>
+<p>Notation: <a href="../01-introduction-and-goals/#section-documentation-conventions">Documentation Conventions</a></p>
+<p><strong>Why this split.</strong> The spec says what the tool does, and this whitebox says how its code is cut.
+A module is deep: a small interface over a lot of behaviour, so that callers and tests learn little and a change stays local.
+The diagram shows the main calls.
+The complete list of allowed imports is the rule <a href="../08-concepts/#concept-import-direction">Imports point one way</a>.</p>
+<p><strong>Names.</strong> Code uses the terms of the <a href="https://github.com/mathisloge/arc42-companion/blob/develop/GLOSSARY.md">glossary</a> and never a synonym: <code>DocumentationUnit</code>, <code>SetupRecord</code>, <code>CheckRule</code>, <code>Finding</code>, <code>QualityGoal</code>.</p>
+<p><strong>Rejected.</strong> A seam per external library (YAML, colour, glob): one adapter each is a hypothetical seam, so the module that owns the library uses it directly.</p>
+<p><a id="bb-document"></a></p>
+<h3 id="document">document<a class="headerlink" href="#document" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Reads one page into a structure that no longer shows whether it was Markdown or AsciiDoc.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/document/</code></td>
+</tr>
+</tbody>
+</table>
+<p>It hides the inline link, anchor, code and comment syntax of both formats, Asciidoctor.js (with the conditional-line workaround and the raw-line scan), remark/mdast with GFM and front matter, format detection, and the outline's nesting, section ends and field-block test.
+No Markdown or AsciiDoc syntax is written outside this module.</p>
+<p><code>readPage(file): Promise&lt;Page&gt;</code> is async because Asciidoctor.js loads asynchronously, and only <code>workspace</code> calls it, while opening.
+A <code>Page</code> lists, all with <code>Location</code>s:</p>
+<ul>
+<li><strong>Headings.</strong> The leading inline anchors of an AsciiDoc title count among the heading's anchors, not its text. <code>blockAnchors</code> holds the anchors above a heading of which the format renders only the last, none in Markdown. A heading also carries <code>idTitle</code> (what its format generates a section id from), <code>pageTitle</code> and <code>reftext</code>.</li>
+<li><strong>Anchors.</strong> Explicit anchors, with their <code>reftext</code> where written, and <code>stackedAnchors</code>: the block anchors above a block that is no heading, where there are several.</li>
+<li><strong>The outline</strong> (<a href="#page-outline">Page outline</a>).</li>
+<li><strong>Blocks.</strong> Tables (cells with lines), description-list items, source blocks, diagram macros and comments.</li>
+<li><strong>References.</strong> Links, page-less cross references (<code>crossReferences</code>, each marked natural or not) and include directives (<code>includes</code>, each marked resolvable or not).</li>
+<li><strong>The rest.</strong> Header attributes (<code>headerAttributes</code>), content lines and the page's <code>format</code>, a <code>Format</code>.</li>
+</ul>
+<p>For reading a cell, a field value or a prose line it offers <code>plainText</code>, <code>replaceLinks</code>, <code>linksIn</code>, <code>firstLinkText</code>, <code>withoutAnchors</code>, <code>wordsOf</code>, <code>isCommentLine</code>, <code>isMarkupLine</code>, <code>listItemText</code> and <code>linksOutward</code>.
+<code>linksIn</code> gives the links a text holds, read as <code>page.links</code> reads them, through the format's <code>LineSyntax.links</code>.
+A <code>Name:: value</code> block is read as the outline's field blocks, like every other field line.
+<code>sectionAt(page, line)</code> is a lookup in the outline: the innermost outline section holding a line, with its span and its parent.</p>
+<p><a id="page-formats"></a></p>
+<h4 id="page-formats">Page formats<a class="headerlink" href="#page-formats" title="Permanent link">&para;</a></h4>
+<p>A page format is a seam with two adapters, <code>ts/document/formats/markdown/</code> and <code>ts/document/formats/asciidoc/</code>.
+Each exports one <code>Format</code>, the only place its syntax lives:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td><code>name</code> (<code>"markdown"</code>, <code>"asciidoc"</code>: the Setup record's <code>format</code> values come from the registry) and <code>suffixes</code> (<code>.md</code>, <code>.adoc</code>).</td>
+</tr>
+<tr>
+<td>Read</td>
+<td><code>read(text): Promise&lt;PageStructure&gt;</code>: headings with their anchors and the block anchors of which only the last renders, anchors, tables, description items, source blocks (style, id, attribute and delimiter lines, content lines), diagram macros (name, target, line), comments, links, and the <strong>regions</strong> that are not prose (front matter, code blocks, comments, help blocks), each a line range.</td>
+</tr>
+<tr>
+<td>Lines</td>
+<td><code>lines</code>, a <code>LineSyntax</code>: what a single line outside the regions holds (the marker, content, a field name, its anchors, presentation marks). Only the line scan inside <code>document</code> calls it.</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>The few strings the tool writes into a page: <code>comment(text)</code> (a line comment: the Not-yet-written marker, <code>arc42:ignore</code>, the tree's marker), <code>diagramBlock(kind, id, lines)</code> (a fence or a delimited block), <code>include(target)</code> (null where the format has none) and <code>link(target, text)</code> (a link to another page, CR-LNK-13's fix). Callers build no syntax themselves.</td>
+</tr>
+<tr>
+<td>Section id</td>
+<td><code>sectionId(idTitle, attribute, taken)</code>: the id the format generates for a section, null where it generates none.</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td>The spec facts that differ by format, as named flags and never as a format name: <code>styleCarrier</code> (<code>"pasted"</code>: the D2 style block between <code># arc42:style</code> markers, Markdown, or <code>"include"</code>: the style file's include, AsciiDoc, <a href="../../adr/0006-diagram-style-copied-or-antora-partial/#adr-0006">ADR-0006</a>) and <code>presentationRoles</code> (whether its pages may carry <code>arc42-</code> roles, <a href="../../adr/0025-presentation-is-a-site-setting-the-source-never-changes/#adr-0025">ADR-0025</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>A region is found once, by the reader that parses the page.
+The line scan (<code>prose</code>, <code>content</code>, <code>markers</code>, <code>fieldNames</code>) uses the regions and never finds delimiters itself.
+Rules and views filter on a capability flag (CR-STY-29: no <code>presentationRoles</code>).
+A D2 diagram carries its own <code>styleCarrier</code>, the format's except for an adopted D2 file, which is always <code>pasted</code>, and CR-STY-09 reads that.</p>
+<p><code>FORMATS</code> lists the adapters, and <code>formatOf(file)</code> picks one by suffix, null for a file that is no page.
+Nothing outside <code>ts/document/formats/</code> branches on a format's name or suffix: code asks the page's <code>Format</code> (<code>page.format</code>) or the registry.
+The Antora Site is the one exception by nature.
+Antora pages are AsciiDoc, so <code>ts/workspace/sites/antora*.ts</code> may name the AsciiDoc format and <code>.adoc</code> and write <code>xref:</code>.
+The Setup record asks the Antora Site which format it needs.</p>
+<p><strong>Adding a format</strong> is one adapter folder (reader, writer, capabilities), one entry in <code>FORMATS</code>, its Labels and its rule and subcommand cases.
+No module outside <code>document</code> changes, unless the new format brings a capability the spec has not named yet.</p>
+<p><strong>Rejected.</strong> Format knowledge spread over the modules that need it (the line scan, the diagram extractor, <code>tree</code> and the report, each with a Markdown and an AsciiDoc branch).
+Every page was scanned up to four times with different delimiter rules, a new construct such as front matter needed a patch in each, and a third format would touch every module.</p>
+<p><a id="page-outline"></a></p>
+<h4 id="page-outline">Page outline<a class="headerlink" href="#page-outline" title="Permanent link">&para;</a></h4>
+<p><code>page.outline</code> is the one structure of a page.
+<code>readPage</code> builds it once, from the Format's <code>PageStructure</code> and the line scan, alike in both Formats.
+Every module that needs nesting, a section's span or a page's blocks in order reads it, and none rebuilds a heading stack.</p>
+<ul>
+<li><strong>Sections</strong> are nested by heading level. Each has its heading (none for the text before the first heading), its span and its child sections.</li>
+<li><strong>Section end.</strong> A section runs from its heading's line to its last non-blank line before the next heading of the same or a higher level, or before the page's end. <code>sectionAt</code>, a chapter's span, a removed section's <code>(n lines)</code> and every reader use this one section end.</li>
+<li><strong>One convention.</strong> A section's <code>end</code> is exclusive, the line after its last line: a line lies in it when <code>start &lt;= line &lt; end</code>, and it has <code>end - start</code> lines. The outline, <code>sectionAt</code>, a section's own text before its first section below, and every caller that reads a span (<code>formFields</code>, the chapter readers, the Change summary) use it, and none converts it.</li>
+<li><strong>One type.</strong> <code>document</code> has one section type, the outline's, and <code>sectionAt</code> returns the outline's own section. The decorated section of <code>domain</code> extends it.</li>
+<li><strong>Blocks</strong> stand in page order, each with its span, inside the innermost section that holds it.</li>
+<li><strong>The page title.</strong> The page's first heading is its title, decided once here: its section is marked <code>title</code>, and <code>titleOf(outline)</code> gives it. <code>workspace</code> (which page of an ADR folder is an ADR page) and <code>domain</code> (the decorated outline, an ADR page's reading) read it there and pick no first heading of their own.</li>
+<li><strong>Purely structural.</strong> The outline holds no arc42 concept: no Entry, Entry kind, chapter, availability or Label. A Label line is a field block by its written name, and which Label a name says is the readers' matter. Which source block is a D2 diagram, and its key, stay in <code>diagrams</code>. <code>domain</code> decorates the outline (<a href="#decorated-outline">Decorated outline</a>).</li>
+</ul>
+<p>A block is one of:</p>
+<ul>
+<li>a <strong>table row</strong>: a body row of a table with a header row, with its cells;</li>
+<li>a <strong>field</strong>: one for every field line the Format recognises, with its name and value. A field line is a row of a headerless table, a description-list entry <code>Name:: value</code>, or a Label line (<code>page.fieldNames</code>: <code>Name: value</code>, <code>- **Name:** value</code>). A line that holds several fields separated by <code>·</code> gives one field per part that names a field. Field readers (<code>formFields</code>, the chapter readers, the Change summary) read these blocks and parse no field line of their own;</li>
+<li>a line that <strong>brings something in</strong>: an include, an image or a block macro, with what it brings;</li>
+<li>a <strong>paragraph</strong> of prose, continuation lines included;</li>
+<li>a <strong>help paragraph</strong>: a paragraph inside a help region;</li>
+<li>a <strong>source block</strong>, with its style.</li>
+</ul>
+<p><strong>Field-block test.</strong> A table is a field block when every cell of its header row is blank.
+This one test serves the line scan's field names, the readers and the Change summary.
+The AsciiDoc reader always takes a table's first row as its header, even when the table has no header row, so a headerless AsciiDoc table is a field block only when its first row is empty.
+AsciiDoc writes field blocks as description lists, so this matters only for adopted pages.</p>
+<p><a id="bb-entries"></a></p>
+<h3 id="entries">entries<a class="headerlink" href="#entries" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Declares every Entry kind and id form once, as pure data and matchers over strings.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/entries/</code></td>
+</tr>
+</tbody>
+</table>
+<p>It hides the regular expressions of every kind and id, the case rule, number comparison, id padding and the slug pattern.
+It knows no page, unit, form or Label, and a chapter only as its key.
+Rules get every one of these through <code>domain</code>:</p>
+<ul>
+<li><code>ENTRY_KINDS</code>: the spec's <em>Entry kinds</em> table as data. Per kind its anchor prefix, name (<code>Quality goal</code>, …), chapters, numbered id form if any (<code>title</code>, <code>cited</code>, <code>anchor</code>), and its block role if it is written as a block. Each table form in <code>ts/domain/forms.ts</code> names the kind of its rows.</li>
+<li><code>entryKindOf(anchor)</code>: the one anchor matcher, the prefix matched without case.</li>
+<li><code>groupOf(anchor)</code>: the goal anchor a group anchor belongs to (<code>scenarios-qg-nn</code> → <code>qg-nn</code>).</li>
+<li><code>adrId(text)</code>: an ADR id, any <code>&lt;PREFIX&gt;-&lt;n&gt;</code>, compared as prefix and number without case, through <code>adrKey(id)</code>. That is the one ADR comparison key (prefix in upper case, number without leading zeros), which <code>decisions</code> and every ADR comparison use.</li>
+<li><code>idOf(kind, digits)</code>: an id in its numbered form. Written digits are kept as written, and a number given as a number is padded to two digits (<code>QG-03</code>, as CR-QG-03 names a goal no row ranks).</li>
+<li><code>isSlug(id)</code>: the slug test, lowercase kebab-case.</li>
+<li><code>keyOf(kind, anchor)</code>: an anchor's key, the one way an anchor is compared. CR-CPT-03 compares <code>keyOf(ENTRY.concept, anchor)</code> with <code>domain-model</code>, never a lowered anchor.</li>
+<li><code>idToken(word)</code>: the restructure's id token (<a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/tool-package.md#the-model">the model</a>).</li>
+</ul>
+<p><strong>Adding an Entry kind</strong> is one row in the spec's <em>Entry kinds</em> table and one entry in <code>ENTRY_KINDS</code>.
+Readers, forms, checks and the Change summary pick it up from there.</p>
+<p><a id="bb-labels"></a></p>
+<h3 id="labels">labels<a class="headerlink" href="#labels" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Gives the text of a Label in the unit's language, and the Label a text says.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/labels/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>labelsFor(language, overrides): Labels</code> takes plain Setup record data, so <code>workspace</code> can use it without a cycle.
+<code>Labels.text(key)</code> and <code>Labels.keyOf(text)</code> read in both directions.
+It hides <code>labels.yml</code> per language, the <code>labels:</code> overrides of the unit and the system, and the English fallback.</p>
+<p><a id="bb-workspace"></a></p>
+<h3 id="workspace">workspace<a class="headerlink" href="#workspace" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Finds every documentation unit and loads all of it once into an immutable snapshot, with what differs between Sites already answered.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/workspace/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>openWorkspace({ cwd, offline, fetcher, d2 }): Promise&lt;Workspace&gt;</code> is the only async entry of the core.
+Everything it returns is synchronous and immutable, and no Site appears in it.</p>
+<p>A <code>DocumentationUnit</code> of <code>Workspace.units</code> gives:</p>
+<ul>
+<li><code>name</code>, <code>folder</code>, <code>record</code>, <code>pages</code>, and <code>chapter(key)</code>: where a chapter-map entry sits.</li>
+<li><code>system</code>: the resolved System documentation, or why it is unverified. A reached one carries <code>linkedBy</code>, the links on its pages that lead to the unit.</li>
+<li><code>title</code>: under Antora the <code>title</code> in <code>antora.yml</code>, on a plain Site the level-1 heading of the navigation page, null when it has none.</li>
+<li><code>diagramChecks</code>: the D2.js results per diagram.</li>
+<li><code>diagramStyle</code>: the style its diagrams follow, described below.</li>
+<li><code>entryStylesheet</code>: the <code>arc42-entries.*</code> files it holds and its readable build file (<a href="../../adr/0025-presentation-is-a-site-setting-the-source-never-changes/#adr-0025">ADR-0025</a>).</li>
+<li><code>repository</code>: the git repository that holds it, with its top folder, its tracked files, and which code blocks equal a tracked file. Null outside git.</li>
+<li><code>includes</code>: the files each page includes, read transitively.</li>
+<li><code>siteAttributes</code>: the document attributes its Site sets, hard and soft. <code>attributesAt(file)</code> is the one lookup of an attribute's value on a page: the Site's hard value, the page header, its included files, then the Site's soft value.</li>
+<li><code>rendersPage(file)</code> and <code>pageReference(from, to)</code>: which files its Site renders as pages, and how a link from one names another.</li>
+<li><code>waitingForSetup</code>: set for a detected unit the check does not read before setup.</li>
+<li><code>adrPages</code>: the unit's <strong>ADR pages</strong>, empty without <code>adr_pages</code>. Their pages are in <code>pages</code> too, also when the <strong>ADR folder</strong> sits outside the unit folder. Under Antora, <code>adr_pages</code> names a module or a <code>&lt;module&gt;/&lt;folder&gt;</code>.</li>
+<li><code>commentFiles</code>: the files an <code>arc42:ignore</code> comment can sit in, the pages and the adopted D2 files.</li>
+<li><code>diagramSources</code>: the text of each file a <code>d2::</code> diagram macro names, resolved by the Site, or why it is unresolved. It is in chapter-map order (page order within a chapter, a macro outside every chapter last), so the first referencing page of an adopted D2 file is the first in it.</li>
+</ul>
+<p><strong>The diagram style.</strong> <code>diagramStyle</code> says which style the diagrams follow, how it is shared (a copy or a partial, <a href="../../adr/0006-diagram-style-copied-or-antora-partial/#adr-0006">ADR-0006</a>) and its <code>effective</code> style: the style file, else in a Markdown unit the default style.
+<code>effective</code> is null exactly when <code>unread</code> says why, as facts:</p>
+<ul>
+<li>the unit's own style is not decided (<a href="../../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/#adr-0029">ADR-0029</a>): under Antora no <code>diagram_style</code>, an Antora candidate included, or <code>none</code>, or an AsciiDoc unit whose style file does not exist;</li>
+<li>else, in a Subsystem documentation that cannot read its system's style, the first case of the spec's <em>The system's style, unread</em> that applies.</li>
+</ul>
+<p><code>followedStyle</code> in <code>diagram-style.ts</code> decides it once, from the unit's own style file as its Site names it (<code>OwnStyle</code>: a fixed or recorded file, unrecorded, <code>none</code>, or the system's) and its system's.
+It writes no words but the resolution's own reason, and every command and rule reads it.
+The style file is a recorded or fixed fact: no Site reads it from what the diagrams include.</p>
+<p><strong>Lookups by location.</strong> Nothing else works out a chapter or a unit from a location:</p>
+<ul>
+<li><code>chapterAt(unit, file, line)</code> is the one answer to "which chapter holds this line". An ADR page belongs to chapter 9 whole, and an adopted D2 file to the chapter of the macro that names it, so the owner of the page and every chapter skip follow from it. <code>workspace</code> itself knows nothing of owners.</li>
+<li><code>pageLineOf</code> gives the page line that holds a location, for an adopted D2 file its macro's line. <code>chapterAt</code> and the owner of the page go through it.</li>
+<li><code>unitOf(units, file)</code> is the one answer to "which unit holds this file", the innermost unit folder around it, for the subcommands that take a file.</li>
+<li><code>chapterAnchor(key)</code> gives a chapter's or mapped section's fixed anchor from the chapter table (<code>section-quality-requirements-overview</code> for <code>10.1</code>). No other module writes a <code>section-</code> anchor as a literal.</li>
+</ul>
+<p><strong>Diagrams in another version of a page:</strong></p>
+<ul>
+<li><code>macroFiles(name, page, version?)</code> resolves and reads the macros of one version of a page. Its targets are resolved through the Site and read in a <code>FileVersion</code> (on disk without one, <code>IN_INDEX</code> for git's index), so a target is found and read in the same version.</li>
+<li><code>diagramsOf(unit, name, text, version?)</code> reads the diagrams of another version of a page through it, for example git's index for the before of <code>d2 preview</code>.</li>
+<li><code>adopters(file)</code> lists the units of the run whose macros name an adopted D2 file, in report order, each with its effective style. <code>differingStyles(unit, file)</code> gives them when their effective styles differ and all are decided (CR-STY-09, and <code>d2</code> then leaves the file's block as it is).</li>
+</ul>
+<p><strong>What it hides.</strong> Unit discovery, the D2.js runs per diagram, <code>arc42.yml</code> (zod, with line numbers), read-only detection, the chapter map, and the Site of each unit.</p>
+<ul>
+<li><strong>One <code>UnitSite</code> per unit</strong>, opened in the load phase, answers what differs between Sites: where a chapter page sits, the style include, which links leave the unit and where they lead, where the System documentation is, which of its links lead back, how the style is shared, the unit's title, and the build file of the entry stylesheet (the playbook under Antora, the nearest <code>mkdocs.yml</code> up to the repository's top folder on a plain Site).</li>
+<li><strong>The style include</strong> is the include target that names the recorded or fixed style file. For an Antora subsystem it comes from its System documentation's record, read through the Site's memoised <code>findSystem</code> before the diagrams are read.</li>
+<li><strong>Targets.</strong> The Site also resolves an include or macro target: <code>partial$…</code> under Antora, a path relative to the page on a plain Site. One method serves the style file and <code>d2::</code> macros, and it asks whether the file exists in the version the page is read in, on disk unless told otherwise.</li>
+<li><code>sites/index.ts</code> alone picks a Site, from <code>site.kind</code>. The Setup record's schema still checks which fields each Site allows.</li>
+<li><code>sites/plain.ts</code> holds relative links, forge URLs and the system pointer. <code>sites/antora.ts</code> holds <code>xref:</code>s, playbooks, <code>antora.yml</code> and style partials.</li>
+<li><code>reach.ts</code> holds what both Sites share on the way to a System documentation: the <code>system_checkout</code> of <code>arc42.local.yml</code>, read once per unit as unset, naming no folder, or a folder, and the shallow fetch through the <code>Fetcher</code> adapter. The plain Site looks in a unit of the run, then the checkout, then fetches. The Antora Site reads its local content sources, then from the checkout the remote ones of the repository the checkout stands in for, then fetches the others.</li>
+<li><code>entry-stylesheet.ts</code> reads the stylesheet files and build files both Sites give.</li>
+<li><code>repository.ts</code> runs <code>git</code> through <code>tinyexec</code>, read-only (<code>rev-parse --show-toplevel</code>, <code>ls-files</code>), once per unit, for CR-BP-07, CR-VIEW-08 and CR-VIEW-11. Without git, or outside a repository, the unit has none.</li>
+<li><code>adrPages</code> reads an ADR page's id, and the plain Site a level-1 block's anchor, through <code>entries</code>.</li>
+</ul>
+<p><strong>Rejected:</strong></p>
+<ul>
+<li><strong>One <code>join(unit)</code> call per Site</strong> instead of one method per question. Each adapter would repeat what every Site does alike (reading a linked page, opening the System documentation, the Labels), and the two copies would drift.</li>
+<li><strong>Site-specific fields on the unit</strong> (an Antora component name, a link's locator). Every reader would learn both Sites again. The Site answers in the load phase, and the unit carries only site-neutral data.</li>
+<li><strong>A general "chapter pieces" model</strong> for chapters spread over several pages. Only chapter 9 has pages of its own, so one adapter would be a hypothetical seam, and <code>adrPages</code> with <code>chapterAt</code> is enough. Generalise when a second chapter gets pages. The page outline does not reopen this: it is the structure inside one page and knows no chapter.</li>
+</ul>
+<p><a id="bb-domain"></a></p>
+<h3 id="domain">domain<a class="headerlink" href="#domain" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Turns the pages of a unit into typed, located objects, one view per concept, so that no rule reads markup.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/domain/</code></td>
+</tr>
+</tbody>
+</table>
+<p>It hides Not yet written (the marker, content, the subsystem up-link stub), strict-form recognition in both formats, Label matching, tombstones, stripping markup from values, and the shape of D2's statement tree.</p>
+<p><strong>Readers and views.</strong> There is one reader per concept, each <code>(unit) → View</code>, synchronous and memoised per unit: <code>stakeholders</code>, <code>qualityGoals</code>, <code>scenarios</code>, <code>decisions</code>, <code>buildingBlocks</code>, <code>glossary</code>, <code>diagrams</code>, <code>conventions</code> and the readers of the other chapters.
+A <code>View</code> holds typed objects with <code>Location</code>s, already read: a field, cell or label that a rule compares carries it in the form the rule compares (<a href="#text-forms">Text forms</a>), so no rule normalises a text.</p>
+<ul>
+<li><code>diagrams(unit)</code> reads an adopted D2 file once in the run, at its first referencing page in the first unit that references it (<code>adopters</code>). It gives each D2 diagram the classes of the effective style it uses without defining them (<code>borrowed</code>) and the units whose differing styles it cannot match (<code>differingStyles</code>). A diagram offers its config keys, shapes and constraints, links and interactive keys rather than its statement tree. An edge offers its label without its technology, the parenthesised group that ends the label. That is the one stripping CR-BP-06 and CR-STY-25 name, and a parenthesised group inside the label stays.</li>
+<li><code>context(unit).subject</code> is the context diagram's one <code>subject</code> shape with its arrows to partners (CR-VIEW-03, CR-VIEW-07). <code>isScopeShape</code> says a shape marks the scope (<code>subject</code>, <code>boundary</code>) rather than an Entry.</li>
+<li><code>decisions(unit)</code> reads ADRs from both layouts (chapter 9 sub-headings and ADR pages) into the same <code>Decision</code>, so no rule tells them apart. Chapter 9's content includes its ADR pages.</li>
+<li><code>conventions(unit).occurrences</code> locates each avoided word in prose, one per place for the longest match, a chapter 12 casing variant matched with case (CR-STY-04).</li>
+<li><code>entryStylesheet(unit)</code> joins a Subsystem documentation's own stylesheet copies with its System documentation's files (CR-STY-32).</li>
+<li><code>systemOf(unit)</code> (a Subsystem documentation's reached System documentation) and <code>holderOf(unit)</code> (the unit that holds the system-wide facts, <a href="../../adr/0002-quality-goals-are-system-only/#adr-0002">ADR-0002</a> and <a href="../../adr/0009-setup-record-never-duplicates-owned-facts/#adr-0009">ADR-0009</a>) are the only places that read the system pointer for a lookup.</li>
+</ul>
+<p><strong>Chapter availability.</strong> <code>chapter(unit, key)</code> and <code>chapters(unit)</code> give each chapter-map entry's availability (<code>absent</code>, <code>not-yet-written</code>, <code>not-in-form</code>, <code>readable</code>) and whether content rules skip it.
+Rules and views ask this instead of combining the conditions themselves.
+A reader takes the section it reads from <code>readableChapter(unit, key)</code>, null unless <code>readable</code>.
+Two kinds of reader exist on purpose:</p>
+<ul>
+<li>The readers of the View chapters (3's <code>viewChapters</code>, 5, 6, 7, 8) and the Shared element homes read through <code>readableChapter</code>. Their facts are read across chapters and units, where the reading rule's <code>skipsOn</code> does not cover the chapter.</li>
+<li>The readers of the chapters the v1 skills own (1.2, 1.3, 2, 4, 9, 10, 11, 12, and <code>context</code> for chapter 3) read their chapter whenever it is mapped, because a few rules decide a chapter while it is not in plugin form. The engine skips the others through <code>skipsOn</code>.</li>
+</ul>
+<p><strong>Forms.</strong> <code>forms.ts</code> declares each strict form once.
+A table form (<code>TableForm</code>) maps a column name to its Label key and says which columns are required.
+A field form (<code>FieldForm</code>) maps a field name to its Label key and gives the field syntax, <code>block</code> or <code>line</code>, and the fields CR-SET-06 recognises the form by.
+They are what CR-SET-06 recognises and what each chapter's reader reads, both through one matcher: <code>formColumns</code> and <code>formTables</code> for tables, <code>formFields</code> for fields, over an Entry or a section and never a line range.
+A reader gets each row as a <code>FormRow</code>, its cells by column name, with <code>text</code> as the one compared form.
+The 1.4 legend and avoid tables are leading table forms too.
+A table form names the Entry kind of its rows, from <code>entries</code>, and an Entry's kind never comes from a column header.
+<code>domain</code> passes <code>ENTRY_KINDS</code> and the id and anchor forms of <code>entries</code> (<code>idOf</code>, <code>isSlug</code>, <code>adrKey</code>, <code>keyOf</code>) on to the rules, which import only <code>rules</code> and <code>domain</code> (CR-STY-30's block roles, CR-QG-03's two-digit id).</p>
+<p><strong>Text helpers</strong> for the readable-chat subcommands sit beside the readers (<a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/#adr-0026">ADR-0026</a>).
+They take a text or a version of a page rather than a unit, return no View, and are not memoised:</p>
+<ul>
+<li><code>pageMarkup(format, text)</code> with <code>FORMAT_NAMES</code> (<code>markup.ts</code>): the lines of a text that hold page markup of a format, for <code>markup</code>. It reads only <code>FORMATS</code>.</li>
+<li><code>placeLine(at, line, { shown, entry? })</code> (<code>place.ts</code>): the one place line, <code>&lt;Page&gt; › &lt;section&gt; — &lt;path&gt;:&lt;line&gt;</code>, its names in the <em>shown</em> form with attribute values filled in through <code>attributesAt</code>, for <code>place</code> and the header of <code>changes</code>. It is a lookup in the decorated outline.</li>
+<li><code>changesOf(before, after)</code> (<code>changes.ts</code>): the Change summary of two versions of a page, described below.</li>
+</ul>
+<p>The last two take a <code>PageAt</code> (<code>{ unit?, name, page }</code>): a version of a file, the unit that holds it if any, and its page or null. It may be a version that is not on disk.</p>
+<p><strong>Adding a domain concept</strong> (a future chapter skill's chapter) is one reader in <code>ts/domain/</code> that returns a located view.
+Rules and the skills' tooling build on it.</p>
+<p><a id="decorated-outline"></a></p>
+<h4 id="decorated-outline">Decorated outline<a class="headerlink" href="#decorated-outline" title="Permanent link">&para;</a></h4>
+<p><code>outlineOf(at)</code> (<code>outline.ts</code>) decorates a page's outline from <code>document</code> in two parts.
+It is built once per version of a page: the structure per page, the decoration per page, unit and name.</p>
+<ul>
+<li><strong>The Entry decoration</strong> marks each section as an Entry with its Entry kind from <code>entries</code>, an id heading, or a plain section. Each Entry and id heading knows its span, each block knows the Entry that holds it, and each table row knows its Entry kind (by its anchor, else its table form, else its chapter's one kind).</li>
+<li><strong>The reading mode</strong> (<code>chapters.ts</code>) adds each section's chapter mode on its own side: by Entries where the chapter is in plugin form, else line by line. It reads Chapter availability, which reads the Entry decoration, because recognising an ADR page reads its title Entry. The Entry decoration reads no availability, so there is no cycle.</li>
+</ul>
+<p>Nothing else recognises an Entry.
+An Entry's kind and a group's tie to its goal (<code>groupOf</code>) are decided there once, so a reader neither scans <code>page.headings</code> for an anchor prefix nor derives a group again.</p>
+<p><strong>Id headings.</strong> An id heading is a heading without an Entry anchor whose title opens with an id of its chapter's kind (<code>RISK-02 …</code> in chapter 11, <code>ADR-07 …</code> or an adopted <code>SYS-014 …</code> in chapter 9).
+An Entry heading and an id heading both carry the id their title opens with, so no reader matches a heading's title against an id form itself.
+A reader reads an id heading as it reads an Entry, and never a heading's bare section.
+It is no Entry of the Change summary or of <code>place</code>, which take only the Entries of <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/tool-package.md#the-model">the model</a>.</p>
+<p><strong>One span rule.</strong> An Entry or id heading holds its own section minus the sections of its child Entries and id headings.
+A heading Entry's section is its heading's outline section, and a table row Entry's section is its row.</p>
+<ul>
+<li>A non-Entry subsection belongs to the Entry around it: an ADR's sections, a block's whitebox text.</li>
+<li>A child Entry does not: a refined block, a runtime scenario, the scenarios of a goal's group.</li>
+<li>A heading Entry that holds a table holds the table but not the rows that are Entries.</li>
+</ul>
+<p>Two <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/documentation-structure.md#12-forms">forms</a> are covered by what an Entry's section is, not by a second rule:</p>
+<ul>
+<li><strong>An ADR page.</strong> Its title is the ADR's heading, with the fixed anchor <code>adr-&lt;n&gt;</code>. So the page title is an Entry where an Entry kind's anchor names it, and the ADR holds the whole page. Every other page title is none.</li>
+<li><strong>A constraint's detail block</strong> is the second part of its constraint's Entry, written as a block without a heading. Its part is its anchored block and the field blocks right after it, up to the next block of another kind or the next heading: the bold line and its Label lines in Markdown, the one anchored field list in AsciiDoc. The decorated outline joins it to its summary row by id (CR-CON-02), so the constraint is one Entry with two parts, and its fields are the row's cells and the block's fields.</li>
+</ul>
+<p><strong>Readers ask the outline:</strong></p>
+<ul>
+<li><strong>Entries.</strong> A chapter reader iterates the decorated outline's Entries of its kind and asks each Entry for its fields and its paragraphs.</li>
+<li><strong>Fields.</strong> <code>formFields</code> and <code>fieldsBetween</code> take an Entry or a section and read the outline's field blocks inside its span. No reader computes an end (<code>Math.min</code> over the next anchor or section, <code>sectionAt(…).end</code>).</li>
+<li><strong>The section around a line.</strong> No reader, and not the engine's suppressions, looks one up by hand (<code>headings.findLast</code>). They ask <code>sectionAt</code> or a block's holder.</li>
+<li><strong>Paragraphs and rows.</strong> <code>prose.ts</code> reads the outline's paragraph blocks and builds no paragraphs of its own. <code>gaps.ts</code> reads its field and row blocks rather than <code>page.tables</code>, <code>descriptionItems</code> and <code>fieldNames</code>.</li>
+<li><strong>Chapter 5.</strong> Its blocks are read once, and <code>views</code> and <code>buildingBlocks</code> share that reading.</li>
+</ul>
+<p><a id="text-forms"></a></p>
+<h4 id="text-forms">Text forms<a class="headerlink" href="#text-forms" title="Permanent link">&para;</a></h4>
+<p><code>text.ts</code> declares the named forms of a text once, each on top of <code>plainText</code> of <code>document</code>.
+No other module composes them (no inline <code>textOf(plainText(…))</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>What it is</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>shown</em></td>
+<td>what a place or the Change summary prints: links as their text, no anchors, wrappers, presentation or code marks, whitespace collapsed; over a <code>PageAt</code>, with attribute values filled in</td>
+<td><code>placeLine</code>, <code>changesOf</code></td>
+</tr>
+<tr>
+<td><em>compared</em></td>
+<td>what rules compare: markup marks around the text stripped, whitespace collapsed</td>
+<td>the <code>text</code> of a field, cell or <code>FormRow</code> in every View</td>
+</tr>
+<tr>
+<td><em>Label form</em></td>
+<td>a written field name or heading as a Label is matched</td>
+<td><code>says</code>, <code>titleSays</code>, the field lines of <code>gaps.ts</code></td>
+</tr>
+<tr>
+<td><em>closed value</em></td>
+<td>a <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/documentation-structure.md#13-presentation">closed-vocabulary value</a> without a role wrapper, <code>&lt;span&gt;</code> or leading emoji</td>
+<td>the form readers, the CR-STY value-role rules</td>
+</tr>
+<tr>
+<td><em>term key</em></td>
+<td>a glossary term as terms are compared: the <em>compared</em> form of its first line, without case and repeated spaces</td>
+<td><code>glossary</code>, a shape label in <code>concepts</code> for CR-CPT-03</td>
+</tr>
+<tr>
+<td><em>unmarked</em></td>
+<td>a text as written, links kept, without the backticks, emphasis marks and spaces around it: an id, a tag or a URL as written, where reading links as their text would lose the target</td>
+<td><code>listedIds</code>, a Work items entry, an English fallback's word</td>
+</tr>
+<tr>
+<td><em>prose words</em></td>
+<td>what prose rules read of a sentence: links as their text, inline code and link targets dropped</td>
+<td><code>prose.ts</code> (CR-BP-06, the CR-STY prose rules)</td>
+</tr>
+<tr>
+<td><em>edge description</em></td>
+<td>an edge label without the parenthesised technology that ends it (a group elsewhere stays), in the <em>compared</em> form</td>
+<td>the <code>diagrams</code> view's one edge fact (CR-BP-06, CR-STY-25)</td>
+</tr>
+</tbody>
+</table>
+<p>Every form ends by making each run of whitespace one space (<code>spaced</code>).
+A text kept as written apart from that, such as an Open point's text, whose markup stays as written, is <code>spaced</code> alone.
+CR-BP-01's help text without its parenthesised asides (every parenthesised group, anywhere) is not an edge label's technology, and <code>labels.ts</code> offers it beside the help text.</p>
+<p><a id="change-model"></a></p>
+<h4 id="change-model">Change model<a class="headerlink" href="#change-model" title="Permanent link">&para;</a></h4>
+<p><code>changesOf(before, after)</code> gives the grouped model of <a href="../../adr/0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/#adr-0027">ADR-0027</a>.
+It covers Entries nested by heading, renames by shared anchor, field word segments with the changed runs cut from them, the restructure match of old units to new Entries with the units found nowhere, section text, template text and the counts.</p>
+<ul>
+<li><strong>The same Entries.</strong> It compares the Entries of <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/tool-package.md#the-model">the model</a> as the decorated outline gives them: table rows and anchored headings, an ADR page's title among them, and a constraint with its detail block as one Entry. Chapter readers and the Change summary share one definition of an Entry and of its span.</li>
+<li><strong>Runs.</strong> Each changed run is a span of each side's own words, cut in one place, so the said model takes each side's context from that side's own words.</li>
+<li><strong>Only matching and item building.</strong> It reads both versions through their decorated outlines and has no page reader of its own, so it reads line by line exactly where the outline's reading mode says so.</li>
+<li><strong>The one cross-side rule</strong> is its own, read from the two modes. A restructure is a section whose old side is not in form and whose new side is. A section whose new side is not in form is read line by line on both sides.</li>
+<li><strong>Diagrams.</strong> Its changed diagrams are paired through <code>matchBefore</code> and carry their <code>Diagram</code>s before and after and their edge counts. A <code>d2::</code> macro is a diagram keyed by its line, so a page lists an adopted diagram exactly when its macro line was added or removed, and one whose file the write adds or removes is left out (<code>reviewedElsewhere</code>).</li>
+<li><strong>Values.</strong> An added or removed Entry carries its fields after its name as <code>values</code>, each with its field name.</li>
+<li><strong>Data only.</strong> The model holds no words. Every place carries its side. A unit or field of a line with no prose carries facts, not text: what the line brings in (an include, an image or a block macro with its name) and its target, a code block's line count, a cell's column number where its header is empty. The said model, built in <code>commands</code>, words them.</li>
+</ul>
+<p><code>adoptedChangesOf(key, texts, pair)</code> is the summary of an adopted D2 file of the write: one diagram item at its line 1.
+<code>sequences.ts</code> is internal to <code>changes.ts</code> (longest common subsequence, word segments, line map) and exported from no index.</p>
+<p><a id="bb-rules"></a></p>
+<h3 id="rules">rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Holds each Check rule as one short, pure function over the views of <code>domain</code>.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/rules/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>defineRule({ id, severity, title, owner, skipsOn, onlyWithCode, runsBeforeSetup, check })</code> declares a rule, and <code>check(context) → Finding[]</code> is synchronous and pure.
+There is one file per rule in <code>ts/rules/catalogue/</code>, named after its id.
+It hides nothing beyond the rule's own condition.</p>
+<ul>
+<li><code>onlyWithCode: true</code>: the rule runs only with <code>check --code</code> (CR-VIEW-11).</li>
+<li><code>runsBeforeSetup: true</code>: the rule also runs on a unit that waits for its Setup record (an Antora candidate, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/check-rules.md">check rules</a>, section 2), where no other rule runs (CR-SET-01).</li>
+<li><code>owner</code>: a skill, <code>OWNER_OF_THE_PAGE</code>, <code>OWNING_SKILL</code> or null, as the catalogue's column says.</li>
+</ul>
+<p>The owner model (<code>owner.ts</code>) is here because <code>Finding.owner</code> lives here.
+It holds <code>SKILLS</code> (the hand-off chain), <code>Owner</code> (<code>{ skill }</code> or <code>{ user: chapter | null }</code>, and <code>Finding.owner</code> is <code>Owner | null</code>), <code>ownerOfChapter(key)</code> and <code>ownerName(owner)</code>.
+<code>ownerName</code> is the one place an owner becomes text (<code>arc42-…</code>, <code>user (chapter N)</code>, <code>user</code>), and nothing parses that text back.</p>
+<p><strong>Adding a Check rule</strong> is one file in <code>ts/rules/catalogue/</code> and its <code>good*</code> and <code>bad*</code> folders under <code>tests/rules/&lt;rule-id&gt;/</code>.
+When the rule needs a fact no <code>domain</code> view offers, the fact goes into the view, not into the rule.</p>
+<p><strong>Rejected:</strong></p>
+<ul>
+<li><strong>Classes with inheritance for rules.</strong> A rule is a condition, not an object with state, and <code>defineRule</code> with a pure function is the smallest interface.</li>
+<li><strong>Views that carry Chapter availability, deriving rule skips from what a rule reads.</strong> <code>skipsOn</code> transcribes the catalogue's "skipped while … is Not yet written" line by line, so it is data the engine applies, not a gate a rule must remember. The few rules that read chapter states themselves encode a different spec sentence ("not decided while … is not in plugin form", decided while Not yet written), which a gated view would turn into state every one of the about 120 rules reading <code>domain</code> must unwrap.</li>
+</ul>
+<p><a id="bb-engine"></a></p>
+<h3 id="engine">engine<a class="headerlink" href="#engine" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Decides which rules run on which unit, who owns each finding and Open point, and which of them a run reports.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/engine/</code></td>
+</tr>
+</tbody>
+</table>
+<p>It hides running the rules, rule order, chapter skips, once-per-run rules, <code>arc42:ignore</code> suppressions (CR-CHK-01, CR-CHK-02), the owner of the page and of an Open point, owner matching (<code>--owner user</code> takes every <code>user (chapter N)</code>) and sorting.</p>
+<ul>
+<li><code>narrowedCheck(workspace, { code, narrowing }): NarrowedCheck</code> is synchronous: every unit is read and checked, then narrowed by <code>--unit</code> and <code>--owner</code> (a <code>Narrowing</code>). <code>code</code> is <code>check --code</code> and admits the <code>onlyWithCode</code> rules.</li>
+<li>A <code>NarrowedCheck</code> holds <code>inUnits</code> (the units named, every owner's Findings), <code>reported</code> (also narrowed by owner, and its exit code is the run's), <code>openPoints</code> (<code>OwnedOpenPoint</code>s <code>{ unit, point, owner }</code>) and <code>selected</code> (the <code>--owner</code> values once each, in hand-off order).</li>
+<li><code>narrowedOpenPoints(workspace, narrowing)</code> is what <code>todos</code> lists.</li>
+<li>Owner exports: <code>OWNERS</code> (the chain, then <code>user</code>) with the <code>SkillOwner</code> type, <code>countByOwner(owners)</code> (counts in hand-off order), and <code>Owner</code> and <code>ownerName</code> passed on from <code>rules</code>. <code>report</code> and <code>commands</code> order and count by owner only through them.</li>
+</ul>
+<p><a id="bb-report"></a></p>
+<h3 id="report">report<a class="headerlink" href="#report" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Lays out the result of a check as text, as the owner text of <code>check --owner</code>, or as JSON.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/report/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>renderCheck(check: NarrowedCheck, { json, colour }): string</code> picks one of the three, the text report with its Hand-off block.
+It hides grouping, colour (picocolors, off when piped) and the ready-to-paste ignore comment.
+That comment is in the form of the finding's file (<code>commentIn</code> from <code>workspace</code>): a page's <code>Format</code>, or a D2 line comment in an adopted D2 file.</p>
+<p><a id="bb-diagrams"></a></p>
+<h3 id="diagrams">diagrams<a class="headerlink" href="#diagrams" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Decides what a diagram looks like once published, and validates, formats, compares and draws it in that form.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/diagrams/</code></td>
+</tr>
+</tbody>
+</table>
+<p>It hides D2.js loading and its WASM, the style markers, the exact hash of the spec, and which block styles and macro names are diagrams of which kind.
+It holds no page syntax: the page's Format reads the blocks.
+Its base interface is <code>D2.validate</code>, <code>D2.format</code>, <code>D2.render(source, theme)</code>, <code>D2.version</code>, <code>bridgeHash(style, source)</code> and <code>extractDiagrams(page, …)</code> over a <code>Page</code>'s source blocks, diagram macros and comments.
+A D2 diagram has a <strong>source</strong>, the file and lines its D2 text comes from: its own page for an inline block, the resolved file for a <code>d2::</code> macro.</p>
+<p><strong>A diagram as published</strong> is decided once, in <code>published.ts</code>:</p>
+<ul>
+<li><code>styleSeen(carried, unit)</code> is the style text a diagram's published form sees, from what it carries (its block, its include) and the unit's style. Readers and writers both take this one decider.</li>
+<li><code>published(diagram, unit)</code> is the source with the style its published form sees: an AsciiDoc block the unit's style file through its include, a Markdown fence or an adopted D2 file its own style block as written, any other none.</li>
+<li>Else it says why the diagram cannot be read so (<code>SkipReason</code>): other files are included, or the unit's style is not decided or its system's unread. The latter skips every AsciiDoc block that includes a <code>.d2</code> file, since it may take its style from the style file. An include-less block and an adopted file are read as published.</li>
+<li>Validation (<code>checkDiagram</code>), <code>readBack</code> and <code>diagramChange</code> read every diagram through it and never expand a style a diagram does not carry.</li>
+</ul>
+<p><strong>What carries the style.</strong> A D2 diagram's <code>styleCarrier</code> is <code>pasted</code> for a Markdown fence and an adopted D2 file, whatever its page's format, and <code>include</code> for an AsciiDoc block.</p>
+<ul>
+<li>An adopted file's style block is taken out of its body as a fence's is.</li>
+<li>A <code># arc42:style begin</code> with no end marker after it opens no block. The body is the source as written, and <code>Diagram.unterminated</code> holds the begin line, so <code>d2</code> leaves the diagram alone, <code>tree --write</code> stops, CR-STY-09 reports it and CR-QS-06 decides nothing.</li>
+<li><code>openingLines(lines)</code> counts an adopted file's opening comment lines (blank and <code>#</code> lines before the first other line or <code># arc42:style begin</code>) on its lines with the block in place.</li>
+<li>A style's <code>lines</code> leave out its trailing blank lines, and CR-STY-09 compares a block without its own, so neither counts as a difference.</li>
+</ul>
+<p><strong>Writing the style</strong> is <code>refresh.ts</code>:</p>
+<ul>
+<li><code>styledContent(carried, body, unit)</code> gives the content around a body from the unit's effective style. A fence always gets its block. An adopted file gets it after its opening comment lines when <code>borrowedClasses</code> finds a class of the style it does not define, or when it carries one. A block is kept as written while the effective style is not decided, and an include is kept. <code>tree</code> writes 10.1 and an adopted tree file through it too.</li>
+<li><code>carriedBy(diagram)</code> says what a diagram carries.</li>
+<li>The style file's include is added to an inline AsciiDoc block that uses a class of the style file it does not define and includes no <code>.d2</code> file (<code>WrittenStyle.includeLine</code>). An include that exists is never changed.</li>
+<li><code>refreshDiagram(d2, diagram, unit)</code> serves <code>d2</code>: a diagram formatted, its content rebuilt by <code>styledContent</code>, and validated as published. It first builds the content as it will be written, the block already the one written, then formats an adopted file whole and counts its opening lines on the formatted lines, so D2's lines are the file's. A problem inside the block sits at its begin marker.</li>
+<li><code>Refreshed.problems</code> count in the content. <code>tree --write</code> and CR-QS-06 count on the file as written (<code>openingOf</code>).</li>
+<li><code>linesAs(original, lines)</code> writes lines back as the original text was, with its line ending and a final newline only where it had one, for every writer of a page or an adopted file.</li>
+</ul>
+<p><strong>Identity.</strong> <code>identity.ts</code> is the one identity of a D2 diagram, so the Change summary, <code>d2 preview</code> and <code>changes --open</code> name it alike:</p>
+<ul>
+<li><code>diagramKey(diagrams, diagram)</code>: its id, or <code>&lt;page-stem&gt;-&lt;n&gt;</code> counted over the page's D2 diagrams as <code>extractDiagrams</code> returns them, <code>d2::</code> ones included.</li>
+<li><code>matchBefore(after, before)</code>: each diagram paired with its earlier version by key, the n-th of a repeated key with the n-th.</li>
+<li><code>sketchFiles(folder, key)</code>: the paths of its preview SVGs and PNG.</li>
+</ul>
+<p><strong>Comparison.</strong> <code>diagramChange(d2, after, before, unit)</code> is the one comparison of a D2 diagram with its before.
+It reads each side with D2.js once and gives the edge counts of the Change summary (null when D2 cannot read either side) and the <code>preview()</code> that draws the change for <code>d2 preview</code> and <code>changes --preview</code> from the same reads.
+So the headline and the change lines under it come from one read.
+<code>changes</code> keeps one comparison per diagram item for the run (<code>diagramComparisons</code>), so <code>--preview</code> reads nothing the counts did not.</p>
+<p><a id="bb-q42"></a></p>
+<h3 id="q42">q42<a class="headerlink" href="#q42" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Answers which Q42 characteristic or dimension a tag names.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/q42/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Q42.resolve(tag)</code>, <code>Q42.inDimension(tag)</code> and <code>Q42.all()</code> read the bundled characteristic list in <code>data/q42/</code>, which stays under CC BY-SA 4.0 (<a href="../02-architecture-constraints/#con-01">CON-01</a>).</p>
+<p><a id="bb-commands"></a></p>
+<h3 id="commands">commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>Wires the modules above into one function per subcommand, words what it prints, and is the only module that writes files.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/commands/</code></td>
+</tr>
+</tbody>
+</table>
+<p>There is one function per subcommand, each returning an exit code: <code>check(options, io)</code>, <code>tree(…)</code>, <code>d2(…)</code>, <code>d2 read-back</code>, <code>d2Preview(…)</code> (<code>d2 preview</code>), <code>q42(…)</code>, <code>todos(…)</code>, <code>bridgeVerify(…)</code>, <code>changes(…)</code>, <code>place(…)</code> and <code>markup(…)</code>.
+File writes happen only here: <code>tree --write</code>, <code>d2</code>, and into the workspace folder <code>.arc42/</code> <code>d2 preview</code>, <code>changes --preview</code> and <code>changes --open</code>, the Review page included.
+Only <code>workspaceFolder(root)</code> creates that folder and its <code>.gitignore</code>.
+What every subcommand shares (the <code>Io</code>, the two errors, opening the workspace, writing <code>--json</code>, the workspace folder) sits in the internal <code>io.ts</code>.</p>
+<p><strong>Adding a subcommand</strong> is one function in <code>ts/commands/</code>, one line in <code>cli</code>, and its cases through <code>run</code>.</p>
+<p><a id="sketches"></a></p>
+<h4 id="sketches">Sketches<a class="headerlink" href="#sketches" title="Permanent link">&para;</a></h4>
+<p><code>sketch(change, { key, stem? }, unit, io): Promise&lt;DiagramPreview&gt;</code> in <code>d2-preview.ts</code> is the one renderer of a diagram's sketch, shared by <code>d2 preview</code> and <code>changes --preview</code> / <code>--open</code>.
+<code>change</code> is the diagram's <code>diagramChange</code>, which carries its after.</p>
+<ul>
+<li>It never throws for the diagram itself but reports it <code>rendered: false</code> with the reason as a fact: the system's style unread, with why; other files included; the page in no unit; D2.js not loaded; or the rasteriser's or D2's own message.</li>
+<li>It gives D2's problems each with the file they are in, the page or the adopted <code>.d2</code> file.</li>
+<li><code>changes</code> sketches an adopted file's own diagram as <code>&lt;key&gt;-file</code>, so it never overwrites its owning page's sketch.</li>
+<li><code>d2 preview</code> keeps its own output lines (<code>previewDetails</code>, the lines below a diagram's header, which the chat text of <code>changes</code> prints too) and the <code>DiagramPreview</code> type, but takes each not-rendered reason's wording from <code>said.ts</code>.</li>
+</ul>
+<p><a id="said-model"></a></p>
+<h4 id="said-model">Said model<a class="headerlink" href="#said-model" title="Permanent link">&para;</a></h4>
+<p><code>changes</code> turns the domain's model into the <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/tool-package.md#the-said-model">said model</a> in one wording module, <code>said.ts</code>, the only place a word of the Change summary is written:</p>
+<ul>
+<li>every headline, badge, place with its side, <code>collapsed</code> flag, the labels of a collapsed card's toggle, counts line and change-line count;</li>
+<li>the words for the facts of the model's units (<code>included file &lt;target&gt;</code>, <code>image &lt;target&gt;</code>, <code>&lt;macro&gt; &lt;target&gt;</code>, <code>code block (&lt;n&gt; lines)</code>, <code>column &lt;n&gt;</code>), and every count word through its one plural helper;</li>
+<li>the <code>No change.</code> and <code>No change. · &lt;path&gt;</code> lines;</li>
+<li>the diagram items with their captions and previews. A not-rendered reason is worded too, <code>D2 rejects it</code> derived from D2's problems. The previews come from <code>sketch</code> and carry the SVG texts it wrote, so no reader opens a file of <code>sketch/</code>;</li>
+<li>what the review view draws: the write's <code>totals</code> line, each item's head without the verb (Entry kind and name, or a title), its <code>note</code>, the place labels <code>line &lt;n&gt;</code> and <code>was line &lt;n&gt;</code>, the field names of an added or removed Entry's <code>values</code>, and each badge's tone, decided from the kind of change and never from the badge's words.</li>
+</ul>
+<p>The import runs one way, <code>d2-preview</code> → <code>said</code>.
+<code>said.ts</code> declares the preview it takes (<code>Previewed</code>: id, rendered, reason), which <code>DiagramPreview</code> meets, and the not-rendered reason fact (<code>NotRendered</code>) beside it.
+That fact takes the skip reason of <code>diagrams</code> (<code>SkipReason&lt;W&gt;</code>, generic over the unit's unread fact, so <code>diagrams</code> never names a workspace type) with the workspace's <code>StyleUnread</code> as <code>W</code>.
+<code>said.ts</code> also words that why once (<code>unreadText</code>: <code>the diagram style is not decided: …</code> or <code>the system's diagram style cannot be read: …</code>).
+<code>tree</code>, <code>d2</code> and <code>d2 preview</code> stop with it (<code>assertStyleReadable</code> in <code>d2.ts</code>) before anything is written.
+<code>d2 read-back</code> prints it on its <code>style:</code> line first (<code>style</code> in <code>--json</code>), then reports a diagram not read with it, through the same not-rendered reason.</p>
+<p>The said model is worked out once per write.
+Its items, counts and change lines come first, then the previews are filled into its diagram items where they were rendered.
+So the large-write test, which reads only change lines and item kinds, never forces a second pass.
+The chat text (with its cut rule) and <code>--json</code> read the said model.</p>
+<p><a id="review-view"></a></p>
+<h4 id="review-view">Review view<a class="headerlink" href="#review-view" title="Permanent link">&para;</a></h4>
+<p>The review view (<a href="../../adr/0028-the-pane-and-the-review-page-draw-one-review-view/#adr-0028">ADR-0028</a>) is the one layout of a write that the review pane and the Review page both draw.</p>
+<ul>
+<li><code>reviewView(said, { links })</code> in <code>view.ts</code> builds it from the said model (blocks and their order, collapse, which places link, each sketch's width on one scale) and adds no word.</li>
+<li><code>--json</code> carries it as <code>review</code> beside <code>files</code>, whenever <code>changes</code> exits 0.</li>
+<li>Its types are declared once, in <code>review-view.ts</code>, which holds only types and imports nothing, so the review-pane mod imports them with <code>import type</code>. Its <code>format</code> literal goes up with every change to them, and a test holds the file's SHA-256 for the current format.</li>
+<li>An adopted D2 file of the write is reviewed as its owning page's diagram (<code>adopted.ts</code>: the first macro that names it, units in report order, macros in chapter-map order, on the new side), its summary from <code>adoptedChangesOf</code> in <code>domain</code>.</li>
+</ul>
+<p><a id="reviewers"></a></p>
+<h4 id="reviewers">Reviewers<a class="headerlink" href="#reviewers" title="Permanent link">&para;</a></h4>
+<p>Showing a write for review is one internal seam of <code>changes</code>, <code>Reviewer</code>, picked once per run by <code>reviewerFor(io)</code>: the <em>VS Code</em> adapter when <code>io.editor</code> is set, else the <em>Review page</em> adapter.
+It offers <code>wantsPreviews(said)</code> and <code>show(write, view): Promise&lt;{ page: string | null }&gt;</code>.</p>
+<ul>
+<li><strong><em>VS Code</em></strong> wants previews for every write. Its <code>show</code> writes each index copy under <code>.arc42/review/</code> and opens the diff tabs, the new files and the preview PNGs through the <code>editor</code> runner. The <code>--diff</code> argument is written only there.</li>
+<li><strong><em>Review page</em></strong> owns the large-write rule, its test and its named threshold. It wants previews and shows a write only when the write is large. It then writes the page and opens it through the <code>browser</code> opener. For a smaller write it writes and opens nothing.</li>
+<li>The page's HTML is built from strings by one internal file that exports only what this adapter uses. It draws the review view, every card open, and adds only the means of its look, its document title and its answer line.</li>
+</ul>
+<p><code>changes</code> keeps the summary and its layout.
+It renders the previews when <code>--preview</code> is given, or with <code>--open</code> when the reviewer wants them, and asks the reviewer to show the write when <code>--open</code> is given.
+It prints the <code>Review page:</code> line (and <code>review_page</code> in <code>--json</code>) from the page path the reviewer returns.</p>
+<p><a id="bb-cli"></a></p>
+<h3 id="cli">cli<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Responsibility</td>
+<td>The package's one external seam: parses the arguments and turns an outcome into an exit code.</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td><a href="#if-run-command">Run command</a></td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>ts/cli/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>run(argv, io): Promise&lt;number&gt;</code> is the seam, and the <code>bin</code> calls it with <code>process</code>.
+It hides commander parsing, <code>--json</code>, <code>--version</code>, and mapping <code>UsageError</code> and <code>EnvironmentError</code> to exit code 2.</p>
+<p><code>Io</code> is <code>{ cwd, stdout, stderr, fetcher }</code> and the optional adapters:</p>
+<ul>
+<li><code>d2</code>: how D2.js loads;</li>
+<li><code>stdin</code>: what <code>markup</code> reads;</li>
+<li><code>editor</code>: the low-level runner of the VS Code command line. Only the <em>VS Code</em> reviewer gives it arguments;</li>
+<li><code>browser</code>: the low-level opener of one file in the user's browser. Only the <em>Review page</em> reviewer calls it;</li>
+<li><code>raster</code>: how an SVG becomes a PNG.</li>
+</ul>
+<p>The <a href="#reviewers">reviewers</a> of <code>commands</code> sit on top of <code>editor</code> and <code>browser</code> and are not part of <code>Io</code>.
+The <code>bin</code> passes the process and git, <code>vsCodeEditor(process.env)</code> (an editor only inside VS Code: <code>TERM_PROGRAM=vscode</code> and <code>code</code> on <code>PATH</code>), and a browser built from the environment in the opener order of the <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/tool-package.md#the-change-summary">tool-package spec</a>, absent when none is found.</p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../04-solution-strategy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 4. Solution Strategy">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                4. Solution Strategy
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../06-runtime-view/" class="md-footer__link md-footer__link--next" aria-label="Next: 6. Runtime View">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                6. Runtime View
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.top","navigation.footer","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../arc42-entries.js"></script>
+      
+    
+  </body>
+</html>

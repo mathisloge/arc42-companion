@@ -1,0 +1,10 @@
+[
+  {
+    "version": "dev",
+    "title": "dev",
+    "aliases": [],
+    "properties": {
+      "release": "0.1.0-dev.46"
+    }
+  }
+]

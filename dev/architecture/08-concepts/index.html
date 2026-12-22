@@ -1,0 +1,2704 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Claude Code plugin that writes and maintains arc42 architecture documentation">
+      
+      
+      
+        <link rel="canonical" href="https://mathisloge.github.io/arc42-companion/dev/architecture/08-concepts/">
+      
+      
+      
+      
+        <link rel="prev" href="../07-deployment-view/">
+      
+      
+        <link rel="next" href="../09-architecture-decisions/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>8. Cross-cutting Concepts - arc42-companion</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../arc42-entries.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  <style>
+    /* A diagram is a popover that also shows while it is closed, fitted to the text column. Its
+       button opens it at full size (d2_fence.py). */
+    .md-typeset .d2 { margin: 1em 0; }
+    .md-typeset .d2 button { color: var(--md-typeset-a-color); font-size: 0.7rem; cursor: pointer; }
+    .md-typeset .d2 svg { display: block; }
+    .md-typeset .d2 [popover] { padding: 0; border: 0; color: inherit; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]:not(:popover-open) { display: block; position: static; width: auto; overflow: visible; }
+    .md-typeset .d2 [popover]:not(:popover-open) > button { display: none; }
+    .md-typeset .d2 [popover]:popover-open { display: grid; max-width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+    .md-typeset .d2 [popover]:popover-open > * { grid-area: 1 / 1; }
+    .md-typeset .d2 [popover]:popover-open > svg { width: var(--d2-width); max-width: none; }
+    .md-typeset .d2 [popover]:popover-open > button { position: sticky; top: 0.4rem; right: 0.4rem; place-self: start end; width: 2.4rem; height: 2.4rem; border: 0.05rem solid; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]::backdrop { background: rgb(0 0 0 / 60%); }
+
+    /* The theme wraps each table for scrolling: join an Entry's field table to its heading. */
+    .md-typeset__scrollwrap:has(> .md-typeset__table > table.arc42-fields) { margin: 0; }
+    .md-typeset__table:has(> table.arc42-fields) { display: block; padding: 0; margin: 0; }
+
+    /* On a phone the label of a field leaves the room to its value. */
+    @media (max-width: 44.98em) {
+      .md-typeset table.arc42-fields td:first-child { width: 5.5rem; white-space: normal; }
+    }
+
+    /* The theme's rules for a table without a class: arc42-entries.js gives the strict ones a class. */
+    .md-typeset table.arc42-table { border: 0.05rem solid var(--md-typeset-table-color); border-radius: 0.1rem; font-size: 0.64rem; }
+    .md-typeset table.arc42-table :is(th, td) { padding: 0.9375em 1.25em; text-align: left; vertical-align: top; }
+    .md-typeset table.arc42-table th { min-width: 5rem; font-weight: 700; }
+    .md-typeset table.arc42-table td { border-top: 0.05rem solid var(--md-typeset-table-color); }
+    .md-typeset table.arc42-table a { word-break: normal; }
+  </style>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            This is the documentation of the development version, which is not released yet.
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="arc42-companion" class="md-header__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            arc42-companion
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              8. Cross-cutting Concepts
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="arc42-companion" class="md-nav__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    arc42-companion
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skills
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Architecture
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction-and-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Introduction and Goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. Architecture Constraints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-context-and-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. Context and Scope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Solution Strategy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-building-block-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Building Block View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  6. Runtime View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  7. Deployment View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Cross-cutting Concepts
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Cross-cutting Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#user-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        User experience
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User experience">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#write-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write review
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-and-design-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Architecture and design patterns
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture and design patterns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#imports-point-one-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Imports point one way
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#async-shell-pure-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Async shell, pure core
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adapters-where-something-varies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Adapters where something varies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules-read-the-domain-not-the-markup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rules read the domain, not the markup
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#under-the-hood" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Under the hood
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Under the hood">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#findings-are-data-failures-are-exceptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Findings are data, failures are exceptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#locations-not-owners" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Locations, not owners
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deterministic-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deterministic output
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Development
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Development">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tested-through-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tested through run
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#declared-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Declared once
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-source-committed-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One source, committed copies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-version-for-plugin-and-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One version for plugin and tool
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mechanical-guardrails-in-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mechanical guardrails in CI
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  9. Architecture Decisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  10. Quality Requirements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-technical-risks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  11. Risks and Technical Debts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_13" id="__nav_2_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decision records (ADRs)
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_13_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_13">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decision records (ADRs)
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0001-links-not-includes-antora-opt-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0001 Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0002-quality-goals-are-system-only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0002 Quality goals belong to the System documentation only; subsystems refine them through scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0003-mit-plugin-cc-by-sa-reference-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0003 The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0004-strictly-ranked-quality-goals-with-pairwise-guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0004 Quality goals are strictly ranked, and every pair is settled with a Guarantee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0005-harbor-evals-with-simulated-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0005 Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0006-diagram-style-copied-or-antora-partial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0006 The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0007-inline-self-contained-d2-with-removable-github-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0007 D2 source stays inline and self-contained, with a removable GitHub bridge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0008-skills-target-latest-d2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0008 Skills write the latest D2, and renderers are upgraded to match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0009-setup-record-never-duplicates-owned-facts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0009 One Setup record per documentation unit, never duplicating a fact another file owns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0010-quality-scenarios-use-sei-six-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0010 Quality scenarios use the SEI six parts, with a requirement title and a split measure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0011-late-quality-goals-must-pass-a-challenge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0011 A quality goal added late must pass a challenge before it is written
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0012-deterministic-tools-in-one-pinned-python-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0012 All deterministic tooling lives in one Python package, pinned to the plugin version
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0013-documentation-grows-with-the-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0013 The documentation grows with the project: gaps not yet reached are info
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0014-commitizen-releases-from-develop-and-main-in-lockstep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0014 Releases are cut by commitizen: develop publishes dev releases, main final ones, in lockstep
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0015-tool-package-in-typescript-on-node/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0015 The tool package is TypeScript on Node, run with npx
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0016-skills-invoke-arc42-glossary-for-new-terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0016 Every skill loads arc42-glossary, so new domain terms are settled when they come up
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0017-skills-refine-one-entry-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0017 Skills refine one Entry at a time, and write it before the next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0018-purpose-and-constraints-skills-in-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0018 v1 adds arc42-purpose for 1.1 and arc42-constraints for chapter 2, before the goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0019-skills-write-no-boilerplate-and-keep-gaps-visible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0019 Skills write no Boilerplate, and every gap stays visible
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0020-view-chapters-settle-the-structure-before-its-entries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0020 View chapters settle the structure before refining its Entries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0021-four-skills-cover-the-remaining-chapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0021 Four skills cover the remaining chapters: views, decisions, concepts and risks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0022-a-subsystem-may-come-first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0022 A subsystem may come first: setup scaffolds the System documentation shell
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0023-shared-elements-have-one-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0023 Shared elements have one home in the System documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0024 Chapter 4 is a map of Approaches, and decisions are never invented
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0025-presentation-is-a-site-setting-the-source-never-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0025 Presentation is a Site setting; the source never changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0026 Skills present through text rules and the CLI; a write is reviewed unstaged
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0028-the-pane-and-the-review-page-draw-one-review-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0030-the-default-diagram-style-sets-colour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0030 The default diagram style sets colour, and colour is never the only cue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0031-diagrams-may-carry-two-static-annotations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0031 Diagrams may carry static annotations, at most two each
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0032 The documentation is published as a versioned site, built by Zensical and mike
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#user-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        User experience
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User experience">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#write-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write review
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-and-design-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Architecture and design patterns
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture and design patterns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#imports-point-one-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Imports point one way
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#async-shell-pure-core" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Async shell, pure core
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adapters-where-something-varies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Adapters where something varies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rules-read-the-domain-not-the-markup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rules read the domain, not the markup
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#under-the-hood" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Under the hood
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Under the hood">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#findings-are-data-failures-are-exceptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Findings are data, failures are exceptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#locations-not-owners" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Locations, not owners
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deterministic-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deterministic output
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#development" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Development
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Development">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tested-through-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tested through run
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#declared-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Declared once
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-source-committed-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One source, committed copies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-version-for-plugin-and-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One version for plugin and tool
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mechanical-guardrails-in-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mechanical guardrails in CI
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<p><a id="section-concepts"></a></p>
+<h1 id="cross-cutting-concepts">Cross-cutting Concepts<a class="headerlink" href="#cross-cutting-concepts" title="Permanent link">&para;</a></h1>
+<h2 id="user-experience">User experience<a class="headerlink" href="#user-experience" title="Permanent link">&para;</a></h2>
+<p><a id="concept-write-review"></a></p>
+<h3 id="write-review">Write review<a class="headerlink" href="#write-review" title="Permanent link">&para;</a></h3>
+<p>A skill writes its files unstaged, shows the output of <code>changes</code> in the chat, and asks once for the whole write.
+Yes runs <code>git add</code> on every file of the write, and no runs <code>git restore</code> on the tracked files and deletes the new ones.</p>
+<p><strong>Why.</strong> Earlier accepted writes are staged, so the unstaged change is exactly the proposal that <a href="../01-introduction-and-goals/#qg-02">QG-02</a> wants the user to see (<a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/#adr-0026">ADR-0026</a>).</p>
+<p><strong>Limits.</strong> Outside a git repository, and for a file with unstaged changes or an untracked one, <code>git restore</code> would lose the user's own work.
+There the skill writes its proposal into copies under <code>.arc42/proposed/</code> and copies them over on yes.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/commands/reviewer.ts">reviewer</a></p>
+<h2 id="architecture-and-design-patterns">Architecture and design patterns<a class="headerlink" href="#architecture-and-design-patterns" title="Permanent link">&para;</a></h2>
+<p><a id="concept-import-direction"></a></p>
+<h3 id="imports-point-one-way">Imports point one way<a class="headerlink" href="#imports-point-one-way" title="Permanent link">&para;</a></h3>
+<p>A module imports only the modules its arrows reach.
+The arrows show the only allowed import direction, and the dependency check in CI fails any other import:</p>
+<div class="highlight"><pre><span></span><code>cli       ──▶ commands
+commands  ──▶ workspace, engine, report, domain, diagrams, q42
+engine    ──▶ rules, workspace, domain (Open points)
+report    ──▶ engine, workspace (types of the result; `commentIn` for the ignore comment)
+rules     ──▶ domain, q42, workspace (types: `DocumentationUnit`, `Location`, `ChapterKey`)
+domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, the style markers, a page's diagrams and their identity)
+workspace ──▶ document, diagrams, labels, entries (the ADR id and the `bb-` prefix)
+diagrams  ──▶ document          (a page's diagram blocks and its Format)
+document, labels, q42, entries: import no other module
+</code></pre></div>
+<p><strong>Why.</strong> Page syntax ends in <code>document</code> and Site differences end in <code>workspace</code>, which holds only while nothing above reaches past them.</p>
+<p><strong>Limits.</strong> dependency-cruiser also fails on cycles, on a catalogue rule importing anything but <code>rules</code> and <code>domain</code>, and on tests importing anything but <code>cli</code>.
+For the review pane it fails on any reach into <code>ts/</code> but a type-only import of <code>ts/commands/review-view.ts</code> by <code>draw-view.ts</code>, and on <code>review-view.ts</code> importing anything.
+An inline <code>import { type … }</code> in <code>hooks/</code> leaves a side-effect import behind, which the oxlint rule <code>no-import-type-side-effects</code> fails instead.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/.dependency-cruiser.cjs">dependency rules</a></p>
+<p><a id="concept-async-shell"></a></p>
+<h3 id="async-shell-pure-core">Async shell, pure core<a class="headerlink" href="#async-shell-pure-core" title="Permanent link">&para;</a></h3>
+<p>All waiting happens once, up front: <code>openWorkspace</code> reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram, and returns an immutable snapshot.
+<code>domain</code>, <code>rules</code>, <code>engine</code> and <code>report</code> are synchronous and pure over that snapshot.</p>
+<p><strong>Why.</strong> There are three waits, the file reads, the fetch and D2.js, and all fit in the load phase.
+Async from the ground up was rejected: every reader and rule would return a promise, and rules would gain <code>await</code> and the risk of floating promises with no benefit.</p>
+<p><strong>Limits.</strong> <code>openWorkspace</code>, the file-writing commands and <code>run</code> are async, and so is the one-time load of the rule catalogue (<code>ts/rules/index.ts</code>, dynamic imports of <code>catalogue/*.ts</code> at module load).
+The rules themselves stay synchronous.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-workspace">workspace</a>, <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-engine">engine</a>, <a href="../05-building-block-view/#bb-report">report</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/index.ts">workspace</a></p>
+<p><a id="concept-adapters"></a></p>
+<h3 id="adapters-where-something-varies">Adapters where something varies<a class="headerlink" href="#adapters-where-something-varies" title="Permanent link">&para;</a></h3>
+<p>A seam exists only where two real variants do.
+There are four: the page format (Markdown and AsciiDoc), the Site (plain and Antora), fetching another repository (git, and the redirect of the tests), and showing a write for review (VS Code and the Review page).</p>
+<p><strong>Why.</strong> Each of these differences would otherwise be a branch in every module that meets it, against <a href="../01-introduction-and-goals/#qg-05">QG-05</a>.</p>
+<p><strong>Limits.</strong> Everything else is a plain module.
+Reading the unit's own repository (<code>ts/workspace/repository.ts</code>) is no seam: it runs the real <code>git</code> read-only in the load phase, and tests stage a real repository.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-document">document</a>, <a href="../05-building-block-view/#bb-workspace">workspace</a>, <a href="../05-building-block-view/#bb-commands">commands</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/document/formats/index.ts">formats</a></p>
+<p><a id="concept-rules-read-the-domain"></a></p>
+<h3 id="rules-read-the-domain-not-the-markup">Rules read the domain, not the markup<a class="headerlink" href="#rules-read-the-domain-not-the-markup" title="Permanent link">&para;</a></h3>
+<p>A Check rule sees typed, located domain objects (<code>QualityGoal</code>, <code>Stakeholder</code>, <code>Scenario</code>, …) that <code>domain</code> builds once per unit.
+Neither Markdown nor AsciiDoc appears in a rule.</p>
+<p><strong>Why.</strong> In the earlier Python tool rules read raw pages, and every rule had its own table and Label matching, so a form change touched many rules.</p>
+<p><strong>Limits.</strong> <code>scripts/check-format-locality.mjs</code> fails on a format name, a page suffix (<code>.md</code>, <code>.adoc</code>, also ending a file name) or page syntax in a literal of a <code>ts/</code> file outside <code>ts/document/</code> and the Antora Site files.
+Page syntax there means <code>&lt;!--</code>, <code>include::</code>, <code>xref:</code>, a code fence, and AsciiDoc's block delimiter lines, anchors <code>[[</code>, tables <code>|===</code>, block attribute lines such as <code>[source</code> or <code>[d2</code>, and heading lines <code>= …</code>.
+Only string, template and regular-expression literals count: comments, identifiers, import paths and a capitalised format name in a message do not.
+<code>ts/labels/</code> may name a page suffix for its bundled help text.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-document">document</a>, <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/scripts/check-format-locality.mjs">locality check</a></p>
+<h2 id="under-the-hood">Under the hood<a class="headerlink" href="#under-the-hood" title="Permanent link">&para;</a></h2>
+<p><a id="concept-findings-are-data"></a></p>
+<h3 id="findings-are-data-failures-are-exceptions">Findings are data, failures are exceptions<a class="headerlink" href="#findings-are-data-failures-are-exceptions" title="Permanent link">&para;</a></h3>
+<p>A document that breaks a Check rule yields <code>Finding</code>s and never throws.
+Only usage and environment problems throw (<code>UsageError</code>, <code>EnvironmentError</code>), and only <code>cli</code> turns them into exit code 2.</p>
+<p><strong>Why.</strong> <!-- arc42:todo --> Open point: no source states the reason.</p>
+<p><strong>Limits.</strong> <!-- arc42:todo --> Open point: no source names a case this rule does not cover.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-engine">engine</a>, <a href="../05-building-block-view/#bb-commands">commands</a>, <a href="../05-building-block-view/#bb-cli">cli</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/commands/io.ts">errors</a></p>
+<p><a id="concept-locations"></a></p>
+<h3 id="locations-not-owners">Locations, not owners<a class="headerlink" href="#locations-not-owners" title="Permanent link">&para;</a></h3>
+<p>Every domain object and every <code>Finding</code> carries a <code>Location</code> (<code>file</code>, <code>line</code>).
+<code>engine</code> derives the owning skill from the location, the "owner of the page".</p>
+<p><strong>Why.</strong> The chapter that holds a line already decides which skill owns it, so a rule does not repeat it.</p>
+<p><strong>Limits.</strong> A rule names an owner itself where the catalogue fixes one.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-engine">engine</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/engine/owner.ts">owner of the page</a></p>
+<p><a id="concept-deterministic-output"></a></p>
+<h3 id="deterministic-output">Deterministic output<a class="headerlink" href="#deterministic-output" title="Permanent link">&para;</a></h3>
+<p>Findings are sorted by unit, severity and catalogue order, paths are POSIX and relative to the working directory, and nothing reads the clock or randomness.</p>
+<p><strong>Why.</strong> <a href="../01-introduction-and-goals/#qg-03">QG-03</a> promises the same findings each time, and the <code>changes</code> cases compare whole outputs with expected files.</p>
+<p><strong>Limits.</strong> The expected files that hold a diagram sketch are rewritten whenever D2, the bundled style, the overlay or the view changes (<a href="../11-technical-risks/#risk-07">RISK-07</a>).</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-engine">engine</a>, <a href="../05-building-block-view/#bb-report">report</a>, <a href="../05-building-block-view/#bb-commands">commands</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/engine/index.ts">engine</a></p>
+<h2 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h2>
+<p><a id="concept-tested-through-run"></a></p>
+<h3 id="tested-through-run">Tested through run<a class="headerlink" href="#tested-through-run" title="Permanent link">&para;</a></h3>
+<p>Every behaviour of the tool is tested through <code>run(argv, io)</code>, with no test below it.
+When a behaviour is hard to reach through the command line, the module has the wrong shape and is reshaped.</p>
+<ul>
+<li><strong>Rule cases.</strong> One vitest file runs every <code>tests/rules/&lt;rule-id&gt;/good*</code> and <code>bad*</code> folder through <code>run(["check", "--json"], io)</code> and compares with <code>expected.json</code> (good: no finding of that rule). Adding a rule never touches the harness.</li>
+<li><strong>Git in rule cases.</strong> A case folder holding the marker <code>repository</code> is staged as a git repository that tracks every file in it, for the rules that read tracked files. Every other case runs outside any repository: the harness stops git's search for a repository above the staging folder. The marker is the harness's one rule-agnostic switch for git, beside <code>siblings/</code>, <code>remotes/</code>, <code>args.json</code> and <code>no-d2</code>.</li>
+<li><strong>Subcommand cases.</strong> <code>tree</code>, <code>d2</code>, <code>d2 read-back</code>, <code>d2 preview</code>, <code>q42</code>, <code>todos</code>, <code>bridge verify</code>, <code>changes</code>, <code>place</code> and <code>markup</code> are tested the same way.</li>
+<li><strong><code>changes</code> cases</strong> compare the text, the <code>--json</code> and, for <code>--open</code> outside VS Code, the written Review page and the recording browser's calls with expected files. The optional <code>options.json</code> adds arguments to every run (<code>--preview</code>) and a stand-in rasteriser that fails. The review view is part of each case's expected <code>--json</code>, each sketch's SVG text in full, so the review pane's layout is tested through <code>run</code>.</li>
+<li><strong>What tests pass as <code>io</code>:</strong> the working copy of a case folder and string buffers, the redirecting fetcher and, where they need one, a recording editor, a recording browser, or a stand-in D2.js or rasteriser. The reviewers are real in every test: a <code>changes --open</code> case runs them over the recording editor or browser.</li>
+<li><strong>Coverage.</strong> The rule registry, the catalogue in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/check-rules.md">check rules</a> and the case folders must agree, which the rule-coverage check verifies from the TypeScript registry.</li>
+</ul>
+<p><strong>Why.</strong> Tests that know only the command line survive any change inside the modules.
+Spawning the built CLI in every test was rejected: it is slower and adds nothing over calling <code>run</code> with the same <code>argv</code>.</p>
+<p><strong>Limits.</strong> The bin has one smoke test of its own, which also covers the environment-built browser with a recording <code>$BROWSER</code>.
+The review pane's <code>hooks/*.test.ts</code> run under <code>claude plugin test</code>, offline and with no model, through <code>scripts/test-mod.mjs</code>.
+That script tests a copy of the manifest and <code>hooks/</code>, because <code>claude plugin test</code> at the root would also run vitest's files, and CI runs it in the plugin smoke-test job.
+The mod's tests keep only drawing and interaction, with one case per branch of <code>chooseCli</code>, and answer its CLI calls with fixture texts.
+A vitest test holds those texts to what <code>run</code> prints, <code>review</code> and its SVG texts included, so the two cannot drift.
+Another holds <code>{ &lt;format&gt;: &lt;SHA-256 of review-view.ts&gt; }</code>, so an edit of the view's types without a new <code>format</code> fails.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/tree/develop/tests/rules">rule cases</a></p>
+<p><a id="concept-declared-once"></a></p>
+<h3 id="declared-once">Declared once<a class="headerlink" href="#declared-once" title="Permanent link">&para;</a></h3>
+<p>A strict form, an Entry kind, a text form or a fact two rules need is declared in one place, and recognising it and reading it go through the same matcher.</p>
+<ul>
+<li><strong>Forms</strong> live in <code>ts/domain/forms.ts</code>, and a reader takes their rows typed by column name (<code>FormRow</code>), never by position.</li>
+<li><strong>Entry kinds</strong> live in <a href="../05-building-block-view/#bb-entries">entries</a>, the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.</li>
+<li><strong>Text forms</strong> live in <code>ts/domain/text.ts</code> (<a href="../05-building-block-view/#text-forms">Text forms</a>). No rule or reader composes one inline.</li>
+<li><strong>Facts two rules need</strong> are offered by a view. The <code>diagrams</code> view gives an edge's label without its technology, once per edge, as its <em>edge description</em> (CR-BP-06, CR-STY-25). <code>isEnglish</code> (<code>ts/domain/labels.ts</code>) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads <code>record.language</code>.</li>
+</ul>
+<p><strong>Why.</strong> CR-SET-06 says whether a chapter is in its form, and a reader then reads that form, so two matchers could disagree about the same page.</p>
+<p><strong>Limits.</strong> <code>shared/companion/arc42-entries.js</code> runs in the browser and cannot import <code>entries</code>.
+Its block of Entry kinds is generated with <code>pnpm build &amp;&amp; node scripts/entry-kinds-script.mjs --write</code>, as the Setup record schema is, and the script's check mode fails when the block is stale.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-entries">entries</a>, <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/forms.ts">forms</a></p>
+<p><a id="concept-one-source-copied"></a></p>
+<h3 id="one-source-committed-copies">One source, committed copies<a class="headerlink" href="#one-source-committed-copies" title="Permanent link">&para;</a></h3>
+<p>Text that several skills follow is written once under <code>shared/</code>, and <code>scripts/build-shared-reference.mjs</code> copies it into the <code>references/</code> folder of every skill, where the copies are committed.</p>
+<p><strong>Why.</strong> An installed plugin has no build step (<a href="../02-architecture-constraints/#con-02">CON-02</a>), and a skill that is copied out on its own has to stay complete and correctly licensed (<a href="../02-architecture-constraints/#con-01">CON-01</a>).</p>
+<p><strong>Limits.</strong> An edit in a copy is lost at the next build, and CI fails when a copy differs from its source.
+Data that a script needs is not copied: it lives in the tool package, as the Q42 list does.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a>, <a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-ci-scripts">CI and release</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/scripts/build-shared-reference.mjs">build step</a></p>
+<p><a id="concept-one-version"></a></p>
+<h3 id="one-version-for-plugin-and-tool">One version for plugin and tool<a class="headerlink" href="#one-version-for-plugin-and-tool" title="Permanent link">&para;</a></h3>
+<p>The plugin, its marketplace, its npm package and the pinned run command carry the same version, and CI writes it into all of them in one commit.</p>
+<p><strong>Why.</strong> The skills call the tool at exactly the version they were written for, and Claude Code updates the plugin only on a new version (<a href="../02-architecture-constraints/#con-03">CON-03</a>).</p>
+<p><strong>Limits.</strong> A checkout that is loaded as a plugin can hold a build older than its source under the same version string.
+The review pane therefore also compares the review view's <code>format</code> before it draws.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a>, <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a>, <a href="../05-building-block-view/#bb-ci-scripts">CI and release</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/scripts/check-version-agreement.mjs">version check</a></p>
+<p><a id="concept-guardrails"></a></p>
+<h3 id="mechanical-guardrails-in-ci">Mechanical guardrails in CI<a class="headerlink" href="#mechanical-guardrails-in-ci" title="Permanent link">&para;</a></h3>
+<p>A rule about the code's shape holds only through a check that fails the pull request.
+Beside the import direction and the format locality above, CI runs:</p>
+<ul>
+<li><strong>Types:</strong> <code>tsc</code> strict, with no <code>any</code> in exported types.</li>
+<li><strong>Lint and format:</strong> oxlint with type-aware rules, and Prettier.</li>
+<li><strong>Dead code:</strong> knip, with no unused files, exports or dependencies. <code>hooks/register.tsx</code> and <code>hooks/*.test.ts</code> are entries, so a file only the mod imports counts as used.</li>
+<li><strong>Package:</strong> publint on <code>package.json</code>.</li>
+</ul>
+<p><strong>Why.</strong> <!-- arc42:todo --> Open point: no source states the reason; coding agents build most tickets, which may be it.</p>
+<p><strong>Limits.</strong> <code>hooks/register.tsx</code> and the mod's tests are outside the typecheck (<a href="../11-technical-risks/#risk-03">RISK-03</a>).</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a>, <a href="../05-building-block-view/#bb-ci-scripts">CI and release</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/.github/workflows/pr.yml">pull request workflow</a></p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../07-deployment-view/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 7. Deployment View">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                7. Deployment View
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../09-architecture-decisions/" class="md-footer__link md-footer__link--next" aria-label="Next: 9. Architecture Decisions">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                9. Architecture Decisions
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.top","navigation.footer","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../arc42-entries.js"></script>
+      
+    
+  </body>
+</html>

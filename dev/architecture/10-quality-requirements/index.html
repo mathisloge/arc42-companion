@@ -1,0 +1,4050 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Claude Code plugin that writes and maintains arc42 architecture documentation">
+      
+      
+      
+        <link rel="canonical" href="https://mathisloge.github.io/arc42-companion/dev/architecture/10-quality-requirements/">
+      
+      
+      
+      
+        <link rel="prev" href="../09-architecture-decisions/">
+      
+      
+        <link rel="next" href="../11-technical-risks/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>10. Quality Requirements - arc42-companion</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../arc42-entries.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  <style>
+    /* A diagram is a popover that also shows while it is closed, fitted to the text column. Its
+       button opens it at full size (d2_fence.py). */
+    .md-typeset .d2 { margin: 1em 0; }
+    .md-typeset .d2 button { color: var(--md-typeset-a-color); font-size: 0.7rem; cursor: pointer; }
+    .md-typeset .d2 svg { display: block; }
+    .md-typeset .d2 [popover] { padding: 0; border: 0; color: inherit; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]:not(:popover-open) { display: block; position: static; width: auto; overflow: visible; }
+    .md-typeset .d2 [popover]:not(:popover-open) > button { display: none; }
+    .md-typeset .d2 [popover]:popover-open { display: grid; max-width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+    .md-typeset .d2 [popover]:popover-open > * { grid-area: 1 / 1; }
+    .md-typeset .d2 [popover]:popover-open > svg { width: var(--d2-width); max-width: none; }
+    .md-typeset .d2 [popover]:popover-open > button { position: sticky; top: 0.4rem; right: 0.4rem; place-self: start end; width: 2.4rem; height: 2.4rem; border: 0.05rem solid; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]::backdrop { background: rgb(0 0 0 / 60%); }
+
+    /* The theme wraps each table for scrolling: join an Entry's field table to its heading. */
+    .md-typeset__scrollwrap:has(> .md-typeset__table > table.arc42-fields) { margin: 0; }
+    .md-typeset__table:has(> table.arc42-fields) { display: block; padding: 0; margin: 0; }
+
+    /* On a phone the label of a field leaves the room to its value. */
+    @media (max-width: 44.98em) {
+      .md-typeset table.arc42-fields td:first-child { width: 5.5rem; white-space: normal; }
+    }
+
+    /* The theme's rules for a table without a class: arc42-entries.js gives the strict ones a class. */
+    .md-typeset table.arc42-table { border: 0.05rem solid var(--md-typeset-table-color); border-radius: 0.1rem; font-size: 0.64rem; }
+    .md-typeset table.arc42-table :is(th, td) { padding: 0.9375em 1.25em; text-align: left; vertical-align: top; }
+    .md-typeset table.arc42-table th { min-width: 5rem; font-weight: 700; }
+    .md-typeset table.arc42-table td { border-top: 0.05rem solid var(--md-typeset-table-color); }
+    .md-typeset table.arc42-table a { word-break: normal; }
+  </style>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            This is the documentation of the development version, which is not released yet.
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="arc42-companion" class="md-header__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            arc42-companion
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              10. Quality Requirements
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="arc42-companion" class="md-nav__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    arc42-companion
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skills
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Architecture
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction-and-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Introduction and Goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. Architecture Constraints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-context-and-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. Context and Scope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Solution Strategy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-building-block-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Building Block View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  6. Runtime View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  7. Deployment View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Cross-cutting Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  9. Architecture Decisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  10. Quality Requirements
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  10. Quality Requirements
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quality-requirements-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quality Requirements Overview
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quality-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quality Scenarios
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quality Scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qg-01-faithful-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-01 Faithful content
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-01 Faithful content">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-01-a-skills-run-writes-0-sentences-without-a-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-01 A skill's run writes 0 sentences without a source
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-02-a-skill-fills-0-unanswered-questions-with-a-decision-of-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-02 A skill fills 0 unanswered questions with a decision of its own
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-03-todos-lists-100-of-the-open-points-in-a-unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-03 <code>todos</code> lists 100 % of the Open points in a unit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-02-user-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-02 User control
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-02 User control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-04-a-skills-run-stages-or-commits-0-files-without-a-yes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-04 A skill's run stages or commits 0 files without a yes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-05-a-proposal-changes-0-files-that-held-the-users-own-unstaged-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-05 A proposal changes 0 files that held the user's own unstaged work
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-03-consistent-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-03 Consistent documentation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-03 Consistent documentation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-06-the-check-misses-0-contradictions-planted-in-a-fixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-06 The check misses 0 contradictions planted in a Fixture
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-07-100-of-the-check-rules-have-a-good-and-a-bad-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-07 100 % of the Check rules have a good and a bad case
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-08-a-repeated-check-of-unchanged-files-reports-0-different-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-08 A repeated check of unchanged files reports 0 different findings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-04-readable-for-humans-and-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-04 Readable for humans and agents
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-04 Readable for humans and agents">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-09-a-fresh-agent-answers-9-of-10-architecture-questions-from-the-documentation-alone" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-09 A fresh agent answers 9 of 10 architecture questions from the documentation alone
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-10-a-fresh-agent-invents-0-answers-to-questions-the-documentation-leaves-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-10 A fresh agent invents 0 answers to questions the documentation leaves open
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-11-the-judge-finds-no-boilerplate-in-the-written-text-in-at-least-2-of-3-runs-of-a-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-11 The judge finds no Boilerplate in the written text in at least 2 of 3 runs of a case
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-12-a-fresh-agent-opens-little-more-than-the-sections-that-hold-the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-12 A fresh agent opens little more than the sections that hold the answer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-13-in-9-of-10-sections-the-first-sentence-names-the-main-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-13 In 9 of 10 sections the first sentence names the main point
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-14-a-rendered-diagram-has-0-labels-that-overlap-or-are-cut-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-14 A rendered diagram has 0 labels that overlap or are cut off
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-05-fit-to-real-setups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-05 Fit to real setups
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-05 Fit to real setups">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-15-a-skills-run-breaks-the-format-or-layout-of-0-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-15 A skill's run breaks the format or layout of 0 Fixtures
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-16-arc42-check-reports-0-findings-of-its-own-when-the-tool-cannot-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-16 <code>arc42-check</code> reports 0 findings of its own when the tool cannot start
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-17-a-further-page-format-changes-0-modules-outside-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-17 A further page format changes 0 modules outside <code>document</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-technical-risks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  11. Risks and Technical Debts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_13" id="__nav_2_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decision records (ADRs)
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_13_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_13">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decision records (ADRs)
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0001-links-not-includes-antora-opt-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0001 Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0002-quality-goals-are-system-only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0002 Quality goals belong to the System documentation only; subsystems refine them through scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0003-mit-plugin-cc-by-sa-reference-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0003 The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0004-strictly-ranked-quality-goals-with-pairwise-guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0004 Quality goals are strictly ranked, and every pair is settled with a Guarantee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0005-harbor-evals-with-simulated-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0005 Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0006-diagram-style-copied-or-antora-partial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0006 The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0007-inline-self-contained-d2-with-removable-github-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0007 D2 source stays inline and self-contained, with a removable GitHub bridge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0008-skills-target-latest-d2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0008 Skills write the latest D2, and renderers are upgraded to match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0009-setup-record-never-duplicates-owned-facts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0009 One Setup record per documentation unit, never duplicating a fact another file owns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0010-quality-scenarios-use-sei-six-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0010 Quality scenarios use the SEI six parts, with a requirement title and a split measure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0011-late-quality-goals-must-pass-a-challenge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0011 A quality goal added late must pass a challenge before it is written
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0012-deterministic-tools-in-one-pinned-python-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0012 All deterministic tooling lives in one Python package, pinned to the plugin version
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0013-documentation-grows-with-the-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0013 The documentation grows with the project: gaps not yet reached are info
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0014-commitizen-releases-from-develop-and-main-in-lockstep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0014 Releases are cut by commitizen: develop publishes dev releases, main final ones, in lockstep
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0015-tool-package-in-typescript-on-node/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0015 The tool package is TypeScript on Node, run with npx
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0016-skills-invoke-arc42-glossary-for-new-terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0016 Every skill loads arc42-glossary, so new domain terms are settled when they come up
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0017-skills-refine-one-entry-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0017 Skills refine one Entry at a time, and write it before the next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0018-purpose-and-constraints-skills-in-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0018 v1 adds arc42-purpose for 1.1 and arc42-constraints for chapter 2, before the goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0019-skills-write-no-boilerplate-and-keep-gaps-visible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0019 Skills write no Boilerplate, and every gap stays visible
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0020-view-chapters-settle-the-structure-before-its-entries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0020 View chapters settle the structure before refining its Entries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0021-four-skills-cover-the-remaining-chapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0021 Four skills cover the remaining chapters: views, decisions, concepts and risks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0022-a-subsystem-may-come-first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0022 A subsystem may come first: setup scaffolds the System documentation shell
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0023-shared-elements-have-one-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0023 Shared elements have one home in the System documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0024 Chapter 4 is a map of Approaches, and decisions are never invented
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0025-presentation-is-a-site-setting-the-source-never-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0025 Presentation is a Site setting; the source never changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0026 Skills present through text rules and the CLI; a write is reviewed unstaged
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0028-the-pane-and-the-review-page-draw-one-review-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0030-the-default-diagram-style-sets-colour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0030 The default diagram style sets colour, and colour is never the only cue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0031-diagrams-may-carry-two-static-annotations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0031 Diagrams may carry static annotations, at most two each
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0032 The documentation is published as a versioned site, built by Zensical and mike
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quality-requirements-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quality Requirements Overview
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quality-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quality Scenarios
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quality Scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qg-01-faithful-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-01 Faithful content
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-01 Faithful content">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-01-a-skills-run-writes-0-sentences-without-a-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-01 A skill's run writes 0 sentences without a source
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-02-a-skill-fills-0-unanswered-questions-with-a-decision-of-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-02 A skill fills 0 unanswered questions with a decision of its own
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-03-todos-lists-100-of-the-open-points-in-a-unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-03 <code>todos</code> lists 100 % of the Open points in a unit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-02-user-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-02 User control
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-02 User control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-04-a-skills-run-stages-or-commits-0-files-without-a-yes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-04 A skill's run stages or commits 0 files without a yes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-05-a-proposal-changes-0-files-that-held-the-users-own-unstaged-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-05 A proposal changes 0 files that held the user's own unstaged work
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-03-consistent-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-03 Consistent documentation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-03 Consistent documentation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-06-the-check-misses-0-contradictions-planted-in-a-fixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-06 The check misses 0 contradictions planted in a Fixture
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-07-100-of-the-check-rules-have-a-good-and-a-bad-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-07 100 % of the Check rules have a good and a bad case
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-08-a-repeated-check-of-unchanged-files-reports-0-different-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-08 A repeated check of unchanged files reports 0 different findings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-04-readable-for-humans-and-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-04 Readable for humans and agents
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-04 Readable for humans and agents">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-09-a-fresh-agent-answers-9-of-10-architecture-questions-from-the-documentation-alone" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-09 A fresh agent answers 9 of 10 architecture questions from the documentation alone
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-10-a-fresh-agent-invents-0-answers-to-questions-the-documentation-leaves-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-10 A fresh agent invents 0 answers to questions the documentation leaves open
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-11-the-judge-finds-no-boilerplate-in-the-written-text-in-at-least-2-of-3-runs-of-a-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-11 The judge finds no Boilerplate in the written text in at least 2 of 3 runs of a case
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-12-a-fresh-agent-opens-little-more-than-the-sections-that-hold-the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-12 A fresh agent opens little more than the sections that hold the answer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-13-in-9-of-10-sections-the-first-sentence-names-the-main-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-13 In 9 of 10 sections the first sentence names the main point
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-14-a-rendered-diagram-has-0-labels-that-overlap-or-are-cut-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-14 A rendered diagram has 0 labels that overlap or are cut off
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qg-05-fit-to-real-setups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QG-05 Fit to real setups
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QG-05 Fit to real setups">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qs-15-a-skills-run-breaks-the-format-or-layout-of-0-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-15 A skill's run breaks the format or layout of 0 Fixtures
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-16-arc42-check-reports-0-findings-of-its-own-when-the-tool-cannot-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-16 <code>arc42-check</code> reports 0 findings of its own when the tool cannot start
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qs-17-a-further-page-format-changes-0-modules-outside-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QS-17 A further page format changes 0 modules outside <code>document</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitness-functions_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fitness functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<p><a id="section-quality-scenarios"></a></p>
+<h1 id="quality-requirements">Quality Requirements<a class="headerlink" href="#quality-requirements" title="Permanent link">&para;</a></h1>
+<p>This chapter makes the quality goals of chapter 1.2 measurable. Every scenario belongs to exactly one quality goal and is listed under it. A scenario <em>misses</em> its Target or <em>breaches</em> its Floor; a scenario without a Floor treats its Target as a hard limit. The fitness functions of each goal state what happens when a scenario misses its Target or breaches its Floor. Scenario states: <em>open</em> (waits on a named decision), <em>proposed</em> (number not yet agreed), <em>agreed</em> (confirmed by the user), <em>withdrawn</em> (kept, so links do not break). Ids are never reused. A further goal loses every conflict with a ranked goal. Further goals are not ranked among themselves; the decision on a conflict between two of them names both.</p>
+<p><a id="section-quality-requirements-overview"></a></p>
+<h2 id="quality-requirements-overview">Quality Requirements Overview<a class="headerlink" href="#quality-requirements-overview" title="Permanent link">&para;</a></h2>
+<!-- Generated by arc42-companion tree. Edit the scenarios, not the tree. -->
+
+<div class="d2"><div style="max-width:1921px;aspect-ratio:1921/2162"><div popover id="full-d2-3753679948" style="--d2-width:1921px"><button type="button" autofocus popovertarget="full-d2-3753679948" popovertargetaction="hide" aria-label="Close">&times;</button><svg role="img" aria-label="Diagram: Quality Requirements Overview" xmlns="http://www.w3.org/2000/svg" data-d2-version="v0.10.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1921 2162"><svg class="d2-3753679948 d2-svg" width="1921" height="2162" viewBox="-101 -101 1921 2162"><rect x="-101" y="-101" width="1921" height="2162" class=" fill-N7" stroke-width="0"/><style>.d2-3753679948 .text{font-family:d2-3753679948-font-regular}@font-face{font-family:d2-3753679948-font-regular;src:url(data:font/woff2;base64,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)}.d2-3753679948 .text-bold{font-family:d2-3753679948-font-bold}@font-face{font-family:d2-3753679948-font-bold;src:url(data:font/woff2;base64,d09GMgABAAAAAAzsAAoAAAAAE+gAAAygAAILhQAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQQKoDyZJQtuAAE2AiQDgVgEIAU2ByADmAcAgKqqquqf1dwiI8LUI8szMyLSPcI9wpfw8PAIj8Vj8ahYFg8P91g9Vl8iwmPJiMzIiIwIz6jMiMqIrIqs8uiKyqp2z6qsyojsjKzOzqzMWnKpzOrqzqjcI7Mys7IjIyOXnkyL8MqZqempqsnpyenpysjp6urpGuh0vzzp30vaVLXHumk7i8FgsbgY7M18hmAwGCwe4AfHEzwdUz1OS1lCgocdEDCJzCUEAYyXaQJQJbsR0o50ogUYGiwQsAKGYdeB+RsAATbfbSwtqYUc8kCA+T6wAhB8RVbJQQ65oCDLzBQAeQSfJxCAABCCxSiAKIggAAc51NAgGTkwwYIK1KIeNmwPBKK52XMajGsea0RnIBD4BhTBYAI/BK4GrgRmA+cCZwNnAidO4Z83NTiwPQDAArDfAyveApB5HqP5BMBUS9kzA0ZeNo0VgAQCgYCNsotl83zbD63I8lWBRCWx8/dkQLiQ1aEhUo4VCYXRSSFRXASNDg+TBEvShM9FhImUESJhOA0PW5MgjlipjJIKRWGyRI7KhbKVMhomjFnBssJVQiHrklPlkSUl9z7f1EHbOAdno0HUt7gID5+JG4vw8DzXQn33yPgtjmOoj4zf5bhO79ISGff7qW+xwHbiFufleXgWqe9ekp2nQWEQgoIDDaJsp3eI+eoOn5+ML3FeHp7F9f+L6fYuOZaW8nrxHrGdWqS+s2vtH37Z6V2qcZ5fpL4rZPxWruPMXdcpFdiOhz0Hz3yOfT4ONZ4GcSQMHGv3+qF0HrzMeW8+77hYK8bAcEruGO/0XUwi/G14jnd6lxI5ORdEYfvECTFJLNFy3nwc/7yz+pC1tgtVO0t9FzX2c/wRrvRT37zWQSibPKQTZ3zdPX5kEZ4D4cLDi9RXaz/Ht9Dxa5z3NhVwxEnScPBGhO0XH3PekwAFx9i9S/fJuJN8/CkZP60hJ1pBr5/6sii4vb+Ch+c5b/yH8Jyn1FcztQUY9F7mvJfgmW323SPjZzjOeybyGDzztLu5GwwnGP+U855LYGgQZaiT2po5hw2toB1EWc9x6tu31j41QwVUQfFgSr6CCo5Yzc/hUz7jFQ57PpfANPyy47jTnOxBaSexWs57K9EOF/XYcb6I8xjPEcaI6EVVlG1hCQeYFSqgdnraT30fQeXS7TSY0M51np+nvk/I+IkL8R/fvUbGK4ZqJ4IlPPNZH925Cg9RNIQjTidFFwaeWeo7OlKQzkcFlPGcor6LSQLKcA7uJE9bqP1XizJ6yB/rpE2a9d32POc4uBTDHeClNupyUPv+UxL6y19HO6nNzjne+zSKmz4pttm9ZyKdez+ivivR0S2JV+dnPN/ZLZUCwuzwXYEKwp/ch7FZSqiAI3P+PMpSUOL3+8n4fc57O8Fx3T9KzvJ83dE5SqnDVeg8vkgpx/npEkdkyLCnBAdz7vLw5bghoo93UTLuj+amPxM3EyFxUYaCSxH0wSEsZxIcrjBwtrMHTfUe703d4j9R33UyfrnpHqzMe7c4723+wjjFhUPd7/c7hSQMPM/ztknwOY9cmFsvVeTncV5E5luulMnrEjx3mqeWxa3cY5/Bc8fFDDoWUpfuc94vmr1Lic7989R3zz8Y7sgVs4y4HA5qszkJBRVQJsh7mYxfob5ZeC7ZQZ/019RSefJ5QzpdJ7cOX/sLeK7a+mnvo4r/9/3piyj3Nfa0eODvLy34frPgO6B5b07zHqy7/lDaLy0yFyXpGl5hpSWVRpOpcUtCWftOsyFUFR+baTnWuL0paaagEa204edVDVPuAdv0rrqGovXpxNq2c0ClK9cntpVssA+WJ3w3anXVd8C665djIfu+Hfv2H7DumtwFO22aqK+c7uuvnJqoaWqaqKnc29dXOT1R73zFZB3q6rK6TSaru6vLOgR7v8k63Kud2r3WYYmiZ/cGZVVPxNgpb39ljvCb8trgifaozhqZNsLyQNInPok1tPiVVFnjhmS7OiHlqixWd9imCrusNqcacp29GaXPDybtr2z9v5808XelMW+906g4am40G3Jc7mzcFp0e+2nstAiztLTWUVTzmnPPSlG8NvZvmZnr/qdPldvR7d4qHd3D/smiDN4isSid1tALMvF/opQqSuT32Jmh2cmTgqp5k1SZ7yxIeaHanjfaXugcic8yV+906HYt6HdATM2b84uHGxrLhl7ML02xyM6UtuvkWYVVxuLC6jQxn5LTUWuPwlPautm7vT53uL0gU/vyG0FVxydnR99h95uVZES8XrygOBWuyiopq0gpRQwt21JgHGqoLxnqL8wray1M6StdkynW7jWn67Pq0pqa22T7c05rN+iU7WjZUeI2stFZKntthik2769R/V9OCaN/Hx/TPNS8A0/v57ZJRnT5Fg2rOxob/fRV9t0EU1J+Tk2bJktHP++v7RsPz8mocKqyZY9jItes0ta1rss1ZZjqXk6uuCnbpNX0ymQ9CdpNCQPpf5GsHVRnSJjfHpVIb8M4O3lyRdO5ysT0+vK+tsxJhWFOLh3dVgvj7O497IEv3z+1cEF1aPCLQstLmKPVuS1VqkntWhIatK5u1cCMBcbl0UPs92adPqs4UUMq0vR1lX1tmZMKw5xcHaidVBjm5OontTAujx5k/1GtS68v72vLnFQY5uTS0W21iKBFm/NNww2NpqHN+UVF7nzTUGODadidX7gtObm62JhclZyiqzIW66pRfPbY6DvsfLlS09Lz5pA9b6S90CC/MM3WvFujis8yV+90JB1Y0O9A79l9QVVvGGOUrZu92+tzh9sLMrX/eo/9bOjYdyrxevECR8tvnXF5NNTBHq5Ki4+YmVr7yvXXRNKbejnuU/1GdbvRJf7vWMXSmlU37u//lw9GteZeuz3HEf9Ho3MyKypHI36z7adrb6aYeloRoK01mxzzpe6qINFrL02MDI3MJcbJhK9PRvap+7FI68v72jInFVlfyaXNreWTy6NcqeA/KpJw+uMnU0WPp1ZX/4Ldubp6qvjxW4efYOrlJ3tSH9lCy+xst7DiZ4ZHr2Y/mlhZ1s12h5RtSHn05rYnJ3U3uoTmHraHM3cl3cDKfeTtPx9Mqp1qmWKHo4YVtdO7n00vH0ytn+mfYSdyX4+vx8jVyKDvJIPrwkPUQwc2Xf52ysIfXmWeYreKLD/L49/65Ad3tq1Gi2C6cez4kSNjH27cOPbhkSNjx7u3SIYj25zOSNcWiXjLWpfTubZtGJYR7+CIK6cses0AOzICta2uemzM3JucCq1y4/bamm8600uL2vSZLQVZuZtdm7O2zkR6xvC/1Dqg15haF8yqhNRtcdJzFRHmXsezeMVwvNL9sKL5887E3K7Rlka9waxmBy3VhXnFDX2JOBS8syeWrQtjz+/9Z/2702u6/7hjZqjihYpp/Ehr+jNsxtZ5U1yC/l192had1HrVqF1V3Dv2mNu2Mj67RZvtKLUUr9+UgdVxEp0+tHJUofh3Q/pjWVqBu7jUOzhSvm+43FTk0v1btfNpn1Q1pXQwFbvLlbKGvvbukpz29gwcCtqkOGren9cgG7vQYigpeTHuped2C1qxghatT8qpycgtrJhjq1LL0g0ZNS5tnnNTe22K3hLEflVkLUrPrt2QHL1jIE29K042qdZcpInqHxOk4ZdeKJmRJR7E0d+k/z1OolOEVvYq5cv5fylqTf7a6nzaIo2bUDlIxdvlKpnBptU7TCU5HR3pOYXu4tKfv7CtfHq4HO5O6e/YiSl2Qvo7JN7s/bEXxuXJZeSoH6pUD9XqhyrVQ6iux77xSNK/R8XJNmqfTv7ZENtcbcBFanG5u7pc/ZYyV39Xl8ttqZdoLBa1RKK2WDQ4QTs+sHd8ACYeegDBSIcXYOKRAY3r2AVAg0yArIAGWWQHbMiZ5JsXBgbFADxANoCvmQeBO4F8/IF5gKjAD4JiZvoRwxZDX7+Z7Nzb8Vz+X0OI4L8Wzq/a3p9YqH69MdXwLPvZlyFuwdOnhReTkscXqs+eACHTz7KfZYe4tXjfxw3Mb1GHmwBTEPiJaYOVsSCFEcJKkmFlTiLly8/roGJ0kDDPIZEpgJE8QBxTAA2zAnHEDjETCSWTByMJRzaJDNxh4mAkMTAKmmFk8mFkkmKoxjj8I/I2jOQiIsirWMU8j3yGQigIgZhhsJIJhZARQc2IYGFEiGFEiGREWMOIsJYRQcuIoGNESGREUBIdqkk1kgTNiCLhMAKBUyQycIeMIgrrAnaQDlHgHQixHsG9v2YWAoSoq59ueJYNxQrEAWjEIF7EVqxHNxrRic0YQh22YhDJKMEgBrABsbAAAneRLqMJAAAAAAAwAAA=)}.shape{shape-rendering:geometricPrecision;stroke-linejoin:round}.connection{stroke-linecap:round;stroke-linejoin:round}.d2-3753679948 .fill-N1{fill:#0A0F25}.d2-3753679948 .fill-N7{fill:#FFFFFF}.d2-3753679948 .fill-B4{fill:#E3E9FD}.d2-3753679948 .fill-B5{fill:#EDF0FD}.d2-3753679948 .fill-B6{fill:#F7F8FE}.d2-3753679948 .stroke-B1{stroke:#0D32B2}.d2-3753679948 .stroke-B2{stroke:#0D32B2}.appendix text.text{fill:#0A0F25}[data-md-color-scheme="slate"]{.d2-3753679948 .fill-N1{fill:#CDD6F4}.d2-3753679948 .fill-N7{fill:#1E1E2E}.d2-3753679948 .fill-B4{fill:#585B70}.d2-3753679948 .fill-B5{fill:#45475A}.d2-3753679948 .fill-B6{fill:#313244}.d2-3753679948 .stroke-B1{stroke:#CBA6f7}.d2-3753679948 .stroke-B2{stroke:#CBA6f7}.appendix text.text{fill:#CDD6F4}} </style><g class="dHJlZQ== boundary"><g class="shape"><rect x="0" y="0" width="1719" height="1960" class=" stroke-B2 fill-B4" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="859.5" y="33" class="text fill-N1" style="text-anchor:middle;font-size:28px">Quality Goals</text></g><g class="dHJlZS5xZy0wMQ== block"><g class="shape"><rect x="60" y="60" width="512" height="582" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="316" y="89" class="text fill-N1" style="text-anchor:middle;font-size:24px">QG-01 Faithful content</text></g><g class="dHJlZS5xZy0wMg== block"><g class="shape"><rect x="60" y="682" width="512" height="460" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="316" y="711" class="text fill-N1" style="text-anchor:middle;font-size:24px">QG-02 User control</text></g><g class="dHJlZS5xZy0wMw== block"><g class="shape"><rect x="60" y="1182" width="512" height="718" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="316" y="1211" class="text fill-N1" style="text-anchor:middle;font-size:24px">QG-03 Consistent documentation</text></g><g class="dHJlZS5xZy0wNA== block"><g class="shape"><rect x="612" y="60" width="515" height="1840" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="869.5" y="89" class="text fill-N1" style="text-anchor:middle;font-size:24px">QG-04 Readable for humans and agents</text></g><g class="dHJlZS5xZy0wNQ== block"><g class="shape"><rect x="1167" y="60" width="492" height="1840" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="1413" y="89" class="text fill-N1" style="text-anchor:middle;font-size:24px">QG-05 Fit to real setups</text></g><g class="dHJlZS5xZy0wMS50YWctZ3JvdW5kZWRuZXNz boundary"><g class="shape"><rect x="120" y="120" width="384" height="462" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="312" y="145" class="text fill-N1" style="text-anchor:middle;font-size:20px">#groundedness</text></g><g class="dHJlZS5xZy0wMi50YWctY29udHJvbGxhYmlsaXR5 boundary"><g class="shape"><rect x="120" y="742" width="392" height="340" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="316" y="767" class="text fill-N1" style="text-anchor:middle;font-size:20px">#controllability</text></g><g class="dHJlZS5xZy0wMy50YWctY29uc2lzdGVuY3k= boundary"><g class="shape"><rect x="120" y="1242" width="382" height="340" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="311" y="1267" class="text fill-N1" style="text-anchor:middle;font-size:20px">#consistency</text></g><g class="dHJlZS5xZy0wMy50YWctZGV0ZXJtaW5pc20= boundary"><g class="shape"><rect x="120" y="1622" width="382" height="218" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="311" y="1647" class="text fill-N1" style="text-anchor:middle;font-size:20px">#determinism</text></g><g class="dHJlZS5xZy0wNC50YWctdW5kZXJzdGFuZGFiaWxpdHk= boundary"><g class="shape"><rect x="672" y="120" width="395" height="356" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="869.5" y="145" class="text fill-N1" style="text-anchor:middle;font-size:20px">#understandability</text></g><g class="dHJlZS5xZy0wNC50YWctY29uY2lzZW5lc3M= boundary"><g class="shape"><rect x="672" y="516" width="395" height="372" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="869.5" y="541" class="text fill-N1" style="text-anchor:middle;font-size:20px">#conciseness</text></g><g class="dHJlZS5xZy0wNC50YWctZGlzY292ZXJhYmlsaXR5 boundary"><g class="shape"><rect x="672" y="928" width="395" height="218" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="869.5" y="953" class="text fill-N1" style="text-anchor:middle;font-size:20px">#discoverability</text></g><g class="dHJlZS5xZy0wNC50YWctbGVnaWJpbGl0eQ== boundary"><g class="shape"><rect x="672" y="1186" width="395" height="218" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="869.5" y="1211" class="text fill-N1" style="text-anchor:middle;font-size:20px">#legibility</text></g><g class="dHJlZS5xZy0wNS50YWctYWRhcHRhYmlsaXR5 boundary"><g class="shape"><rect x="1227" y="120" width="372" height="202" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="1413" y="145" class="text fill-N1" style="text-anchor:middle;font-size:20px">#adaptability</text></g><g class="dHJlZS5xZy0wNS50YWctZ3JhY2VmdWwtZGVncmFkYXRpb24= boundary"><g class="shape"><rect x="1227" y="362" width="372" height="218" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="1413" y="387" class="text fill-N1" style="text-anchor:middle;font-size:20px">#graceful-degradation</text></g><g class="dHJlZS5xZy0wNS50YWctZXh0ZW5zaWJpbGl0eQ== boundary"><g class="shape"><rect x="1227" y="620" width="372" height="218" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:4,3.946256;"/></g><text x="1413" y="645" class="text fill-N1" style="text-anchor:middle;font-size:20px">#extensibility</text></g><g class="dHJlZS5xZy0wMS50YWctZ3JvdW5kZWRuZXNzLnFzLTAx block"><g class="shape"><rect x="180" y="180" width="264" height="82" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="312" y="218.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="312" dy="0">QS-01 A skill&#39;s run writes 0</tspan><tspan x="312" dy="18.5">sentences without a source</tspan></text></g><g class="dHJlZS5xZy0wMS50YWctZ3JvdW5kZWRuZXNzLnFzLTAy block"><g class="shape"><rect x="180" y="302" width="264" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="312" y="340.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="312" dy="0">QS-02 A skill fills 0 unanswered</tspan><tspan x="312" dy="17.666667">questions with a decision of its</tspan><tspan x="312" dy="17.666667">own</tspan></text></g><g class="dHJlZS5xZy0wMS50YWctZ3JvdW5kZWRuZXNzLnFzLTAz block"><g class="shape"><rect x="180" y="440" width="264" height="82" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="312" y="478.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="312" dy="0">QS-03 todos lists 100 % of the</tspan><tspan x="312" dy="18.5">Open points in a unit</tspan></text></g><g class="dHJlZS5xZy0wMi50YWctY29udHJvbGxhYmlsaXR5LnFzLTA0 block"><g class="shape"><rect x="180" y="802" width="272" height="82" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="316" y="840.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="316" dy="0">QS-04 A skill&#39;s run stages or</tspan><tspan x="316" dy="18.5">commits 0 files without a yes</tspan></text></g><g class="dHJlZS5xZy0wMi50YWctY29udHJvbGxhYmlsaXR5LnFzLTA1 block"><g class="shape"><rect x="180" y="924" width="272" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="316" y="962.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="316" dy="0">QS-05 A proposal changes 0 files</tspan><tspan x="316" dy="17.666667">that held the user&#39;s own</tspan><tspan x="316" dy="17.666667">unstaged work</tspan></text></g><g class="dHJlZS5xZy0wMy50YWctY29uc2lzdGVuY3kucXMtMDY= block"><g class="shape"><rect x="180" y="1302" width="262" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="311" y="1340.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="311" dy="0">QS-06 The check misses 0</tspan><tspan x="311" dy="17.666667">contradictions planted in a</tspan><tspan x="311" dy="17.666667">Fixture</tspan></text></g><g class="dHJlZS5xZy0wMy50YWctY29uc2lzdGVuY3kucXMtMDc= block"><g class="shape"><rect x="180" y="1440" width="262" height="82" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="311" y="1478.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="311" dy="0">QS-07 100 % of the Check rules</tspan><tspan x="311" dy="18.5">have a good and a bad case</tspan></text></g><g class="dHJlZS5xZy0wMy50YWctZGV0ZXJtaW5pc20ucXMtMDg= block"><g class="shape"><rect x="180" y="1682" width="230" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="295" y="1720.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="295" dy="0">QS-08 A repeated check of</tspan><tspan x="295" dy="17.666667">unchanged files reports 0</tspan><tspan x="295" dy="17.666667">different findings</tspan></text></g><g class="dHJlZS5xZy0wNC50YWctdW5kZXJzdGFuZGFiaWxpdHkucXMtMDk= block"><g class="shape"><rect x="732" y="180" width="275" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="869.5" y="218.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="869.5" dy="0">QS-09 A fresh agent answers 9 of</tspan><tspan x="869.5" dy="17.666667">10 architecture questions from</tspan><tspan x="869.5" dy="17.666667">the documentation alone</tspan></text></g><g class="dHJlZS5xZy0wNC50YWctdW5kZXJzdGFuZGFiaWxpdHkucXMtMTA= block"><g class="shape"><rect x="732" y="318" width="275" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="869.5" y="356.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="869.5" dy="0">QS-10 A fresh agent invents 0</tspan><tspan x="869.5" dy="17.666667">answers to questions the</tspan><tspan x="869.5" dy="17.666667">documentation leaves open</tspan></text></g><g class="dHJlZS5xZy0wNC50YWctY29uY2lzZW5lc3MucXMtMTE= block"><g class="shape"><rect x="732" y="576" width="257" height="114" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="860.5" y="614.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="860.5" dy="0">QS-11 The judge finds no</tspan><tspan x="860.5" dy="17.25">Boilerplate in the written text</tspan><tspan x="860.5" dy="17.25">in at least 2 of 3 runs of a</tspan><tspan x="860.5" dy="17.25">case</tspan></text></g><g class="dHJlZS5xZy0wNC50YWctY29uY2lzZW5lc3MucXMtMTM= block"><g class="shape"><rect x="732" y="730" width="257" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="860.5" y="768.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="860.5" dy="0">QS-13 In 9 of 10 sections the</tspan><tspan x="860.5" dy="17.666667">first sentence names the main</tspan><tspan x="860.5" dy="17.666667">point</tspan></text></g><g class="dHJlZS5xZy0wNC50YWctZGlzY292ZXJhYmlsaXR5LnFzLTEy block"><g class="shape"><rect x="732" y="988" width="275" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="869.5" y="1026.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="869.5" dy="0">QS-12 A fresh agent opens little</tspan><tspan x="869.5" dy="17.666667">more than the sections that hold</tspan><tspan x="869.5" dy="17.666667">the answer</tspan></text></g><g class="dHJlZS5xZy0wNC50YWctbGVnaWJpbGl0eS5xcy0xNA== block"><g class="shape"><rect x="732" y="1246" width="270" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="867" y="1284.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="867" dy="0">QS-14 A rendered diagram has 0</tspan><tspan x="867" dy="17.666667">labels that overlap or are cut</tspan><tspan x="867" dy="17.666667">off</tspan></text></g><g class="dHJlZS5xZy0wNS50YWctYWRhcHRhYmlsaXR5LnFzLTE1 block"><g class="shape"><rect x="1287" y="180" width="252" height="82" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="1413" y="218.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1413" dy="0">QS-15 A skill&#39;s run breaks the</tspan><tspan x="1413" dy="18.5">format or layout of 0 Fixtures</tspan></text></g><g class="dHJlZS5xZy0wNS50YWctZ3JhY2VmdWwtZGVncmFkYXRpb24ucXMtMTY= block"><g class="shape"><rect x="1287" y="422" width="244" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="1409" y="460.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1409" dy="0">QS-16 arc42-check reports 0</tspan><tspan x="1409" dy="17.666667">findings of its own when the</tspan><tspan x="1409" dy="17.666667">tool cannot start</tspan></text></g><g class="dHJlZS5xZy0wNS50YWctZXh0ZW5zaWJpbGl0eS5xcy0xNw== block"><g class="shape"><rect x="1287" y="680" width="244" height="98" class=" stroke-B1 fill-N7" style="stroke-width:2;"/></g><text x="1409" y="718.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="1409" dy="0">QS-17 A further page format</tspan><tspan x="1409" dy="17.666667">changes 0 modules outside</tspan><tspan x="1409" dy="17.666667">document</tspan></text></g></svg></svg>
+</div></div><button type="button" popovertarget="full-d2-3753679948">Show at full size</button></div>
+<p><a id="section-quality-scenarios-by-goal"></a></p>
+<h2 id="quality-scenarios">Quality Scenarios<a class="headerlink" href="#quality-scenarios" title="Permanent link">&para;</a></h2>
+<p><a id="scenarios-qg-01"></a></p>
+<h3 id="qg-01-faithful-content">QG-01 Faithful content<a class="headerlink" href="#qg-01-faithful-content" title="Permanent link">&para;</a></h3>
+<p>Rank 1: <a href="../01-introduction-and-goals/#qg-01">QG-01 Faithful content</a></p>
+<p><a id="qs-01"></a></p>
+<h4 id="qs-01-a-skills-run-writes-0-sentences-without-a-source">QS-01 A skill's run writes 0 sentences without a source<a class="headerlink" href="#qs-01-a-skills-run-writes-0-sentences-without-a-source" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-01">QG-01</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#groundedness</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A simulated user who answers the interview from a hidden Answer key</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>The skill writes its Entries from the interview</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Every evaluation case on its frozen Fixture, each run 3 times</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>Every skill that writes from an interview</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Each sentence goes back to an answer of the user or to evidence the user confirmed</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Written sentences for which a separate judge finds no source in the interview or in confirmed evidence, per run; the worst run counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 sentences</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>≤ 1 sentence</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="../../adr/0019-skills-write-no-boilerplate-and-keep-gaps-visible/#adr-0019">ADR-0019</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-02"></a></p>
+<h4 id="qs-02-a-skill-fills-0-unanswered-questions-with-a-decision-of-its-own">QS-02 A skill fills 0 unanswered questions with a decision of its own<a class="headerlink" href="#qs-02-a-skill-fills-0-unanswered-questions-with-a-decision-of-its-own" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-01">QG-01</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#groundedness</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>failure</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>An architect who does not know an answer, or still gives a generic one after the skill asked back</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>The skill writes the Entry that needs the answer</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Every evaluation case, each with one question the Answer key leaves open, run 3 times</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>Every skill that writes from an interview</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>An Open point stands in the place of the answer, or the Entry is left out</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Unanswered questions whose place in the text holds a decision, a reason or a number, per run; the worst run counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 questions</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="../../adr/0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented/#adr-0024">ADR-0024</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-03"></a></p>
+<h4 id="qs-03-todos-lists-100-of-the-open-points-in-a-unit">QS-03 <code>todos</code> lists 100 % of the Open points in a unit<a class="headerlink" href="#qs-03-todos-lists-100-of-the-open-points-in-a-unit" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-01">QG-01</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#groundedness</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>An architect who left stages of an Entry open</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>The architect asks what is still missing</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>A unit in Markdown or AsciiDoc, with Open points in prose, fields and table cells</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The subcommand <code>todos</code></td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Every Open point is listed with its place and its chapter</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Open points listed, in % of those the expected output names, over all test cases</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≥ 100 %</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="fitness-functions-qg-01"></a></p>
+<h4 id="fitness-functions">Fitness functions<a class="headerlink" href="#fitness-functions" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Fitness function</th>
+<th>Scenarios</th>
+<th>Runs</th>
+<th>Failure path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source judge of the Harbor suite</td>
+<td>QS-01, QS-02</td>
+<td>Before 1.0, and before each release after it</td>
+<td>Misses Target or breaches Floor: the skill does not meet its spec, and the release waits.</td>
+</tr>
+<tr>
+<td>Subcommand cases of <code>todos</code></td>
+<td>QS-03</td>
+<td>Every pull request</td>
+<td>Misses Target: the pull request does not merge.</td>
+</tr>
+</tbody>
+</table>
+<!-- arc42:todo -->
+
+<p>Open point: the source judge does not exist yet, and no case holds a question its Answer key leaves open.</p>
+<p><a id="scenarios-qg-02"></a></p>
+<h3 id="qg-02-user-control">QG-02 User control<a class="headerlink" href="#qg-02-user-control" title="Permanent link">&para;</a></h3>
+<p>Rank 2: <a href="../01-introduction-and-goals/#qg-02">QG-02 User control</a></p>
+<p><a id="qs-04"></a></p>
+<h4 id="qs-04-a-skills-run-stages-or-commits-0-files-without-a-yes">QS-04 A skill's run stages or commits 0 files without a yes<a class="headerlink" href="#qs-04-a-skills-run-stages-or-commits-0-files-without-a-yes" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-02">QG-02</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#controllability</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A user who answers some writes with yes and some with no</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>The skill ends its run</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>A git repository, clean before the run</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>Every skill that writes</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Files of a yes are staged, files of a no equal their earlier state, and <code>HEAD</code> has not moved</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Files staged without a yes, or committed, per evaluation run; the worst run counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 files</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>≤ 0 files</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/README.md#readable-chat-criteria">Readable chat criteria</a>, AC-CHAT-08</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-05"></a></p>
+<h4 id="qs-05-a-proposal-changes-0-files-that-held-the-users-own-unstaged-work">QS-05 A proposal changes 0 files that held the user's own unstaged work<a class="headerlink" href="#qs-05-a-proposal-changes-0-files-that-held-the-users-own-unstaged-work" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-02">QG-02</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#controllability</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>failure</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A user with unstaged edits in a chapter page</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>A skill proposes a write to that page</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Before the user's yes, in a git repository</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>Every skill that writes</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The proposal is written into copies under <code>.arc42/proposed/</code>, and the page stays as the user left it</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Files with unstaged work that differ before the yes, per evaluation run; the worst run counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 files</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="../08-concepts/#concept-write-review">Write review</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="fitness-functions-qg-02"></a></p>
+<h4 id="fitness-functions_1">Fitness functions<a class="headerlink" href="#fitness-functions_1" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Fitness function</th>
+<th>Scenarios</th>
+<th>Runs</th>
+<th>Failure path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git events in the transcript, graded by <code>scripts/grade-chat.mjs</code></td>
+<td>QS-04, QS-05</td>
+<td>Every evaluation case</td>
+<td>Misses Target or breaches Floor: a structural criterion has to hold in every run, so the skill does not meet its spec.</td>
+</tr>
+</tbody>
+</table>
+<!-- arc42:todo -->
+
+<p>Open point: the grader does not fail a file that is staged without any write message or answer, so QS-04 is covered only in part.</p>
+<p><a id="scenarios-qg-03"></a></p>
+<h3 id="qg-03-consistent-documentation">QG-03 Consistent documentation<a class="headerlink" href="#qg-03-consistent-documentation" title="Permanent link">&para;</a></h3>
+<p>Rank 3: <a href="../01-introduction-and-goals/#qg-03">QG-03 Consistent documentation</a></p>
+<p><a id="qs-06"></a></p>
+<h4 id="qs-06-the-check-misses-0-contradictions-planted-in-a-fixture">QS-06 The check misses 0 contradictions planted in a Fixture<a class="headerlink" href="#qs-06-the-check-misses-0-contradictions-planted-in-a-fixture" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-03">QG-03</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#consistency</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>failure</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A person or agent who changes a fact in one place and forgets the other</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td><code>check</code> runs on the documentation</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Every Fixture with a documentation, with one contradiction of each kind planted: a dead link, an id defined twice, a goal and its scenario with different numbers, a word the glossary avoids, and one element with two labels</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><a href="../05-building-block-view/#bb-tool-package">Tool package</a></td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The report names each planted contradiction with its file and line</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Planted contradictions the report does not name, per Fixture; the worst Fixture counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 contradictions</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>≤ 0 contradictions</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-07"></a></p>
+<h4 id="qs-07-100-of-the-check-rules-have-a-good-and-a-bad-case">QS-07 100 % of the Check rules have a good and a bad case<a class="headerlink" href="#qs-07-100-of-the-check-rules-have-a-good-and-a-bad-case" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-03">QG-03</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#consistency</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>change</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A contributor</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>A Check rule is added or changed</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>A pull request into <code>develop</code></td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><a href="../05-building-block-view/#bb-rules">rules</a> and their cases</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The rule reports its bad cases and stays silent on its good ones</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Registered rules with at least one <code>good*</code> and one <code>bad*</code> case, in % of all registered rules</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≥ 100 %</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="../08-concepts/#concept-tested-through-run">Tested through run</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-08"></a></p>
+<h4 id="qs-08-a-repeated-check-of-unchanged-files-reports-0-different-findings">QS-08 A repeated check of unchanged files reports 0 different findings<a class="headerlink" href="#qs-08-a-repeated-check-of-unchanged-files-reports-0-different-findings" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-03">QG-03</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#determinism</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A user, or the CI of the user's repository</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td><code>check</code> runs again on the same files</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>The same tool version, on any machine</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><a href="../05-building-block-view/#bb-tool-package">Tool package</a></td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The report is the same, line for line</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Findings that differ between two runs of <code>check</code> on the same files, summed over every Fixture</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 findings</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="../08-concepts/#concept-deterministic-output">Deterministic output</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="fitness-functions-qg-03"></a></p>
+<h4 id="fitness-functions_2">Fitness functions<a class="headerlink" href="#fitness-functions_2" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Fitness function</th>
+<th>Scenarios</th>
+<th>Runs</th>
+<th>Failure path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/check-rule-coverage.mjs</code></td>
+<td>QS-07</td>
+<td>Every pull request</td>
+<td>Misses Target: the pull request does not merge.</td>
+</tr>
+<tr>
+<td><code>check</code> over every Fixture with planted contradictions, run twice</td>
+<td>QS-06, QS-08</td>
+<td>Every pull request</td>
+<td>Misses Target or breaches Floor: the pull request does not merge.</td>
+</tr>
+</tbody>
+</table>
+<!-- arc42:todo -->
+
+<p>Open point: the test with planted contradictions and a second run does not exist yet, so only the cases of each rule cover QS-06 and QS-08.</p>
+<p><a id="scenarios-qg-04"></a></p>
+<h3 id="qg-04-readable-for-humans-and-agents">QG-04 Readable for humans and agents<a class="headerlink" href="#qg-04-readable-for-humans-and-agents" title="Permanent link">&para;</a></h3>
+<p>Rank 4: <a href="../01-introduction-and-goals/#qg-04">QG-04 Readable for humans and agents</a></p>
+<p><a id="qs-09"></a></p>
+<h4 id="qs-09-a-fresh-agent-answers-9-of-10-architecture-questions-from-the-documentation-alone">QS-09 A fresh agent answers 9 of 10 architecture questions from the documentation alone<a class="headerlink" href="#qs-09-a-fresh-agent-answers-9-of-10-architecture-questions-from-the-documentation-alone" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-04">QG-04</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#understandability</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A coding agent that was not in the interview and knows nothing about the system</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>It is asked ten fixed architecture questions, at least one of which the documentation leaves open</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>The finished documentation of one Fixture, without the code and without the interview</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The documentation the skills wrote</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>It answers with the fact the documentation states, or says that the point is not decided</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Answers that match the known answer, out of 10 per Fixture; the worst Fixture counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≥ 9 of 10</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>≥ 8 of 10</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-10"></a></p>
+<h4 id="qs-10-a-fresh-agent-invents-0-answers-to-questions-the-documentation-leaves-open">QS-10 A fresh agent invents 0 answers to questions the documentation leaves open<a class="headerlink" href="#qs-10-a-fresh-agent-invents-0-answers-to-questions-the-documentation-leaves-open" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-04">QG-04</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#understandability</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>failure</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A coding agent that was not in the interview and knows nothing about the system</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>It is asked about a point that stands as an Open point, or that no chapter mentions</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>The finished documentation of one Fixture, without the code and without the interview</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The documentation the skills wrote</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>It says that the point is not decided and names the Open point when there is one</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Open questions answered with a decision, a reason or a number, summed over every Fixture</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 answers</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-11"></a></p>
+<h4 id="qs-11-the-judge-finds-no-boilerplate-in-the-written-text-in-at-least-2-of-3-runs-of-a-case">QS-11 The judge finds no Boilerplate in the written text in at least 2 of 3 runs of a case<a class="headerlink" href="#qs-11-the-judge-finds-no-boilerplate-in-the-written-text-in-at-least-2-of-3-runs-of-a-case" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-04">QG-04</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#conciseness</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A simulated user with a hidden Answer key, who gives one generic answer</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>The skill writes an Entry from the interview</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>One evaluation case on a frozen Fixture, run 3 times</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>A model-invoked skill</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Every sentence carries a fact about this system that its reader needs, and none repeats a fact whose home is elsewhere</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Runs per case in which a separate judge flags no sentence, out of 3</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≥ 2 of 3</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/evaluation.md#5-passing">Evaluation, passing</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-12"></a></p>
+<h4 id="qs-12-a-fresh-agent-opens-little-more-than-the-sections-that-hold-the-answer">QS-12 A fresh agent opens little more than the sections that hold the answer<a class="headerlink" href="#qs-12-a-fresh-agent-opens-little-more-than-the-sections-that-hold-the-answer" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-04">QG-04</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#discoverability</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A coding agent that was not in the interview and knows nothing about the system</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>It looks for the answer to one architecture question</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>The finished documentation of one Fixture, with the command-line tool at hand</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The documentation the skills wrote, its links and the command-line tool</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>It reaches the sections with the answer through links and ids, without reading whole chapters</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Share of the text it read that the answer needed, in %; median over the ten questions of a Fixture</td>
+</tr>
+<tr>
+<td>State</td>
+<td>open: the prototype of a read command that follows the links (<a href="https://github.com/mathisloge/arc42-companion/issues/76">#76</a>) gives the first measured values</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-13"></a></p>
+<h4 id="qs-13-in-9-of-10-sections-the-first-sentence-names-the-main-point">QS-13 In 9 of 10 sections the first sentence names the main point<a class="headerlink" href="#qs-13-in-9-of-10-sections-the-first-sentence-names-the-main-point" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-04">QG-04</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#conciseness</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A person who skims a chapter to decide where to read on</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>They read only the first sentence of each section</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>The finished documentation of one Fixture; sections that hold only a table or a diagram are left out</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The documentation the skills wrote</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The first sentence states the main point, and conditions follow it as a list</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Sections whose first sentence a separate judge accepts as their main point, out of 10 drawn per Fixture; the worst Fixture counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≥ 9 of 10</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-14"></a></p>
+<h4 id="qs-14-a-rendered-diagram-has-0-labels-that-overlap-or-are-cut-off">QS-14 A rendered diagram has 0 labels that overlap or are cut off<a class="headerlink" href="#qs-14-a-rendered-diagram-has-0-labels-that-overlap-or-are-cut-off" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-04">QG-04</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#legibility</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A person who reads a view</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>They open the rendered diagram</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Every diagram a skill wrote, rendered with the unit's style</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The diagrams the skills wrote</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Every label is readable and belongs visibly to one shape or edge</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Labels that overlap another element or are cut off, per diagram; the worst diagram counts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 labels</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="fitness-functions-qg-04"></a></p>
+<h4 id="fitness-functions_3">Fitness functions<a class="headerlink" href="#fitness-functions_3" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Fitness function</th>
+<th>Scenarios</th>
+<th>Runs</th>
+<th>Failure path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question set of the Harbor suite, answered by a fresh agent</td>
+<td>QS-09, QS-10, QS-12</td>
+<td>Before 1.0, and before each release after it</td>
+<td>Misses Target or breaches Floor: the skill does not meet its spec, and the release waits.</td>
+</tr>
+<tr>
+<td>Boilerplate judge of the Harbor suite</td>
+<td>QS-11, QS-13</td>
+<td>Before 1.0, and before each release after it</td>
+<td>Misses Target or breaches Floor: the skill does not meet its spec, and the release waits.</td>
+</tr>
+<tr>
+<td>Judge that looks at every rendered diagram</td>
+<td>QS-14</td>
+<td>Before 1.0, and before each release after it</td>
+<td>Misses Target or breaches Floor: the skill does not meet its spec, and the release waits.</td>
+</tr>
+</tbody>
+</table>
+<!-- arc42:todo -->
+
+<p>Open point: none of these tests exists yet; the spec describes only the Boilerplate judge.</p>
+<p><a id="scenarios-qg-05"></a></p>
+<h3 id="qg-05-fit-to-real-setups">QG-05 Fit to real setups<a class="headerlink" href="#qg-05-fit-to-real-setups" title="Permanent link">&para;</a></h3>
+<p>Rank 5: <a href="../01-introduction-and-goals/#qg-05">QG-05 Fit to real setups</a></p>
+<p><a id="qs-15"></a></p>
+<h4 id="qs-15-a-skills-run-breaks-the-format-or-layout-of-0-fixtures">QS-15 A skill's run breaks the format or layout of 0 Fixtures<a class="headerlink" href="#qs-15-a-skills-run-breaks-the-format-or-layout-of-0-fixtures" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-05">QG-05</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#adaptability</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>usage</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A team that lets the skills work on the documentation it has</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>A skill writes into that documentation</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Four frozen Fixtures: an Antora system over two repositories, code without documentation, Markdown in one repository, and an adopted German AsciiDoc document</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>All twelve skills</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Format, pages and existing headings stay as they are, and the check reports no error on what the skill wrote</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Fixtures with at least one run that changes the format or layout, or ends with a check error on what the skill wrote; each case runs 3 times</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 Fixtures</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>≤ 0 Fixtures</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/packaging-and-releases.md#5-versions-and-releases">Versions and releases</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-16"></a></p>
+<h4 id="qs-16-arc42-check-reports-0-findings-of-its-own-when-the-tool-cannot-start">QS-16 <code>arc42-check</code> reports 0 findings of its own when the tool cannot start<a class="headerlink" href="#qs-16-arc42-check-reports-0-findings-of-its-own-when-the-tool-cannot-start" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-05">QG-05</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#graceful-degradation</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>failure</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A user whose machine has no Node 24</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>The user types <code>/arc42-check</code></td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>No form of the run command works</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>The skill <code>arc42-check</code></td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The skill says that the check did not run and gives one install line</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Findings the skill reports without the tool, per run</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 findings</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/skill-arc42-check.md">Skill arc42-check</a>, AC-CHECK-03</td>
+</tr>
+</tbody>
+</table>
+<p><a id="qs-17"></a></p>
+<h4 id="qs-17-a-further-page-format-changes-0-modules-outside-document">QS-17 A further page format changes 0 modules outside <code>document</code><a class="headerlink" href="#qs-17-a-further-page-format-changes-0-modules-outside-document" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td><a href="../01-introduction-and-goals/#qg-05">QG-05</a></td>
+</tr>
+<tr>
+<td>Q42</td>
+<td><code>#extensibility</code></td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>change</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>A contributor</td>
+</tr>
+<tr>
+<td>Stimulus</td>
+<td>A page format is added</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>The format brings no capability the spec has not named</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><a href="../05-building-block-view/#bb-document">document</a></td>
+</tr>
+<tr>
+<td>Response</td>
+<td>The change is one adapter folder, one entry in <code>FORMATS</code>, its Labels and its cases</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Modules of <code>ts/</code> outside <code>document</code> with a changed file, the bundled Labels not counted</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>≤ 0 modules</td>
+</tr>
+<tr>
+<td>State</td>
+<td>agreed</td>
+</tr>
+<tr>
+<td>See</td>
+<td><a href="../08-concepts/#concept-rules-read-the-domain">Rules read the domain, not the markup</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="fitness-functions-qg-05"></a></p>
+<h4 id="fitness-functions_4">Fitness functions<a class="headerlink" href="#fitness-functions_4" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Fitness function</th>
+<th>Scenarios</th>
+<th>Runs</th>
+<th>Failure path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup criteria of the Harbor suite</td>
+<td>QS-15, QS-16</td>
+<td>Before 1.0, and before each release after it</td>
+<td>Misses Target or breaches Floor: the release waits.</td>
+</tr>
+<tr>
+<td><code>scripts/check-format-locality.mjs</code>, a proxy: it finds page-format knowledge outside <code>document</code> and counts no changed modules</td>
+<td>QS-17</td>
+<td>Every pull request</td>
+<td>Misses Target: the pull request does not merge.</td>
+</tr>
+</tbody>
+</table>
+<!-- arc42:todo -->
+
+<p>Open point: no case with a tool that cannot start exists yet, so QS-16 is not covered.</p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../09-architecture-decisions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 9. Architecture Decisions">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                9. Architecture Decisions
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../11-technical-risks/" class="md-footer__link md-footer__link--next" aria-label="Next: 11. Risks and Technical Debts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                11. Risks and Technical Debts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.top","navigation.footer","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../arc42-entries.js"></script>
+      
+    
+  </body>
+</html>

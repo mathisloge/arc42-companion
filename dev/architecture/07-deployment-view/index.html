@@ -1,0 +1,2129 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Claude Code plugin that writes and maintains arc42 architecture documentation">
+      
+      
+      
+        <link rel="canonical" href="https://mathisloge.github.io/arc42-companion/dev/architecture/07-deployment-view/">
+      
+      
+      
+      
+        <link rel="prev" href="../06-runtime-view/">
+      
+      
+        <link rel="next" href="../08-concepts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>7. Deployment View - arc42-companion</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../arc42-entries.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  <style>
+    /* A diagram is a popover that also shows while it is closed, fitted to the text column. Its
+       button opens it at full size (d2_fence.py). */
+    .md-typeset .d2 { margin: 1em 0; }
+    .md-typeset .d2 button { color: var(--md-typeset-a-color); font-size: 0.7rem; cursor: pointer; }
+    .md-typeset .d2 svg { display: block; }
+    .md-typeset .d2 [popover] { padding: 0; border: 0; color: inherit; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]:not(:popover-open) { display: block; position: static; width: auto; overflow: visible; }
+    .md-typeset .d2 [popover]:not(:popover-open) > button { display: none; }
+    .md-typeset .d2 [popover]:popover-open { display: grid; max-width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+    .md-typeset .d2 [popover]:popover-open > * { grid-area: 1 / 1; }
+    .md-typeset .d2 [popover]:popover-open > svg { width: var(--d2-width); max-width: none; }
+    .md-typeset .d2 [popover]:popover-open > button { position: sticky; top: 0.4rem; right: 0.4rem; place-self: start end; width: 2.4rem; height: 2.4rem; border: 0.05rem solid; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]::backdrop { background: rgb(0 0 0 / 60%); }
+
+    /* The theme wraps each table for scrolling: join an Entry's field table to its heading. */
+    .md-typeset__scrollwrap:has(> .md-typeset__table > table.arc42-fields) { margin: 0; }
+    .md-typeset__table:has(> table.arc42-fields) { display: block; padding: 0; margin: 0; }
+
+    /* On a phone the label of a field leaves the room to its value. */
+    @media (max-width: 44.98em) {
+      .md-typeset table.arc42-fields td:first-child { width: 5.5rem; white-space: normal; }
+    }
+
+    /* The theme's rules for a table without a class: arc42-entries.js gives the strict ones a class. */
+    .md-typeset table.arc42-table { border: 0.05rem solid var(--md-typeset-table-color); border-radius: 0.1rem; font-size: 0.64rem; }
+    .md-typeset table.arc42-table :is(th, td) { padding: 0.9375em 1.25em; text-align: left; vertical-align: top; }
+    .md-typeset table.arc42-table th { min-width: 5rem; font-weight: 700; }
+    .md-typeset table.arc42-table td { border-top: 0.05rem solid var(--md-typeset-table-color); }
+    .md-typeset table.arc42-table a { word-break: normal; }
+  </style>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            This is the documentation of the development version, which is not released yet.
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="arc42-companion" class="md-header__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            arc42-companion
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7. Deployment View
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="arc42-companion" class="md-nav__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    arc42-companion
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skills
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Architecture
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction-and-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Introduction and Goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. Architecture Constraints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-context-and-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. Context and Scope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Solution Strategy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-building-block-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Building Block View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  6. Runtime View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  7. Deployment View
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Cross-cutting Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  9. Architecture Decisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  10. Quality Requirements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-technical-risks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  11. Risks and Technical Debts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_13" id="__nav_2_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decision records (ADRs)
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_13_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_13">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decision records (ADRs)
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0001-links-not-includes-antora-opt-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0001 Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0002-quality-goals-are-system-only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0002 Quality goals belong to the System documentation only; subsystems refine them through scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0003-mit-plugin-cc-by-sa-reference-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0003 The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0004-strictly-ranked-quality-goals-with-pairwise-guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0004 Quality goals are strictly ranked, and every pair is settled with a Guarantee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0005-harbor-evals-with-simulated-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0005 Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0006-diagram-style-copied-or-antora-partial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0006 The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0007-inline-self-contained-d2-with-removable-github-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0007 D2 source stays inline and self-contained, with a removable GitHub bridge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0008-skills-target-latest-d2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0008 Skills write the latest D2, and renderers are upgraded to match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0009-setup-record-never-duplicates-owned-facts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0009 One Setup record per documentation unit, never duplicating a fact another file owns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0010-quality-scenarios-use-sei-six-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0010 Quality scenarios use the SEI six parts, with a requirement title and a split measure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0011-late-quality-goals-must-pass-a-challenge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0011 A quality goal added late must pass a challenge before it is written
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0012-deterministic-tools-in-one-pinned-python-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0012 All deterministic tooling lives in one Python package, pinned to the plugin version
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0013-documentation-grows-with-the-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0013 The documentation grows with the project: gaps not yet reached are info
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0014-commitizen-releases-from-develop-and-main-in-lockstep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0014 Releases are cut by commitizen: develop publishes dev releases, main final ones, in lockstep
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0015-tool-package-in-typescript-on-node/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0015 The tool package is TypeScript on Node, run with npx
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0016-skills-invoke-arc42-glossary-for-new-terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0016 Every skill loads arc42-glossary, so new domain terms are settled when they come up
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0017-skills-refine-one-entry-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0017 Skills refine one Entry at a time, and write it before the next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0018-purpose-and-constraints-skills-in-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0018 v1 adds arc42-purpose for 1.1 and arc42-constraints for chapter 2, before the goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0019-skills-write-no-boilerplate-and-keep-gaps-visible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0019 Skills write no Boilerplate, and every gap stays visible
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0020-view-chapters-settle-the-structure-before-its-entries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0020 View chapters settle the structure before refining its Entries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0021-four-skills-cover-the-remaining-chapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0021 Four skills cover the remaining chapters: views, decisions, concepts and risks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0022-a-subsystem-may-come-first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0022 A subsystem may come first: setup scaffolds the System documentation shell
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0023-shared-elements-have-one-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0023 Shared elements have one home in the System documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0024 Chapter 4 is a map of Approaches, and decisions are never invented
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0025-presentation-is-a-site-setting-the-source-never-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0025 Presentation is a Site setting; the source never changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0026 Skills present through text rules and the CLI; a write is reviewed unstaged
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0028-the-pane-and-the-review-page-draw-one-review-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0030-the-default-diagram-style-sets-colour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0030 The default diagram style sets colour, and colour is never the only cue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0031-diagrams-may-carry-two-static-annotations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0031 Diagrams may carry static annotations, at most two each
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0032 The documentation is published as a versioned site, built by Zensical and mike
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<p><a id="section-deployment-view"></a></p>
+<h1 id="deployment-view">Deployment View<a class="headerlink" href="#deployment-view" title="Permanent link">&para;</a></h1>
+<p>A user's machine with the installed plugin, and the CI that releases it:</p>
+<div class="d2"><div style="max-width:1195px;aspect-ratio:1195/1584"><div popover id="full-d2-3656441478" style="--d2-width:1195px"><button type="button" autofocus popovertarget="full-d2-3656441478" popovertargetaction="hide" aria-label="Close">&times;</button><svg role="img" aria-label="Diagram: Deployment View" xmlns="http://www.w3.org/2000/svg" data-d2-version="v0.10.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1195 1584"><svg class="d2-3656441478 d2-svg" width="1195" height="1584" viewBox="-99 -117 1195 1584"><rect x="-99" y="-117" width="1195" height="1584" class=" fill-N7" stroke-width="0"/><style>.d2-3656441478 .text{font-family:d2-3656441478-font-regular}@font-face{font-family:d2-3656441478-font-regular;src:url(data:font/woff2;base64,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)}.d2-3656441478 .text-bold{font-family:d2-3656441478-font-bold}@font-face{font-family:d2-3656441478-font-bold;src:url(data:font/woff2;base64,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)}.d2-3656441478 .text-italic{font-family:d2-3656441478-font-italic}@font-face{font-family:d2-3656441478-font-italic;src:url(data:font/woff2;base64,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)}.shape{shape-rendering:geometricPrecision;stroke-linejoin:round}.connection{stroke-linecap:round;stroke-linejoin:round}.d2-3656441478 .fill-N1{fill:#0A0F25}.d2-3656441478 .fill-N2{fill:#676C7E}.d2-3656441478 .fill-N7{fill:#FFFFFF}.d2-3656441478 .fill-B1{fill:#0D32B2}.d2-3656441478 .fill-B3{fill:#E3E9FD}.d2-3656441478 .fill-B4{fill:#E3E9FD}.d2-3656441478 .fill-B5{fill:#EDF0FD}.d2-3656441478 .fill-B6{fill:#F7F8FE}.d2-3656441478 .stroke-B1{stroke:#0D32B2}.d2-3656441478 .stroke-B2{stroke:#0D32B2}.appendix text.text{fill:#0A0F25}[data-md-color-scheme="slate"]{.d2-3656441478 .fill-N1{fill:#CDD6F4}.d2-3656441478 .fill-N2{fill:#BAC2DE}.d2-3656441478 .fill-N7{fill:#1E1E2E}.d2-3656441478 .fill-B1{fill:#CBA6f7}.d2-3656441478 .fill-B3{fill:#6C7086}.d2-3656441478 .fill-B4{fill:#585B70}.d2-3656441478 .fill-B5{fill:#45475A}.d2-3656441478 .fill-B6{fill:#313244}.d2-3656441478 .stroke-B1{stroke:#CBA6f7}.d2-3656441478 .stroke-B2{stroke:#CBA6f7}.appendix text.text{fill:#CDD6F4}} </style><g class="dXNlci1tYWNoaW5l node"><g class="shape"><defs><mask id="border-mask-d2-3656441478-user-machine" maskUnits="userSpaceOnUse" x="120" y="-15" width="478" height="537">
+<rect x="120" y="-15" width="478" height="537" fill="white"></rect>
+<path d="M120,0L135,-15L598,-15L598,507L583,522L120,522L120,0L583,0L583,522M583,0L598,-15" style="stroke-width:2;;stroke:#000;fill:none;opacity:1;"/></mask></defs><rect x="120" y="0" width="463" height="522" mask="url(#border-mask-d2-3656441478-user-machine)" stroke="none" class=" fill-B4" style="stroke-width:2;"/><polygon mask="url(#border-mask-d2-3656441478-user-machine)" points="120,0 135,-15 598,-15 598,507 583,522 583,0" class=" fill-B3" style="stroke-width:2;"/><path d="M120,0 L135,-15 L598,-15 L598,507 L583,522 L120,522 L120,0 L583,0 L583,522 M583,0 L598,-15" fill="none" class=" stroke-B1" style="stroke-width:2;"/></g><text x="351.5" y="33" class="text fill-N1" style="text-anchor:middle;font-size:28px"><tspan x="351.5" dy="0">User&#39;s machine</tspan><tspan x="351.5" dy="32">Claude Code with Node 24</tspan></text></g><g class="Y2ktcnVubmVy node"><g class="shape"><defs><mask id="border-mask-d2-3656441478-ci-runner" maskUnits="userSpaceOnUse" x="162" y="889" width="395" height="231">
+<rect x="162" y="889" width="395" height="231" fill="white"></rect>
+<path d="M162,904L177,889L557,889L557,1105L542,1120L162,1120L162,904L542,904L542,1120M542,904L557,889" style="stroke-width:2;;stroke:#000;fill:none;opacity:1;"/></mask></defs><rect x="162" y="904" width="380" height="216" mask="url(#border-mask-d2-3656441478-ci-runner)" stroke="none" class=" fill-B4" style="stroke-width:2;"/><polygon mask="url(#border-mask-d2-3656441478-ci-runner)" points="162,904 177,889 557,889 557,1105 542,1120 542,904" class=" fill-B3" style="stroke-width:2;"/><path d="M162,904 L177,889 L557,889 L557,1105 L542,1120 L162,1120 L162,904 L542,904 L542,1120 M542,904 L557,889" fill="none" class=" stroke-B1" style="stroke-width:2;"/></g><text x="352" y="937" class="text fill-N1" style="text-anchor:middle;font-size:28px"><tspan x="352" dy="0">CI runner</tspan><tspan x="352" dy="32">GitHub Actions, Ubuntu</tspan></text></g><g class="bWFpbnRhaW5lci1tYWNoaW5l node"><g class="shape"><defs><mask id="border-mask-d2-3656441478-maintainer-machine" maskUnits="userSpaceOnUse" x="562" y="904" width="432" height="231">
+<rect x="562" y="904" width="432" height="231" fill="white"></rect>
+<path d="M562,919L577,904L994,904L994,1120L979,1135L562,1135L562,919L979,919L979,1135M979,919L994,904" style="stroke-width:2;;stroke:#000;fill:none;opacity:1;"/></mask></defs><rect x="562" y="919" width="417" height="216" mask="url(#border-mask-d2-3656441478-maintainer-machine)" stroke="none" class=" fill-B4" style="stroke-width:2;"/><polygon mask="url(#border-mask-d2-3656441478-maintainer-machine)" points="562,919 577,904 994,904 994,1120 979,1135 979,919" class=" fill-B3" style="stroke-width:2;"/><path d="M562,919 L577,904 L994,904 L994,1120 L979,1135 L562,1135 L562,919 L979,919 L979,1135 M979,919 L994,904" fill="none" class=" stroke-B1" style="stroke-width:2;"/></g><text x="770.5" y="952" class="text fill-N1" style="text-anchor:middle;font-size:28px"><tspan x="770.5" dy="0">Maintainer&#39;s machine</tspan><tspan x="770.5" dy="32">a checkout of the plugin</tspan></text></g><g class="bnBt external"><g class="shape"><rect x="277" y="672" width="150" height="82" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="352" y="710.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="352" dy="0">npm registry</tspan><tspan x="352" dy="18.5">serves the tool</tspan></text></g><g class="Z2l0aHVi external"><g class="shape"><rect x="239" y="1246" width="226" height="120" class=" stroke-B2 fill-B6" style="stroke-width:2;stroke-dasharray:8,7.892511;"/></g><text x="352" y="1303.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="352" dy="0">GitHub</tspan><tspan x="352" dy="18.5">hosts the plugin and its CI</tspan></text></g><g class="dXNlci1tYWNoaW5lLnNraWxscw== block"><g class="shape"><rect x="180" y="74" width="343" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="351.5" y="112.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="351.5" dy="0">Skills</tspan><tspan x="351.5" dy="18.5">interview the architect and write chapters</tspan></text></g><g class="dXNlci1tYWNoaW5lLnNoYXJlZC1yZWZlcmVuY2U= block"><g class="shape"><rect x="180" y="176" width="267" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="313.5" y="214.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="313.5" dy="0">Shared reference</tspan><tspan x="313.5" dy="18.5">holds what several skills follow</tspan></text></g><g class="dXNlci1tYWNoaW5lLnJldmlldy1wYW5l block"><g class="shape"><rect x="180" y="278" width="253" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="306.5" y="316.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="306.5" dy="0">Review pane</tspan><tspan x="306.5" dy="18.5">shows a write beside the chat</tspan></text></g><g class="dXNlci1tYWNoaW5lLnRvb2wtcGFja2FnZQ== block"><g class="shape"><rect x="180" y="380" width="252" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="306" y="418.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="306" dy="0">Tool package</tspan><tspan x="306" dy="18.5">runs every deterministic step</tspan></text></g><g class="Y2ktcnVubmVyLmNpLXNjcmlwdHM= block"><g class="shape"><rect x="222" y="978" width="260" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="352" y="1016.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="352" dy="0">CI and release</tspan><tspan x="352" dy="18.5">checks and releases the plugin</tspan></text></g><g class="bWFpbnRhaW5lci1tYWNoaW5lLmV2YWx1YXRpb24= block"><g class="shape"><rect x="622" y="993" width="297" height="82" class=" stroke-B1 fill-B5" style="stroke-width:2;"/></g><text x="770.5" y="1031.5" class="text-bold fill-N1" style="text-anchor:middle;font-size:16px"><tspan x="770.5" dy="0">Evaluation data</tspan><tspan x="770.5" dy="18.5">holds Fixtures, Personas and judges</tspan></text></g><g class="KHVzZXItbWFjaGluZSAtJmd0OyBucG0pWzBd key"><marker id="mk-3656441478-2q1ox5_" markerWidth="13" markerHeight="16" refX="8.5" refY="8" viewBox="0 0 13 16" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 13,8 0,16" class="connection fill-B1" stroke-width="3"/></marker><path d="M 352 524.5 L 352 666.5" fill="none" class="connection stroke-B1" style="stroke-width:3;" marker-end="url(#mk-3656441478-2q1ox5_)" mask="url(#d2-3656441478)"/><text x="502.5" y="603" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">asks for the tool at the plugin&#39;s version (npx)</text></g><g class="KGNpLXJ1bm5lciAtJmd0OyBucG0pWzBd flow"><marker id="mk-3656441478-1jqy9ej_" markerWidth="10" markerHeight="12" refX="8.5" refY="6" viewBox="0 0 10 12" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 10,6 0,12" class="connection fill-B1" stroke-width="1"/></marker><path d="M 352 887.5 L 352 756.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3656441478-1jqy9ej_)" mask="url(#d2-3656441478)"/><text x="221.5" y="827" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">publishes the tool (Trusted Publishing)</text></g><g class="KGNpLXJ1bm5lciAtJmd0OyBnaXRodWIpWzBd flow"><path d="M 314 1121.5 L 314 1243.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3656441478-1jqy9ej_)" mask="url(#d2-3656441478)"/><text x="155" y="1189" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">pushes version commits, tags and releases (git)</text></g><g class="KGNpLXJ1bm5lciAtJmd0OyBnaXRodWIpWzFd flow"><path d="M 389 1121.5 L 389 1243.5" fill="none" class="connection stroke-B1" style="stroke-width:1;" marker-end="url(#mk-3656441478-1jqy9ej_)" mask="url(#d2-3656441478)"/><text x="554.5" y="1189" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">publishes the documentation site (GitHub Pages)</text></g><mask id="d2-3656441478" maskUnits="userSpaceOnUse" x="-99" y="-117" width="1195" height="1584"><rect x="-99" y="-117" width="1195" height="1584" fill="white"/><rect x="357" y="587" width="291" height="21" fill="rgba(0,0,0,0.75)"/><rect x="94" y="811" width="255" height="21" fill="rgba(0,0,0,0.75)"/><rect x="-1" y="1173" width="312" height="21" fill="rgba(0,0,0,0.75)"/><rect x="393" y="1173" width="323" height="21" fill="rgba(0,0,0,0.75)"/></mask></svg></svg>
+</div></div><button type="button" popovertarget="full-d2-3656441478">Show at full size</button></div>
+<p>Notation: <a href="../01-introduction-and-goals/#section-documentation-conventions">Documentation Conventions</a></p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Runs</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="node-user-machine"></a>User's machine</td>
+<td><a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a>, <a href="../05-building-block-view/#bb-tool-package">Tool package</a></td>
+<td>The skills work on files in the user's checkout with the user's permissions. The first three come with the plugin's clone, each skill with its own copy of the shared reference, and the tool comes from npm (<a href="../02-architecture-constraints/#con-02">CON-02</a>).</td>
+</tr>
+<tr>
+<td><a id="node-ci-runner"></a>CI runner</td>
+<td><a href="../05-building-block-view/#bb-ci-scripts">CI and release</a></td>
+<td>npm Trusted Publishing accepts a release only from this repository's workflow, so no publishing token is stored. The runner also builds the <a href="https://mathisloge.github.io/arc42-companion/">documentation site</a> for <code>develop</code> and for each final release (<a href="../../adr/0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike/#adr-0032">ADR-0032</a>).</td>
+</tr>
+<tr>
+<td><a id="node-maintainer-machine"></a>Maintainer's machine</td>
+<td><a href="../05-building-block-view/#bb-evaluation">Evaluation data</a></td>
+<td>Pre-tests run on the maintainer's Claude subscription and give fast feedback while a skill is built (<a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/evaluation.md#8-pre-tests-during-development">Pre-tests</a>).</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../06-runtime-view/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 6. Runtime View">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                6. Runtime View
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../08-concepts/" class="md-footer__link md-footer__link--next" aria-label="Next: 8. Cross-cutting Concepts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                8. Cross-cutting Concepts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.top","navigation.footer","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../arc42-entries.js"></script>
+      
+    
+  </body>
+</html>

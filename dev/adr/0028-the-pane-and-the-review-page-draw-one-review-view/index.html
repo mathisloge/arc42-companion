@@ -1,0 +1,2521 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Claude Code plugin that writes and maintains arc42 architecture documentation">
+      
+      
+      
+        <link rel="canonical" href="https://mathisloge.github.io/arc42-companion/dev/adr/0028-the-pane-and-the-review-page-draw-one-review-view/">
+      
+      
+      
+      
+        <link rel="prev" href="../0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/">
+      
+      
+        <link rel="next" href="../0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>ADR-0028 The review pane and the Review page draw one review view, built by the CLI - arc42-companion</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../architecture/arc42-entries.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  <style>
+    /* A diagram is a popover that also shows while it is closed, fitted to the text column. Its
+       button opens it at full size (d2_fence.py). */
+    .md-typeset .d2 { margin: 1em 0; }
+    .md-typeset .d2 button { color: var(--md-typeset-a-color); font-size: 0.7rem; cursor: pointer; }
+    .md-typeset .d2 svg { display: block; }
+    .md-typeset .d2 [popover] { padding: 0; border: 0; color: inherit; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]:not(:popover-open) { display: block; position: static; width: auto; overflow: visible; }
+    .md-typeset .d2 [popover]:not(:popover-open) > button { display: none; }
+    .md-typeset .d2 [popover]:popover-open { display: grid; max-width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+    .md-typeset .d2 [popover]:popover-open > * { grid-area: 1 / 1; }
+    .md-typeset .d2 [popover]:popover-open > svg { width: var(--d2-width); max-width: none; }
+    .md-typeset .d2 [popover]:popover-open > button { position: sticky; top: 0.4rem; right: 0.4rem; place-self: start end; width: 2.4rem; height: 2.4rem; border: 0.05rem solid; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: var(--md-default-bg-color); }
+    .md-typeset .d2 [popover]::backdrop { background: rgb(0 0 0 / 60%); }
+
+    /* The theme wraps each table for scrolling: join an Entry's field table to its heading. */
+    .md-typeset__scrollwrap:has(> .md-typeset__table > table.arc42-fields) { margin: 0; }
+    .md-typeset__table:has(> table.arc42-fields) { display: block; padding: 0; margin: 0; }
+
+    /* On a phone the label of a field leaves the room to its value. */
+    @media (max-width: 44.98em) {
+      .md-typeset table.arc42-fields td:first-child { width: 5.5rem; white-space: normal; }
+    }
+
+    /* The theme's rules for a table without a class: arc42-entries.js gives the strict ones a class. */
+    .md-typeset table.arc42-table { border: 0.05rem solid var(--md-typeset-table-color); border-radius: 0.1rem; font-size: 0.64rem; }
+    .md-typeset table.arc42-table :is(th, td) { padding: 0.9375em 1.25em; text-align: left; vertical-align: top; }
+    .md-typeset table.arc42-table th { min-width: 5rem; font-weight: 700; }
+    .md-typeset table.arc42-table td { border-top: 0.05rem solid var(--md-typeset-table-color); }
+    .md-typeset table.arc42-table a { word-break: normal; }
+  </style>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            This is the documentation of the development version, which is not released yet.
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="arc42-companion" class="md-header__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            arc42-companion
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="arc42-companion" class="md-nav__button md-logo" aria-label="arc42-companion" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    arc42-companion
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mathisloge/arc42-companion" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg></div>
+  <div class="md-source__repository">mathisloge/arc42-companion</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skills
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../architecture/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Architecture
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/01-introduction-and-goals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Introduction and Goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/02-architecture-constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. Architecture Constraints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/03-context-and-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. Context and Scope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/04-solution-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Solution Strategy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/05-building-block-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Building Block View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/06-runtime-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  6. Runtime View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/07-deployment-view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  7. Deployment View
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/08-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Cross-cutting Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/09-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  9. Architecture Decisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/10-quality-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  10. Quality Requirements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/11-technical-risks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  11. Risks and Technical Debts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_13" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_13" id="__nav_2_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decision records (ADRs)
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_13_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_13">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decision records (ADRs)
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0001-links-not-includes-antora-opt-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0001 Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0002-quality-goals-are-system-only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0002 Quality goals belong to the System documentation only; subsystems refine them through scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0003-mit-plugin-cc-by-sa-reference-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0003 The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0004-strictly-ranked-quality-goals-with-pairwise-guarantees/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0004 Quality goals are strictly ranked, and every pair is settled with a Guarantee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0005-harbor-evals-with-simulated-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0005 Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0006-diagram-style-copied-or-antora-partial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0006 The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0007-inline-self-contained-d2-with-removable-github-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0007 D2 source stays inline and self-contained, with a removable GitHub bridge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0008-skills-target-latest-d2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0008 Skills write the latest D2, and renderers are upgraded to match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0009-setup-record-never-duplicates-owned-facts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0009 One Setup record per documentation unit, never duplicating a fact another file owns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0010-quality-scenarios-use-sei-six-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0010 Quality scenarios use the SEI six parts, with a requirement title and a split measure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0011-late-quality-goals-must-pass-a-challenge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0011 A quality goal added late must pass a challenge before it is written
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0012-deterministic-tools-in-one-pinned-python-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0012 All deterministic tooling lives in one Python package, pinned to the plugin version
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0013-documentation-grows-with-the-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0013 The documentation grows with the project: gaps not yet reached are info
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0014-commitizen-releases-from-develop-and-main-in-lockstep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0014 Releases are cut by commitizen: develop publishes dev releases, main final ones, in lockstep
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0015-tool-package-in-typescript-on-node/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0015 The tool package is TypeScript on Node, run with npx
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0016-skills-invoke-arc42-glossary-for-new-terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0016 Every skill loads arc42-glossary, so new domain terms are settled when they come up
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0017-skills-refine-one-entry-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0017 Skills refine one Entry at a time, and write it before the next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0018-purpose-and-constraints-skills-in-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0018 v1 adds arc42-purpose for 1.1 and arc42-constraints for chapter 2, before the goals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0019-skills-write-no-boilerplate-and-keep-gaps-visible/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0019 Skills write no Boilerplate, and every gap stays visible
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0020-view-chapters-settle-the-structure-before-its-entries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0020 View chapters settle the structure before refining its Entries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0021-four-skills-cover-the-remaining-chapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0021 Four skills cover the remaining chapters: views, decisions, concepts and risks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0022-a-subsystem-may-come-first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0022 A subsystem may come first: setup scaffolds the System documentation shell
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0023-shared-elements-have-one-home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0023 Shared elements have one home in the System documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0024-chapter-4-is-a-map-of-approaches-and-decisions-are-never-invented/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0024 Chapter 4 is a map of Approaches, and decisions are never invented
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0025-presentation-is-a-site-setting-the-source-never-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0025 Presentation is a Site setting; the source never changes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0026 Skills present through text rules and the CLI; a write is reviewed unstaged
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Considered Options
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consequences
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0030-the-default-diagram-style-sets-colour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0030 The default diagram style sets colour, and colour is never the only cue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0031-diagrams-may-carry-two-static-annotations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0031 Diagrams may carry static annotations, at most two each
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0032-the-documentation-is-a-versioned-site-built-by-zensical-and-mike/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-0032 The documentation is published as a versioned site, built by Zensical and mike
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Considered Options
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consequences
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<p><a id="adr-0028"></a></p>
+<h1 id="adr-0028-the-review-pane-and-the-review-page-draw-one-review-view-built-by-the-cli">ADR-0028 The review pane and the Review page draw one review view, built by the CLI<a class="headerlink" href="#adr-0028-the-review-pane-and-the-review-page-draw-one-review-view-built-by-the-cli" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>2026-12-17</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Partly supersedes ADR 0027</strong>: "Renderers decide presentation only: layout, collapse and badges", and the Review page's collapsed sections. The CLI now lays out one review view, and both renderers draw it. Everything else in ADR 0027 stands: the grouped model, the said model, the chat text and its cut rule, when a Review page opens, and the pane's Yes and No.</p>
+<p><strong>Partly supersedes ADR 0026</strong> in one point: the review-pane mod reached the tool package only through one run-command call. It now also imports the review view's types, and that import is erased before the mod runs. Everything else in ADR 0026 stands.</p>
+<p>After ADR 0027, the report of <code>changes --json</code> and its layout were each written twice:</p>
+<ul>
+<li>the CLI writes the said model as JSON, untyped (<code>itemJson</code> returns <code>Record&lt;string, unknown&gt;</code>);</li>
+<li>the review-pane mod (<code>hooks/register.tsx</code>) restates that shape as hand-written type guards, which no typecheck covers, and lays it out;</li>
+<li>the Review page (<code>review-page.ts</code>) lays out the same said model again.</li>
+</ul>
+<p>The two layouts already disagree, in most of the nineteen points of the table below. Nothing holds the mod's restated shape to the JSON. Its guards check the fields every item shares. About a dozen reads of one kind's fields (<code>text</code>, <code>fields</code>, <code>paragraphs</code>, <code>preview.changes</code>, …) are not checked at all. The pane's layout is tested only by the mod's own tests, below the <code>run</code> seam of Principle 1 (architecture.md), and those tests run only on a developer's machine.</p>
+<p><strong>The CLI builds one review view of a write, and the pane and the Review page both draw it.</strong></p>
+<ul>
+<li>
+<p><strong>The review view</strong> is a semantic layout of one write, built from the said model in <code>commands</code>. It decides:</p>
+<ul>
+<li>
+<p>which blocks there are, in which order;</p>
+</li>
+<li>
+<p>which start collapsed;</p>
+</li>
+<li>
+<p>each place's label (<code>line &lt;n&gt;</code>, or <code>was line &lt;n&gt;</code> on the old side) and its link or none (the old side has none);</p>
+</li>
+<li>
+<p>each sketch's width, both sketches of a diagram on one scale;</p>
+</li>
+<li>
+<p>every word, all taken from the said module;</p>
+</li>
+<li>
+<p>the look both renderers draw, as the architect confirmed it on a real write: the order inside a card's head, which parts are muted or strong, fields as label and value rows, and one shared sketch width (640 CSS pixels for the wider sketch). These are look values, kept in the spec on purpose, because the two views must look alike.</p>
+</li>
+</ul>
+<p>Its vocabulary is semantic: heading, card (<code>level</code> item or unit), text, field, sketch and list, each with a tone where it has one. It never names the engine's elements (<code>Box</code>, <code>Text</code>) or HTML. The exact shape is in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/tool-package.md#the-review-view">tool-package.md</a>.</p>
+</li>
+<li>
+<p><strong>Renderers decide two things only:</strong> the means their surface draws the confirmed look with (colours, borders, fonts, sizes, and what the surface cannot draw), and their interaction.</p>
+<ul>
+<li>
+<p>The pane has Yes and No, a toggle per collapsed card, and a place's link opened as its surface opens files.</p>
+</li>
+<li>
+<p>The Review page shows everything open, with no buttons and no script. ADR 0027 already said it "shows everything in full".</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong><code>changes --json</code> carries the view as <code>review</code>, beside the said model (<code>files</code>)</strong>, which stays as it is.</p>
+<ul>
+<li>
+<p><code>files</code> states what changed and how each change is said: kinds, Entry kinds, names, <code>was</code>, <code>from</code>, segments, counts as numbers. The <code>run</code> cases of the model are written against it.</p>
+</li>
+<li>
+<p>The view is a layout of it and leaves out what a layout does not draw.</p>
+</li>
+<li>
+<p>Replacing <code>files</code> by the view would push those facts into a layout that never draws them, or drop them from the one output the tests observe. ADR 0027 rejected two shapes for one consumer; here each shape has its own consumer: renderers read <code>review</code>, and the tests and any reader of facts read <code>files</code>.</p>
+</li>
+<li>
+<p><strong><code>review</code> is internal.</strong> Its one reader ships in the same plugin release, so its shape may change in any release without a breaking change. A reader outside the plugin reads <code>files</code>. ADR 0014's list of breaking changes names no <code>--json</code> shape, so this states what would otherwise be left open, rather than carving out an exception; recording a semver cost instead would bind a layout that changes whenever the look does.</p>
+</li>
+<li>
+<p><code>review</code> is present whenever <code>changes</code> exits 0. A run that exits 2 carries none, and the mod then opens no pane, as for a failed run.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>One declaration of the view's types.</strong> <code>ts/commands/review-view.ts</code> holds only types: no import and no value.</p>
+<ul>
+<li>
+<p>The CLI's builder returns that type, and the Review page draws it.</p>
+</li>
+<li>
+<p>The mod imports it with <code>import type</code>. The import is erased under <code>claude plugin test</code> and in the installed plugin, so neither needs <code>ts/</code>.</p>
+</li>
+<li>
+<p><strong>The view carries its <code>format</code></strong>, a whole number declared once as a literal type in <code>review-view.ts</code>, raised with every change to the view's shape. <code>hooks/draw-view.ts</code> declares <code>const FORMAT: ReviewView["format"] = &lt;n&gt;</code>, so a type change the mod does not follow fails the typecheck. At run time the mod opens no pane when <code>review.format</code> is not <code>FORMAT</code>, and its failure toast names both formats, or says the view carries none. A test holds <code>{ &lt;format&gt;: &lt;SHA-256 of review-view.ts&gt; }</code> for the current format, so any edit to the file without a raised format fails; even an edit to a comment forces a raise, accepted for a guard that cannot miss. Beyond that it parses the JSON and checks no shape.</p>
+</li>
+<li>
+<p><strong>Why a format, not only the choice of CLI.</strong> The mod tries to run a CLI from its own tree: an installed plugin runs the run command at its own version (the plugin is a clone of the repository at that version, and the npm package of that version is built from the same commit); a plugin loaded from a source checkout (<code>--plugin-dir</code>, or a marketplace that is a local folder, which copies the folder, <code>build/</code> included) runs the checkout's build, <code>node &lt;root&gt;/build/cli/bin.js</code>, when it holds one. Yet a version string cannot tell a tree apart: a checkout without a build falls back to the published CLI of the same version, a build can be older than its source, and a linked <code>arc42-companion</code> on <code>PATH</code> passes the version check. A shape mismatch rarely throws; it draws a wrong pane. The format check catches every one of these at the seam. <code>pnpm build</code> before <code>/reload-plugins</code> stays a development habit, not a guard.</p>
+</li>
+<li>
+<p><strong>The choice of CLI is its own module</strong>, <code>hooks/choose-cli.ts</code>, engine-free and typechecked: <code>chooseCli({ root, version, exists, run }): Promise&lt;readonly string[] | null&gt;</code>, the argv prefix to run, or null when nothing answers. <code>register.tsx</code> caches the result per mod load, as it does today: probing <code>npx</code> can take minutes, and the root and version cannot change before <code>/reload-plugins</code> loads the mod again; drift inside one load is the format check's. Its <code>claude plugin test</code> cases stub <code>exists</code> and <code>run</code>, one per branch: the checkout's build; a build that prints a wrong version, falling through to the run command; each form of the run command; a form that cannot start at all, as distinct from one that prints a wrong version; and nothing that answers.</p>
+</li>
+<li>
+<p>When drawing the view throws, the mod closes the pane and shows the failure toast of a failed run, so the user answers in chat.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>The mod is split in two.</strong></p>
+<ul>
+<li>
+<p><code>hooks/draw-view.ts</code> draws the view through a small drawing interface. It is engine-free, exhaustive over the block kinds, and typechecked with the package. <code>register.tsx</code> imports it with an ordinary <code>import</code> declaration, which the mod runtime loads (its type file: "A file of the plugin is imported with an <code>import</code> declaration").</p>
+</li>
+<li>
+<p><code>hooks/register.tsx</code> keeps the rest: that interface in the engine's elements, the buttons, git, and the wiring of the choice of CLI to the engine's file and process calls.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Tests.</strong></p>
+<ul>
+<li>
+<p>The view is part of each <code>changes</code> case's expected <code>--json</code>, so the pane's layout is tested through <code>run</code>. A new case, <code>tests/changes/cases/diagram-rejected/</code>, run with <code>--preview</code>, holds a diagram D2 rejects: its <code>Not rendered: D2 rejects it</code> text and its list of D2's problems at their lines. Two more hold adopted D2 files: a page that adds a macro for an adopted file the write does not change, and a write that changes both a page's macro line and the file. A case with a stand-in rasteriser that fails holds point 13.</p>
+</li>
+<li>
+<p>The mod's fixture (<code>hooks/review-pane.fixture.ts</code>) already holds the CLI's real output, held to <code>run</code> by <code>tests/hooks/review-pane-fixture.test.ts</code>. It carries <code>review</code> too and stays held to the CLI, SVG texts included.</p>
+</li>
+<li>
+<p><strong>SVG texts in expected output.</strong> A case's expected <code>--json</code> holds each sketch's <code>svg</code> in full, as <code>expected.html</code> of the Review page case already does. That is the CLI's real output, deterministic because D2.js and the style are pinned. The cost: these files change whenever D2, the bundled style or the overlay changes, and are rewritten then. Leaving <code>svg</code> out of the comparison was rejected, because it would let a wrong or missing SVG pass.</p>
+</li>
+<li>
+<p><code>node scripts/test-mod.mjs</code> joins CI in the plugin smoke-test job, which already installs <code>claude</code>.</p>
+</li>
+<li>
+<p>The mod's own tests keep only drawing and interaction.</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>How each point is settled. Points 5, 7 and 9 are not disagreements: the architect reviewed a prototype of this layout on a real write and found both views wanting there.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Pane today</th>
+<th>Review page today</th>
+<th>Settled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>What sits on top</td>
+<td>each file's path and counts line</td>
+<td>each changed file's place header</td>
+<td><strong>One <code>totals</code> line</strong> for the whole write, worded in the said module with the counts line's words: <code>3 files · 2 added · 2 changed · 1 moved · 1 removed</code>. Then Yes and No in the pane, the answer line on the page. No list of files on top.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A file's heading</td>
+<td>its place header (<code>Section › Entry — path:line</code>), bold</td>
+<td>its place header, with its counts line under it</td>
+<td>A <code>heading</code> block: the file's name strong, its folder muted, its counts line small and muted. The file's path appears only here. The place header leaves the view: it stays in the chat text.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Title</td>
+<td><code>Write review</code></td>
+<td><code>Review of this write</code></td>
+<td>One title in the view: <code>Review of this write</code>, already a fixed word.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A file with no change</td>
+<td>not shown</td>
+<td>a <code>No change. · &lt;path&gt;</code> heading</td>
+<td>Its <code>heading</code>, with <code>No change.</code> as its counts and no card.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>A card's head</td>
+<td>badge, then the whole headline (<code>Added: Quality goal QG-01 Safe error handling: &lt;its values&gt;</code>)</td>
+<td>the same</td>
+<td>Badge, then the Entry kind muted and the name strong. No verb: the badge says it. No path: the heading says it. An item with no Entry name shows a short title without the verb: a section's title, a diagram's key, a file's name.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>A place</td>
+<td>a link labelled <code>&lt;path&gt;:&lt;line&gt;</code>; on the old side <code>:&lt;line&gt;</code>, which lost its file (<code>:8</code>)</td>
+<td>plain <code>&lt;path&gt;:&lt;line&gt;</code> or <code>:&lt;line&gt;</code></td>
+<td>At the right of the head: <code>line &lt;n&gt;</code> on the new side, with a link <code>{ file, line }</code>; <code>was line &lt;n&gt;</code> on the old side, with none. The file is the heading's, so the <code>:8</code> bug goes. <strong>Page's choice:</strong> it draws the label only. A file URL in a browser opens the raw page at its top, and through VS Code Remote's <code>$BROWSER</code> it names a path on another machine.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A move or rename</td>
+<td>inside the headline (<code>… from A to B</code>, <code>(was X)</code>)</td>
+<td>the same</td>
+<td>A <code>note</code> line under the head: <code>RoverControl → Telemetry</code>; <code>was &lt;old id&gt;</code> for a rename; <code>from &lt;old id&gt; · line &lt;n&gt;</code> for a restructure; also a removed section's <code>&lt;n&gt; lines</code> and a diagram's edge counts.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>A changed field</td>
+<td><code>field: words</code> on one line</td>
+<td>a definition list</td>
+<td>Label and value rows: the label muted in a column of its own, the value with its word diff beside it, a long value wrapping inside its own column, never under the label.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>An added or removed Entry's fields</td>
+<td>its values joined by <code>·</code>, with no labels, in the headline</td>
+<td>the same, plus its text</td>
+<td>The same label and value rows (<code>Status  proposed</code>), never in the head. The domain must carry each value's field name (Consequences).</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Old-side words (template paragraphs, Removed or reworded lines, a removed Entry's fields)</td>
+<td>dimmed, or plain</td>
+<td>struck through, or plain</td>
+<td>One tone, <code>removed</code>, on every text, field and list whose words exist only on the old side. Each surface has its own means for the removed look.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Badge colour</td>
+<td>one look for all</td>
+<td>coloured by reading the badge's last word (CSS <code>class$="added"</code>)</td>
+<td>The view gives each badge a tone: <code>added</code>, <code>removed</code>, <code>moved</code> or <code>changed</code>. Its words always show. Neither renderer reads words for a look.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>A diagram's change lines</td>
+<td>only as alt text where no image draws</td>
+<td>always, beneath the sketches</td>
+<td>Both draw them as a list beneath the sketches. They are also each sketch's <code>alt</code>.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>Not rendered: …</code></td>
+<td>only when no sketch draws</td>
+<td>always</td>
+<td>Both draw it as a text block, and only when there is no sketch to draw. When only the PNG failed and an After SVG exists, the sketches speak; the chat text, which shows the PNG, still says it. A diagram D2 rejects adds a list of D2's problems at their lines.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Sketch scale</td>
+<td>wider sketch at 640 px, the other by the same factor</td>
+<td>each image as wide as the page allows</td>
+<td>The view gives both widths on one scale, After then Before. <strong>Page's choice:</strong> it shrinks a sketch to fit a window narrower than the sketch.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Collapse</td>
+<td>a Show/Hide toggle per collapsed part</td>
+<td>a <code>&lt;details&gt;</code> per collapsed part (the spec said an inline script)</td>
+<td>The pane keeps its toggles. The page draws everything open, with no script.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Change lines in monospace</td>
+<td>no</td>
+<td>yes</td>
+<td>Dropped: a list has one look per surface.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Where an SVG and its width come from</td>
+<td>the mod reads each SVG file and finds its width with a regular expression</td>
+<td>the CLI's SVG texts, inlined</td>
+<td>The view carries each sketch's SVG text and width. No renderer reads a file.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>An SVG that cannot be drawn</td>
+<td>alt text where the surface has no <code>Svg</code> element or the SVG exceeds the element's limit</td>
+<td>always drawn</td>
+<td><strong>Pane's choice:</strong> a surface limit, kept in the engine adapter.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Interaction words</td>
+<td>Yes, No, Show, Hide, toasts, <code>No write to review.</code></td>
+<td>its document title <code>Review: &lt;files&gt;</code> and <code>Answer yes or no in the chat.</code></td>
+<td><strong>Renderer choices:</strong> they are interaction and page chrome, not the Change summary. The pane's words live in the mod. The page's words are fixed words of the said module, listed with the others, and only the page draws them.</td>
+</tr>
+</tbody>
+</table>
+<p>A collapse key is no longer the pane's own. Its <code>file:kind:line</code> keys could collide. The view gives each card a <code>key</code>, its index path in the view.</p>
+<h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a) One types-only declaration of the said JSON, imported by type:</strong> rejected.<ul>
+<li>The seam stays at the said JSON, so the layout is still written twice and the differences stay.</li>
+<li>The mod's dozen reads of one kind's fields would be typed only in an editor: they sit in <code>register.tsx</code>, which CI cannot typecheck (below).</li>
+</ul>
+</li>
+<li><strong>(b) A zod schema of the said JSON, with the mod's reader generated from it and a check mode in CI:</strong> rejected.<ul>
+<li>It is the most machinery: a schema, a generator, a check, and runtime validation of what one release already guarantees.</li>
+<li>It has the same thin spots as (a): two layouts, and reads in an untypechecked file.</li>
+</ul>
+</li>
+<li><strong>(c) The CLI emits the engine's elements as JSON</strong> (<code>Box</code>, <code>Text</code>, <code>Svg</code> trees with their props): rejected.<ul>
+<li>The package would copy the mod engine's element contract (props, colour names such as <code>diffAddedWord</code>, the <code>Svg</code> size limit) and change with Claude Code releases.</li>
+<li>The Review page could not draw it without mapping engine elements to HTML, a second engine.</li>
+</ul>
+</li>
+<li><strong>The view replaces the said model in <code>--json</code>:</strong> rejected, for the reasons in the decision above.</li>
+<li><strong>A <code>file://</code> URL in the view instead of <code>{ file, line }</code>:</strong> rejected.<ul>
+<li>An absolute URL breaks the package's relative, deterministic paths (architecture.md, Principle 5) and names the machine the CLI ran on.</li>
+<li>How a place opens differs by surface, so the pane builds the URL from its session's folder.</li>
+</ul>
+</li>
+<li><strong>The Review page keeps collapsed sections:</strong> rejected. The page is read, not answered. A large write is exactly where a hidden removal is missed, and an all-open page can be searched and printed.</li>
+</ul>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>commands</code> gains the view's builder and <code>review-view.ts</code>. The Review page draws the view instead of the said model. Its map of SVG texts goes, because each sketch carries its own.</li>
+<li><code>--json</code> gains <code>review</code>. With previews it holds each sketch's SVG text, so it grows by tens of kilobytes per changed diagram. Adding a field is no breaking change (ADR 0014).</li>
+<li>The pane and the page now look alike where the table says so. The pane's title becomes <code>Review of this write</code>. The page loses its <code>&lt;details&gt;</code> and its place headers. Neither shows a verb or a path in a card's head.</li>
+<li><strong>The domain carries field names for added and removed Entries.</strong> Today an <code>EntryChange</code> carries only their values (<code>text</code>, a list of <code>Words</code>), so no view can label them. It carries each value with its <code>FieldName</code> instead, in page order, and the said model names them as it names a changed field (<code>Heading</code>, <code>Text</code>, <code>column &lt;n&gt;</code> included). <code>--json</code> items gain <code>values: [ { field, text } ]</code>. The chat text is unchanged: it still joins the values with <code>·</code>.</li>
+<li><strong>The said module words more:</strong> the write's <code>totals</code> line, each card's head (Entry kind and name, or a short title without the verb), its <code>note</code>, and the place labels <code>line &lt;n&gt;</code> and <code>was line &lt;n&gt;</code>. The fixed words gain <code>files</code>, <code>→</code> and the reason <code>D2 rejects it</code>.</li>
+<li><strong><code>register.tsx</code> is still not typechecked in CI.</strong> Its <code>claude-code</code> types exist only once an interactive session loads a dev mod. What is left in it is the engine adapter, the buttons, git, and the wiring of <code>chooseCli</code> to the engine's file and process calls. Its mistakes show in the mod's tests, which now run in CI.</li>
+<li><strong>Guardrails grow.</strong><ul>
+<li><code>hooks/draw-view.ts</code> and the CLI-choice module join the <code>tsconfig</code>. knip takes <code>hooks/register.tsx</code> and <code>hooks/*.test.ts</code> as entries and <code>hooks/*.{ts,tsx}</code> as project files, so a file only <code>register.tsx</code> imports counts as used; <code>claude-code</code>, which the mod runtime provides, joins <code>ignoreDependencies</code>.</li>
+<li>dependency-cruiser cruises <code>hooks</code> beside <code>ts</code> and <code>tests</code>. Its swc parser marks an <code>import type</code> as <code>type-only</code> (<code>tsPreCompilationDeps</code> is on). Three rules: <code>hooks/</code> reaches nothing under <code>ts/</code> but <code>ts/commands/review-view.ts</code>; that reach has <code>dependencyTypesNot: ["type-only"]</code> as an error; and <code>review-view.ts</code> imports nothing.</li>
+<li><code>verbatimModuleSyntax</code> already makes a type-only import explicit.</li>
+</ul>
+</li>
+<li><strong>A bad shape no longer meets type guards; it meets the format check.</strong> The mod's guards go. A view whose shape differs from the mod's is refused by its <code>format</code>, and the hash test above makes every edit of <code>review-view.ts</code> raise <code>format</code>.</li>
+<li><strong>Every change to the view's shape or look rewrites the expected <code>--json</code> of every <code>changes</code> case</strong>, and the mod's fixture with it. That is the price of testing the pane's layout through <code>run</code>.</li>
+<li><strong>An adopted D2 file in a write is reviewed as its page's diagram</strong> (tool-package.md, <em>The model</em>), by the owner rule of conventions-and-diagrams.md §5. Before this, <code>tree --write</code> on an adopted file reached the review as a bare "file changed".</li>
+<li><strong>A diagram D2 rejects is said:</strong> <code>Not rendered: D2 rejects it</code>, with D2's problems at their lines. Before this, the said module wrote a bare <code>Not rendered:</code>.</li>
+<li><strong>A non-erased import fails loudly.</strong> If the type-only import were ever kept at runtime, the mod's test copy (the manifest and <code>hooks/</code>, with no <code>ts/</code>) would fail to load in CI.</li>
+<li>architecture.md changes with the implementation: the <code>commands</code> row, the paragraph on <code>hooks/</code>, and <em>Testing</em>.</li>
+<li>The spec changes in tool-package.md (<em>The Change summary</em>: the review view, <code>--json</code>, the Review page) and in packaging-and-releases.md (§1 the mod, §5 the manual check, §6 CI).</li>
+<li>The glossary gains no term. The review view is a term of the code, like the said model, not of the domain.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../0027-the-change-summary-is-grouped-by-entry-and-a-large-write-opens-a-review-page/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../0029-the-diagram-style-is-recorded-and-every-asciidoc-unit-has-a-style-file/" class="md-footer__link md-footer__link--next" aria-label="Next: ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.top","navigation.footer","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../architecture/arc42-entries.js"></script>
+      
+    
+  </body>
+</html>
