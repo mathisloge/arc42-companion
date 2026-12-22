@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 30,
+    "message": "a connection starts or ends at another connection; connect shapes only"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 31,
+    "message": "a connection starts or ends at another connection; connect shapes only"
+  }
+]

@@ -24,5 +24,5 @@ classes: {
 }
 # arc42:style end
 layout: hierarchical
-payment: "Payment" { class: block }
+payment: "Payment" { class: block; annotation: "single point of failure" }
 ```

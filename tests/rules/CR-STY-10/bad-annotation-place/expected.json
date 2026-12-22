@@ -1,0 +1,34 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 26,
+    "message": "class \"late\" carries an annotation; write it on the one shape or edge it points at"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 30,
+    "message": "an annotation on the board itself is a caption; write it on the shape or edge it points at"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 32,
+    "message": "the glob \"*\" sets an annotation; write it on the one shape or edge it points at"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 33,
+    "message": "the glob \"(* -> *)[*]\" sets an annotation; write it on the one shape or edge it points at"
+  }
+]

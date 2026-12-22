@@ -8,7 +8,7 @@ export const ATTRIBUTES = new Set(
   (
     "label shape layout icon constraint near tooltip link style width height top left direction " +
     "grid-rows grid-columns grid-gap vertical-gap horizontal-gap class classes vars " +
-    "source-arrowhead target-arrowhead layers scenarios steps"
+    "source-arrowhead target-arrowhead annotation layers scenarios steps"
   ).split(" "),
 );
 const NOT_BOARD = new Set(

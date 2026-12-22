@@ -30,6 +30,7 @@ import {
   type DiagramStyle,
   type DocumentationUnit,
 } from "../workspace/index.js";
+import { annotationsOf, joinsConnection, type Annotation } from "./annotations.js";
 import { perUnit } from "./memo.js";
 import { edgeDescription } from "./text.js";
 
@@ -48,6 +49,12 @@ export interface D2Diagram {
   readonly links: readonly { line: number; target: string }[];
   /** Every interactive key, outermost only: what is inside one is not listed again. */
   readonly interactiveKeys: readonly { line: number; word: string }[];
+  /** Every line that sets an annotation or its mark, in source order. */
+  readonly annotations: readonly Annotation[];
+  /** Every `layout: cycle`, of the board, a container or a class. */
+  readonly cycles: readonly { line: number }[];
+  /** Every connection that starts or ends at another connection. */
+  readonly joinedConnections: readonly { line: number }[];
   /** Every use of a class (definitions are no use). */
   readonly classUses: readonly { line: number; name: string }[];
   /**
@@ -124,7 +131,7 @@ export interface DiagramsView {
 /** The D2 keys that make a diagram interactive. */
 const INTERACTIVE = new Set(
   (
-    "tooltip layers scenarios steps annotation animated animate-interval animate-duration " +
+    "tooltip layers scenarios steps animated animate-interval animate-duration " +
     "animate-progress animate-progress-color"
   ).split(" "),
 );
@@ -140,11 +147,13 @@ function interactiveKeys(statements: readonly Statement[]): { line: number; word
 /** The keyed facts of the statement tree, in one walk. */
 function keyed(
   statements: readonly Statement[],
-): Pick<D2Diagram, "configKeys" | "keywordValues" | "links"> {
+): Pick<D2Diagram, "configKeys" | "cycles" | "joinedConnections" | "keywordValues" | "links"> {
   const configKeys: D2Diagram["configKeys"][number][] = [];
+  const cycles: { line: number }[] = [];
+  const joinedConnections: { line: number }[] = [];
   const keywordValues: D2Diagram["keywordValues"][number][] = [];
   const links: D2Diagram["links"][number][] = [];
-  for (const [path, { line, value }] of walk(statements)) {
+  for (const [path, { line, key, value }] of walk(statements)) {
     const last = path.at(-1) ?? "";
     if (path[0] === "vars" && path[1] === "d2-config" && path.length === 3) {
       configKeys.push({ line, key: last });
@@ -152,9 +161,11 @@ function keyed(
       const keyword: "shape" | "constraint" = last;
       keywordValues.push(...values(value).map((item) => ({ line, keyword, value: item })));
     }
+    if (last === "layout" && value === "cycle" && path[0] !== "vars") cycles.push({ line });
+    if (joinsConnection(key)) joinedConnections.push({ line });
     if (last === "link" && value) links.push({ line, target: value });
   }
-  return { configKeys, keywordValues, links };
+  return { configKeys, cycles, joinedConnections, keywordValues, links };
 }
 
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
@@ -181,6 +192,7 @@ function d2Diagram(unit: DocumentationUnit, diagram: Diagram): D2Diagram {
     diagram,
     ...keyed(statements),
     interactiveKeys: interactiveKeys(statements),
+    annotations: annotationsOf(statements),
     classUses: classUses(statements),
     borrowed: effective === null ? [] : borrowedClasses(statements, effective),
     labels: labelsOf(statements),
