@@ -1,4 +1,10 @@
-# The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+<a id="adr-0029"></a>
+# ADR-0029 The diagram style is recorded, never inferred, and every AsciiDoc unit has a style file
+
+| | |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-17 |
 
 Under Antora, a unit without `diagram_style` in its Setup record took as its style file "the partial its diagrams include", and its style was undecided (CR-STY-16) when the diagrams included several partials or none. Two faults follow from that, both confirmed in review:
 

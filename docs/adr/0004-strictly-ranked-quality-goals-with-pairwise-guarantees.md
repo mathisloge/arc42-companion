@@ -1,4 +1,9 @@
-# Quality goals are strictly ranked, and every pair is settled with a Guarantee
+<a id="adr-0004"></a>
+# ADR-0004 Quality goals are strictly ranked, and every pair is settled with a Guarantee
+
+| | |
+|---|---|
+| Status | accepted |
 
 The quality-goal skill gives every quality goal a unique rank (no ties) and settles every pair of goals in a pairwise round: a concrete trade-off between the two, the winner, and the **Guarantee** the loser keeps. The ranking follows from the pairs; a cycle is shown to the user and asked again. The written goals carry a fixed rules paragraph: the higher-ranked goal wins a conflict, the loser stays within its Guarantee, every ADR names the goal that won, and the ranking changes only in a dedicated re-rank session.
 

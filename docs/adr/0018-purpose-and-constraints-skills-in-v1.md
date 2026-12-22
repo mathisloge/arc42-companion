@@ -1,4 +1,9 @@
-# v1 adds `arc42-purpose` for 1.1 and `arc42-constraints` for chapter 2, before the goals
+<a id="adr-0018"></a>
+# ADR-0018 v1 adds `arc42-purpose` for 1.1 and `arc42-constraints` for chapter 2, before the goals
+
+| | |
+|---|---|
+| Status | accepted |
 
 v1 started with stakeholders, quality goals, scenarios and the glossary, and left chapters 2–9 and 11 to later skills (ADR 0013). In use, two gaps showed. No skill knew what the system was for, so every interview started generic. And nothing kept constraints apart from goals: the goals skill could only point a project goal at chapter 2 and leave it there.
 

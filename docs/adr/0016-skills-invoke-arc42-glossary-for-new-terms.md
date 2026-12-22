@@ -1,4 +1,9 @@
-# Every skill loads `arc42-glossary`, so new domain terms are settled when they come up
+<a id="adr-0016"></a>
+# ADR-0016 Every skill loads `arc42-glossary`, so new domain terms are settled when they come up
+
+| | |
+|---|---|
+| Status | accepted |
 
 Skills hand off and never call each other, with one exception: every skill loads `arc42-glossary` once, right after orienting. From then on, its **Capture** mode runs alongside the skill. Whenever a domain term comes up that chapter 12 does not define, or a word that chapter 12 lists in an Avoid cell, Capture settles it with the user and writes the new chapter 12 row. Only then does the skill write a chapter that holds the word.
 

@@ -1,5 +1,5 @@
 /**
- * CI check `scripts/check-format-locality.mjs` (docs/architecture.md, Guardrails item 6): no
+ * CI check `scripts/check-format-locality.mjs` (docs/architecture/08-concepts.md, *Rules read the domain, not the markup*): no
  * format name, page suffix or page syntax in `ts/` outside the Format adapters and the
  * Antora Site. Runs on a sandbox holding a copy of `ts/` and the script.
  */

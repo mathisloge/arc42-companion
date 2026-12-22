@@ -1,4 +1,10 @@
-# The review pane and the Review page draw one review view, built by the CLI
+<a id="adr-0028"></a>
+# ADR-0028 The review pane and the Review page draw one review view, built by the CLI
+
+| | |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-17 |
 
 **Partly supersedes ADR 0027**: "Renderers decide presentation only: layout, collapse and badges", and the Review page's collapsed sections. The CLI now lays out one review view, and both renderers draw it. Everything else in ADR 0027 stands: the grouped model, the said model, the chat text and its cut rule, when a Review page opens, and the pane's Yes and No.
 

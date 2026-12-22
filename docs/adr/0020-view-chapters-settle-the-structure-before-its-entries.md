@@ -1,4 +1,9 @@
-# View chapters settle the structure before refining its Entries
+<a id="adr-0020"></a>
+# ADR-0020 View chapters settle the structure before refining its Entries
+
+| | |
+|---|---|
+| Status | accepted |
 
 **Partly superseded by ADR 0026:** a move is written unstaged and shown as the Change summary with a PNG preview, never as a source diff. Everything else stands.
 

@@ -5,13 +5,13 @@ For an agent that builds one ticket of the `arc42-companion` v1 spec on the **in
 ## Read first, in this order
 
 1. Your ticket: `gh issue view <n> --comments`. It names the spec files and the CR / AC ids you implement.
-2. `docs/spec/README.md` (guardrails, test seams), `docs/architecture.md` (modules, interfaces, import rules), then the spec sections your ticket links.
+2. `docs/spec/README.md` (guardrails, test seams), `docs/architecture/05-building-block-view.md` (modules, interfaces) and `docs/architecture/08-concepts.md` (import rules, testing), then the spec sections your ticket links.
 3. `GLOSSARY.md` for terms; ADRs in `docs/adr/` when a spec line cites one.
 4. `git log --oneline origin/<integration branch>` and the code already there: reuse its modules and test harness instead of building parallel ones.
 
 ## Rules
 
-- `docs/spec/`, `docs/adr/`, `GLOSSARY.md` and `docs/architecture.md` are read-only. If the spec is wrong or silent on something you must decide, choose the smallest reasonable option and list it under "Spec gaps" in your ticket comment.
+- `docs/spec/`, `docs/adr/`, `GLOSSARY.md` and `docs/architecture/` are read-only. If the spec is wrong or silent on something you must decide, choose the smallest reasonable option and list it under "Spec gaps" in your ticket comment.
 - Glossary terms in code, tests and messages; no synonyms.
 - Test only through the seams: the CLI's `run(argv, io)` (each Check rule's good case passes, its bad case yields exactly the expected findings), a CI or release script's command line (`tests/scripts/`) and, for packaging, the CI checks. A skill is checked by the quiz (Workflow, step 4) until Harbor runs.
 - Keep it lean: no speculative features, no work from other tickets.

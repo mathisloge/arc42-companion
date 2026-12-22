@@ -90,7 +90,7 @@ const WRITTEN: Readonly<Record<FieldSyntax, readonly string[]>> = {
 };
 
 /**
- * What a field reader reads (docs/architecture.md, *Readers ask the outline*): an Entry of the
+ * What a field reader reads (docs/architecture/05-building-block-view.md, *Readers ask the outline*): an Entry of the
  * decorated outline, its blocks by the one span rule, or a section, every block in it.
  */
 export type Span = Section | { readonly line: number; readonly blocks: readonly OutlineBlock[] };

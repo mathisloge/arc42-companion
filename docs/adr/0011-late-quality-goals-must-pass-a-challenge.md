@@ -1,4 +1,9 @@
-# A quality goal added late must pass a challenge before it is written
+<a id="adr-0011"></a>
+# ADR-0011 A quality goal added late must pass a challenge before it is written
+
+| | |
+|---|---|
+| Status | accepted |
 
 Quality goals are cheap to add at the start and expensive later, because the decisions already made were weighed against the old set. So once a documentation unit is **late**, meaning its chapter 9 holds at least one ADR, both `arc42-quality-goals` (new ranked goal, or promotion of a further goal) and `arc42-quality-scenarios` (new further goal) challenge every new goal before writing it. The challenge is one numbered round, each item with the skill's own proposal:
 

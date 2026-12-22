@@ -1,4 +1,9 @@
-# Four skills cover the remaining chapters: views, decisions, concepts and risks
+<a id="adr-0021"></a>
+# ADR-0021 Four skills cover the remaining chapters: views, decisions, concepts and risks
+
+| | |
+|---|---|
+| Status | accepted |
 
 v1 now covers every arc42 chapter. Four new model-invoked skills join the eight existing ones. That makes 12 skills, 10 of them model-invoked.
 

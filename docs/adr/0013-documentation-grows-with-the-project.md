@@ -1,4 +1,9 @@
-# The documentation grows with the project: gaps not yet reached are info
+<a id="adr-0013"></a>
+# ADR-0013 The documentation grows with the project: gaps not yet reached are info
+
+| | |
+|---|---|
+| Status | accepted |
 
 arc42 documentation here is written the way the architecture is built: incrementally, in an agile way. A new project has a nearly empty document, and chapters fill as decisions are made. So no skill and no **Check rule** assumes a complete document.
 

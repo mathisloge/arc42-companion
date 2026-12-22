@@ -1,7 +1,7 @@
 /**
  * A page of a documentation unit: headings, anchors, tables, description-list items,
  * source blocks and comments. Markdown and AsciiDoc pages are read into the same shape
- * by their `Format` (docs/architecture.md, Page formats). Lines are counted from 1.
+ * by their `Format` (docs/architecture/05-building-block-view.md, Page formats). Lines are counted from 1.
  */
 
 /** The name of a page format, as the Setup record's `format` writes it. */
@@ -332,7 +332,7 @@ export interface Page extends PageStructure {
   content: number[];
   /** Field names: labels before a colon, description-list terms, empty-header table rows. */
   fieldNames: FieldName[];
-  /** The page outline (docs/architecture.md, *Page outline*): sections nested by heading, with their blocks. */
+  /** The page outline (docs/architecture/05-building-block-view.md, *Page outline*): sections nested by heading, with their blocks. */
   outline: Outline;
 }
 

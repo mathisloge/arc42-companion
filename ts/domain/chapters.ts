@@ -185,8 +185,8 @@ export function chapter(unit: DocumentationUnit, key: ChapterKey): Chapter {
 export type ReadingMode = "entries" | "lines";
 
 /**
- * The reading mode of a chapter of a unit on its own side (docs/architecture.md, *Page
- * outline*): line by line where it is written but not in plugin form, else by Entries; by
+ * The reading mode of a chapter of a unit on its own side (docs/architecture/05-building-block-view.md,
+ * *Decorated outline*): line by line where it is written but not in plugin form, else by Entries; by
  * Entries outside a unit's chapters.
  */
 export function readingMode(

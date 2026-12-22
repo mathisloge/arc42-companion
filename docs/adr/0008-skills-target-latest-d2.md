@@ -1,4 +1,9 @@
-# Skills write the latest D2, and renderers are upgraded to match
+<a id="adr-0008"></a>
+# ADR-0008 Skills write the latest D2, and renderers are upgraded to match
+
+| | |
+|---|---|
+| Status | accepted |
 
 The plugin pins one target D2 version in a shared reference, currently 0.10.1. A plugin release moves it forward, 1.0 included. Skills write only that version's syntax and never fall back to older syntax for an older renderer. This holds although the newest Kroki release, which Antora setups render with, ships an older D2. The remedy is upgrading the renderer. Kroki's image builds D2 from source with a `D2_VERSION` build argument, so a Kroki image built with the target version keeps Kroki's hardening. `arc42-setup` reads the renderer's version (`d2 --version`, or Kroki `/health`) and names that remedy when the renderer is older than the target.
 

@@ -1,4 +1,9 @@
-# Quality goals belong to the System documentation only; subsystems refine them through scenarios
+<a id="adr-0002"></a>
+# ADR-0002 Quality goals belong to the System documentation only; subsystems refine them through scenarios
+
+| | |
+|---|---|
+| Status | accepted |
 
 A Subsystem documentation never defines quality goals of its own. Its chapter 1.2 links up to the system's quality goals and lists, by goal id, the ones the subsystem helps meet. Refinement happens in the subsystem's optional chapter 10, which holds quality scenarios only, each citing the system goal id it refines; the quality tree stays in the System documentation and links down to those scenarios.
 

@@ -1,4 +1,9 @@
-# Skills write no Boilerplate, and every gap stays visible
+<a id="adr-0019"></a>
+# ADR-0019 Skills write no Boilerplate, and every gap stays visible
+
+| | |
+|---|---|
+| Status | accepted |
 
 A skill that turns thin answers into fluent text produces documentation that looks finished and says nothing: garbage in, garbage out. The literature agrees that good architecture documentation says only what a named reader needs and the code cannot tell. The field studies also agree that readers suffer more from missing or vague content than from bloat ([lean documentation](https://github.com/mathisloge/arc42-companion/blob/research/lean-architecture-documentation/docs/research/lean-architecture-documentation.md), [good documentation](https://github.com/mathisloge/arc42-companion/blob/research/good-architecture-documentation/docs/research/good-architecture-documentation.md)). So the rule cuts **Boilerplate**, never a reason, and makes every gap visible instead of filling it.
 

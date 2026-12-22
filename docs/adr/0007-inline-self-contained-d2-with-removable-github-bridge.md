@@ -1,4 +1,9 @@
-# D2 source stays inline and self-contained, with a removable GitHub bridge
+<a id="adr-0007"></a>
+# ADR-0007 D2 source stays inline and self-contained, with a removable GitHub bridge
+
+| | |
+|---|---|
+| Status | accepted |
 
 Every diagram a skill writes is D2 source inside the page: a ```` ```d2 ```` fence in Markdown, a `[d2,<diagram-id>]` block in AsciiDoc. That form renders unchanged in every site layer the plugin supports (Antora/Kroki, astro-d2, mkdocs-d2-plugin, remark-kroki). It is also the form a native renderer on GitHub would most likely read, so native rendering would need no migration. The shared style reaches a diagram without D2 imports, because Kroki blocks imports and Markdown tools resolve them from different places. In AsciiDoc, an `include::` is resolved before D2 sees the text. In Markdown, each fence carries its own copy of the style between `# arc42:style` markers. Until GitHub renders D2, setups without a site generator get a **Diagram bridge**: a committed SVG shown in place of the source, inside skill-owned markers. A check-only CI workflow compares a hash of the source and style. Removing the bridge means deleting the markers and the SVGs.
 
