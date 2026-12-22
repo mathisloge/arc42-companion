@@ -1,0 +1,5 @@
+Building Block View › Guard — docs/05-building-block-view.adoc:5
+1 changed
+- Changed: Building block Guard · docs/05-building-block-view.adoc:5
+  - Responsibility: Πού σταματά το όχημα; Πού σταματά το … → Πού σταματά το …
+  - Responsibility: … σταματά το φορτίο; → … σταματά το φορτίο; Πού σταματά το όχημα;

@@ -1,0 +1,8 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-guard]]
+=== Guard
+
+[horizontal]
+Responsibility:: Πού σταματά το φορτίο; Πού σταματά το όχημα;

@@ -2,9 +2,9 @@
  * The Change summary of one page as the grouped model of ADR 0027 (tool-package.md, *The
  * Change summary*): what changed between two versions of a page, by Entry, nested as the
  * page's headings nest. An Entry is one on both sides when the two share an anchor (a table
- * row without one by its first cell); a changed field is split into word segments, by its sentences first. Sections
- * are matched by anchor, else by title; the rest of the text by paragraph and table row,
- * grouped by section. A chapter not in plugin form on the new side is read line by line on
+ * row without one by its first cell); a changed field is split into word segments, by its
+ * sentences first. Sections are matched by anchor, else by title; the rest of the text by
+ * paragraph and table row, grouped by section. A chapter not in plugin form on the new side is read line by line on
  * both sides, as section text. A restructure (the old side not in plugin form, the new side in
  * it) matches the old side's paragraphs and table cells, whole words in order, against the new
  * Entries; old text found nowhere is removed or reworded. Every name and value is its text

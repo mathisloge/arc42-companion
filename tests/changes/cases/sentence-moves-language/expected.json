@@ -1,0 +1,120 @@
+{
+  "files": [
+    {
+      "file": "docs/05-building-block-view.adoc",
+      "header": "Building Block View › Guard — docs/05-building-block-view.adoc:5",
+      "counts_line": "1 changed",
+      "change_lines": 3,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Guard",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Guard",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Πού σταματά το όχημα;"
+                },
+                {
+                  "op": "same",
+                  "text": "Πού σταματά το φορτίο;"
+                },
+                {
+                  "op": "add",
+                  "text": "Πού σταματά το όχημα;"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "05-building-block-view.adoc",
+        "folder": "docs",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Guard",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 5
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Πού σταματά το όχημα;"
+              },
+              {
+                "op": "same",
+                "text": "Πού σταματά το φορτίο;"
+              },
+              {
+                "op": "add",
+                "text": "Πού σταματά το όχημα;"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Building Block View › Guard — docs/05-building-block-view.adoc:5\n1 changed\n- Changed: Building block Guard · docs/05-building-block-view.adoc:5\n  - Responsibility: Πού σταματά το όχημα; Πού σταματά το … → Πού σταματά το …\n  - Responsibility: … σταματά το φορτίο; → … σταματά το φορτίο; Πού σταματά το όχημα;\n",
+  "exit_code": 0
+}

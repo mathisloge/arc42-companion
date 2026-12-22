@@ -1,6 +1,7 @@
 /**
- * Generic sequence comparison for the Change summary: a longest common subsequence, the
- * words around a changed value, and where each line of a page lands in its next version.
+ * Generic sequence comparison for the Change summary: a longest common subsequence, a
+ * field's word segments by its sentences first, and where each line of a page lands in its
+ * next version.
  */
 import type { Page } from "../document/index.js";
 
@@ -80,6 +81,13 @@ function steps<T>(
   return found;
 }
 
+/** The keys of the displaced sentences: those both deleted and added. */
+function displacedIn(sentences: readonly { op: Op; item: { key: string } }[]): ReadonlySet<string> {
+  const keysOf = (op: Op): Set<string> =>
+    new Set(sentences.flatMap((step) => (step.op === op ? [step.item.key] : [])));
+  return keysOf("del").intersection(keysOf("add"));
+}
+
 /**
  * A field's old and new value, each as its sentences, as word segments (tool-package.md,
  * *Fields*): the longest common subsequence over the sentences keeps those in it whole, and
@@ -97,10 +105,7 @@ export function segmentsOf<T>(
     key: words.map(key).join(" "),
   });
   const sentences = steps(a.map(keyed), b.map(keyed), (left, right) => left.key === right.key);
-  const notKept = (op: Op): Set<string> =>
-    new Set(sentences.flatMap((step) => (step.op === op ? [step.item.key] : [])));
-  const added = notKept("add");
-  const displaced = new Set([...notKept("del")].filter((sentence) => added.has(sentence)));
+  const displaced = displacedIn(sentences);
 
   const segments: { op: Op; words: T[] }[] = [];
   const push = (op: Op, words: readonly T[]): void => {
@@ -123,8 +128,8 @@ export function segmentsOf<T>(
       push(op, item.words);
       continue;
     }
-    const whole = displaced.has(item.key);
-    const words = item.words.map((word) => ({ word, key: whole ? null : key(word) }));
+    const isDisplaced = displaced.has(item.key);
+    const words = item.words.map((word) => ({ word, key: isDisplaced ? null : key(word) }));
     (op === "del" ? old : now).push(...words);
   }
   compare();
