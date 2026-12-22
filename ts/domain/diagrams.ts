@@ -113,6 +113,8 @@ export interface DescribedEdge {
   readonly to: string;
   /** Its label without the technology that ends it (*edge description*, `text.ts`). */
   readonly description: string;
+  /** Whether it joins a port of a `boundary` shape and a shape inside that boundary. */
+  readonly insideBoundary: boolean;
 }
 
 /** A D2 diagram the drawing rules read (CR-STY-17 to CR-STY-27): D2.js compiled its board. */
@@ -181,6 +183,16 @@ function keyed(
   return { configKeys, cycles, joinedConnections, keywordValues, links };
 }
 
+/** Whether an edge joins a port of a `boundary` shape and a shape inside that boundary. */
+function joinsBoundaryInside({ shapes }: Board, edge: BoardEdge): boolean {
+  const { from, to, fromPort, toPort } = edge;
+  const joins = (port: string | null, holder: string, other: string): boolean =>
+    port !== null &&
+    other.startsWith(`${holder}.`) &&
+    shapes.some(({ key, classes }) => key === holder && classes.includes("boundary"));
+  return joins(fromPort, from, to) || joins(toPort, to, from);
+}
+
 const firstLine = (text: string): string => text.split("\n")[0] ?? "";
 
 /** The edges of a diagram D2.js compiled, described; null when it was not compiled. */
@@ -192,6 +204,7 @@ function edgesOf(board: Board | null): D2Diagram["edges"] {
     from: labels.get(edge.from) ?? edge.from,
     to: labels.get(edge.to) ?? edge.to,
     description: edgeDescription(edge.label),
+    insideBoundary: joinsBoundaryInside(board, edge),
   }));
 }
 
