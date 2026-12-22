@@ -27,6 +27,7 @@ import {
   type TechnicalRow,
 } from "./interface-rows.js";
 import { perUnit } from "./memo.js";
+import { ownKey, portedShape, type PortedShape } from "./ports.js";
 import { titleSays } from "./readers.js";
 import { sharedName } from "./text.js";
 import { linkTarget, sectionsBelow, type Section } from "../document/index.js";
@@ -55,8 +56,8 @@ export interface Arrow {
   readonly line: number;
 }
 
-/** The subject of the context diagram: the system in the middle. */
-export interface ContextSubject {
+/** The subject of the context diagram: the system in the middle, with its ports and edges. */
+export interface ContextSubject extends PortedShape {
   /** Its own key. */
   readonly name: string;
   /** The system's name: the first line of its label, as names are compared. */
@@ -128,11 +129,6 @@ function fragment(target: string): string {
   return linkTarget(target).anchor ?? "";
 }
 
-/** A shape's own key: the last part of its path. */
-export function ownKey(path: string): string {
-  return path.split(".").at(-1) ?? path;
-}
-
 /**
  * The classes that say which element a diagram is about (its scope), not what an element is:
  * a shape with one is no Entry, and its class is not compared across views.
@@ -168,6 +164,7 @@ function subjectOf(diagram: DrawnDiagram | null): ContextSubject | null {
     path === subject.key || path.startsWith(`${subject.key}.`) ? SUBJECT : ownKey(path),
   );
   return {
+    ...portedShape(diagram.board, subject.key),
     name: ownKey(subject.key),
     label: sharedName(subject.label),
     arrow: (partner, inbound) =>

@@ -3,14 +3,7 @@
     "unit": "docs/system",
     "severity": "warning",
     "file": "03-context-and-scope.adoc",
-    "line": 20,
-    "message": "partner \"payment-provider\" has an Input, but the context diagram has no edge from \"payment-provider\" to \"shop\""
-  },
-  {
-    "unit": "docs/system",
-    "severity": "warning",
-    "file": "03-context-and-scope.adoc",
-    "line": 20,
-    "message": "partner \"payment-provider\" has an Output, but the context diagram has no edge from \"shop\" to \"payment-provider\""
+    "line": 24,
+    "message": "edge \"payment-provider -> shop.if-card-payment\" runs against the starter: \"Card payment\" is started by the system"
   }
 ]

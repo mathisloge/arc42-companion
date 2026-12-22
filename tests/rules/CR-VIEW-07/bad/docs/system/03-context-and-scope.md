@@ -21,19 +21,39 @@ classes: {
   key:      { style: { stroke-width: 3 } }
 }
 # arc42:style end
-shop: "Shop\nsells goods to customers" { class: subject }
 customer: "Customer\nbuys goods" { class: actor }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
 warehouse: "Warehouse\nships orders" { class: external }
-customer -> shop: "places orders (HTTPS)" { class: flow }
-shop -> payment-provider: "requests card payment (REST)" { class: key }
-shop -> warehouse: "sends picking lists (SFTP)" { class: flow }
+shop: "Shop\nsells goods to customers" {
+  class: subject
+  if-store-front: "Storefront" { shape: port }
+  if-card-payment: "Payment result" { shape: port }
+  if-refunds: "Refunds" { shape: port }
+  if-disputes: "Disputes" { shape: port }
+  if-settlement: "Settlement" { shape: port }
+  if-fulfilment: "Fulfilment" { shape: port }
+  if-stock: "Stock" { shape: port }
+  if-returns: "Returns" { shape: port }
+}
+customer -> shop.if-store-front: "places orders (HTTPS)" { class: flow }
+payment-provider -> shop.if-card-payment: "reports payment result (REST)" { class: flow }
+shop.if-disputes -> payment-provider: "sends proof of delivery (REST)" { class: flow }
+payment-provider -> shop.if-disputes: "reports a chargeback (REST)" { class: flow }
+shop.if-settlement <-> payment-provider: "settles accounts (SFTP)" { class: flow }
+shop.if-fulfilment -> payment-provider: "sends picking lists (SFTP)" { class: flow }
+warehouse -> shop.if-stock: "reports stock (SFTP)" { class: flow }
+shop.if-returns -> warehouse: "announces returns (SFTP)" { class: key }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
 
-| Partner | Input | Output | Interface |
-|---|---|---|---|
-| <a id="cp-customer"></a>Customer | orders | order status | |
-| <a id="cp-payment-provider"></a>Payment provider | payment results | card payment requests | <a id="if-card-payment"></a>Card payment |
-| <a id="cp-warehouse"></a>Warehouse | | | |
+| Partner | Interface | Started by | Input | Output |
+|---|---|---|---|---|
+| <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders | order status |
+| <a id="cp-payment-provider"></a>Payment provider | <a id="if-card-payment"></a>Card payment | Shop | payment results | card payment requests |
+| [Payment provider](#cp-payment-provider) | <a id="if-refunds"></a>Refunds | Shop | refund results | refund requests |
+| [Payment provider](#cp-payment-provider) | <a id="if-disputes"></a>Disputes | Payment provider | chargeback notices | proof of delivery |
+| [Payment provider](#cp-payment-provider) | <a id="if-settlement"></a>Settlement | Shop | statements | — |
+| <a id="cp-warehouse"></a>Warehouse | <a id="if-fulfilment"></a>Fulfilment | Shop | — | picking lists |
+| [Warehouse](#cp-warehouse) | <a id="if-stock"></a>Stock | Shop | stock levels | — |
+| [Warehouse](#cp-warehouse) | <a id="if-returns"></a>Returns | Warehouse | returned goods | — |

@@ -3,9 +3,9 @@
 
 The context diagram is not drawn yet; 3.2 draws the channels.
 
-| Partner | Input | Output | Interface |
-|---|---|---|---|
-| <a id="cp-customer"></a>Customer | orders | | |
+| Partner | Interface | Started by | Input | Output |
+|---|---|---|---|---|
+| <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders | — |
 
 ## Technical Context
 
@@ -36,6 +36,6 @@ shop -> customer: "sends order status (email)" { class: key }
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
 
-| Partner | Channel |
+| Interface | Channel |
 |---|---|
-| [Customer](#cp-customer) | email |
+| [Storefront](#if-storefront) | email |

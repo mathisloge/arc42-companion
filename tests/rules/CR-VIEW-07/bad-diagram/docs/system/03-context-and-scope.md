@@ -22,25 +22,26 @@ classes: {
 }
 # arc42:style end
 customer: "Customer\nbuys goods" { class: actor }
-shop: "Shop\nsells goods to customers" { class: subject }
+operator: "Operator\nruns the shop" { class: actor }
+auditor: "Auditor\nchecks the books" { class: actor }
 payment-provider: "Payment provider\nsettles card payments" { class: external }
-customer -> shop: "places and cancels orders (HTTPS)" { class: flow }
-shop -> payment-provider: "requests card payment (REST)" { class: key }
-payment-provider -> shop: "reports a chargeback (REST)" { class: flow }
+shop: "Shop\nsells goods to customers" {
+  class: subject
+  if-card-payment: "Card payment" { shape: port }
+  if-refunds: "Refunds" { shape: port }
+}
+shop.if-card-payment -> payment-provider: "requests card payment (REST)" { class: key }
+payment-provider -> shop: "reports payment result (webhook)" { class: flow }
+shop -> customer: "sends order status (email)" { class: flow }
+operator <-> shop: "changes prices (HTTPS)" { class: flow }
+auditor -- shop: "reads the books (HTTPS)" { class: flow }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
 
 | Partner | Interface | Started by | Input | Output |
 |---|---|---|---|---|
-| <a id="cp-customer"></a>Customer | <a id="if-storefront"></a>Storefront | Customer | orders, cancellations | order status, receipts |
 | <a id="cp-payment-provider"></a>Payment provider | <a id="if-card-payment"></a>Card payment | Shop | payment results | card payment requests |
-| [Payment provider](#cp-payment-provider) | <a id="if-disputes"></a>Disputes | Payment provider | chargeback notices | proof of delivery |
-
-## Technical Context
-
-| Interface | Channel |
-|---|---|
-| [Storefront](#if-storefront) | HTTPS over the internet |
-| [Card payment](#if-card-payment) | REST over a VPN |
-| [Disputes](#if-disputes) | REST over the internet |
+| <a id="cp-customer"></a>Customer | <!-- arc42:todo --> Open point: the name | Customer | orders | order status |
+| <a id="cp-operator"></a>Operator | <!-- arc42:todo --> Open point: the name | Operator | price changes | — |
+| <a id="cp-auditor"></a>Auditor | <!-- arc42:todo --> Open point: the name | Auditor | queries | reports |

@@ -22,10 +22,15 @@ classes: {
 }
 # arc42:style end
 shop: "Shop\nsells goods to customers" { class: boundary
+  if-storefront: "Storefront" { shape: port }
   ordering: "Ordering\ntakes orders" { class: block }
-  payment: "Payment\ntakes card payments" { class: block }
+  payment: "Payment\ntakes card payments" { class: block
+    if-refunds: "Refunds" { shape: port }
+  }
+  warehouse: "Warehouse\nships orders" { class: block }
 }
-shop.ordering -> shop.payment: "requests payment (in-process)" { class: key }
+shop.payment.if-refunds -> shop.ordering: "reports result (in-process)" { class: key }
+shop.ordering -- shop.warehouse: "shipment (in-process)" { class: flow }
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
@@ -33,17 +38,26 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 | Interface | Started by | With | Data |
 |---|---|---|---|
 | <a id="if-order-payment"></a>Order payment | [ordering](#bb-ordering) | [payment](#bb-payment) | order id and amount; paid amount and result |
+| <a id="if-shipment"></a>Shipment | [ordering](#bb-ordering) | [warehouse](#bb-warehouse) | picking lists |
+| <a id="if-stock"></a>Stock | [warehouse](#bb-warehouse) |  | stock levels |
 
 <a id="bb-ordering"></a>
 ## Ordering
 
 | | |
 |---|---|
-| Responsibility | Takes orders, tracks their state and confirms them to the customer. |
+| Responsibility | Does the ordering part of an order. |
 
 <a id="bb-payment"></a>
 ## Payment
 
 | | |
 |---|---|
-| Responsibility | Takes card payments for orders and reports each result to Ordering. |
+| Responsibility | Does the payment part of an order. |
+
+<a id="bb-warehouse"></a>
+## Warehouse
+
+| | |
+|---|---|
+| Responsibility | Does the warehouse part of an order. |
