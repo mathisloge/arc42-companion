@@ -1,0 +1,832 @@
+{
+  "files": [
+    {
+      "file": "docs/05-building-block-view.adoc",
+      "header": "Building Block View › Link guard — docs/05-building-block-view.adoc:5",
+      "counts_line": "9 changed",
+      "change_lines": 28,
+      "counts": {
+        "added": 0,
+        "changed": 9,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Link guard",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Link guard",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The controller stops the rover when the link is lost."
+                },
+                {
+                  "op": "same",
+                  "text": "The watchdog stops the motors when the controller is silent."
+                },
+                {
+                  "op": "add",
+                  "text": "The controller stops the rover when the link is lost."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Tank",
+          "badge": "changed",
+          "place": {
+            "line": 11,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Tank",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 14,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "add",
+                  "text": "The valve opens the tank."
+                },
+                {
+                  "op": "same",
+                  "text": "Both report a fault. Neither runs at night."
+                },
+                {
+                  "op": "del",
+                  "text": "The valve opens the tank."
+                },
+                {
+                  "op": "add",
+                  "text": "The pump starts the motor."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Spare tank",
+          "badge": "changed",
+          "place": {
+            "line": 17,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Spare tank",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 20,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "add",
+                  "text": "The valve slowly opens the tank."
+                },
+                {
+                  "op": "same",
+                  "text": "Both report a fault. Neither runs at night."
+                },
+                {
+                  "op": "del",
+                  "text": "The valve opens the tank."
+                },
+                {
+                  "op": "add",
+                  "text": "The pump starts the motor."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Fan",
+          "badge": "changed",
+          "place": {
+            "line": 23,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Fan",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 26,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "same",
+                  "text": "The valve opens the tank."
+                },
+                {
+                  "op": "add",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "same",
+                  "text": "The motor drives the"
+                },
+                {
+                  "op": "del",
+                  "text": "fan."
+                },
+                {
+                  "op": "add",
+                  "text": "belt."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Heater",
+          "badge": "changed",
+          "place": {
+            "line": 29,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Heater",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 32,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "The"
+                },
+                {
+                  "op": "del",
+                  "text": "pump starts the motor. The"
+                },
+                {
+                  "op": "same",
+                  "text": "valve"
+                },
+                {
+                  "op": "add",
+                  "text": "slowly"
+                },
+                {
+                  "op": "same",
+                  "text": "opens the tank."
+                },
+                {
+                  "op": "add",
+                  "text": "The pump then starts the motor."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Siren",
+          "badge": "changed",
+          "place": {
+            "line": 35,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Siren",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 38,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Both report a fault."
+                },
+                {
+                  "op": "same",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "add",
+                  "text": "Both report a fault."
+                },
+                {
+                  "op": "same",
+                  "text": "Both report a fault."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Lamp",
+          "badge": "changed",
+          "place": {
+            "line": 41,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Lamp",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 44,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "add",
+                  "text": "Shines for 10 ms"
+                },
+                {
+                  "op": "same",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "del",
+                  "text": "Shines for 10 ms"
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Brake",
+          "badge": "changed",
+          "place": {
+            "line": 47,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Brake",
+          "fields": [
+            {
+              "field": "Responsibility",
+              "place": {
+                "line": 50,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Obeys"
+                },
+                {
+                  "op": "del",
+                  "text": "Stop!Now"
+                },
+                {
+                  "op": "add",
+                  "text": "Stop!Then"
+                },
+                {
+                  "op": "same",
+                  "text": "from the pilot."
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Camera",
+          "badge": "changed",
+          "place": {
+            "line": 53,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Camera",
+          "fields": [
+            {
+              "field": "Text",
+              "place": {
+                "line": 55,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The lens opens image camera.png"
+                },
+                {
+                  "op": "same",
+                  "text": "The lens closes."
+                },
+                {
+                  "op": "add",
+                  "text": "image camera.png The lens opens"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 9 changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "05-building-block-view.adoc",
+        "folder": "docs",
+        "counts": "9 changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Link guard",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 5
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The controller stops the rover when the link is lost."
+              },
+              {
+                "op": "same",
+                "text": "The watchdog stops the motors when the controller is silent."
+              },
+              {
+                "op": "add",
+                "text": "The controller stops the rover when the link is lost."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Tank",
+        "place": {
+          "label": "line 11",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 11
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "add",
+                "text": "The valve opens the tank."
+              },
+              {
+                "op": "same",
+                "text": "Both report a fault. Neither runs at night."
+              },
+              {
+                "op": "del",
+                "text": "The valve opens the tank."
+              },
+              {
+                "op": "add",
+                "text": "The pump starts the motor."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.2",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Spare tank",
+        "place": {
+          "label": "line 17",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 17
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "add",
+                "text": "The valve slowly opens the tank."
+              },
+              {
+                "op": "same",
+                "text": "Both report a fault. Neither runs at night."
+              },
+              {
+                "op": "del",
+                "text": "The valve opens the tank."
+              },
+              {
+                "op": "add",
+                "text": "The pump starts the motor."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.3",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Fan",
+        "place": {
+          "label": "line 23",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 23
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "same",
+                "text": "The valve opens the tank."
+              },
+              {
+                "op": "add",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "same",
+                "text": "The motor drives the"
+              },
+              {
+                "op": "del",
+                "text": "fan."
+              },
+              {
+                "op": "add",
+                "text": "belt."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.4",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Heater",
+        "place": {
+          "label": "line 29",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 29
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "The"
+              },
+              {
+                "op": "del",
+                "text": "pump starts the motor. The"
+              },
+              {
+                "op": "same",
+                "text": "valve"
+              },
+              {
+                "op": "add",
+                "text": "slowly"
+              },
+              {
+                "op": "same",
+                "text": "opens the tank."
+              },
+              {
+                "op": "add",
+                "text": "The pump then starts the motor."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.5",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Siren",
+        "place": {
+          "label": "line 35",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 35
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Both report a fault."
+              },
+              {
+                "op": "same",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "add",
+                "text": "Both report a fault."
+              },
+              {
+                "op": "same",
+                "text": "Both report a fault."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.6",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Lamp",
+        "place": {
+          "label": "line 41",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 41
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "add",
+                "text": "Shines for 10 ms"
+              },
+              {
+                "op": "same",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "del",
+                "text": "Shines for 10 ms"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.7",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Brake",
+        "place": {
+          "label": "line 47",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 47
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Responsibility",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Obeys"
+              },
+              {
+                "op": "del",
+                "text": "Stop!Now"
+              },
+              {
+                "op": "add",
+                "text": "Stop!Then"
+              },
+              {
+                "op": "same",
+                "text": "from the pilot."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.8",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Camera",
+        "place": {
+          "label": "line 53",
+          "link": {
+            "file": "docs/05-building-block-view.adoc",
+            "line": 53
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Text",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The lens opens image camera.png"
+              },
+              {
+                "op": "same",
+                "text": "The lens closes."
+              },
+              {
+                "op": "add",
+                "text": "image camera.png The lens opens"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Building Block View › Link guard — docs/05-building-block-view.adoc:5\n9 changed\n- Changed: Building block Link guard · docs/05-building-block-view.adoc:5\n  - Responsibility: The controller stops the rover when the link is lost. The watchdog stops … → The watchdog stops …\n  - Responsibility: … controller is silent. → … controller is silent. The controller stops the rover when the link is lost.\n- Changed: Building block Tank · docs/05-building-block-view.adoc:11\n  - Responsibility: The pump starts the motor. Both report a … → The valve opens the tank. Both report a …\n  - Responsibility: … runs at night. The valve opens the tank. → … runs at night. The pump starts the motor.\n- Changed: Building block Spare tank · docs/05-building-block-view.adoc:17\n  - Responsibility: The pump starts the motor. Both report a … → The valve slowly opens the tank. Both report a …\n  - Responsibility: … runs at night. The valve opens the tank. → … runs at night. The pump starts the motor.\n- Changed: Building block Fan · docs/05-building-block-view.adoc:23\n  - Responsibility: The pump starts the motor. The valve opens … → The valve opens …\n  - Responsibility: … opens the tank. The motor drives … → … opens the tank. The pump starts the motor. The motor drives …\n  - Responsibility: … motor drives the fan. → … motor drives the belt.\n- Changed: Building block Heater · docs/05-building-block-view.adoc:29\n  - Responsibility: The pump starts the motor. The valve opens the … → The valve slowly opens …\n  - Responsibility: … motor. The valve opens the tank. → The valve slowly opens the tank. …\n  - Responsibility: … opens the tank. → … opens the tank. The pump then starts the motor.\n- Changed: Building block Siren · docs/05-building-block-view.adoc:35\n  - Responsibility: Both report a fault. The pump starts … → The pump starts …\n  - Responsibility: … starts the motor. Both report a … → … starts the motor. Both report a fault. Both report a …\n- Changed: Building block Lamp · docs/05-building-block-view.adoc:41\n  - Responsibility: The pump starts … → Shines for 10 ms The pump starts …\n  - Responsibility: … starts the motor. Shines for 10 ms → … starts the motor.\n- Changed: Building block Brake · docs/05-building-block-view.adoc:47\n  - Responsibility: Obeys Stop!Now from the pilot. → Obeys Stop!Then from the pilot.\n- Changed: Building block Camera · docs/05-building-block-view.adoc:53\n  - Text: The lens opens image camera.png The lens closes. → The lens closes. …\n  - Text: … The lens closes. → The lens closes. image camera.png The lens opens\n",
+  "exit_code": 0
+}

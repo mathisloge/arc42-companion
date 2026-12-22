@@ -1,0 +1,5 @@
+Building Block View › Tank — notes.md:5
+1 changed
+- Changed: Building block Tank · notes.md:5
+  - Text: The pump starts the motor. Both report a … → The valve opens the tank. Both report a …
+  - Text: … runs at night. The valve opens the tank. → … runs at night. The pump starts the motor.

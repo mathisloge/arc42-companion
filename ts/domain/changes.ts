@@ -2,7 +2,7 @@
  * The Change summary of one page as the grouped model of ADR 0027 (tool-package.md, *The
  * Change summary*): what changed between two versions of a page, by Entry, nested as the
  * page's headings nest. An Entry is one on both sides when the two share an anchor (a table
- * row without one by its first cell); a changed field is split into word segments. Sections
+ * row without one by its first cell); a changed field is split into word segments, by its sentences first. Sections
  * are matched by anchor, else by title; the rest of the text by paragraph and table row,
  * grouped by section. A chapter not in plugin form on the new side is read line by line on
  * both sides, as section text. A restructure (the old side not in plugin form, the new side in
@@ -367,6 +367,41 @@ const wordsOf = (text: string): string[] => text.split(/\s+/u).filter(Boolean);
 /** What a word is compared by: its prose, or its facts. */
 const keyOf = (word: Word): string =>
   typeof word === "string" ? word : `\u0000${JSON.stringify(word)}`;
+
+/**
+ * A text as its sentences, each a stretch of whole words: those the Unicode sentence rules find
+ * in its words joined by single spaces (an end inside a word does not count), and each line
+ * with no prose on its own.
+ */
+function sentencesOf(text: Words, language: string): Words[] {
+  const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
+  const sentences: Words[] = [];
+  let prose: string[] = [];
+  const close = (): void => {
+    const starts = new Set([...segmenter.segment(prose.join(" "))].map(({ index }) => index));
+    let sentence: string[] = [];
+    let at = 0;
+    for (const word of prose) {
+      if (starts.has(at)) {
+        sentence = [];
+        sentences.push(sentence);
+      }
+      sentence.push(word);
+      at += word.length + 1;
+    }
+    prose = [];
+  };
+  for (const word of text) {
+    if (typeof word === "string") {
+      prose.push(word);
+      continue;
+    }
+    close();
+    sentences.push([word]);
+  }
+  close();
+  return sentences;
+}
 
 /** What a text is compared by. */
 const textKey = (words: Words): string => words.map(keyOf).join(" ");
@@ -885,11 +920,13 @@ function fieldChange(
   return { ...place, before, after, segments, runs };
 }
 
-/** The fields of an Entry that differ between its two versions. */
-function changedFields(was: Entry, now: Entry): FieldChange[] {
+/** The fields of an Entry that differ between its two versions, their sentences read in `language`. */
+function changedFields(was: Entry, now: Entry, language: string): FieldChange[] {
+  const compared = (a: Words, b: Words): Segment[] =>
+    segmentsOf(sentencesOf(a, language), sentencesOf(b, language), keyOf);
   const changed: FieldChange[] = [];
   if (!now.row && was.name !== now.name) {
-    const segments = segmentsOf(wordsOf(was.name), wordsOf(now.name), keyOf);
+    const segments = compared(wordsOf(was.name), wordsOf(now.name));
     changed.push(fieldChange({ field: TITLE, line: now.line, old: false }, segments));
   }
   const keys = [
@@ -907,7 +944,7 @@ function changedFields(was: Entry, now: Entry): FieldChange[] {
       line: b?.line ?? earlier?.line ?? now.line,
       old: b === undefined && earlier !== undefined,
     };
-    changed.push(fieldChange(place, segmentsOf(a, b?.value ?? [], keyOf)));
+    changed.push(fieldChange(place, compared(a, b?.value ?? [])));
   }
   return changed;
 }
@@ -1067,6 +1104,8 @@ export function changesOf(
     return pairedNew.get(was) === node;
   };
 
+  // The words of a page in no unit are read as English.
+  const language = (afterAt.unit ?? beforeAt.unit)?.labels.language ?? "en";
   const items = new Map<Entry, EntryChange>();
   const base = (entry: Entry) => ({
     entryKind: entry.kind,
@@ -1103,7 +1142,7 @@ export function changesOf(
       items.set(entry, { kind: "added", ...onNew(entry.line), ...base(entry), values });
       continue;
     }
-    const fields = changedFields(was, entry);
+    const fields = changedFields(was, entry, language);
     const moved = !sameNode(was.parent, entry.parent);
     const renamed = entry.id !== null && was.id !== null && entry.id !== was.id;
     if (!moved && !renamed && fields.length === 0) continue;
