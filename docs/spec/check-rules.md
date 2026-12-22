@@ -38,7 +38,7 @@ Each rule is implemented once, in the tool package's `check` subcommand ([tool-p
   If none works, the rule is not decided for that target, and CR-LNK-08 reports it as unverified (info), never as a pass. A repository that cannot be cloned is unverified; a repository that has no such branch is CR-LNK-02. `--offline` skips step 4.
 - **Down-links.** The system side does not crawl its subsystems. It checks down-links only as links (CR-LNK-01) and reports missing subsystems (CR-LNK-04) only for subsystems it can see. Shared element rules (CR-VIEW-01, CR-VIEW-02) run on the subsystem side, so each mismatch is reported once.
 - **Code.** CR-BP-07, CR-VIEW-08 and CR-VIEW-11 read the files git tracks in the repository that holds the unit (the top folder `git rev-parse --show-toplevel` names for the unit folder; git only reads, never writes); outside a git repository, or without git, CR-VIEW-08, CR-VIEW-11 and CR-BP-07's repository half decide nothing. Code drift is checked on demand only: CR-VIEW-11 runs only with `check --code`. CR-VIEW-08 always runs, because a missing path is a dangling reference, like a broken link.
-- **Diagrams.** Rules that read a D2 diagram's shapes, edges or keys (CR-STY-17 to CR-STY-27, the CR-VIEW rules, CR-CPT-03, CR-BP-06) read it through D2.js with the style its published form sees expanded ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Read as published), as CR-STY-08 does. They decide nothing while D2.js cannot load (CR-STY-15), nor for a diagram that includes a file other than the style file, nor for a diagram D2 rejects (CR-STY-08 reports it). While the unit's style file is not decided (STY, below), every file a diagram includes counts as other than the style file. A **board** is a diagram's root board: a rule counted "per board" counts per diagram. The lifelines of a sequence diagram are not edges. A finding on an element that has no line of its own in the source sits at the diagram's first line. A diagram's chapter is the innermost chapter-map section that holds it. The quality tree (diagram id `quality-tree`) is generated and compared by CR-QS-06; CR-STY-17 to CR-STY-27 skip it.
+- **Diagrams.** Rules that read a D2 diagram's shapes, edges or keys (CR-STY-17 to CR-STY-27, the CR-VIEW rules, CR-CPT-03, CR-BP-06) read it through D2.js with the style its published form sees expanded ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2), Read as published), as CR-STY-08 does. They decide nothing while D2.js cannot load (CR-STY-15), nor for a diagram that includes a file other than the style file, nor for a diagram D2 rejects (CR-STY-08 reports it). While the unit's style file is not decided (STY, below), every file a diagram includes counts as other than the style file. A **board** is a diagram's root board: a rule counted "per board" counts per diagram. The lifelines of a sequence diagram are not edges. A **port** (`shape: port`) is no shape: no rule counts it, holds it to the rules for shapes or takes it for a block or a partner, unless the rule names ports. An edge that ends at a port is an edge of the shape the port sits on. A finding on an element that has no line of its own in the source sits at the diagram's first line. A diagram's chapter is the innermost chapter-map section that holds it. The quality tree (diagram id `quality-tree`) is generated and compared by CR-QS-06; CR-STY-17 to CR-STY-27 skip it.
 
 ## 3. Severities, exit code, report
 
@@ -129,17 +129,20 @@ In an adopted D2 file ([conventions-and-diagrams.md](conventions-and-diagrams.md
 | CR-CON-03 | error | Every Shapes id exists | `arc42-constraints` |
 | CR-VIEW-01 | error | Shared element matches its home | `arc42-views` |
 | CR-VIEW-02 | warning | Shared element has no home yet | `arc42-views` |
-| CR-VIEW-03 | warning | Partner edges agree between chapters 3 and 5 | `arc42-views` |
+| CR-VIEW-03 | warning | Level 1 shows the interfaces of chapter 3 | `arc42-views` |
 | CR-VIEW-04 | warning | Runtime scenario actors are known keys | `arc42-views` |
 | CR-VIEW-05 | warning | Every *Runs* link names a block | `arc42-views` |
 | CR-VIEW-06 | warning | Every level-1 block runs on a node | `arc42-views` |
-| CR-VIEW-07 | warning | Context edges agree with Input and Output | `arc42-views` |
+| CR-VIEW-07 | warning | Arrows agree with *Started by* | `arc42-views` |
 | CR-VIEW-08 | warning | *Code* path exists | `arc42-views` |
 | CR-VIEW-09 | warning | Refined block has *Why refined* | `arc42-views` |
 | CR-VIEW-10 | warning | Runtime scenario has *Why kept* | `arc42-views` |
 | CR-VIEW-11 | info | Top-level folder mapped to no block (`--code`) | `arc42-views` |
 | CR-VIEW-12 | info | Diagram element without an Entry, or Entry without a shape | `arc42-views` |
 | CR-VIEW-13 | info | Block without a Responsibility | `arc42-views` |
+| CR-VIEW-14 | warning | Interface row is complete | `arc42-views` |
+| CR-VIEW-15 | warning | Block links the interfaces it handles | `arc42-views` |
+| CR-VIEW-16 | warning | `via` names a known interface | owner of the page |
 | CR-SOL-01 | error | SA ids unique and never reused | `arc42-decisions` |
 | CR-SOL-02 | error | Every *Serves* id exists | `arc42-decisions` |
 | CR-SOL-03 | error | Subsystem *Serves* only goals in its 1.2 | `arc42-decisions` |
@@ -202,7 +205,7 @@ In an adopted D2 file ([conventions-and-diagrams.md](conventions-and-diagrams.md
 | CR-STY-07 | info | Non-D2 and unstyled D2 diagrams | none (report only) |
 | CR-STY-08 | error | `d2 validate` passes | owner of the page |
 | CR-STY-09 | error | Copied style block equals the effective style | owner of the page |
-| CR-STY-10 | error | No interactive D2 features | owner of the page |
+| CR-STY-10 | error | No interactive or unsupported D2 features | owner of the page |
 | CR-STY-11 | error | No theme or config other than `layout-engine` | owner of the page |
 | CR-STY-12 | error | Diagram ids unique in a unit | owner of the page |
 | CR-STY-13 | warning | Every diagram `link` has a text link | owner of the page |
@@ -210,7 +213,7 @@ In an adopted D2 file ([conventions-and-diagrams.md](conventions-and-diagrams.md
 | CR-STY-15 | info | D2 validation unavailable | none (report only) |
 | CR-STY-16 | warning | Antora unit records no diagram style | `arc42-setup` |
 | CR-STY-17 | error | No inline style | owner of the page |
-| CR-STY-18 | warning | Every edge labelled | owner of the page |
+| CR-STY-18 | warning | Every edge labelled, except at the ports of a boundary | owner of the page |
 | CR-STY-19 | warning | No undirected or two-way edge | owner of the page |
 | CR-STY-20 | warning | No duplicate edge | owner of the page |
 | CR-STY-21 | warning | Every shape has a class and a label | owner of the page |
@@ -284,7 +287,7 @@ When a unit with `mode: system` or `mode: single-repo` has any of chapters 1–1
 #### CR-SET-06 Chapter not in plugin form
 info · owning skill (the owner of the page for that chapter, whose Sharpen mode converts it)
 
-When a chapter that a Check rule parses is neither Not yet written nor in its strict form (a section whose only content is Open points is in its form, section 5), `arc42-check` shall report CR-SET-06 once for that chapter as info, naming the owning skill, and skip that chapter's content rules. A chapter is recognised as in its strict form by the fixed elements its form is read from, matched on the unit's Labels: a table whose header cells are all Labels of the form with the required columns present, the form's field names, or the anchor of an Entry kind the chapter holds, read by the *Entry kinds* table ([documentation-structure.md](documentation-structure.md#6-ids)). A field name counts only in the field syntax its form writes it in ([documentation-structure.md](documentation-structure.md#12-forms), *Field syntax*), the same syntax the rules that parse the form read, so a chapter recognised as in its form is one they can read. Recognising a form is not parsing it: what is wrong inside a recognised form is reported by the rules that parse it.
+When a chapter that a Check rule parses is neither Not yet written nor in its strict form (a section whose only content is Open points is in its form, section 5), `arc42-check` shall report CR-SET-06 once for that chapter as info, naming the owning skill, and skip that chapter's content rules. A chapter is recognised as in its strict form by the fixed elements its form is read from, matched on the unit's Labels: a table whose header cells are all Labels of the form with the required columns present, the form's field names, or the anchor of an Entry kind the chapter holds, read by the *Entry kinds* table ([documentation-structure.md](documentation-structure.md#6-ids)). A field name counts only in the field syntax its form writes it in ([documentation-structure.md](documentation-structure.md#12-forms), *Field syntax*), the same syntax the rules that parse the form read, so a chapter recognised as in its form is one they can read. Chapter 3 is recognised by the columns Partner, Input and Output, so its former form, without Started by, stays recognised (CR-VIEW-14). Recognising a form is not parsing it: what is wrong inside a recognised form is reported by the rules that parse it.
 
 - Good: 1.3 is a table with the columns of the strict 1.3 form.
 - Bad: 1.3 is a bullet list "Guest, Operator, Developer" (one finding: "not in plugin form → `arc42-stakeholders` Sharpen").
@@ -369,10 +372,10 @@ When a paragraph of at least 20 words in one section and a paragraph in another 
 #### CR-BP-06 Prose only restates a diagram edge
 info · owner of the page · heuristic
 
-When a sentence in the section of a D2 diagram consists, apart from stop words, only of words of one edge's source label, label (without the parenthesised technology that ends it) and target label, `arc42-check` shall report CR-BP-06 as info, quoting the sentence and the edge: the diagram already says it. A row of a table that writes out a diagram's edges by design is no sentence here: a chapter 3 partner row (its Input and Output are what the context edges stand for), a 3.2 `Partner | Channel` row (its Channel is what the technical context edges carry), a row of a chapter 5 *Interfaces* table and a chapter 7 node row ([documentation-structure.md](documentation-structure.md#12-forms)).
+When a sentence in the section of a D2 diagram consists, apart from stop words, only of words of one edge's source label, label (without the parenthesised technology that ends it) and target label, `arc42-check` shall report CR-BP-06 as info, quoting the sentence and the edge: the diagram already says it. A row of a table that writes out a diagram's edges by design is no sentence here: a chapter 3 interface row (one edge of the context diagram each), a 3.2 row (its Channel is what the technical context edges carry), a row of a chapter 5 *Interfaces* table and a chapter 7 node row ([documentation-structure.md](documentation-structure.md#12-forms)).
 
 - Good: under the diagram, "Payment is separate because only it handles payment data."
-- Good: the 3.2 row `Payment provider | HTTPS (REST)` under an edge `shop -> payment-provider: "HTTPS (REST)"`.
+- Good: the 3.2 row `Card payment | HTTPS, REST` under an edge `shop.if-card-payment -> payment-provider: "requests card payment (HTTPS, REST)"`.
 - Bad: under `ordering -> payment: "requests payment"`, the sentence "Ordering requests payment from Payment."
 
 #### CR-BP-07 Pasted config or repository file
@@ -488,18 +491,20 @@ When a Shapes cell cites an ADR id that chapter 9 does not define, or a QG id th
 Owned by `arc42-views`. The rules read the strict forms of chapters 3, 5, 6 and 7 ([documentation-structure.md](documentation-structure.md#12-forms)) and their diagrams (section 2). Terms used below:
 
 - **Key:** an element's anchor without its prefix (`payment` for `bb-payment`), the same in every view and diagram of a unit.
-- **Context diagram:** the first D2 diagram of chapter 3 above its 3.2 sub-heading. **3.2** is chapter 3's sub-heading titled with the Label `context.technical-context` and what follows it up to the next heading of its level or above; a **3.2 row** is a row of its `Partner | Channel` table, and its key is the key of the `cp-` anchor or home link in its Partner cell. **Technical context diagram:** the first D2 diagram in 3.2. **Partner row:** a row of chapter 3's partner table. **Level-1 diagram:** the first D2 diagram of chapter 5. **Subject:** the one shape with class `subject` in a diagram; a rule that needs a subject decides nothing for a diagram with none or several.
+- **Context diagram:** the first D2 diagram of chapter 3 above its 3.2 sub-heading. **3.2** is chapter 3's sub-heading titled with the Label `context.technical-context` and what follows it up to the next heading of its level or above; a **3.2 row** is a row of its Channel table; its partner is the partner of the interface its first cell links, or the partner that cell links itself. **Technical context diagram:** the first D2 diagram in 3.2. **Interface row:** a row of chapter 3's interface table. Its **interface key** is the key of the first `if-` anchor in its Interface cell, else of the first `if-` link; a row with neither is **unnamed**. Its **partner key** is the key of the first `cp-` anchor in its Partner cell, else of the first `cp-` or `bb-` link. Its **starter** is the partner when Started by equals the name in its Partner cell, and the system when it equals the first line of the subject's label (names compared as under *Home*); otherwise, and when both names are the same, the starter is not decided. **Level-1 diagram:** the first D2 diagram of chapter 5. **Subject:** the one shape with class `subject` in a diagram; a rule that needs a subject decides nothing for a diagram with none or several.
 - **Level-1 block:** a chapter 5 entry with a `bb-` anchor at the shallowest heading level that holds a `bb-` entry in the chapter. A **refined block** is an entry followed, before the next entry of its own level, by entries one heading level deeper.
 - **Home:** where a Shared element is defined in the System documentation ([documentation-structure.md](documentation-structure.md#shared-elements)). A **home link** is a link from another unit to a `bb-`, `cp-`, `if-` or `node-` anchor of its System documentation. The **home name** is the element's name there: the heading of a `bb-` entry, the name in the Partner, Interface or Node cell. Names are compared exactly, case included, after removing markup and collapsing runs of spaces; a label is compared by its first line. An alias anchor at the home resolves to its home, so a link to it names the element under its current home name.
+- **Ports.** A port is a shape with `shape: port` directly inside the subject, a `boundary` or a block. Its key is the interface's anchor, `if-` included, unlike the key of a shape. A port **shows** an interface when its key is `if-<interface key>`.
+- **The former form:** an interface table without the column Started by, or a level-1 *Interfaces* table with From and To. CR-VIEW-14 reports it once; CR-VIEW-03, CR-VIEW-07 and CR-VIEW-15 decide nothing from it.
 - **Edges.** An undirected edge (`--`) counts for no direction, a two-way edge (`<->`) for both (CR-STY-19 reports both). An edge into a shape nested in the subject is an edge to the subject. A rule that needs a subject decides nothing without exactly one.
 
 #### CR-VIEW-01 Shared element matches its home
 error · `arc42-views` (ADR 0023) · skipped while the subsystem's chapter is Not yet written
 
-When, in a Subsystem documentation, a home link in a View chapter has link text other than the home name, a shape in the same chapter whose key is the home's key has a label other than the home name, the subsystem defines a `cp-`, `if-` or `node-` anchor whose key has a home of the same kind, or the subsystem's title (on a plain Site the level-1 heading of the unit's navigation page; under Antora the `title` in `antora.yml`) differs from the label of its level-1 entry in the System documentation, `arc42-check` shall report CR-VIEW-01 as error. A home link without text is not compared. A unit without a title (no navigation page, or an `antora.yml` without `title`) leaves the title part undecided. The homes are read from the System documentation's chapters while they are in plugin form: a home chapter not in plugin form leaves its elements undecided, and one that is Not yet written or absent holds no homes. Interface names on edges are not part of this rule (conventions-and-diagrams.md section 5). A link to an old name's alias after a rename at the home is a mismatch: its text is the old name. The rule is not decided while the System documentation is out of reach (CR-LNK-08).
+When, in a Subsystem documentation, a home link in a View chapter has link text other than the home name, a shape or a port in the same chapter whose key is the home's key has a label other than the home name, an interface row that links a home names the other side in Started by than the home does (the subsystem's side at a chapter 3 home is the system; at a level-1 *Interfaces* home the side is read from Started by and With, and a home in the former form is not compared), the subsystem defines a `cp-`, `if-` or `node-` anchor whose key has a home of the same kind, or the subsystem's title (on a plain Site the level-1 heading of the unit's navigation page; under Antora the `title` in `antora.yml`) differs from the label of its level-1 entry in the System documentation, `arc42-check` shall report CR-VIEW-01 as error. A home link without text is not compared. A unit without a title (no navigation page, or an `antora.yml` without `title`) leaves the title part undecided. The homes are read from the System documentation's chapters while they are in plugin form: a home chapter not in plugin form leaves its elements undecided, and one that is Not yet written or absent holds no homes. Interface names after `via` on an edge are CR-VIEW-16's. A link to an old name's alias after a rename at the home is a mismatch: its text is the old name. The rule is not decided while the System documentation is out of reach (CR-LNK-08).
 
 - Good: subsystem chapter 3 row `[Payment provider](…/03-context-and-scope.md#cp-payment-provider)` and shape `payment-provider: "Payment provider"`; the system's row reads `Payment provider`.
-- Bad: the subsystem's shape `payment-provider: "PSP"`, or `payment-provider: "payment provider"` (case differs); or the subsystem's title `Payments` under the system's level-1 entry `Payment`.
+- Bad: the subsystem's shape `payment-provider: "PSP"`, or `payment-provider: "payment provider"` (case differs); or its row `Card payment` started by `Payment provider`, while the home says `Shop`; or the subsystem's title `Payments` under the system's level-1 entry `Payment`.
 
 #### CR-VIEW-02 Shared element has no home yet
 warning · `arc42-views` (ADR 0023) · skipped while the subsystem's chapter 3 is Not yet written
@@ -509,13 +514,23 @@ When a Subsystem documentation's chapter 3 defines a `cp-` or `if-` anchor whose
 - Good: the subsystem's row links `cp-fraud-scoring` in the system's chapter 3.
 - Bad: the subsystem's row holds its own anchor `cp-fraud-scoring`, and the system's chapter 3 has no such partner.
 
-#### CR-VIEW-03 Partner edges agree between chapters 3 and 5
-warning · `arc42-views` · skipped while chapter 3 or 5 is Not yet written
+#### CR-VIEW-03 Level 1 shows the interfaces of chapter 3
+warning · `arc42-views` (ADR 0023) · skipped while chapter 3 or 5 is Not yet written; not decided from a table in the former form
 
-When the level-1 diagram has an edge between a level-1 block and a partner key, and the context diagram has no edge in the same direction between the subject and that partner, or the context diagram has an edge between the subject and a partner that the level-1 diagram shows, and the level-1 diagram has no edge in the same direction between a level-1 block and that partner, `arc42-check` shall report CR-VIEW-03 as warning. A partner the level-1 diagram does not show is not compared. Edges are read as stated under *Edges* above; a partner is a chapter 3 partner row's key, matched against a shape's own key wherever it is nested. One finding per partner and direction, at the edge that has no counterpart.
+The level-1 diagram is compared with the interface table, not with the context diagram, so an error in one diagram is no finding on the other. When the level-1 diagram has exactly one `boundary` shape and at least one interface row has an interface key, `arc42-check` shall report CR-VIEW-03 as warning:
 
-- Good: chapter 3 `shop -> payment-provider`, chapter 5 `payment -> payment-provider`.
-- Bad: chapter 5 `payment-provider -> payment`, and chapter 3 has only `shop -> payment-provider`.
+- once per such row, at the row, for the first of these that holds:
+  1. the boundary has no port that shows the interface (the message names a shape drawn for its partner outside the boundary, when there is one);
+  2. the first line of that port's label differs from the name in the Interface cell;
+  3. no edge joins the port and a shape inside the boundary;
+- at the edge, when an edge between that port and a shape inside the boundary runs against the starter: from the port inwards when the system starts, or outwards to the port when the partner does;
+- at the port, when a port of the boundary shows no row's interface and every row with an interface key has its port (else it is likely the missing one, misspelt);
+- at the shape, when a shape outside the boundary has the partner key of rows that all have an interface key and all have their port: a partner behind a port is not drawn again.
+
+A partner of an unnamed row, and every partner while no row has an interface key, is compared by its edges: when the level-1 diagram shows it, and no edge between it and a level-1 block (or a shape nested in one) runs from the starter of an unnamed row, the finding sits at that row; when an edge between them runs from a side that starts none of the partner's unnamed rows, it sits at the edge. A partner the level-1 diagram does not show is then not compared. An edge that needs a starter is not decided without one.
+
+- Good: row `Card payment`, started by `Shop`, and `payment -> if-card-payment` inside the boundary. A second edge `ordering -> if-card-payment` is fine: several blocks may handle one interface.
+- Bad: the same row and no port `if-card-payment` at level 1; or `if-card-payment -> payment`; or the shape `payment-provider` drawn outside the boundary.
 
 #### CR-VIEW-04 Runtime scenario actors are known keys
 warning · `arc42-views` · skipped while chapter 6 is Not yet written; not decided while chapter 3 or 5 is Not yet written or not in plugin form
@@ -541,13 +556,30 @@ When a level-1 block is linked by no *Runs* cell of any environment, directly or
 - Good: `Shop cluster` runs `bb-ordering` and `bb-payment`, the only level-1 blocks.
 - Bad: level-1 block `bb-audit` runs on no node.
 
-#### CR-VIEW-07 Context edges agree with Input and Output
-warning · `arc42-views` · skipped while chapter 3 is Not yet written
+#### CR-VIEW-07 Arrows agree with *Started by*
+warning · `arc42-views` (ADR 0023) · each table skipped while its chapter is Not yet written; not decided from a table in the former form
 
-When a chapter 3 partner row has a non-empty Input and the context diagram has no edge from the partner to the subject, or a non-empty Output and no edge from the subject to the partner, or the context diagram has such an edge while the matching cell is empty, `arc42-check` shall report CR-VIEW-07 as warning, at the row. Edges are read as stated under *Edges* above: a two-way edge counts for both directions, an undirected edge for neither (CR-STY-19 reports both), and an edge into a shape nested in the subject is an edge to the subject. A partner shape is matched by its own key. Nothing is decided without exactly one subject.
+**Chapter 3.** When exactly one subject exists in the context diagram, `arc42-check` shall report CR-VIEW-07 as warning, once per interface row, at the row, for the first of these that holds:
 
-- Good: row `Payment provider | payment results | card payment requests`, edges `payment-provider -> shop` and `shop -> payment-provider`.
-- Bad: the same row and only `shop -> payment-provider`.
+1. the row has an interface key and no port of the subject shows it;
+2. the first line of that port's label differs from the name in the Interface cell, unless that cell is a home link (CR-VIEW-01);
+3. the port does not have exactly one edge to a shape outside the subject (a two-way edge counts as two);
+4. the other end of that edge is not the shape with the row's partner key;
+5. the edge leaves the port and the partner is the starter, or it enters the port and the system is;
+6. the row is unnamed, and no edge between the partner and the subject, outside any port, runs from the starter;
+
+and in the diagram:
+
+- at a port of the subject that shows no row's interface, when every row with an interface key has its port;
+- at an edge between the subject itself and a partner whose rows all have an interface key and their port;
+- at an edge between the subject itself and a partner with unnamed rows, when it runs from a side that starts none of them.
+
+Conditions 3 and 4 are not decided while the context diagram has no shape with the partner key (CR-VIEW-12). Condition 5, and every direction of an unnamed row, are not decided without a starter.
+
+**Chapter 5.** When a row of the level-1 *Interfaces* table links two level-1 blocks, and the level-1 diagram has no edge from the block in Started by (or a shape nested in it) to the block in With, `arc42-check` shall report CR-VIEW-07 as warning, at the row. Other edges between the two blocks are no finding. When a port of a block shows no row of that table, the finding sits at the port.
+
+- Good: row `Payment provider | Card payment | Shop | payment results | card payment requests` and the one edge `shop.if-card-payment -> payment-provider`. Input needs no arrow of its own.
+- Bad: the same row and `payment-provider -> shop.if-card-payment`; or two edges at the port; or the *Interfaces* row `Order payment | ordering | payment` and only `payment -> ordering`.
 
 #### CR-VIEW-08 *Code* path exists
 warning · `arc42-views` · skipped while chapter 5 is Not yet written
@@ -584,12 +616,12 @@ When a top-level folder of the repository that holds the unit contains tracked f
 #### CR-VIEW-12 Diagram element without an Entry, or Entry without a shape
 info · `arc42-views` · each chapter skipped while Not yet written
 
-When a shape in a diagram of chapter 3, 5 or 7, other than one with class `subject` or `boundary`, has a key that is neither a `cp-`, `bb-` or `node-` anchor of the unit nor the key of a home link in that chapter, or a partner row, block entry or node row has a key that no diagram of its chapter shows, or, when 3.2 holds a technical context diagram, a 3.2 row has a key that this diagram does not show, or a shape of this diagram whose key is a partner row's key or the key of a home link in chapter 3 has no 3.2 row, `arc42-check` shall report CR-VIEW-12 as info, naming the key. A shape is matched by its own key, wherever it is nested. Entries are read by their fixed anchors or by home links. Every part but the first decides nothing for a chapter holding a D2 diagram that D2.js did not compile. 3.2 without a technical context diagram, or marked Not applicable, is not compared. Chapter 6 is not read: its actors are CR-VIEW-04's.
+When a shape in a diagram of chapter 3, 5 or 7, other than one with class `subject` or `boundary`, has a key that is neither a `cp-`, `bb-` or `node-` anchor of the unit nor the key of a home link in that chapter, or a partner key of the interface table, a block entry or a node row has a key that no diagram of its chapter shows, or, when 3.2 holds a technical context diagram, a 3.2 row has a partner that this diagram does not show, or a shape of this diagram whose key is a partner key of the interface table has no 3.2 row, `arc42-check` shall report CR-VIEW-12 as info, naming the key, once per key. A shape is matched by its own key, wherever it is nested. Entries are read by their fixed anchors or by home links. Every part but the first decides nothing for a chapter holding a D2 diagram that D2.js did not compile. 3.2 without a technical context diagram, or marked Not applicable, is not compared. Chapter 6 is not read: its actors are CR-VIEW-04's.
 
 - Good: the level-1 diagram shows `ordering` and `payment`, and both have entries.
-- Good: 3.2 has the rows Customer and Payment provider, and the technical context diagram shows `shop`, `customer` and `payment-provider`.
+- Good: 3.2 has the rows Storefront and Card payment, interfaces of Customer and Payment provider, and the technical context diagram shows `shop`, `customer` and `payment-provider`.
 - Bad: the level-1 diagram shows `warehouse`, and chapter 5 has no `bb-warehouse` entry.
-- Bad: the technical context diagram shows `warehouse`, a partner row's key, and 3.2 has no Warehouse row; or 3.2 has a Customer row and the technical context diagram shows no `customer`.
+- Bad: the technical context diagram shows `warehouse`, a partner key, and 3.2 has no row for an interface of it; or 3.2 has the row Storefront and the technical context diagram shows no `customer`.
 
 #### CR-VIEW-13 Block without a Responsibility
 info · `arc42-views` (ADR 0013) · skipped while chapter 5 is Not yet written
@@ -598,6 +630,39 @@ When a chapter 5 block entry has no non-empty *Responsibility* field, `arc42-che
 
 - Good: `Payment` with *Responsibility* "Takes card payments for orders and reports each result to Ordering."
 - Bad: `Payment` with only its *Subsystem documentation* link.
+
+#### CR-VIEW-14 Interface row is complete
+warning · `arc42-views` · each table skipped while its chapter is Not yet written
+
+When an interface table or a level-1 *Interfaces* table is in the former form, `arc42-check` shall report CR-VIEW-14 once for the table, at its header, and nothing per row. Otherwise it shall report CR-VIEW-14 as warning, once per row, naming what is wrong, when:
+
+- Started by is empty or, in chapter 3, names neither the row's partner nor the subject;
+- in a chapter 3 row whose Interface cell is no home link, Input or Output is empty, or both are `—`;
+- in a chapter 3 row whose Interface cell is a home link, Input or Output is not empty: the data has one home;
+- the Partner cell holds neither an anchor nor a link of a partner, a link to a `cp-` anchor of the unit has other text than the partner's name, or the row stands apart from the partner's other rows;
+- the Interface cell is empty, or holds `—` while another row has an interface key or the partner's shape has the class `external`;
+- in chapter 5, Started by or With links no `bb-` anchor of the unit.
+
+A cell that holds an Open point is complete for this rule. With no subject in the context diagram, or several, Started by is only checked for being empty.
+
+- Good: `Warehouse | Fulfilment | Shop | — | picking lists`.
+- Bad: the same row with an empty Started by; or with an empty Input, which leaves open whether something comes back.
+
+#### CR-VIEW-15 Block links the interfaces it handles
+warning · `arc42-views` · skipped while chapter 3 or 5 is Not yet written; not decided from a table in the former form
+
+When an edge of the level-1 diagram joins a port of the boundary that shows a chapter 3 interface and a level-1 block (or a shape nested in it), and that block's *Interfaces* field links no `if-` anchor of that interface, `arc42-check` shall report CR-VIEW-15 as warning, at the block's entry, once per interface. The field is the reader's way from level 1 to the partner in chapter 3.
+
+- Good: `payment -> if-card-payment`, and Payment's *Interfaces* links `#if-card-payment`.
+- Bad: the same edge, and Payment has no *Interfaces* field.
+
+#### CR-VIEW-16 `via` names a known interface
+warning · owner of the page (ADR 0023) · not decided while chapter 3 or 5 is Not yet written or not in plugin form
+
+When the label of an edge or a message in a View chapter holds the word `via`, and the text after the last `via`, without the parenthesised technology that ends the label, is no interface name of the unit, `arc42-check` shall report CR-VIEW-16 as warning, naming the text. The interface names are those in the Interface cells of chapter 3 and of the level-1 *Interfaces* table, home links included. In an edge label, `via` is reserved for them ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2)).
+
+- Good: `payment -> payment-provider: "requests card payment via Card payment (REST)"`, and chapter 3 names the interface Card payment.
+- Bad: `"requests card payment via Card payments (REST)"`; or `"sends receipt via e-mail"`: the technology belongs in parentheses.
 
 ### SOL: solution strategy
 
@@ -1123,8 +1188,8 @@ warning · owner of the page (ADR 0008)
 
 When a D2 diagram uses syntax that the target D2 version deprecates, `arc42-check` shall report CR-STY-05 as warning, naming the replacement. The package holds the list of deprecated syntax for the target version (what that D2 version warns about) and updates it when the target moves.
 
-- Good: syntax current for the pinned target version.
-- Bad: a keyword the target version lists as deprecated.
+- Good: `layout: sequence`
+- Bad: `shape: sequence-diagram`, which the target version deprecates and D2 1.0 removes: "use `layout: sequence`".
 
 #### CR-STY-06 Diagram bridge hash current
 error · owner of the page (ADR 0007)
@@ -1159,13 +1224,19 @@ When the text between `# arc42:style begin` and `# arc42:style end` in a Markdow
 - Bad: the block still has `stroke-width: 2` after the style file changed it to `3`; or an adopted `partials/quality-tree.d2` uses `class: boundary` from the style file, defines no `boundary` itself and has no style block; or a fence's `# arc42:style begin` has no `# arc42:style end` after it.
 - Bad (the record disagrees with the diagrams, ADR 0029): under Antora with `diagram_style: diagram-style.d2`, a block includes `partial$d2-style.d2` instead and uses `class: subject` → "Includes d2-style.d2, not the style file diagram-style.d2 that arc42.yml records." When the block includes another `.d2` partial, the message names it and the recorded one (case `bad-includes-other-partial`). In a plain unit the message ends at the style file's name (`… not the style file diagram-style.d2.`); in a Subsystem documentation it ends `… that the System documentation's arc42.yml records.`
 
-#### CR-STY-10 No interactive D2 features
-error · owner of the page
+#### CR-STY-10 No interactive or unsupported D2 features
+error · owner of the page (ADR 0031)
 
-When a diagram uses `tooltip`, `layers`, `scenarios`, `steps`, an animation setting or `annotation`, `arc42-check` shall report CR-STY-10 as error. Inside a `shape: sequence-diagram` board, an `annotation` on a message is allowed: it is a static note ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2)).
+When a diagram uses any of the following, `arc42-check` shall report CR-STY-10 as error ([conventions-and-diagrams.md](conventions-and-diagrams.md#5-writing-d2)):
 
-- Good: `shop: "Shop" { class: subject }`; or, in a sequence diagram, `payment-provider -> payment: "reports result" { annotation: "up to 10 min late" }`
-- Bad: `shop: "Shop" { class: subject; tooltip: "the web shop" }`; or the same `annotation` on an edge of a context diagram.
+- `tooltip`, `layers`, `scenarios`, `steps` or an animation setting;
+- `layout: cycle`, or a connection that starts or ends at another connection;
+- more than two `annotation`s, those on the messages of a sequence diagram included, reported once at the third;
+- an `annotation` on the board itself (a caption), in a class or through a glob;
+- an `annotation.shape` other than `circle`, `box`, `cross`, `arrow` or `trace`.
+
+- Good: `payment-provider -> payment: "reports result" { annotation: "up to 10 min late" }`, in any view, when the page's text states the delay
+- Bad: `shop: "Shop" { class: subject; tooltip: "the web shop" }`; or `annotation.shape: lasso`; or a third annotation.
 
 #### CR-STY-11 No theme or config other than `layout-engine`
 error · owner of the page
@@ -1194,7 +1265,7 @@ When a diagram element has a `link` and no text link to the same target appears 
 #### CR-STY-14 One label per key in a unit
 warning · owner of the page
 
-When the same key carries different labels in two diagrams of one unit, `arc42-check` shall report CR-STY-14 as warning, naming both labels. Keys are compared across diagrams only, by the element's own key: inside one diagram D2 scopes keys by container, so the same key under two containers (the quality tree's `subsystem-<name>` nodes under several goals) is no finding.
+When the same key carries different labels in two diagrams of one unit, `arc42-check` shall report CR-STY-14 as warning, naming both labels. A port is compared like a shape, by its key with `if-`. Keys are compared across diagrams only, by the element's own key: inside one diagram D2 scopes keys by container, so the same key under two containers (the quality tree's `subsystem-<name>` nodes under several goals) is no finding.
 
 - Good: `payment: "Payment"` in chapters 3 and 5.
 - Bad: `payment: "Payment"` in chapter 3 and `payment: "Payments service"` in chapter 5.
@@ -1223,18 +1294,19 @@ When the Setup record of a System or Single-repo documentation under Antora has 
 #### CR-STY-17 No inline style
 error · owner of the page
 
-When a shape, an edge (its arrowheads' `shape` and `style` included) or the root board of a diagram sets any `style.*` key, `shape` or `icon` outside the style file, `arc42-check` shall report CR-STY-17 as error: its look then has no legend entry. Two settings are allowed: `shape: sequence-diagram` on a board, and `shape: page` on a note inside a sequence diagram.
+When a shape, an edge (its arrowheads' `shape` and `style` included) or the root board of a diagram sets any `style.*` key, `shape` or `icon` outside the style file, `arc42-check` shall report CR-STY-17 as error: its look then has no legend entry. These are allowed: `shape: port`; `shape: page` on a note inside a sequence diagram; and an annotation's own `shape` (CR-STY-10). `layout: sequence`, `layout: hierarchical` and `layout: grid` are no style. The deprecated `shape: sequence-diagram` on a board is CR-STY-05's finding, not this rule's.
 
 - Good: `payment-provider: "Payment provider" { class: external }`
 - Bad: `payment-provider: "Payment provider" { class: external; style.fill: red }`
 
-#### CR-STY-18 Every edge labelled
+#### CR-STY-18 Every edge labelled, except at the ports of a boundary
 warning · owner of the page
 
-When an edge of a diagram has no label, `arc42-check` shall report CR-STY-18 as warning.
+When an edge of a diagram has no label, or an edge between a port of a `boundary` shape and a shape inside it has one, `arc42-check` shall report CR-STY-18 as warning. At a boundary's port the label would cover the port's name, and the context diagram already says what crosses the interface.
 
 - Good: `ordering -> payment: "requests payment (REST)"`
-- Bad: `ordering -> payment`
+- Good: `payment -> if-card-payment: { class: key }` inside the level-1 boundary.
+- Bad: `ordering -> payment`; or `payment -> if-card-payment: "requests card payment"` at level 1.
 
 #### CR-STY-19 No undirected or two-way edge
 warning · owner of the page
@@ -1247,15 +1319,16 @@ When an edge of a diagram is undirected (`--`) or two-way (`<->`), `arc42-check`
 #### CR-STY-20 No duplicate edge
 warning · owner of the page
 
-When one board holds two edges with the same source, target and label, `arc42-check` shall report CR-STY-20 as warning, at the second: D2 draws both.
+When one board holds two edges with the same source, target and label, `arc42-check` shall report CR-STY-20 as warning, at the second: D2 draws both. An end at a port is compared as that port, not as the shape it sits on.
 
 - Good: `ordering -> payment: "requests payment"` once.
+- Good: `if-storefront -> ordering` and `if-admin-console -> ordering` at level 1, both without a label.
 - Bad: the same line twice on one board.
 
 #### CR-STY-21 Every shape has a class and a label
 warning · owner of the page
 
-When a shape of a diagram that uses at least one class has no class, or has no label of its own (the rendered label equals the key), `arc42-check` shall report CR-STY-21 as warning. Inside a sequence diagram only the actors are held to it: spans, notes and edge groups need no class, and the sequence board itself is no element. Whether a diagram uses a class is read from its own source, the expanded style left out. A diagram that uses no class at all is CR-STY-07.
+When a shape of a diagram that uses at least one class has no class, or has no label of its own (the rendered label equals the key), `arc42-check` shall report CR-STY-21 as warning. Inside a sequence diagram only the actors are held to it: spans, notes and edge groups need no class, and the sequence board itself is no element. A port needs no class, but it needs a label. Whether a diagram uses a class is read from its own source, the expanded style left out. A diagram that uses no class at all is CR-STY-07.
 
 - Good: `payment: "Payment\ntakes card payments" { class: block }`
 - Bad: `payment { class: block }`; or `payment: "Payment"` with no class in a diagram that uses classes.
@@ -1295,7 +1368,7 @@ When an edge's whole label, without the parenthesised technology that ends it, i
 #### CR-STY-26 Orphan shape
 info · owner of the page · heuristic
 
-When a shape of a chapter 3 or chapter 5 diagram (the diagram's chapter as in section 2) has no edge and contains no shape (a container is never an orphan), `arc42-check` shall report CR-STY-26 as info: often an edge was forgotten.
+When a shape of a chapter 3 or chapter 5 diagram (the diagram's chapter as in section 2) has no edge, at one of its ports either, and contains no shape (a container is never an orphan), `arc42-check` shall report CR-STY-26 as info: often an edge was forgotten.
 
 - Good: every block of the level-1 diagram has at least one edge.
 - Bad: `audit: "Audit log" { class: block }` with no edge.
@@ -1303,7 +1376,7 @@ When a shape of a chapter 3 or chapter 5 diagram (the diagram's chapter as in se
 #### CR-STY-27 Too many elements on one board
 info · owner of the page · heuristic
 
-When one board holds more than 25 shapes, or more than 40 shapes and edges together, `arc42-check` shall report CR-STY-27 as info, with both counts, at the diagram's first line. Shapes count containers, sequence spans and notes. The remedy is a deeper diagram reached by `link`, never smaller labels.
+When one board holds more than 25 shapes, or more than 40 shapes and edges together, `arc42-check` shall report CR-STY-27 as info, with both counts, at the diagram's first line. Shapes count containers, sequence spans and notes, but not ports. The remedy is a deeper diagram reached by `link`, never smaller labels.
 
 - Good: a level-1 diagram with 9 shapes and 14 edges.
 - Bad: a level-1 diagram with 31 shapes.
