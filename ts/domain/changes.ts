@@ -690,7 +690,7 @@ function modelOf(version: PageVersion): Model {
     for (const block of section.blocks) {
       const piece = pieceOf(page, block, version);
       if (piece === null) continue;
-      // A block of a detail block is a part of its row's Entry (docs/architecture.md, *Entries*).
+      // A block of a detail block is a part of its row's Entry (docs/architecture/05-building-block-view.md, *Decorated outline*).
       const part =
         block.kind !== "row" && block.holder?.row != null && !byLine(section)
           ? rowEntries.get(block.holder)
@@ -786,7 +786,7 @@ function modelOf(version: PageVersion): Model {
     const heading = section.heading;
     if (heading === null) return around;
     const name = show(heading.text);
-    // An id heading is no Entry of the Change summary (docs/architecture.md, *Entries*).
+    // An id heading is no Entry of the Change summary (docs/architecture/05-building-block-view.md, *Decorated outline*).
     const isEntry = section.entry !== null && !section.entry.idHeading;
     if (around.open !== null && !isEntry && !section.title) {
       return { ...around, open: { entry: around.open.entry, field: name } };

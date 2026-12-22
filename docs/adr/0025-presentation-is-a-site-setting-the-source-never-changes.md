@@ -1,4 +1,9 @@
-# Presentation is a Site setting; the source never changes
+<a id="adr-0025"></a>
+# ADR-0025 Presentation is a Site setting; the source never changes
+
+| | |
+|---|---|
+| Status | accepted |
 
 Entries are blocks with fields: ADRs, Approaches, concepts, quality scenarios, risk items and View chapter Entries. A published site can show them as cards, with a field grid and chips for status, kind and priority. The forge's file view (GitHub, GitLab) strips all styling. Most documentation is read as a published site (GitHub or GitLab Pages, Antora, MkDocs, Docusaurus, Jekyll, an Asciidoctor build). Some teams read it in the forge view, or publish through a site another team owns ([entry presentation research](https://github.com/mathisloge/arc42-companion/blob/research/entry-presentation-per-site/docs/research/entry-presentation-per-site.md)).
 

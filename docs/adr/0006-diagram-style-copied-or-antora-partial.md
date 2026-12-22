@@ -1,4 +1,9 @@
-# The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+<a id="adr-0006"></a>
+# ADR-0006 The diagram style is copied into each Subsystem documentation, or included as a partial under Antora
+
+| | |
+|---|---|
+| Status | accepted |
 
 A system has one D2 style file, owned by its System documentation beside chapter 1.4 Documentation conventions. A Subsystem documentation gets it in one of two ways: in plain-link setups it keeps a verbatim copy with a header naming its source, and `arc42-check` reports drift; under Antora it includes the system component's partial (`include::system:ROOT:partial$…[]`), and `arc42-check` only verifies that the target exists. Prose is never copied or included: the subsystem's 1.4 links to the system's. Subsystems add no D2 classes or writing rules of their own; a missing class is added to the system's style and the copies refreshed.
 

@@ -1,4 +1,9 @@
-# Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+<a id="adr-0001"></a>
+# ADR-0001 Documentation units reference each other by links only; Antora is an opt-in for AsciiDoc
+
+| | |
+|---|---|
+| Status | accepted |
 
 A system documented across several repositories is held together by links, never by includes. Every cross-document reference is stored as *(document, page, anchor)* and rendered for the setup in use: a relative link within a repo, an absolute forge URL on the default branch across repos, or an `xref:` in Antora. Plain links are the default because they read on GitHub and need no build. Antora is supported as an opt-in layout for AsciiDoc systems only; Markdown systems get plain links, and any Markdown site generator is left to the user. One system uses one format across all its documentation units.
 

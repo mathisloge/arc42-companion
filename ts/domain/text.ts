@@ -1,5 +1,5 @@
 /**
- * The named forms of a text (docs/architecture.md, *Text forms*), each declared here once on
+ * The named forms of a text (docs/architecture/05-building-block-view.md, *Text forms*), each declared here once on
  * top of `document`'s `plainText`: *shown*, *compared*, *Label form*, *closed value*, *term
  * key*, *unmarked*, *prose words* and *edge description*, each ending in `spaced`. No other
  * module composes them, and a View hands a rule the form it compares.

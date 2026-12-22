@@ -1,4 +1,10 @@
-# The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+<a id="adr-0027"></a>
+# ADR-0027 The Change summary is grouped by Entry, and a large write opens a Review page outside VS Code
+
+| | |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-10 |
 
 **Partly supersedes ADR 0026**: the editor's diff view opening on every host, the review-pane mod drawing in the terminal, the flat Change summary "by Entry and field", and the manual terminal check reading only the chat. Everything else in ADR 0026 stands: every write is reviewed unstaged, yes runs `git add` and no runs `git restore`, the chat holds the Change summary and never a source diff, and nothing depends on a view.
 

@@ -1,4 +1,9 @@
-# Shared elements have one home in the System documentation
+<a id="adr-0023"></a>
+# ADR-0023 Shared elements have one home in the System documentation
+
+| | |
+|---|---|
+| Status | accepted |
 
 A system spread over several units shows the same things in several places. A subsystem is a block in the system's chapter 5 and the subject of its own documentation. A communication partner or an interface appears in the system's context and again in a subsystem's. If the system calls a subsystem "B" and the subsystem calls itself "C", or the data ports carry different names, no diagram can be trusted. Ids were unique only within their unit, and CR-STY-14 compared labels only inside one unit.
 

@@ -1,5 +1,5 @@
 /**
- * The Format registry (docs/architecture.md, Page formats): the adapters, and the one a
+ * The Format registry (docs/architecture/05-building-block-view.md, Page formats): the adapters, and the one a
  * file is in by its suffix. The Setup record takes its `format` values from the names here.
  * Adding a format is one adapter folder and one entry here.
  */

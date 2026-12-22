@@ -1,6 +1,6 @@
 /**
- * A page's outline from `document`, with its Entry decoration (docs/architecture.md, *Page
- * outline*): each section is marked an Entry, with its Entry kind, an id heading, or a plain
+ * A page's outline from `document`, with its Entry decoration (docs/architecture/05-building-block-view.md,
+ * *Decorated outline*): each section is marked an Entry, with its Entry kind, an id heading, or a plain
  * section; each table row is an Entry with its anchors and Entry kind; a constraint's detail
  * block is joined to its summary row; each Entry and id heading holds its blocks by the one
  * span rule, and each block knows the Entry that holds it; each section knows its chapter. The

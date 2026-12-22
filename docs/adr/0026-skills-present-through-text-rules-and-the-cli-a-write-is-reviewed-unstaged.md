@@ -1,4 +1,9 @@
-# Skills present through text rules and the CLI; a write is reviewed unstaged
+<a id="adr-0026"></a>
+# ADR-0026 Skills present through text rules and the CLI; a write is reviewed unstaged
+
+| | |
+|---|---|
+| Status | accepted |
 
 **Partly supersedes ADR 0017** (the Entry shown as a diff before it is written) **and ADR 0020** (each move shows the source diff); everything else in both stands.
 

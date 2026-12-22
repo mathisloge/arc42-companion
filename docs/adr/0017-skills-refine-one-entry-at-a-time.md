@@ -1,4 +1,9 @@
-# Skills refine one Entry at a time, and write it before the next
+<a id="adr-0017"></a>
+# ADR-0017 Skills refine one Entry at a time, and write it before the next
+
+| | |
+|---|---|
+| Status | accepted |
 
 **Partly superseded by ADR 0026:** an Entry is no longer shown as a diff before it is written; it is written unstaged and reviewed in the editor, with the Change summary in chat. Everything else stands.
 

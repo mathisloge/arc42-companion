@@ -1,4 +1,9 @@
-# Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+<a id="adr-0005"></a>
+# ADR-0005 Skills are evaluated with Harbor, against simulated users holding a hidden answer key
+
+| | |
+|---|---|
+| Status | accepted |
 
 Every eval of the plugin's skills is a Harbor task: a frozen fixture repo as the environment, the plugin's skills registered through Harbor's skill support, structural graders as scripts and judged criteria as rubric judges. The interview-led skills (stakeholders, quality goals) run end to end against a Harbor simulated user whose persona file the skill never sees. The persona holds who the user is, an **Answer key** of facts it gives up only when asked well, and one trap the skill must catch. Every case also runs without the skills as a baseline.
 

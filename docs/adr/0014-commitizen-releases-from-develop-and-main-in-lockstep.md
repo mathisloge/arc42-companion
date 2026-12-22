@@ -1,4 +1,9 @@
-# Releases are cut by commitizen: `develop` publishes dev releases, `main` final ones, in lockstep
+<a id="adr-0014"></a>
+# ADR-0014 Releases are cut by commitizen: `develop` publishes dev releases, `main` final ones, in lockstep
+
+| | |
+|---|---|
+| Status | accepted |
 
 The plugin, its marketplace, its Python package and its repository share one name, `arc42-companion`, and one version (ADR 0012). Releases are cut by commitizen from conventional commits, SemVer 2 scheme. A push to `develop` makes a dev release (`X.Y.Z-dev.<CI run number>`); a push to `main` makes the final release with `CHANGELOG.md` and a `vX.Y.Z` tag. CI then merges `main` back into `develop`. In both cases CI **commits the new version into the files** (`pyproject.toml`, `plugin.json`, the run-command pin in the shared reference), because Claude Code only updates an installed plugin when the version in `plugin.json` changes. That is why the version commits on `develop` and the automatic merge back are there.
 

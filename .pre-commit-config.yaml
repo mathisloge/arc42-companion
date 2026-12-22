@@ -47,7 +47,7 @@ repos:
         pass_filenames: false
       - id: format-locality
         name: format knowledge stays in the Format adapters
-        # Local: the script parses ts/ with the pnpm-installed @swc/core (docs/architecture.md, Guardrails item 6).
+        # Local: the script parses ts/ with the pnpm-installed @swc/core (docs/architecture/08-concepts.md, Rules read the domain).
         entry: node scripts/check-format-locality.mjs
         language: system
         files: ^(ts/.*\.ts|scripts/check-format-locality\.mjs)$

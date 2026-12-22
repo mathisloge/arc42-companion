@@ -12,7 +12,7 @@ A change to what the plugin does starts in the spec (`docs/spec/`), and a spec c
 
 Branch from `develop` and open the pull request against `develop`. Pull requests are squash-merged, and their title must be a [Conventional Commit](https://www.conventionalcommits.org/) (`fix(check): …`, `feat(arc42-views): …`), because the release is cut from it.
 
-Setup, the checks to run before you commit and where things live are in [AGENTS.md](AGENTS.md). It is written for coding agents and for people alike. The code's shape is in [docs/architecture.md](docs/architecture.md), and what to build is in [docs/spec/README.md](docs/spec/README.md).
+Setup, the checks to run before you commit and where things live are in [AGENTS.md](AGENTS.md). It is written for coding agents and for people alike. The architecture is in [docs/architecture/](docs/architecture/README.md): the code's modules in [chapter 5](docs/architecture/05-building-block-view.md), the rules that span them in [chapter 8](docs/architecture/08-concepts.md), and what to build is in [docs/spec/README.md](docs/spec/README.md).
 
 You need Node 24 or later, pnpm (the version is pinned in `package.json`) and [uv](https://docs.astral.sh/uv/) for the pre-commit hooks and commitizen.
 

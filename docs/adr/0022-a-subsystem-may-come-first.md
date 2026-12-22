@@ -1,4 +1,9 @@
-# A subsystem may come first: setup scaffolds the System documentation shell
+<a id="adr-0022"></a>
+# ADR-0022 A subsystem may come first: setup scaffolds the System documentation shell
+
+| | |
+|---|---|
+| Status | accepted |
 
 Architects work top-down, bottom-up or both, and no direction is shown to be better ([design direction research](https://github.com/mathisloge/arc42-companion/blob/research/design-direction-and-diagram-coevolution/docs/research/design-direction-and-diagram-coevolution.md)). v1 assumed top-down. A Subsystem documentation needs a system pointer that resolves (CR-LNK-02) and an up-link to a level-1 entry in the System documentation (CR-LNK-03), both errors. Its scenarios must cite a system goal (ADR 0002). An architect who starts with one subsystem got two errors and could write no scenario.
 

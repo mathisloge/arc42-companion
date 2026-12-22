@@ -1,4 +1,9 @@
-# The tool package is TypeScript on Node, run with npx
+<a id="adr-0015"></a>
+# ADR-0015 The tool package is TypeScript on Node, run with npx
+
+| | |
+|---|---|
+| Status | accepted |
 
 Supersedes ADR 0012's choice of language; everything else in ADR 0012 stands: one tool package for every deterministic step, the plugin's own name, the same version as the plugin, called through one pinned run command written once in the shared reference.
 

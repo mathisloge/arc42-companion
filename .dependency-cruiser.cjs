@@ -1,5 +1,5 @@
 /**
- * The import rules of docs/architecture.md ("Modules" and "Guardrails in CI"): a module
+ * The import rules of docs/architecture/08-concepts.md ("Imports point one way"): a module
  * imports only the modules its arrows reach, directly or through other modules; nothing
  * imports back up; no cycles; a Check rule in rules/catalogue/ imports only `rules` and
  * `domain`; tests reach the package only through `cli`; the review-pane mod (`hooks/`) reaches
@@ -48,7 +48,7 @@ const arrowRules = MODULES.map((module) => {
   const forbidden = MODULES.filter((other) => other !== module && !allowed.has(other));
   return {
     name: `arrows-from-${module}`,
-    comment: `${module} imports only ${[...allowed].join(", ") || "no other module"} (docs/architecture.md, Modules).`,
+    comment: `${module} imports only ${[...allowed].join(", ") || "no other module"} (docs/architecture/08-concepts.md, Imports point one way).`,
     severity: "error",
     from: { path: `^ts/${module}/` },
     to: { path: forbidden.length > 0 ? `^ts/(${forbidden.join("|")})/` : "^$" },
@@ -60,7 +60,7 @@ module.exports = {
     ...arrowRules,
     {
       name: "no-circular",
-      comment: "No import cycles (docs/architecture.md, Guardrails in CI).",
+      comment: "No import cycles (docs/architecture/08-concepts.md, Imports point one way).",
       severity: "error",
       from: {},
       to: { circular: true },
@@ -68,14 +68,15 @@ module.exports = {
     {
       name: "catalogue-reads-rules-and-domain",
       comment:
-        "A Check rule imports only rules and domain (docs/architecture.md, Guardrails in CI).",
+        "A Check rule imports only rules and domain (docs/architecture/08-concepts.md, Imports point one way).",
       severity: "error",
       from: { path: "^ts/rules/catalogue/" },
       to: { path: "^ts/", pathNot: "^ts/(rules|domain)/" },
     },
     {
       name: "modules-only",
-      comment: "Package code lives in the module folders of docs/architecture.md.",
+      comment:
+        "Package code lives in the module folders of docs/architecture/05-building-block-view.md.",
       severity: "error",
       from: { path: "^ts/" },
       to: { path: "^(ts/[^/]+$|tests/)" },
@@ -83,7 +84,7 @@ module.exports = {
     {
       name: "hooks-reach-only-the-view-types",
       comment:
-        "The review-pane mod reaches the tool package only through the review view's types (docs/architecture.md, hooks/; ADR 0028).",
+        "The review-pane mod reaches the tool package only through the review view's types (docs/architecture/05-building-block-view.md, Review pane; ADR 0028).",
       severity: "error",
       from: { path: "^hooks/" },
       to: { path: "^ts/", pathNot: "^ts/commands/review-view\\.ts$" },
@@ -114,7 +115,8 @@ module.exports = {
     },
     {
       name: "tests-through-run",
-      comment: "Tests use the package only through cli (docs/architecture.md, Testing).",
+      comment:
+        "Tests use the package only through cli (docs/architecture/08-concepts.md, Tested through run).",
       severity: "error",
       from: { path: "^tests/" },
       to: { path: "^ts/", pathNot: "^ts/cli/index\\.ts$" },

@@ -1,6 +1,6 @@
 /**
  * The Markdown format (`.md`): its reader, how the line scan reads one of its lines, the
- * strings the tool writes into its pages, and its capabilities (docs/architecture.md,
+ * strings the tool writes into its pages, and its capabilities (docs/architecture/05-building-block-view.md,
  * Page formats).
  */
 import { leadingLabel, markupIn } from "../../lines.js";

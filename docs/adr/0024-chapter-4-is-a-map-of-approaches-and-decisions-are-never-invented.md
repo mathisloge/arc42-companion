@@ -1,4 +1,9 @@
-# Chapter 4 is a map of Approaches, and decisions are never invented
+<a id="adr-0024"></a>
+# ADR-0024 Chapter 4 is a map of Approaches, and decisions are never invented
+
+| | |
+|---|---|
+| Status | accepted |
 
 `arc42-decisions` owns chapters 9 and 4 (ADR 0021). The [solution strategy research](https://github.com/mathisloge/arc42-companion/blob/research/solution-strategy-chapter/docs/research/solution-strategy-chapter.md) finds strong agreement across arc42, Views and Beyond, ATAM, ADD and Keeling's Architecture Haiku. Chapter 4 is a map, not a store: the few fundamental approaches, each with what it serves and where its detail lives. The [chapter research](https://github.com/mathisloge/arc42-companion/blob/research/remaining-chapters-content/docs/research/remaining-chapters-content.md) names chapter 9 as the chapter with the highest risk of invented history.
 

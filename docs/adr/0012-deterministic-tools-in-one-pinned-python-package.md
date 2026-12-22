@@ -1,4 +1,10 @@
-# All deterministic tooling lives in one Python package, pinned to the plugin version
+<a id="adr-0012"></a>
+# ADR-0012 All deterministic tooling lives in one Python package, pinned to the plugin version
+
+| | |
+|---|---|
+| Status | superseded |
+| Superseded by | [ADR-0015](0015-tool-package-in-typescript-on-node.md#adr-0015) |
 
 **Superseded by ADR 0015** for the language and runtime (TypeScript on Node, run with `npx`); the single pinned package, its name, its version and its role stand.
 

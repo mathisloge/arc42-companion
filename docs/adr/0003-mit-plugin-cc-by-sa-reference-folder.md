@@ -1,4 +1,9 @@
-# The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+<a id="adr-0003"></a>
+# ADR-0003 The plugin is MIT; material derived from arc42 and Q42 lives apart under CC BY-SA 4.0
+
+| | |
+|---|---|
+| Status | accepted |
 
 Q42, the arc42 templates and docs.arc42.org are CC BY-SA 4.0, and anything we adapt from them must stay CC BY-SA. We license the plugin's own skill text, scripts and build step under MIT. All arc42/Q42-derived material is written once in `shared/arc42-cc-by-sa/` (own LICENSE and ATTRIBUTION.md) and copied into each skill's `references/arc42/` with its LICENSE and ATTRIBUTION.md beside it, so a skill stays self-contained and correctly licensed when it is copied out on its own.
 

@@ -1,4 +1,9 @@
-# Quality scenarios use the SEI six parts, with a requirement title and a split measure
+<a id="adr-0010"></a>
+# ADR-0010 Quality scenarios use the SEI six parts, with a requirement title and a split measure
+
+| | |
+|---|---|
+| Status | accepted |
 
 Every quality scenario is stored in the SEI six parts (Source, Stimulus, Environment, Artifact, Response, Measure), and its title is the requirement sentence of a Q42 Tier 1 scenario. The measure is split into **Measure** (what is measured, the unit, the statistic, the sample), **Target** and an optional **Floor**, the same terms chapter 1.2 uses. Each scenario also carries its goal, its Q42 tags, a Kind (usage, change or failure) and a state (open, proposed, agreed, withdrawn). In AsciiDoc a scenario is a description list, and in Markdown it is a two-column table.
 

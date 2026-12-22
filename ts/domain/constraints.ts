@@ -122,7 +122,7 @@ function read(unit: DocumentationUnit): Constraints | null {
   };
 
   const found: Constraint[] = [];
-  // A constraint is one Entry: its summary row and its detail block (docs/architecture.md, *Entries*).
+  // A constraint is one Entry: its summary row and its detail block (docs/architecture/05-building-block-view.md, *Decorated outline*).
   for (const entry of entriesIn(outline)) {
     const block = entry.row;
     if (block?.kind !== "row" || entry.kind !== ENTRY.constraint || inLifted(entry.line)) continue;
