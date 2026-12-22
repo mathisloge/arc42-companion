@@ -22,9 +22,9 @@ import {
   type Statement,
 } from "../diagrams/index.js";
 import {
+  atItsSource,
   chapterAt,
   differingStyles,
-  pageLineOf,
   type Adopter,
   contains,
   sectionAt,
@@ -250,14 +250,11 @@ export function edgeName(edge: BoardEdge): string {
  * that references it).
  */
 function readHere(unit: DocumentationUnit, diagram: Diagram): boolean {
-  if (diagram.kind !== "d2") return false;
-  const { source } = diagram;
-  if (!source.adopted) return true;
-  const first = pageLineOf(unit, source.file, source.line);
+  const { kind, source } = diagram;
   return (
-    first?.page === diagram.page &&
-    first.line === diagram.line &&
-    unit.adopters(source.file)[0]?.unit === unit.name
+    kind === "d2" &&
+    atItsSource(unit, diagram) &&
+    (!source.adopted || unit.adopters(source.file)[0]?.unit === unit.name)
   );
 }
 

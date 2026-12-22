@@ -24,9 +24,12 @@ export type D2Check =
   /** D2.js could not load. */
   | { readonly kind: "unavailable" };
 
+/** What validating asks of D2.js. */
+export type D2Compiler = Pick<D2, "validate" | "graph">;
+
 /** Validate a diagram's published source with D2.js, which compiles it when it is valid. */
 export async function validated(
-  d2: D2,
+  d2: D2Compiler,
   diagram: Diagram,
   { text, styleLines }: Published,
 ): Promise<Extract<D2Check, { kind: "validated" }>> {
@@ -51,7 +54,7 @@ export async function validated(
 
 /** Validate one D2 diagram; `d2` is null when D2.js could not load. */
 export async function checkDiagram<W>(
-  d2: D2 | null,
+  d2: D2Compiler | null,
   diagram: Diagram,
   unit: UnitStyle<W>,
 ): Promise<D2Check> {

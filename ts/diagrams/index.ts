@@ -49,4 +49,4 @@ export {
 } from "./style.js";
 export { isEdge, splitKey, walk, writtenEdges, type Statement } from "./syntax.js";
 export type { SkipReason } from "./published.js";
-export { checkDiagram, type D2Check } from "./validate.js";
+export { checkDiagram, type D2Check, type D2Compiler } from "./validate.js";

@@ -40,7 +40,7 @@ import {
 import { adrPagesOf, readAdrFolder } from "./adr-pages.js";
 import { chapterAnchor, chapterOf } from "./chapters.js";
 import { D2Session, withDiagramChecks } from "./diagram-checks.js";
-import { pageLineOf } from "./comment-files.js";
+import { atItsSource, pageLineOf } from "./comment-files.js";
 import { macroFiles, readDiagramSources } from "./diagram-sources.js";
 export { IN_INDEX } from "./diagram-sources.js";
 import { readEntryFiles } from "./entry-stylesheet.js";
@@ -71,13 +71,20 @@ import type {
   CheckedUnit,
   DocumentationUnit,
   FileVersion,
+  ResolvedUnit,
   UnitBase,
   WaitingForSetup,
   Workspace,
 } from "./unit.js";
 
 export { CHAPTER_KEYS, RECORD_NAME, type ChapterKey };
-export { commentFiles, commentIn, pageLineOf, type CommentFile } from "./comment-files.js";
+export {
+  atItsSource,
+  commentFiles,
+  commentIn,
+  pageLineOf,
+  type CommentFile,
+} from "./comment-files.js";
 export { anchorAt, contains, sectionAt, type Page };
 export { chapterAnchor, type ChapterSection } from "./chapters.js";
 export { notDecided, type DiagramStyle, type StyleUnread } from "./diagram-style.js";
@@ -133,7 +140,7 @@ export function unitOf<Unit extends Pick<DocumentationUnit, "folder">>(
  * last. An ADR page belongs to chapter 9 whole, and an adopted D2 file (one a `d2::` macro
  * names) to the chapter of the macro's line.
  */
-export function chapterAt(unit: DocumentationUnit, file: string, line: number): ChapterKey | null {
+export function chapterAt(unit: ResolvedUnit, file: string, line: number): ChapterKey | null {
   const at = pageLineOf(unit, file, line);
   return at === null ? null : chapterOfPageLine(unit, at.page, at.line);
 }
@@ -614,10 +621,11 @@ export async function openWorkspace({
           if (unit === null) return null;
           const site = await openSite(unit, sites);
           const base = await readUnit(folder, unit, [], cache, site, repositories);
+          const resolved = await resolvePeer(site, base);
           // Of another unit's diagrams, only the system's name in a System documentation's context diagram is read (CR-VIEW-01).
-          const asked = base.record.mode === "system" ? session : null;
+          const asked = base.record.mode === "system" ? firstOfContext(resolved) : undefined;
           const [read] = withAdopters([
-            await withDiagramChecks(await resolvePeer(site, base), asked),
+            await withDiagramChecks(resolved, session, (diagram) => diagram === asked),
           ]);
           return read ?? null;
         })();
@@ -647,6 +655,19 @@ export async function openWorkspace({
     await session?.dispose();
     await reach.close();
   }
+}
+
+/**
+ * The first D2 diagram of the unit's chapter 3: its context diagram, unless it stands in 3.2,
+ * which only the readers of the chapter's form tell.
+ */
+function firstOfContext(unit: ResolvedUnit): Diagram | undefined {
+  return unit.diagrams.find(
+    (diagram) =>
+      diagram.kind === "d2" &&
+      atItsSource(unit, diagram) &&
+      chapterAt(unit, diagram.page, diagram.line) === "3",
+  );
 }
 
 /**
