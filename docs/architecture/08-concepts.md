@@ -47,7 +47,7 @@ An inline `import { type … }` in `hooks/` leaves a side-effect import behind, 
 <a id="concept-async-shell"></a>
 #### Async shell, pure core
 
-All waiting happens once, up front: `openWorkspace` reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram, and returns an immutable snapshot.
+All waiting happens once, up front: `openWorkspace` reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram of the run's units, and returns an immutable snapshot.
 `domain`, `rules`, `engine` and `report` are synchronous and pure over that snapshot.
 
 **Why.** There are three waits, the file reads, the fetch and D2.js, and all fit in the load phase.
