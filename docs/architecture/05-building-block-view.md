@@ -44,6 +44,7 @@ arc42-companion: "arc42-companion\nwrites arc42 chapters" {
   review-pane: "Review pane\nshows a write beside the chat" {class: block}
   evaluation: "Evaluation data\nholds Fixtures, Personas and judges" {class: block}
   ci-scripts: "CI and release\nchecks and releases the plugin" {class: block}
+  review-pane -> if-working-tree: {class: flow}
   if-interview -> skills: {class: key}
   if-plugin -> skills: {class: flow}
   if-plugin -> review-pane: {class: flow}
@@ -101,7 +102,7 @@ The review pane is separate because it needs Claude Code's mod runtime, and noth
 | | |
 |---|---|
 | Responsibility | Draws the review view of one write beside the chat and turns a click on Yes or No into staging or undoing it. |
-| Interfaces | [Plugin](03-context-and-scope.md#if-plugin), [review_write](#if-review-write), [Review view](#if-review-view) |
+| Interfaces | [Plugin](03-context-and-scope.md#if-plugin), [Working tree](03-context-and-scope.md#if-working-tree), [review_write](#if-review-write), [Review view](#if-review-view) |
 | Code | `hooks/` |
 
 The mod is a module of the plugin, not of the tool package ([packaging and releases](../spec/packaging-and-releases.md#1-repository-layout)).
