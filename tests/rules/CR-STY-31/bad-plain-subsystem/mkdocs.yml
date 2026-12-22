@@ -1,0 +1,6 @@
+site_name: Shop
+docs_dir: docs
+theme:
+  name: material
+extra_css:
+  - stylesheets/brand.css
