@@ -199,6 +199,143 @@ it("puts a blank line before a list item that follows a later paragraph of the i
   expect(await staged("guide/faq.md")).toBe("# FAQ\n\n- one\n\n    more\n\n- two\n- three\n");
 });
 
+it("puts a blank line before a list item that follows code or a table in the item above", async () => {
+  await write(
+    root,
+    "docs/guide/faq.md",
+    [
+      "# FAQ",
+      "",
+      "- a",
+      "- b",
+      "",
+      "  ```sh",
+      "  run",
+      "  ```",
+      "- c",
+      "",
+      "  | x |",
+      "  |---|",
+      "  | 1 |",
+      "- d",
+      "  - e",
+      "",
+      "    ```sh",
+      "    run",
+      "    ```",
+      "- f",
+      "",
+    ].join("\n"),
+  );
+
+  stage();
+
+  expect(await staged("guide/faq.md")).toBe(
+    [
+      "# FAQ",
+      "",
+      "- a",
+      "- b",
+      "",
+      "    ```sh",
+      "    run",
+      "    ```",
+      "",
+      "- c",
+      "",
+      "    | x |",
+      "    |---|",
+      "    | 1 |",
+      "",
+      "- d",
+      "    - e",
+      "",
+      "        ```sh",
+      "        run",
+      "        ```",
+      "",
+      "- f",
+      "",
+    ].join("\n"),
+  );
+});
+
+it("fails on Markdown that the site would show as plain text, naming page and line", async () => {
+  await write(
+    root,
+    "docs/guide/faq.md",
+    [
+      "# FAQ",
+      "",
+      "1) one",
+      "2) two",
+      "",
+      "<details>",
+      "<summary>More</summary>",
+      "",
+      "- a",
+      "- b",
+      "",
+      "</details>",
+      "",
+      "> - a",
+      ">   - b",
+      ">",
+      "> text",
+      "> - c",
+      "",
+      "[x](100%.md)",
+      "",
+    ].join("\n"),
+  );
+
+  const result = stage();
+
+  expect(result.err.trimEnd().split("\n").toSorted()).toEqual([
+    "docs/guide/faq.md:15: in a quote, indent what belongs to a list item by four spaces",
+    "docs/guide/faq.md:18: in a quote, put an empty line before this",
+    "docs/guide/faq.md:20: 100%.md is not a valid URL; write % as %25",
+    "docs/guide/faq.md:3: a list numbered 1) is plain text on the site; write 1.",
+    "docs/guide/faq.md:9: Markdown inside <details> is plain text on the site",
+  ]);
+  expect(result.code).toBe(1);
+});
+
+it("accepts HTML that is closed, and lists in a quote that the site shows", async () => {
+  const page =
+    "# FAQ\n\n<!-- <p> note -->\n<div>\n<br>\n<b>x</b>\n</div>\n\n- a\n\n> 1. **a**\n>    b\n> 2. c\n>\n>     - d\n";
+  await write(root, "docs/guide/faq.md", page);
+
+  const result = stage();
+
+  expect(result.err).toBe("");
+  expect(await staged("guide/faq.md")).toBe(page);
+});
+
+it("names an arc42 chapter with its number, for the navigation", async () => {
+  await write(root, "docs/architecture/05-blocks.md", "## The `block` view\n\n### Part\n");
+
+  stage();
+
+  expect(await staged("architecture/05-blocks.md")).toBe(
+    '---\ntitle: "5. The block view"\n---\n\n# The `block` view\n\n## Part\n',
+  );
+});
+
+it("names a diagram after the heading it stands under", async () => {
+  await write(
+    root,
+    "docs/architecture/06.md",
+    '# Runtime\n\n## A "quick" check\n\nText.\n\n```d2\na -> b\n```\n\n```sh\nrun\n```\n',
+  );
+
+  stage();
+
+  expect(await staged("architecture/06.md")).toBe(
+    '# Runtime\n\n## A "quick" check\n\nText.\n\n```d2 title="A \'quick\' check"\na -> b\n```\n\n```sh\nrun\n```\n',
+  );
+});
+
 it("puts the navigation and the start page beside the pages, and drops what an earlier run left", async () => {
   await write(root, "docs/guide/old.md", "# Old\n");
   stage();

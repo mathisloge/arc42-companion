@@ -1,7 +1,7 @@
 /**
  * `scripts/docs-site.mjs publish`: which version of the documentation site a release becomes,
  * which one the root address opens, and what reaches the branch `gh-pages` of the remote. git
- * is real; a stand-in for `uvx` commits what mike would, without building a site.
+ * is real; a stand-in for `uv` commits what mike would, without building a site.
  */
 import { chmod } from "node:fs/promises";
 import path from "node:path";
@@ -10,20 +10,23 @@ import { beforeEach, expect, it } from "vitest";
 
 import { emptySandbox, git, GIT_ENV, runScript, write, type Outcome } from "./support.js";
 
-/** `mike deploy <version>` and `mike set-default <version>`, as commits to the local `gh-pages`. */
-const UVX = `#!/usr/bin/env node
+/** `mike deploy … <version>` and `mike set-default <version>`, as commits to the local `gh-pages`. */
+const UV = `#!/usr/bin/env node
 import { execFileSync, execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const git = (args, input = "") => execFileSync("git", args, { input, encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }).trim();
 const attempt = (args) => { try { return git(args); } catch { return ""; } };
-const [command, version] = process.argv.slice(process.argv.indexOf("mike") + 1);
+const [command, ...options] = process.argv.slice(process.argv.indexOf("mike") + 1);
+const version = options.pop();
 const parent = attempt(["rev-parse", "--verify", "refs/heads/gh-pages"]);
 const files = { "versions.json": attempt(["show", "refs/heads/gh-pages:versions.json"]) || "[]", "index.html": attempt(["show", "refs/heads/gh-pages:index.html"]) };
 if (command === "deploy") {
   const others = JSON.parse(files["versions.json"]).filter((entry) => entry.version !== version);
   const page = readFileSync(".tmp-docs-site/pages/guide/index.md", "utf8");
-  files["versions.json"] = JSON.stringify([...others, { version, page }]);
+  const release = options.find((option) => option.startsWith("release="))?.slice("release=".length);
+  const linksToNewest = process.env.DOCS_SITE_HAS_FINAL_VERSION === "true";
+  files["versions.json"] = JSON.stringify([...others, { version, page, linksToNewest, properties: { release } }]);
 } else {
   files["index.html"] = version;
 }
@@ -45,15 +48,21 @@ async function publish(version: string, env: NodeJS.ProcessEnv = {}): Promise<Ou
   });
 }
 
-/** The versions on the remote's `gh-pages`, each with its guide page. */
-function published(): Record<string, string> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the stand-in above writes it
-  const versions = JSON.parse(git(remote, "show", "gh-pages:versions.json")) as {
-    version: string;
-    page: string;
-  }[];
-  return Object.fromEntries(versions.map(({ version, page }) => [version, page]));
+interface Version {
+  version: string;
+  page: string;
+  linksToNewest: boolean;
 }
+
+/** The versions on the remote's `gh-pages`. */
+function versions(): Version[] {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the stand-in above writes it
+  return JSON.parse(git(remote, "show", "gh-pages:versions.json")) as Version[];
+}
+
+/** Each of them with its guide page. */
+const published = (): Record<string, string> =>
+  Object.fromEntries(versions().map(({ version, page }) => [version, page]));
 
 /** The version the root address opens. */
 const rootVersion = (): string => git(remote, "show", "gh-pages:index.html");
@@ -61,8 +70,8 @@ const rootVersion = (): string => git(remote, "show", "gh-pages:index.html");
 beforeEach(async () => {
   bin = await emptySandbox();
   await write(bin, "package.json", '{"type":"module"}');
-  await write(bin, "uvx", UVX);
-  await chmod(path.join(bin, "uvx"), 0o755);
+  await write(bin, "uv", UV);
+  await chmod(path.join(bin, "uv"), 0o755);
 
   remote = await emptySandbox();
   git(remote, "init", "--quiet", "--bare");
@@ -112,6 +121,38 @@ it("replaces the version of a patched minor release, and keeps the root at the n
     "0.10": guide("v0.10.1"),
   });
   expect(rootVersion()).toBe("0.10");
+});
+
+it("refuses to replace a version with an older release, and repeats the same one", async () => {
+  await publish("0.2.9");
+  await publish("0.2.10");
+  await publish("0.3.0-dev.10");
+  const before = git(remote, "rev-parse", "gh-pages");
+
+  const patch = await publish("0.2.9");
+  const dev = await publish("0.3.0-dev.9");
+
+  expect(patch.err).toBe("0.2 holds 0.2.10: the older 0.2.9 does not replace it\n");
+  expect(patch.code).toBe(1);
+  expect(dev.err).toBe("dev holds 0.3.0-dev.10: the older 0.3.0-dev.9 does not replace it\n");
+  expect(dev.code).toBe(1);
+  expect(git(remote, "rev-parse", "gh-pages")).toBe(before);
+
+  expect((await publish("0.2.10")).code).toBe(0);
+  expect((await publish("0.3.0-dev.10")).code).toBe(0);
+});
+
+/** Whether `dev` was built with a link to the newest final version. */
+const linksToNewest = (): boolean | undefined =>
+  versions().find(({ version }) => version === "dev")?.linksToNewest;
+
+it("lets dev link to the newest final version once there is one", async () => {
+  await publish("0.2.0-dev.7");
+  expect(linksToNewest()).toBe(false);
+
+  await publish("0.2.0");
+  await publish("0.3.0-dev.8");
+  expect(linksToNewest()).toBe(true);
 });
 
 it("starts from the remote's gh-pages in a fresh clone, or when the local one is behind", async () => {

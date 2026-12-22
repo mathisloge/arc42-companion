@@ -1,5 +1,9 @@
 # arc42-companion architecture documentation
 
+These pages describe how arc42-companion, a Claude Code plugin that writes and maintains arc42 documentation, is built and why.
+Start with [Introduction and Goals](01-introduction-and-goals.md) for what it is for, then the [Building Block View](05-building-block-view.md) for its parts.
+[Architecture Decisions](09-architecture-decisions.md) lists every decision record (ADR).
+
 1. [Introduction and Goals](01-introduction-and-goals.md)
 2. [Architecture Constraints](02-architecture-constraints.md)
 3. [Context and Scope](03-context-and-scope.md)

@@ -36,8 +36,8 @@ Zensical reads `mkdocs.yml`, so Material for MkDocs can take over with the same 
 - **Content.** The site holds the user documentation, which is its landing page, and the architecture documentation with its ADRs. A link to any other file of the repository leads to GitHub.
 - **Versions.** `dev` follows `develop`. Each final release publishes its minor version, such as `0.2`, and a patch release replaces it. The root address opens the newest final release, and `dev` until there is one. No version is called `latest`, because npm uses that name for the newest final release.
 - **Storage.** The built versions are HTML on the branch `gh-pages`, and GitHub Pages serves them at <https://mathisloge.github.io/arc42-companion/>.
-- **Sources.** A staging script copies the pages into a git-ignored folder and rewrites only the links that leave the site.
-- **Pins.** Zensical and the fork run through `uvx` at exact versions. The fork is a wheel on GitHub Releases and not on PyPI, so its hash is pinned too.
+- **Sources.** A staging script copies the pages into a git-ignored folder and adapts the copies: it points links that leave the site to GitHub, and it writes headings, lists and tables in the form the site generator reads.
+- **Pins.** A lockfile holds the exact version and hash of Zensical, of the fork, which is a wheel on GitHub Releases and not on PyPI, and of everything they depend on. uv installs nothing else. D2 is pinned by its version alone.
 
 ## Consequences
 
