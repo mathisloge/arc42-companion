@@ -31,7 +31,7 @@
   },
   "overrides": [
     {
-      "files": ["scripts/*.mjs"],
+      "files": ["scripts/*.mjs", "docs-site/*.mjs"],
       "rules": {
         "typescript/no-unsafe-argument": "off",
         "typescript/no-unsafe-assignment": "off",

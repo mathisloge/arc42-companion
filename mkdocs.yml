@@ -18,6 +18,7 @@ theme:
     - navigation.tabs
     - navigation.indexes
     - navigation.top
+    - navigation.footer
     - toc.follow
     - content.code.copy
   palette:
@@ -38,6 +39,7 @@ plugins:
 extra:
   version: { provider: mike }
   docs_version: !ENV [MIKE_DOCS_VERSION, dev]  # set by mike
+  has_final_version: !ENV [DOCS_SITE_HAS_FINAL_VERSION, false]  # set by the script's `publish`
 
 # The entry stylesheet and script of the arc42 unit (site.presentation: styled, ADR 0025).
 extra_css:
@@ -55,3 +57,7 @@ markdown_extensions:
         - name: d2
           class: d2
           format: !!python/name:d2_fence.d2_svg
+          validator: !!python/name:d2_fence.d2_options
+  - pymdownx.tasklist
+  - pymdownx.tilde: { subscript: false }  # ~~struck~~
+  - pymdownx.magiclink  # a bare URL is a link

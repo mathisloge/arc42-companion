@@ -1,5 +1,5 @@
 # The navigation of the site, read by awesome-nav. A page under architecture/ or adr/ appears
-# by itself; a guide page not named here follows the named ones.
+# by itself, an arc42 chapter with its number; a guide page not named here follows the named ones.
 nav:
   - Guide:
       - guide/index.md
@@ -10,5 +10,5 @@ nav:
   - Architecture:
       - architecture/README.md
       - architecture/*.md
-      - Decisions:
+      - Decision records (ADRs):
           - adr/*.md
