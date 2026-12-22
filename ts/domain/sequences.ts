@@ -1,6 +1,7 @@
 /**
- * Generic sequence comparison for the Change summary: a longest common subsequence, the
- * words around a changed value, and where each line of a page lands in its next version.
+ * Generic sequence comparison for the Change summary: a longest common subsequence, a
+ * field's word segments by its sentences first, and where each line of a page lands in its
+ * next version.
  */
 import type { Page } from "../document/index.js";
 
@@ -56,37 +57,82 @@ export function common(
 /** What a run of words is: the same on both sides, added, or deleted. */
 type Op = "same" | "add" | "del";
 
-/**
- * A field's old and new value as word segments, by the longest common subsequence over
- * their words, two words the same when their `key`s are; neighbouring words of one op form
- * one segment.
- */
-export function segmentsOf<T>(
+/** Every item of `a` and `b` with its op, by their longest common subsequence; a `same` one is `a`'s. */
+function steps<T>(
   a: readonly T[],
   b: readonly T[],
-  key: (word: T) => string,
-): { op: Op; words: T[] }[] {
-  const words: { op: Op; word: T }[] = [];
+  equal: (left: T, right: T) => boolean,
+): { op: Op; item: T }[] {
+  const found: { op: Op; item: T }[] = [];
   let i = 0;
   let j = 0;
   const pairs = common(a.length, b.length, (x, y) => {
     const [left, right] = [a[x], b[y]];
-    return left !== undefined && right !== undefined && key(left) === key(right);
+    return left !== undefined && right !== undefined && equal(left, right);
   });
   for (const [mi, mj] of [...pairs, [a.length, b.length] as const]) {
-    for (const word of a.slice(i, mi)) words.push({ op: "del", word });
-    for (const word of b.slice(j, mj)) words.push({ op: "add", word });
+    for (const item of a.slice(i, mi)) found.push({ op: "del", item });
+    for (const item of b.slice(j, mj)) found.push({ op: "add", item });
     const same = a[mi];
-    if (same !== undefined) words.push({ op: "same", word: same });
+    if (same !== undefined) found.push({ op: "same", item: same });
     i = mi + 1;
     j = mj + 1;
   }
+  return found;
+}
+
+/** The keys of the displaced sentences: those both deleted and added. */
+function displacedIn(sentences: readonly { op: Op; item: { key: string } }[]): ReadonlySet<string> {
+  const keysOf = (op: Op): Set<string> =>
+    new Set(sentences.flatMap((step) => (step.op === op ? [step.item.key] : [])));
+  return keysOf("del").intersection(keysOf("add"));
+}
+
+/**
+ * A field's old and new value, each as its sentences, as word segments (tool-package.md,
+ * *Fields*): the longest common subsequence over the sentences keeps those in it whole, and
+ * between them the words are compared the same way, two words the same when their `key`s are.
+ * The words of a displaced sentence (not kept, but unchanged among the other side's sentences
+ * that are not kept) match none. Neighbouring words of one op form one segment.
+ */
+export function segmentsOf<T>(
+  a: readonly (readonly T[])[],
+  b: readonly (readonly T[])[],
+  key: (word: T) => string,
+): { op: Op; words: T[] }[] {
+  const keyed = (words: readonly T[]): { words: readonly T[]; key: string } => ({
+    words,
+    key: words.map(key).join(" "),
+  });
+  const sentences = steps(a.map(keyed), b.map(keyed), (left, right) => left.key === right.key);
+  const displaced = displacedIn(sentences);
+
   const segments: { op: Op; words: T[] }[] = [];
-  for (const { op, word } of words) {
+  const push = (op: Op, words: readonly T[]): void => {
     const last = segments.at(-1);
-    if (last?.op === op) last.words.push(word);
-    else segments.push({ op, words: [word] });
+    if (last?.op === op) last.words.push(...words);
+    else segments.push({ op, words: [...words] });
+  };
+  /** The words between two kept sentences, a displaced sentence's with no key to match by. */
+  let old: { word: T; key: string | null }[] = [];
+  let now: { word: T; key: string | null }[] = [];
+  const compare = (): void => {
+    const words = steps(old, now, (left, right) => left.key !== null && left.key === right.key);
+    for (const { op, item } of words) push(op, [item.word]);
+    old = [];
+    now = [];
+  };
+  for (const { op, item } of sentences) {
+    if (op === "same") {
+      compare();
+      push(op, item.words);
+      continue;
+    }
+    const isDisplaced = displaced.has(item.key);
+    const words = item.words.map((word) => ({ word, key: isDisplaced ? null : key(word) }));
+    (op === "del" ? old : now).push(...words);
   }
+  compare();
   return segments;
 }
 

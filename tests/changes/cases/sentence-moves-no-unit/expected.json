@@ -1,0 +1,136 @@
+{
+  "files": [
+    {
+      "file": "notes.md",
+      "header": "Building Block View › Tank — notes.md:5",
+      "counts_line": "1 changed",
+      "change_lines": 3,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Building block Tank",
+          "badge": "changed",
+          "place": {
+            "line": 5,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Building block",
+          "name": "Tank",
+          "fields": [
+            {
+              "field": "Text",
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "The pump starts the motor."
+                },
+                {
+                  "op": "add",
+                  "text": "The valve opens the tank."
+                },
+                {
+                  "op": "same",
+                  "text": "Both report a fault. Neither runs at night."
+                },
+                {
+                  "op": "del",
+                  "text": "The valve opens the tank."
+                },
+                {
+                  "op": "add",
+                  "text": "The pump starts the motor."
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "notes.md",
+        "folder": null,
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Building block",
+        "name": "Tank",
+        "place": {
+          "label": "line 5",
+          "link": {
+            "file": "notes.md",
+            "line": 5
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Text",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "The pump starts the motor."
+              },
+              {
+                "op": "add",
+                "text": "The valve opens the tank."
+              },
+              {
+                "op": "same",
+                "text": "Both report a fault. Neither runs at night."
+              },
+              {
+                "op": "del",
+                "text": "The valve opens the tank."
+              },
+              {
+                "op": "add",
+                "text": "The pump starts the motor."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Building Block View › Tank — notes.md:5\n1 changed\n- Changed: Building block Tank · notes.md:5\n  - Text: The pump starts the motor. Both report a … → The valve opens the tank. Both report a …\n  - Text: … runs at night. The valve opens the tank. → … runs at night. The pump starts the motor.\n",
+  "exit_code": 0
+}

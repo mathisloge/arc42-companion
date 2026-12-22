@@ -46,6 +46,16 @@ const FORMAT_NAMES: readonly FormatName[] = FORMATS.map(({ name }) => name).toSo
 
 /** BCP-47 language tag, in the simple language[-subtag]* form. */
 const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/u;
+
+/** Whether `Intl` takes the tag: the pattern alone also lets through a malformed one (`de-1`). */
+function isLanguageTag(tag: string): boolean {
+  try {
+    return Intl.getCanonicalLocales(tag).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 /** Label key: dotted, lowercase kebab-case parts (`scenario.environment`, `section.1.4`). */
 const LABEL_KEY = /^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/u;
 /** A tracker's URL pattern: holds the `{id}` a short reference's id replaces. */
@@ -187,7 +197,10 @@ export const setupRecordSchema = z
     mode: z.enum(["single-repo", "system", "subsystem"]),
     format: z.enum(FORMAT_NAMES),
     site,
-    language: z.string().regex(LANGUAGE_TAG),
+    language: z
+      .string()
+      .regex(LANGUAGE_TAG, { abort: true })
+      .refine(isLanguageTag, { message: "not a valid BCP-47 language tag" }),
     system: systemPointer.nullable().optional(),
     chapters: chapterMap,
     labels: z.record(z.string().regex(LABEL_KEY), z.string()).optional(),

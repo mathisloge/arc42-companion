@@ -1,0 +1,57 @@
+[[section-building-block-view]]
+== Building Block View
+
+[[bb-link-guard]]
+=== Link guard
+
+[horizontal]
+Responsibility:: The watchdog stops the motors when the controller is silent. The controller stops the rover when the link is lost.
+
+[[bb-tank]]
+=== Tank
+
+[horizontal]
+Responsibility:: The valve opens the tank. Both report a fault. Neither runs at night. The pump starts the motor.
+
+[[bb-spare-tank]]
+=== Spare tank
+
+[horizontal]
+Responsibility:: The valve slowly opens the tank. Both report a fault. Neither runs at night. The pump starts the motor.
+
+[[bb-fan]]
+=== Fan
+
+[horizontal]
+Responsibility:: The valve opens the tank. The pump starts the motor. The motor drives the belt.
+
+[[bb-heater]]
+=== Heater
+
+[horizontal]
+Responsibility:: The valve slowly opens the tank. The pump then starts the motor.
+
+[[bb-siren]]
+=== Siren
+
+[horizontal]
+Responsibility:: The pump starts the motor. Both report a fault. Both report a fault.
+
+[[bb-lamp]]
+=== Lamp
+
+[horizontal]
+Responsibility:: Shines for 10 ms The pump starts the motor.
+
+[[bb-brake]]
+=== Brake
+
+[horizontal]
+Responsibility:: Obeys Stop!Then from the pilot.
+
+[[bb-camera]]
+=== Camera
+
+The lens closes.
+image::camera.png[]
+The lens opens
