@@ -135,7 +135,7 @@ Removing a subcommand or changing the meaning of an exit code is a breaking chan
 
 ### The said model
 
-The package says every change once, in one internal module of `commands` ([architecture.md](../architecture.md)). The text output and `--json` read it, and the review view is built from it.
+The package says every change once, in one internal module of `commands` ([Change model](../architecture/05-building-block-view.md#change-model)). The text output and `--json` read it, and the review view is built from it.
 
 - **Per file:**
   - `header`: the place header `<Page> › <section> — <path>:<line>` of the file's first item, as `place` prints it. When that item's place is on the old side, it names the new-side line the item lands on.
