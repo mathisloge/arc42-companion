@@ -208,6 +208,10 @@ _Avoid_: View (alone, for a chapter), diagram chapter
 A person, role or system outside the system that exchanges data with it, shown in chapter 3. The system is one black box in the middle, and its communication partners surround it.
 _Avoid_: Neighbour, actor, external system (for people), peer system
 
+**Interface**:
+One purpose or contract for which the system and one **Communication partner**, or two building blocks, exchange data, in both directions. It is named after that purpose and is started by one side. A diagram draws it as a port, with the same name in every view.
+_Avoid_: Port (for the interface itself), channel, data flow, connection
+
 **Shared element**:
 An element of a **View chapter** that more than one **Documentation unit** shows: a subsystem, an external **Communication partner**, an interface between them, or a shared deployment node. Its home is the **System documentation**; every other unit uses the same key and the same name and links to the home. It is renamed only at its home.
 _Avoid_: Common element, global element, reused element
