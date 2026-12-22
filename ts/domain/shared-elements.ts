@@ -81,14 +81,16 @@ export interface HomeLink {
   readonly home: Home;
 }
 
-/** A shape of a View chapter's diagram that shows a Shared element. */
+/** A shape or a port of a View chapter's diagram that shows a Shared element. */
 export interface SharedShape {
+  readonly element: "shape" | "port";
+  /** Its own key; a port's is its interface's anchor. */
   readonly key: string;
   /** Its label as names are compared. */
   readonly label: string;
   readonly file: string;
   readonly line: number;
-  /** The home that a home link in the same chapter names by the shape's key. */
+  /** The home a home link in the same chapter leads to; the key is that home's or the link's. */
   readonly home: Home;
 }
 
@@ -236,31 +238,44 @@ export const homeLinks = perUnit((unit: DocumentationUnit): readonly HomeLink[] 
   );
 });
 
-/** The shapes of a Subsystem documentation's View chapters whose key a home link of the same chapter names. */
+/**
+ * The shapes and ports of a Subsystem documentation's View chapters whose key a home link of the
+ * same chapter names. A port's key is its interface's anchor, and only a port shows an interface.
+ */
 export const sharedShapes = perUnit((unit: DocumentationUnit): readonly SharedShape[] => {
   const links = homeLinks(unit);
   return VIEW_CHAPTERS.flatMap((key) => {
-    const named = new Map<string, Home>();
-    for (const link of links)
-      if (link.chapter === key && !named.has(link.key)) named.set(link.key, link.home);
+    const shapes = new Map<string, Home>();
+    const ports = new Map<string, Home>();
+    for (const { chapter: at, anchor, key: linked, home } of links) {
+      if (at !== key) continue;
+      const [named, names] =
+        home.kind === ENTRY.interface
+          ? [ports, [anchor, home.anchor]]
+          : [shapes, [linked, home.key]];
+      for (const name of names) if (!named.has(name)) named.set(name, home);
+    }
     return diagrams(unit)
       .drawn.filter((drawn) => drawn.chapter === key)
-      .flatMap(({ diagram, board }) =>
-        board.shapes.flatMap((shape): SharedShape[] => {
-          const own = ownKey(shape.key);
-          const home = named.get(own);
-          return home === undefined
-            ? []
-            : [
-                {
-                  key: own,
-                  label: sharedName(shape.label),
-                  ...diagram.source.at(shape.line),
-                  home,
-                },
-              ];
-        }),
-      );
+      .flatMap(({ diagram, board }) => {
+        const shared = (
+          element: "shape" | "port",
+          drawn: readonly { key: string; label: string; line: number }[],
+          named: ReadonlyMap<string, Home>,
+        ): SharedShape[] =>
+          drawn.flatMap(({ key: path, label, line }) => {
+            const own = ownKey(path);
+            const home = named.get(own);
+            const place = diagram.source.at(line);
+            return home === undefined
+              ? []
+              : [{ element, key: own, label: sharedName(label), ...place, home }];
+          });
+        return [
+          ...shared("shape", board.shapes, shapes),
+          ...shared("port", board.ports, ports),
+        ].toSorted((a, b) => a.line - b.line);
+      });
   });
 });
 

@@ -1,0 +1,18 @@
+[
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 27,
+    "message": "port \"if-storefront\" is labelled \"Web shop\"; its home if-storefront is named \"Storefront\""
+  },
+  {
+    "unit": "docs/ordering",
+    "severity": "error",
+    "owner": "arc42-views",
+    "file": "03-context-and-scope.md",
+    "line": 28,
+    "message": "port \"if-card-payment\" is labelled \"Card payments\"; its home if-card-payment is named \"Card payment\""
+  }
+]

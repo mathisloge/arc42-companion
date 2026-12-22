@@ -40,12 +40,12 @@ export default defineRule({
             }),
           ],
     );
-    const shapes = sharedShapes(unit).flatMap(({ key, label, file, line, home }) =>
+    const shapes = sharedShapes(unit).flatMap(({ element, key, label, file, line, home }) =>
       label === home.name
         ? []
         : [
             finding(
-              `shape "${key}" is labelled "${label}"; its home ${home.anchor} is named "${home.name}"`,
+              `${element} "${key}" is labelled "${label}"; its home ${home.anchor} is named "${home.name}"`,
               { file, line },
             ),
           ],
