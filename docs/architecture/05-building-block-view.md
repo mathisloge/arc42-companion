@@ -8,56 +8,63 @@ vars: {
     layout-engine: tala
     theme: 0
     dark-theme: 200
+    theme-overrides: {N1: "#172033"; N2: "#475569"; N3: "#94a3b8"; N4: "#cbd5e1"; N5: "#e2e8f0"; N6: "#f1f5f9"; N7: "#ffffff"; B1: "#51617a"; B2: "#51617a"; B3: "#dbe4f0"; B4: "#eaf0f8"; B5: "#f3f6fb"; B6: "#ffffff"; AA2: "#51617a"; AA4: "#dbe4f0"; AA5: "#eaf0f8"; AB4: "#dbe4f0"; AB5: "#eaf0f8"}
+    dark-theme-overrides: {N1: "#e8edf5"; N2: "#b3bfd0"; N3: "#64748b"; N4: "#475569"; N5: "#334155"; N6: "#1b2536"; N7: "#0d1422"; B1: "#8fa1ba"; B2: "#8fa1ba"; B3: "#2a3850"; B4: "#141e30"; B5: "#1a263b"; B6: "#223049"; AA2: "#8fa1ba"; AA4: "#2a3850"; AA5: "#1a263b"; AB4: "#2a3850"; AB5: "#1a263b"}
   }
 }
 classes: {
-  subject:  { shape: rectangle; style: { stroke-width: 3 } }
-  block:    { shape: rectangle }
-  external: { shape: rectangle; style: { stroke-dash: 4 } }
-  actor:    { shape: person }
-  boundary: { shape: rectangle; style: { stroke-dash: 2; fill-pattern: none } }
-  node:     { shape: rectangle; style: { 3d: true } }
-  flow:     { style: { stroke-width: 1 } }
-  key:      { style: { stroke-width: 3 } }
+  subject: {shape: rectangle; style: {fill: "#0f766e"; stroke: "#0d9488"; font-color: "#ffffff"; stroke-width: 3; border-radius: 10}}
+  block: {shape: rectangle; style: {border-radius: 10}}
+  external: {shape: rectangle; style: {fill: transparent; stroke-dash: 4; border-radius: 10}}
+  actor: {shape: person; label.near: outside-top-center; style: {fill: "#5b6b82"; stroke: "#8291a8"}}
+  boundary: {shape: rectangle; style: {stroke: "#0d9488"; stroke-width: 1.5; stroke-dash: 2; border-radius: 14; font-size: 20}}
+  node: {shape: rectangle; style: {3d: true; border-radius: 0}}
+  flow: {style: {stroke-width: 1.5}}
+  key: {style: {stroke: "#0d9488"; stroke-width: 3; bold: true}}
 }
 # arc42:style end
-architect: "Architect\ndocuments a system" {class: actor}
-claude-code: "Claude Code\nruns the plugin" {class: external}
+vars: {d2-config: {layout-engine: elk}}
+direction: right
 arc42-companion: "arc42-companion\nwrites arc42 chapters" {
   class: boundary
+  if-interview: "Interview" {shape: port}
+  if-plugin: "Plugin" {shape: port}
+  if-working-tree: "Working tree" {shape: port}
+  if-system-link: "System link" {shape: port}
+  if-installation: "Installation" {shape: port}
+  if-documentation-site: "Documentation site" {shape: port}
+  if-publishing: "Publishing" {shape: port}
+  if-ci: "CI" {shape: port}
+  if-releases: "Releases" {shape: port}
+  if-editor-view: "Editor view" {shape: port}
+  if-review-page: "Review page" {shape: port}
   skills: "Skills\ninterview the architect and write chapters" {class: block}
   shared-reference: "Shared reference\nholds what several skills follow" {class: block}
   tool-package: "Tool package\nruns every deterministic step" {class: block}
   review-pane: "Review pane\nshows a write beside the chat" {class: block}
   evaluation: "Evaluation data\nholds Fixtures, Personas and judges" {class: block}
   ci-scripts: "CI and release\nchecks and releases the plugin" {class: block}
+  if-interview -> skills: {class: key}
+  if-plugin -> skills: {class: flow}
+  if-plugin -> review-pane: {class: flow}
+  skills -> if-working-tree: {class: flow}
+  tool-package -> if-working-tree: {class: flow}
+  skills -> if-system-link: {class: flow}
+  tool-package -> if-system-link: {class: flow}
+  skills -> if-installation: {class: flow}
+  ci-scripts -> if-documentation-site: {class: flow}
+  ci-scripts -> if-publishing: {class: flow}
+  if-ci -> ci-scripts: {class: flow}
+  ci-scripts -> if-releases: {class: flow}
+  tool-package -> if-editor-view: {class: flow}
+  tool-package -> if-review-page: {class: flow}
+  skills -> tool-package: "runs a subcommand via Run command (npx)" {class: flow}
+  skills -> review-pane: "hands over a write via review_write" {class: flow}
+  review-pane -> tool-package: "asks for the laid-out write via Review view (JSON)" {class: flow}
+  shared-reference -> skills: "is copied into" {class: flow}
+  evaluation -> skills: "sets test cases for" {class: flow}
+  ci-scripts -> tool-package: "tests, versions and packs" {class: flow}
 }
-user-repository: "User's repository\nholds the documentation and the code" {class: external}
-system-repository: "System's repository\nholds the System documentation" {class: external}
-npm: "npm registry\nserves the tool" {class: external}
-github: "GitHub\nhosts the plugin and its CI" {class: external}
-vs-code: "VS Code\nshows diffs and previews" {class: external}
-browser: "Browser\nshows the Review page" {class: external}
-architect -> arc42-companion.skills: "answers, corrects and decides in chat" {class: key}
-arc42-companion.skills -> architect: "asks, challenges and shows each change" {class: flow}
-claude-code -> arc42-companion.skills: "loads the skills and runs their tool calls" {class: flow}
-arc42-companion.review-pane -> claude-code: "registers the tool review_write" {class: flow}
-arc42-companion.skills -> arc42-companion.tool-package: "runs a subcommand via Run command (npx)" {class: flow}
-arc42-companion.skills -> arc42-companion.review-pane: "hands over a write via review_write" {class: flow}
-arc42-companion.tool-package -> arc42-companion.review-pane: "gives the laid-out write via Review view (JSON)" {class: flow}
-arc42-companion.shared-reference -> arc42-companion.skills: "is copied into each skill" {class: flow}
-arc42-companion.evaluation -> arc42-companion.skills: "sets the cases that test" {class: flow}
-arc42-companion.ci-scripts -> arc42-companion.tool-package: "tests, versions and packs" {class: flow}
-npm -> arc42-companion.skills: "gives the tool (npx)" {class: flow}
-arc42-companion.skills -> user-repository: "writes pages and stages accepted changes" {class: flow}
-user-repository -> arc42-companion.tool-package: "gives pages, code and git state" {class: flow}
-system-repository -> arc42-companion.tool-package: "gives the System documentation (shallow git fetch)" {class: flow}
-arc42-companion.skills -> system-repository: "add the level-1 entry or a shell (local checkout)" {class: flow}
-arc42-companion.tool-package -> vs-code: "opens diff tabs and previews (code)" {class: flow}
-arc42-companion.tool-package -> browser: "opens the Review page of a large write" {class: flow}
-github -> arc42-companion.ci-scripts: "starts CI on pull requests and pushes" {class: flow}
-arc42-companion.ci-scripts -> github: "pushes version commits, tags and releases" {class: flow}
-arc42-companion.ci-scripts -> npm: "publishes the tool" {class: flow}
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
@@ -65,11 +72,11 @@ Notation: [Documentation Conventions](01-introduction-and-goals.md#section-docum
 **Why this split.** The skills hold only instructions, so that they stay portable and still work when the tool cannot start, and every step a script decides sits in the tool package, where it is tested without a language model ([Repository layout](../spec/packaging-and-releases.md#1-repository-layout)).
 The review pane is separate because it needs Claude Code's mod runtime, and nothing depends on it ([ADR-0026](../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged.md#adr-0026)).
 
-| Interface | From | To | Data |
+| Interface | Started by | With | Data |
 |---|---|---|---|
 | <a id="if-run-command"></a>Run command | [skills](#bb-skills) | [tool-package](#bb-tool-package) | a subcommand with its files and flags, answered by text and an exit code |
 | <a id="if-review-write"></a>review_write | [skills](#bb-skills) | [review-pane](#bb-review-pane) | the paths of the files of one write |
-| <a id="if-review-view"></a>Review view | [tool-package](#bb-tool-package) | [review-pane](#bb-review-pane) | the blocks of one write in order, each sketch's SVG text, and the number of the view's `format` |
+| <a id="if-review-view"></a>Review view | [review-pane](#bb-review-pane) | [tool-package](#bb-tool-package) | the blocks of one write in order, each sketch's SVG text, and the number of the view's `format` |
 
 <a id="bb-skills"></a>
 ### Skills
@@ -77,7 +84,7 @@ The review pane is separate because it needs Claude Code's mod runtime, and noth
 | | |
 |---|---|
 | Responsibility | Twelve instruction sets that interview the architect, write the chapters they own, and hand findings to each other through hand-off lists. |
-| Interfaces | [Architect](03-context-and-scope.md#cp-architect), [Claude Code](03-context-and-scope.md#cp-claude-code), [User's repository](03-context-and-scope.md#cp-user-repository), [npm registry](03-context-and-scope.md#cp-npm), [Run command](#if-run-command), [review_write](#if-review-write) |
+| Interfaces | [Interview](03-context-and-scope.md#if-interview), [Plugin](03-context-and-scope.md#if-plugin), [Working tree](03-context-and-scope.md#if-working-tree), [System link](03-context-and-scope.md#if-system-link), [Installation](03-context-and-scope.md#if-installation), [Run command](#if-run-command), [review_write](#if-review-write) |
 | Code | `skills/` |
 
 <a id="bb-shared-reference"></a>
@@ -94,7 +101,7 @@ The review pane is separate because it needs Claude Code's mod runtime, and noth
 | | |
 |---|---|
 | Responsibility | Draws the review view of one write beside the chat and turns a click on Yes or No into staging or undoing it. |
-| Interfaces | [Claude Code](03-context-and-scope.md#cp-claude-code), [review_write](#if-review-write), [Review view](#if-review-view) |
+| Interfaces | [Plugin](03-context-and-scope.md#if-plugin), [review_write](#if-review-write), [Review view](#if-review-view) |
 | Code | `hooks/` |
 
 The mod is a module of the plugin, not of the tool package ([packaging and releases](../spec/packaging-and-releases.md#1-repository-layout)).
@@ -127,7 +134,7 @@ Only `register.tsx` and the mod's tests stay outside the `tsconfig`, because the
 | | |
 |---|---|
 | Responsibility | Decides whether a pull request may merge, copies the shared reference into the skills, cuts every release with one version for plugin and tool, and publishes the documentation site. |
-| Interfaces | [GitHub](03-context-and-scope.md#cp-github), [npm registry](03-context-and-scope.md#cp-npm) |
+| Interfaces | [Publishing](03-context-and-scope.md#if-publishing), [CI](03-context-and-scope.md#if-ci), [Releases](03-context-and-scope.md#if-releases), [Documentation site](03-context-and-scope.md#if-documentation-site) |
 | Code | `scripts/`, `docs-site/` |
 
 The workflows that call these scripts are in `.github/workflows/`.
@@ -138,7 +145,7 @@ The workflows that call these scripts are in `.github/workflows/`.
 | | |
 |---|---|
 | Responsibility | Runs every step a script can decide: the check, the diagrams, the quality tree, the Change summary and the Review page. |
-| Interfaces | [User's repository](03-context-and-scope.md#cp-user-repository), [System's repository](03-context-and-scope.md#cp-system-repository), [VS Code](03-context-and-scope.md#cp-vs-code), [Browser](03-context-and-scope.md#cp-browser), [Run command](#if-run-command), [Review view](#if-review-view) |
+| Interfaces | [Working tree](03-context-and-scope.md#if-working-tree), [System link](03-context-and-scope.md#if-system-link), [Editor view](03-context-and-scope.md#if-editor-view), [Review page](03-context-and-scope.md#if-review-page), [Run command](#if-run-command), [Review view](#if-review-view) |
 | Code | `ts/` |
 | Why refined | [Contributors](01-introduction-and-goals.md#sh-contributor) need to know which module a change belongs to, and CI fails an import against the module arrows. |
 
@@ -149,22 +156,31 @@ vars: {
     layout-engine: tala
     theme: 0
     dark-theme: 200
+    theme-overrides: {N1: "#172033"; N2: "#475569"; N3: "#94a3b8"; N4: "#cbd5e1"; N5: "#e2e8f0"; N6: "#f1f5f9"; N7: "#ffffff"; B1: "#51617a"; B2: "#51617a"; B3: "#dbe4f0"; B4: "#eaf0f8"; B5: "#f3f6fb"; B6: "#ffffff"; AA2: "#51617a"; AA4: "#dbe4f0"; AA5: "#eaf0f8"; AB4: "#dbe4f0"; AB5: "#eaf0f8"}
+    dark-theme-overrides: {N1: "#e8edf5"; N2: "#b3bfd0"; N3: "#64748b"; N4: "#475569"; N5: "#334155"; N6: "#1b2536"; N7: "#0d1422"; B1: "#8fa1ba"; B2: "#8fa1ba"; B3: "#2a3850"; B4: "#141e30"; B5: "#1a263b"; B6: "#223049"; AA2: "#8fa1ba"; AA4: "#2a3850"; AA5: "#1a263b"; AB4: "#2a3850"; AB5: "#1a263b"}
   }
 }
 classes: {
-  subject:  { shape: rectangle; style: { stroke-width: 3 } }
-  block:    { shape: rectangle }
-  external: { shape: rectangle; style: { stroke-dash: 4 } }
-  actor:    { shape: person }
-  boundary: { shape: rectangle; style: { stroke-dash: 2; fill-pattern: none } }
-  node:     { shape: rectangle; style: { 3d: true } }
-  flow:     { style: { stroke-width: 1 } }
-  key:      { style: { stroke-width: 3 } }
+  subject: {shape: rectangle; style: {fill: "#0f766e"; stroke: "#0d9488"; font-color: "#ffffff"; stroke-width: 3; border-radius: 10}}
+  block: {shape: rectangle; style: {border-radius: 10}}
+  external: {shape: rectangle; style: {fill: transparent; stroke-dash: 4; border-radius: 10}}
+  actor: {shape: person; label.near: outside-top-center; style: {fill: "#5b6b82"; stroke: "#8291a8"}}
+  boundary: {shape: rectangle; style: {stroke: "#0d9488"; stroke-width: 1.5; stroke-dash: 2; border-radius: 14; font-size: 20}}
+  node: {shape: rectangle; style: {3d: true; border-radius: 0}}
+  flow: {style: {stroke-width: 1.5}}
+  key: {style: {stroke: "#0d9488"; stroke-width: 3; bold: true}}
 }
 # arc42:style end
+direction: down
 skills: "Skills\ninterview the architect and write chapters" {class: block}
+review-pane: "Review pane\nshows a write beside the chat" {class: block}
 tool-package: "Tool package\nruns every deterministic step" {
   class: boundary
+  direction: down
+  if-working-tree: "Working tree" {shape: port}
+  if-system-link: "System link" {shape: port}
+  if-editor-view: "Editor view" {shape: port}
+  if-review-page: "Review page" {shape: port}
   cli: "cli\nparses arguments and sets the exit code" {class: block}
   commands: "commands\nruns one subcommand" {class: block}
   engine: "engine\nruns the rules over the units" {class: block}
@@ -179,6 +195,7 @@ tool-package: "Tool package\nruns every deterministic step" {
   q42: "q42\nlooks up quality tags" {class: block}
 }
 skills -> tool-package.cli: "runs a subcommand via Run command (npx)" {class: flow}
+review-pane -> tool-package.cli: "asks for the laid-out write via Review view (JSON)" {class: flow}
 tool-package.cli -> tool-package.commands: "hands over the parsed arguments" {class: flow}
 tool-package.commands -> tool-package.workspace: "opens" {class: flow}
 tool-package.commands -> tool-package.engine: "asks for findings" {class: flow}
@@ -191,6 +208,11 @@ tool-package.domain -> tool-package.entries: "takes Entry kinds from" {class: fl
 tool-package.domain -> tool-package.labels: "matches Labels with" {class: flow}
 tool-package.workspace -> tool-package.document: "reads pages with" {class: flow}
 tool-package.workspace -> tool-package.diagrams: "checks each diagram with" {class: flow}
+tool-package.workspace -> tool-package.if-working-tree: {class: flow}
+tool-package.commands -> tool-package.if-working-tree: {class: flow}
+tool-package.workspace -> tool-package.if-system-link: {class: flow}
+tool-package.commands -> tool-package.if-editor-view: {class: flow}
+tool-package.commands -> tool-package.if-review-page: {class: flow}
 ```
 
 Notation: [Documentation Conventions](01-introduction-and-goals.md#section-documentation-conventions)
@@ -225,8 +247,9 @@ A `Page` lists, all with `Location`s:
 - **References.** Links, page-less cross references (`crossReferences`, each marked natural or not) and include directives (`includes`, each marked resolvable or not).
 - **The rest.** Header attributes (`headerAttributes`), content lines and the page's `format`, a `Format`.
 
-For reading a cell, a field value or a prose line it offers `plainText`, `replaceLinks`, `linksIn`, `firstLinkText`, `withoutAnchors`, `wordsOf`, `isCommentLine`, `isMarkupLine`, `listItemText` and `linksOutward`.
+For reading a cell, a field value or a prose line it offers `plainText`, `replaceLinks`, `linksIn`, `anchorsIn`, `firstLinkText`, `withoutAnchors`, `wordsOf`, `isCommentLine`, `isMarkupLine`, `listItemText` and `linksOutward`.
 `linksIn` gives the links a text holds, read as `page.links` reads them, through the format's `LineSyntax.links`.
+`anchorsIn` gives the ids of its explicit anchors, through `LineSyntax.anchors`.
 A `Name:: value` block is read as the outline's field blocks, like every other field line.
 `sectionAt(page, line)` is a lookup in the outline: the innermost outline section holding a line, with its span and its parent.
 
@@ -333,6 +356,7 @@ It hides `labels.yml` per language, the `labels:` overrides of the unit and the 
 | | |
 |---|---|
 | Responsibility | Finds every documentation unit and loads all of it once into an immutable snapshot, with what differs between Sites already answered. |
+| Interfaces | [Working tree](03-context-and-scope.md#if-working-tree), [System link](03-context-and-scope.md#if-system-link) |
 | Code | `ts/workspace/` |
 
 `openWorkspace({ cwd, offline, fetcher, d2 }): Promise<Workspace>` is the only async entry of the core.
@@ -343,7 +367,7 @@ A `DocumentationUnit` of `Workspace.units` gives:
 - `name`, `folder`, `record`, `pages`, and `chapter(key)`: where a chapter-map entry sits.
 - `system`: the resolved System documentation, or why it is unverified. A reached one carries `linkedBy`, the links on its pages that lead to the unit.
 - `title`: under Antora the `title` in `antora.yml`, on a plain Site the level-1 heading of the navigation page, null when it has none.
-- `diagramChecks`: the D2.js results per diagram.
+- `diagramChecks`: the D2.js results per diagram. A System documentation that a Subsystem documentation reaches has them too, because the subject of its context diagram gives the system's name (CR-VIEW-01).
 - `diagramStyle`: the style its diagrams follow, described below.
 - `entryStylesheet`: the `arc42-entries.*` files it holds and its readable build file ([ADR-0025](../adr/0025-presentation-is-a-site-setting-the-source-never-changes.md#adr-0025)).
 - `repository`: the git repository that holds it, with its top folder, its tracked files, and which code blocks equal a tracked file. Null outside git.
@@ -409,8 +433,10 @@ It hides Not yet written (the marker, content, the subsystem up-link stub), stri
 **Readers and views.** There is one reader per concept, each `(unit) → View`, synchronous and memoised per unit: `stakeholders`, `qualityGoals`, `scenarios`, `decisions`, `buildingBlocks`, `glossary`, `diagrams`, `conventions` and the readers of the other chapters.
 A `View` holds typed objects with `Location`s, already read: a field, cell or label that a rule compares carries it in the form the rule compares ([Text forms](#text-forms)), so no rule normalises a text.
 
-- `diagrams(unit)` reads an adopted D2 file once in the run, at its first referencing page in the first unit that references it (`adopters`). It gives each D2 diagram the classes of the effective style it uses without defining them (`borrowed`) and the units whose differing styles it cannot match (`differingStyles`). A diagram offers its config keys, shapes and constraints, links and interactive keys rather than its statement tree. An edge offers its label without its technology, the parenthesised group that ends the label. That is the one stripping CR-BP-06 and CR-STY-25 name, and a parenthesised group inside the label stays.
-- `context(unit).subject` is the context diagram's one `subject` shape with its arrows to partners (CR-VIEW-03, CR-VIEW-07). `isScopeShape` says a shape marks the scope (`subject`, `boundary`) rather than an Entry.
+- `diagrams(unit)` reads an adopted D2 file once in the run, at its first referencing page in the first unit that references it (`adopters`). It gives each D2 diagram the classes of the effective style it uses without defining them (`borrowed`) and the units whose differing styles it cannot match (`differingStyles`). A diagram offers its config keys, shapes and constraints, links, interactive keys, annotations with what each sits on, `layout: cycle` lines and connections between connections (CR-STY-10) rather than its statement tree. An edge offers its label without its technology, the parenthesised group that ends the label. That is the one stripping CR-BP-06 and CR-STY-25 name, and a parenthesised group inside the label stays.
+- `context(unit).subject` is the context diagram's one `subject` shape with the system's name, its ports and its edges (CR-VIEW-07). `buildingBlocks(unit).boundary` gives the ports and edges of the level-1 diagram's one `boundary` shape (CR-VIEW-03, CR-VIEW-15). `ports.ts` reads both and tells each edge from the shape's side, whether it leaves or enters. `isScopeShape` says a shape marks the scope (`subject`, `boundary`) rather than an Entry.
+- `context(unit).interfaces` and `buildingBlocks(unit).interfaces` are the rows of the interface tables, in the present and the former form. `interface-rows.ts` alone says which element a Partner or an Interface cell names, for the rules, the Shared elements and the Entry decoration.
+- `interfaceMentions(unit)` gives every interface name an edge label states after `via`, and whether an Interface cell of the unit holds it (CR-VIEW-16).
 - `decisions(unit)` reads ADRs from both layouts (chapter 9 sub-headings and ADR pages) into the same `Decision`, so no rule tells them apart. Chapter 9's content includes its ADR pages.
 - `conventions(unit).occurrences` locates each avoided word in prose, one per place for the longest match, a chapter 12 casing variant matched with case (CR-STY-04).
 - `entryStylesheet(unit)` joins a Subsystem documentation's own stylesheet copies with its System documentation's files (CR-STY-32).
@@ -451,7 +477,7 @@ Rules and the skills' tooling build on it.
 `outlineOf(at)` (`outline.ts`) decorates a page's outline from `document` in two parts.
 It is built once per version of a page: the structure per page, the decoration per page, unit and name.
 
-- **The Entry decoration** marks each section as an Entry with its Entry kind from `entries`, an id heading, or a plain section. Each Entry and id heading knows its span, each block knows the Entry that holds it, and each table row knows its Entry kind (by its anchor, else its table form, else its chapter's one kind).
+- **The Entry decoration** marks each section as an Entry with its Entry kind from `entries`, an id heading, or a plain section. Each Entry and id heading knows its span, each block knows the Entry that holds it, and each table row knows its Entry kind (by its anchor, else its table form, else its chapter's one kind). A row of the chapter 3 interface table takes its name, kind and anchors from the cell that names it: the Interface cell when that anchors or links an interface, else the Partner cell.
 - **The reading mode** (`chapters.ts`) adds each section's chapter mode on its own side: by Entries where the chapter is in plugin form, else line by line. It reads Chapter availability, which reads the Entry decoration, because recognising an ADR page reads its title Entry. The Entry decoration reads no availability, so there is no cycle.
 
 Nothing else recognises an Entry.
@@ -497,7 +523,8 @@ No other module composes them (no inline `textOf(plainText(…))`).
 | *term key* | a glossary term as terms are compared: the *compared* form of its first line, without case and repeated spaces | `glossary`, a shape label in `concepts` for CR-CPT-03 |
 | *unmarked* | a text as written, links kept, without the backticks, emphasis marks and spaces around it: an id, a tag or a URL as written, where reading links as their text would lose the target | `listedIds`, a Work items entry, an English fallback's word |
 | *prose words* | what prose rules read of a sentence: links as their text, inline code and link targets dropped | `prose.ts` (CR-BP-06, the CR-STY prose rules) |
-| *edge description* | an edge label without the parenthesised technology that ends it (a group elsewhere stays), in the *compared* form | the `diagrams` view's one edge fact (CR-BP-06, CR-STY-25) |
+| *edge description* | an edge label without the parenthesised technology that ends it (a group elsewhere stays), in the *compared* form | the `diagrams` view's one edge fact (CR-BP-06, CR-STY-25), and the interface name after its last `via` (CR-VIEW-16) |
+| *shared name* | the *compared* form of a name's first line, case kept | the names of Shared elements, and the labels of the subject and of ports, compared with the interface tables |
 
 Every form ends by making each run of whitespace one space (`spaced`).
 A text kept as written apart from that, such as an Open point's text, whose markup stays as written, is `spaced` alone.
@@ -514,7 +541,7 @@ It covers Entries nested by heading, renames by shared anchor, field word segmen
 - **Only matching and item building.** It reads both versions through their decorated outlines and has no page reader of its own, so it reads line by line exactly where the outline's reading mode says so.
 - **The one cross-side rule** is its own, read from the two modes. A restructure is a section whose old side is not in form and whose new side is. A section whose new side is not in form is read line by line on both sides.
 - **Diagrams.** Its changed diagrams are paired through `matchBefore` and carry their `Diagram`s before and after and their edge counts. A `d2::` macro is a diagram keyed by its line, so a page lists an adopted diagram exactly when its macro line was added or removed, and one whose file the write adds or removes is left out (`reviewedElsewhere`).
-- **Values.** An added or removed Entry carries its fields after its name as `values`, each with its field name.
+- **Values.** An added or removed Entry carries its fields beside its name as `values`, each with its field name.
 - **Data only.** The model holds no words. Every place carries its side. A unit or field of a line with no prose carries facts, not text: what the line brings in (an include, an image or a block macro with its name) and its target, a code block's line count, a cell's column number where its header is empty. The said model, built in `commands`, words them.
 
 `adoptedChangesOf(key, texts, pair)` is the summary of an adopted D2 file of the write: one diagram item at its line 1.
@@ -586,6 +613,8 @@ That comment is in the form of the finding's file (`commentIn` from `workspace`)
 It hides D2.js loading and its WASM, the style markers, the exact hash of the spec, and which block styles and macro names are diagrams of which kind.
 It holds no page syntax: the page's Format reads the blocks.
 Its base interface is `D2.validate`, `D2.format`, `D2.render(source, theme)`, `D2.version`, `bridgeHash(style, source)` and `extractDiagrams(page, …)` over a `Page`'s source blocks, diagram macros and comments.
+`D2.validate` gives D2's errors as `problems` and its warnings as `warnings`, and only an error makes a diagram invalid.
+A compiled diagram lists its **ports** apart from its shapes, and an edge at a port is one of the shape the port sits on, with the port named beside it.
 A D2 diagram has a **source**, the file and lines its D2 text comes from: its own page for an inline block, the resolved file for a `d2::` macro.
 
 **A diagram as published** is decided once, in `published.ts`:
@@ -608,7 +637,7 @@ A D2 diagram has a **source**, the file and lines its D2 text comes from: its ow
 - `carriedBy(diagram)` says what a diagram carries.
 - The style file's include is added to an inline AsciiDoc block that uses a class of the style file it does not define and includes no `.d2` file (`WrittenStyle.includeLine`). An include that exists is never changed.
 - `refreshDiagram(d2, diagram, unit)` serves `d2`: a diagram formatted, its content rebuilt by `styledContent`, and validated as published. It first builds the content as it will be written, the block already the one written, then formats an adopted file whole and counts its opening lines on the formatted lines, so D2's lines are the file's. A problem inside the block sits at its begin marker.
-- `Refreshed.problems` count in the content. `tree --write` and CR-QS-06 count on the file as written (`openingOf`).
+- `Refreshed.problems` and `Refreshed.warnings` count in the content. A warning about the style block is left out, because it belongs to the style file. `tree --write` and CR-QS-06 count on the file as written (`openingOf`).
 - `linesAs(original, lines)` writes lines back as the original text was, with its line ending and a final newline only where it had one, for every writer of a page or an adopted file.
 
 **Identity.** `identity.ts` is the one identity of a D2 diagram, so the Change summary, `d2 preview` and `changes --open` name it alike:
@@ -638,9 +667,11 @@ So the headline and the change lines under it come from one read.
 | | |
 |---|---|
 | Responsibility | Wires the modules above into one function per subcommand, words what it prints, and is the only module that writes files. |
+| Interfaces | [Working tree](03-context-and-scope.md#if-working-tree), [Editor view](03-context-and-scope.md#if-editor-view), [Review page](03-context-and-scope.md#if-review-page) |
 | Code | `ts/commands/` |
 
-There is one function per subcommand, each returning an exit code: `check(options, io)`, `tree(…)`, `d2(…)`, `d2 read-back`, `d2Preview(…)` (`d2 preview`), `q42(…)`, `todos(…)`, `bridgeVerify(…)`, `changes(…)`, `place(…)` and `markup(…)`.
+There is one function per subcommand, each returning an exit code: `check(options, io)`, `tree(…)`, `d2(…)`, `d2 read-back`, `d2Preview(…)` (`d2 preview`), `q42(…)`, `todos(…)`, `bridgeVerify(…)`, `changes(…)`, `place(…)`, `markup(…)` and `contrast(…)`.
+`contrast` needs no unit: it computes the contrast ratio of the colours it is given, with colord.
 File writes happen only here: `tree --write`, `d2`, and into the workspace folder `.arc42/` `d2 preview`, `changes --preview` and `changes --open`, the Review page included.
 Only `workspaceFolder(root)` creates that folder and its `.gitignore`.
 What every subcommand shares (the `Io`, the two errors, opening the workspace, writing `--json`, the workspace folder) sits in the internal `io.ts`.
@@ -711,7 +742,7 @@ It prints the `Review page:` line (and `review_page` in `--json`) from the page 
 | | |
 |---|---|
 | Responsibility | The package's one external seam: parses the arguments and turns an outcome into an exit code. |
-| Interfaces | [Run command](#if-run-command) |
+| Interfaces | [Run command](#if-run-command), [Review view](#if-review-view) |
 | Code | `ts/cli/` |
 
 `run(argv, io): Promise<number>` is the seam, and the `bin` calls it with `process`.
