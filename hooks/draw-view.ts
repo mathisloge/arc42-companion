@@ -6,7 +6,8 @@
  * elements. It adds no word, block, order, tone, width or link of its own; its own choices
  * are collapse (a card with a toggle shows its head and note, and the toggle opens its body) and
  * the format check. The view's types come from the tool package by a type-only import,
- * erased before the mod runs.
+ * erased before the mod runs, so neither the installed plugin nor the copy that
+ * `scripts/test-mod.mjs` tests needs `ts/`.
  */
 import type {
   BadgeTone,

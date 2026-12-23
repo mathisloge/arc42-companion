@@ -71,7 +71,11 @@ function kind<const Id extends IdKind | null>(
   return { prefix, name, chapters, id, role };
 }
 
-/** The Entry kinds, by the Entry they name, in the order of the spec's table. */
+/**
+ * The Entry kinds, by the Entry they name, in the order of the spec's table. The browser script
+ * `shared/companion/arc42-entries.js` holds a block generated from them
+ * (`scripts/entry-kinds-script.mjs`), to be rewritten after a change here.
+ */
 export const ENTRY = {
   stakeholder: kind("sh", "Stakeholder", ["1.3"], null, null),
   goal: kind("qg", "Quality goal", ["1.2", "10"], idKind("QG"), "goal"),
@@ -120,7 +124,10 @@ export function entryKindOf(anchor: string, chapter: string | null = null): Entr
   return adopted ? ENTRY.decision : null;
 }
 
-/** The kind's key of an anchor (`payment` for `bb-payment`); null when another kind opens it. */
+/**
+ * The kind's key of an anchor (`payment` for `bb-payment`); null when another kind opens it.
+ * Compare keys, not anchors: the prefix is matched without case, the key keeps its own.
+ */
 export function keyOf(of: EntryKind, anchor: string): string | null {
   return entryKindOf(anchor) === of ? anchor.slice(of.prefix.length + 1) || null : null;
 }

@@ -1,8 +1,8 @@
 /**
- * The page outline (docs/architecture/05-building-block-view.md, *Page outline*): the one structure of a page,
- * built once by `readPage` from the Format's structure and the line scan, alike in both
- * Formats. Sections nest by heading level and each holds its blocks in page order. It is
- * purely structural: it knows no Entry, chapter or Label.
+ * The page outline: the one structure of a page, built once by `readPage` from the Format's
+ * structure and the line scan, alike in both Formats. Sections nest by heading level and each
+ * holds its blocks in page order. It is purely structural: it knows no Entry, chapter or Label
+ * (`domain` decorates it), nor which source block is a diagram (`diagrams` does).
  */
 import { isMarkupLine } from "./inline.js";
 import { isFieldBlock } from "./lines.js";

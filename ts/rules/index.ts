@@ -1,7 +1,9 @@
 /**
  * The rule registry: every module in `catalogue/`, one per rule and named after its id
  * (`CR-SET-01.ts`). Adding a rule is adding its module there and its good and bad cases
- * under `tests/rules/<rule-id>/`; nothing else changes.
+ * under `tests/rules/<rule-id>/`, once `docs/spec/check-rules.md` lists it
+ * (`scripts/check-rule-coverage.mjs`). A new family also needs its place in `FAMILIES`
+ * (`rule.ts`). A file whose name is no rule id is not loaded.
  */
 import { readdirSync } from "node:fs";
 

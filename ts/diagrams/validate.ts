@@ -11,7 +11,7 @@ import { published, type Published, type UnitStyle } from "./published.js";
 
 /** What D2.js said about one D2 diagram. */
 export type D2Check =
-  /** D2 read it; its errors, at lines of the page, and the source as published. */
+  /** D2 read it; its errors, at lines of the diagram's source file, and the source as published. */
   | {
       readonly kind: "validated";
       readonly problems: readonly { line: number; message: string }[];

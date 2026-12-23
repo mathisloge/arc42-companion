@@ -1,7 +1,8 @@
 /**
- * The engine: every registered Check rule over every unit of a workspace, synchronously.
- * It orders the rules, makes each Finding with its rule's severity and owner, applies
- * `arc42:ignore` suppressions and sorts the Findings.
+ * The engine: the registered Check rules over every unit of a workspace, synchronously. It
+ * decides which rules run on a unit (from `skipsOn` and the other fields a rule declares),
+ * makes each Finding with its rule's severity and owner, applies `arc42:ignore` suppressions,
+ * sorts the Findings and narrows them to `--unit` and `--owner`.
  */
 import { openPoints, type OpenPoint } from "../domain/index.js";
 import {

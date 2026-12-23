@@ -3,7 +3,9 @@
  * `defineRule({...})`: the catalogue columns (id, severity, title, owner, the chapters it
  * skips on) and `check`, a pure synchronous function from one unit to that rule's Findings.
  * Severity and owner always come from the catalogue: a rule makes its Findings with
- * `context.finding`.
+ * `context.finding`. A fact that no `domain` view offers goes into the view, not into the rule.
+ *
+ * Rejected: rule classes with inheritance. A rule is a condition, not an object with state.
  */
 import { chapter } from "../domain/index.js";
 import type { ChapterKey, DocumentationUnit, Location } from "../workspace/index.js";
@@ -55,9 +57,10 @@ interface RuleDefinition {
   owner: Skill | typeof OWNER_OF_THE_PAGE | typeof OWNING_SKILL | null;
   /**
    * Chapters whose state skips the rule: it does not run on a unit while any of them is Not
-   * yet written or written but not in plugin form (check-rules.md section 5, CR-SET-06). A
-   * rule whose parts skip on different chapters declares none and reads the chapter states
-   * itself.
+   * yet written or written but not in plugin form (check-rules.md section 5, CR-SET-06). The
+   * engine applies it, so no rule has to remember it. A rule reads a chapter's state itself
+   * where a chapter skips a part of it, or where the catalogue still decides while the chapter
+   * is Not yet written.
    */
   skipsOn?: readonly ChapterKey[];
   /** Reported once per run, for the first unit that reports it (CR-STY-15). */

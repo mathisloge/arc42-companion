@@ -16,6 +16,9 @@
  * A Subsystem documentation's Site also reads its System documentation's side (where the
  * system's style file is, which of its links lead back), because one system uses one Site
  * (ADR 0001). A system whose units use different Sites is not decided by the check yet.
+ *
+ * Rejected: one `join(unit)` call per Site instead of one method per question. Each adapter
+ * would repeat what every Site does alike, and the two copies would drift.
  */
 import type { Diagram, IsStyleTarget } from "../diagrams/index.js";
 import type { Page, PageLink } from "../document/index.js";

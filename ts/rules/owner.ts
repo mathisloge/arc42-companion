@@ -1,7 +1,8 @@
 /**
  * Who fixes a Finding (check-rules.md section 1): an owning skill, or the user, for a chapter
  * no skill writes or for a page of no chapter. `ownerName` is the one place an owner becomes
- * text; nothing parses that text back.
+ * text; nothing parses that text back. The owner model sits in `rules` because
+ * `Finding.owner` holds an `Owner`; which owner a location has is `engine`'s (`ownerAt`).
  */
 import type { ChapterKey } from "../workspace/index.js";
 

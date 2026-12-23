@@ -1,4 +1,4 @@
-/** A diagram's D2 body as statements, with lines counted on the page. */
+/** A diagram's D2 body as statements, with lines counted in its source file (`DiagramSource`). */
 import type { Diagram } from "./extract.js";
 import { isEdge, parse, unquote, walk, type Statement } from "./syntax.js";
 
@@ -25,7 +25,7 @@ export function sourceOf(diagram: Diagram): string {
   return sourceText(diagram.body.map((line) => line.text));
 }
 
-/** Read the diagram's body; each statement's `line` is its line on the page. */
+/** Read the diagram's body; each statement's `line` is its line in the source file. */
 export function statementsOf(diagram: Diagram): Statement[] {
   return parse(sourceOf(diagram), (line) => diagram.body[line - 1]?.number ?? line);
 }
@@ -41,7 +41,7 @@ export function values(raw: string): string[] {
     .map(unquote);
 }
 
-/** Every use of a class as (page line, class name); definitions are no use. */
+/** Every use of a class as (source line, class name); definitions are no use. */
 export function classUses(statements: readonly Statement[]): { line: number; name: string }[] {
   const found: { line: number; name: string }[] = [];
   for (const [path, statement] of walk(statements)) {
@@ -66,7 +66,7 @@ export function borrowedClasses(
   return classUses(statements).filter(({ name }) => style.classes.has(name) && !own.has(name));
 }
 
-/** Every element with a label as (page line, key, label). */
+/** Every element with a label as (source line, key, label). */
 export function labelsOf(
   statements: readonly Statement[],
   parent: string | null = null,

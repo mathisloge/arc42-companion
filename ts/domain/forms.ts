@@ -603,7 +603,10 @@ function holdsAnchor(
   );
 }
 
-/** Every table form, those whose rows are Entries first. */
+/**
+ * Every table form, those whose rows are Entries first. The rows of a form missing here would
+ * get the one kind of their chapter (`rowKindOf`).
+ */
 const TABLE_FORMS: readonly TableForm[] = [
   CONSTRAINT_TABLE,
   ROLE_TABLE,

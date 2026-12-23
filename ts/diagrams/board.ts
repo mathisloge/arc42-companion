@@ -1,6 +1,6 @@
 /**
  * The board of a D2 diagram as D2.js compiled it, with each shape and edge placed at a line
- * of the page. D2.js decides what is drawn; the lenient reader only finds where it was
+ * of its source file. D2.js decides what is drawn; the lenient reader only finds where it was
  * written, and an element it cannot place sits at the diagram's first line.
  */
 import { ATTRIBUTES, statementsOf } from "./body.js";
@@ -119,7 +119,7 @@ export function writtenShape({ shapes }: Board, path: string): BoardShape | unde
   return shapes.find(({ key }) => key.replaceAll('"', "") === drawn);
 }
 
-/** The compiled board of a diagram, placed on its page. */
+/** The compiled board of a diagram, placed in its source file. */
 export function boardOf(graph: D2Graph, diagram: Diagram): Board {
   const source: Written = { shapes: new Map(), edges: [] };
   read(statementsOf(diagram), [], source);

@@ -1,7 +1,9 @@
 /**
  * Diagrams: D2.js (loading, validating, formatting, rendering), the diagrams of a page
  * with their Diagram bridges (the hash and the SVG), the style of the Diagram guide and a
- * lenient reader for D2 source. Imports only `document`: a page's Format.
+ * lenient reader for D2 source. What a diagram looks like once published is decided in
+ * `published.ts`. Imports only `document`: a page's Format reads the blocks, and no page
+ * syntax is known here.
  */
 export {
   borrowedClasses,

@@ -1,7 +1,7 @@
 /**
  * The AsciiDoc format (`.adoc`): its reader, how the line scan reads one of its lines, the
- * strings the tool writes into its pages, and its capabilities (docs/architecture/05-building-block-view.md,
- * Page formats).
+ * strings the tool writes into its pages, and its capabilities (`Format` in
+ * `page.ts`).
  */
 import { leadingLabel, markupIn } from "../../lines.js";
 import type { FieldName, Format, PresentationMark } from "../../page.js";

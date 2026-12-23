@@ -2,9 +2,10 @@
  * Chapter 8 of a unit: its Concepts, read from either format (documentation-structure.md
  * section 12, Chapter 8 concept). A Concept is a heading below the chapter heading that
  * carries a `concept-` anchor; every `concept-` anchor on or above it names it, the fixed
- * anchor first and the aliases after. It holds its Entry's blocks (docs/architecture/05-building-block-view.md,
- * *Decorated outline*): its section without the sections of the Concepts below it. Its *Applies to* is the outline's field named by the `concept.applies-to` Label (a
- * field line holds its fields separated by ` · `).
+ * anchor first and the aliases after. It holds its Entry's blocks (`Entry`, `outline.ts`): its
+ * section without the sections of the Concepts below it. Its *Applies to* is the outline's
+ * field named by the `concept.applies-to` Label (a field line holds its fields separated by
+ * ` · `).
  */
 import { linksIn, type Page } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";

@@ -1,21 +1,25 @@
 /**
  * A page of a documentation unit: headings, anchors, tables, description-list items,
  * source blocks and comments. Markdown and AsciiDoc pages are read into the same shape
- * by their `Format` (docs/architecture/05-building-block-view.md, Page formats). Lines are counted from 1.
+ * by their `Format`. Lines are counted from 1.
  */
 
 /** The name of a page format, as the Setup record's `format` writes it. */
 export type FormatName = "markdown" | "asciidoc";
 
 /**
- * A page format: the one place its syntax lives. Code outside `document` asks a page's
- * `Format` (or the registry) and never branches on a format's name or suffix.
+ * A page format, as its adapter in `formats/` gives it. Code outside `document` asks a page's
+ * `Format` (or the registry) and never branches on a format's name or suffix; the Antora Site
+ * is the exception, because Antora pages are AsciiDoc (`scripts/check-format-locality.mjs`).
+ * What the spec treats differently by format is a flag named for that fact (`styleCarrier`,
+ * `presentationRoles`). Not all syntax sits here: `inline.ts` and `presentation.ts` also hold
+ * patterns of their own, for the inline markup of both formats at once.
  */
 export interface Format {
   readonly name: FormatName;
   /** The file suffixes of its pages, with the dot (`.md`). */
   readonly suffixes: readonly [string, ...string[]];
-  /** Read a page's text into its structure. */
+  /** Read a page's text into its structure; async because Asciidoctor.js is. */
   read(text: string): Promise<PageStructure>;
   /** A comment on a line of its own (the Not-yet-written marker, `arc42:ignore`). */
   comment(text: string): string;
@@ -44,11 +48,11 @@ export interface Format {
     attribute: (name: string) => string | null | undefined,
     taken: (id: string) => boolean,
   ): string | null;
-  /** How the shared line scan reads one line of its pages; for `document` itself. */
+  /** How one line of its pages reads; outside `document`, for the `markup` subcommand. */
   readonly lines: LineSyntax;
 }
 
-/** The format's reading of a single prose line, for the line scan every page gets. */
+/** The format's reading of a single line, for the line scan, the outline and `inline.ts`. */
 export interface LineSyntax {
   /** Whether the line holds the `arc42:not-yet-written` marker as a comment of its own. */
   isMarker(text: string): boolean;
@@ -334,7 +338,7 @@ export interface Page extends PageStructure {
   content: number[];
   /** Field names: labels before a colon, description-list terms, empty-header table rows. */
   fieldNames: FieldName[];
-  /** The page outline (docs/architecture/05-building-block-view.md, *Page outline*): sections nested by heading, with their blocks. */
+  /** The page outline (`outline.ts`): sections nested by heading, with their blocks. */
   outline: Outline;
 }
 

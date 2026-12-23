@@ -1,7 +1,9 @@
 /**
- * The Format registry (docs/architecture/05-building-block-view.md, Page formats): the adapters, and the one a
- * file is in by its suffix. The Setup record takes its `format` values from the names here.
- * Adding a format is one adapter folder and one entry here.
+ * The Format registry: the adapters, and the one a file is in by its suffix. The Setup record
+ * takes its `format` values from the names here. Adding a format takes an adapter folder, its
+ * name in `FormatName` (`page.ts`), its entry here, and its markup in `inline.ts` and
+ * `presentation.ts`, which read both formats by patterns of their own; the full steps are in
+ * docs/architecture/05-building-block-view.md, document.
  */
 import path from "node:path";
 

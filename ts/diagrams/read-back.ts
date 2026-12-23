@@ -38,7 +38,7 @@ export type ReadBack<W> =
       /** The shapes no edge touches, then the ports, each in source order. */
       readonly unconnected: readonly ShapeRead[];
     }
-  /** D2 rejects it: its errors, at lines of the page. */
+  /** D2 rejects it: its errors, at lines of the diagram's source file. */
   | { readonly kind: "rejected"; readonly problems: readonly { line: number; message: string }[] }
   /** Not read: it includes other files, or the style it follows is unread. */
   | { readonly kind: "skipped"; readonly why: SkipReason<W> };

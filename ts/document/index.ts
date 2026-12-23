@@ -1,3 +1,9 @@
+/**
+ * One page, Markdown or AsciiDoc, read into one shape: its `Page` (`page.ts`) with its line
+ * scan (`lines.ts`) and its outline (`outline.ts`), and the readers of the text it holds
+ * (`inline.ts`, `presentation.ts`). `workspace` calls `readPage`; every other module gets its
+ * pages from there.
+ */
 import { readFile } from "node:fs/promises";
 
 import { formatOf, FORMATS } from "./formats/index.js";

@@ -4,8 +4,8 @@
  * section 12, chapter 6 runtime scenario).
  *
  * A **runtime scenario** is a heading of chapter 6 whose text opens with `RS-<n>` or that
- * carries an `rs-<n>` anchor. Its fields and its diagrams are its Entry's (docs/architecture/05-building-block-view.md,
- * *Decorated outline*): its section without the sections of the Entries below it. An **actor** is a
+ * carries an `rs-<n>` anchor. Its fields and its diagrams are its Entry's (`Entry`,
+ * `outline.ts`): its section without the sections of the Entries below it. An **actor** is a
  * shape D2 places as an actor of a sequence diagram, by its own key.
  */
 import type { DocumentationUnit } from "../workspace/index.js";

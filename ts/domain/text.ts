@@ -1,8 +1,8 @@
 /**
- * The named forms of a text (docs/architecture/05-building-block-view.md, *Text forms*), each declared here once on
- * top of `document`'s `plainText`: *shown*, *compared*, *Label form*, *closed value*, *term
- * key*, *unmarked*, *prose words* and *edge description*, each ending in `spaced`. No other
- * module composes them, and a View hands a rule the form it compares.
+ * The named forms of a text, each declared here once: *shown*, *compared*, *shared name*,
+ * *Label form*, *closed value*, *term key*, *unmarked*, *prose words* and *edge description*,
+ * each ending in `spaced`. No other module composes them, and a View hands a rule the form it
+ * compares.
  *
  * Also the id and text facts the domain readers share: the ids a text names through `sh-`
  * anchors or backticks, the id a cited id is a likely typo of, a Withdrawn tombstone and
@@ -55,8 +55,8 @@ export function compared(written: string): string {
 }
 
 /**
- * A name as the names of Shared elements are compared: the *compared* form of its first line,
- * case kept (`termKey` is the same without case).
+ * The *shared name*: a name as the names of Shared elements are compared, the *compared* form
+ * of its first line, case kept (`termKey` is the same without case).
  */
 export function sharedName(written: string): string {
   return compared(written.split("\n")[0] ?? "");

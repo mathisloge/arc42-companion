@@ -120,8 +120,8 @@ export interface AdrPage {
 }
 
 /**
- * A unit's title as written: under Antora the `title` in `antora.yml`, otherwise the page
- * title of its chapter 1 page (documentation-structure.md section 7, Shared elements).
+ * A unit's title as written: under Antora the `title` in `antora.yml`, otherwise the level-1
+ * heading of its navigation page (documentation-structure.md section 7, Shared elements).
  */
 export interface UnitTitle {
   readonly text: string;
@@ -258,7 +258,11 @@ export interface DocumentationUnit {
   readonly diagramStyle: DiagramStyle;
   /** The entry stylesheet files the unit holds where its style file sits, and its readable build file. */
   readonly entryStylesheet: EntryStylesheet;
-  /** What D2.js said about each D2 diagram, validated with the style expanded. */
+  /**
+   * What D2.js said about each D2 diagram, validated with the style expanded. A System
+   * documentation reached through a pointer has only its context diagram checked (CR-VIEW-01);
+   * its others are `skipped`.
+   */
   readonly diagramChecks: ReadonlyMap<Diagram, D2Check>;
   /** The git repository that holds the unit; null outside one, or without git. */
   readonly repository: Repository | null;

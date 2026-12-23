@@ -157,7 +157,7 @@ A strict form, an Entry kind, a text form or a fact two rules need is declared i
 
 - **Forms** live in `ts/domain/forms.ts`, and a reader takes their rows typed by column name (`FormRow`), never by position.
 - **Entry kinds** live in [entries](05-building-block-view.md#bb-entries), the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.
-- **Text forms** live in `ts/domain/text.ts` ([Text forms](05-building-block-view.md#text-forms)). No rule or reader composes one inline.
+- **Text forms** live in [`ts/domain/text.ts`](../../ts/domain/text.ts). No rule or reader composes one inline.
 - **What a cell of an interface table names** is decided in `ts/domain/interface-rows.ts`, for rules, Shared elements and the Change summary alike.
 - **Facts two rules need** are offered by a view. The `diagrams` view gives an edge's label without its technology, once per edge, as its *edge description* (CR-BP-06, CR-STY-25). `isEnglish` (`ts/domain/labels.ts`) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads `record.language`.
 

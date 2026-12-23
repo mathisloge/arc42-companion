@@ -1,6 +1,6 @@
 /**
- * CI check: page-format knowledge stays in the Format adapters (docs/architecture/05-building-block-view.md, Page
- * formats; docs/architecture/08-concepts.md, Rules read the domain, not the markup).
+ * CI check: page-format knowledge stays in the Format adapters (`ts/document/formats/`;
+ * docs/architecture/08-concepts.md, Rules read the domain, not the markup).
  *
  * Fails on a format name (`markdown`, `asciidoc`), a page suffix (`.md`, `.adoc`, also at the
  * end of a file name) or page syntax (`<!--`, `include::`, `xref:`, a code fence, an AsciiDoc
@@ -127,7 +127,7 @@ const problems = files.flatMap(problemsOf);
 if (problems.length > 0) {
   for (const problem of problems) console.log(problem);
   console.log(
-    `${problems.length} literals name a page format outside the Format adapters; ask the page's Format or the registry (docs/architecture/05-building-block-view.md, Page formats)`,
+    `${problems.length} literals name a page format outside the Format adapters; ask the page's Format or the registry (ts/document/formats/index.ts)`,
   );
   process.exit(1);
 }

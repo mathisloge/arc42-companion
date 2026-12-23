@@ -7,6 +7,9 @@
  * (first heading) carries an ADR id, or a link in chapter 9 names it. The chapter 9 page
  * and the custom ADR template file never are; a README, index or template page without a
  * number, an id or a link is not one.
+ *
+ * Rejected: a general model for chapters spread over several pages. Only chapter 9 is (its ADR
+ * pages), so `adrPages` with `chapterAt` is enough until a second chapter is.
  */
 import { readdir } from "node:fs/promises";
 import path from "node:path";

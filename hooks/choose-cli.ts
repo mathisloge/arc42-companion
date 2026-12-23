@@ -4,10 +4,10 @@
  * loaded from a source checkout runs the checkout's build, `node <root>/build/cli/bin.js`,
  * when the plugin's root holds one; then the run command of `shared/companion/` at the
  * plugin's version: `npx`, then `pnpm dlx`, then an `arc42-companion` on `PATH`. Each form
- * counts only when its `--version` prints the plugin's version. Engine-free: the mod passes
- * the means to test a file's presence and to run a command, and keeps the result for as long
- * as it is loaded. The format check is what guards a view of another shape; this choice makes
- * one rare.
+ * counts only when its `--version` prints the plugin's version. Engine-free and typechecked
+ * with the package: the mod passes the means to test a file's presence and to run a command,
+ * and keeps the result for as long as it is loaded. The format check is what guards a view of
+ * another shape; this choice makes one rare.
  */
 
 /** What a command printed and how it exited. */

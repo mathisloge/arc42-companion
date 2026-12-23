@@ -28,7 +28,8 @@ export function textLines(text: string): string[] {
 
 /**
  * Lines written back as the text `original` was: its line ending (CRLF when it holds one),
- * and a final newline only when it ended with one.
+ * and a final newline only when it ended with one. `d2` and `tree --write` write pages and
+ * adopted D2 files through it.
  */
 export function linesAs(original: string, lines: readonly string[]): string {
   const newline = original.includes("\r\n") ? "\r\n" : "\n";
