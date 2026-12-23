@@ -1,0 +1,6 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+New text.
+
+d2::other:ROOT:partial$x.d2[ctx]

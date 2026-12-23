@@ -1,0 +1,7 @@
+Glossary › Ramp — docs/sys/modules/ROOT/pages/12-glossary.adoc:8
+1 changed
+- Changed: Glossary term Ramp · docs/sys/modules/ROOT/pages/12-glossary.adoc:8
+  - Definition: The slope the rover … → The steep slope the rover …
+
+antora.yml — docs/sys/antora.yml:1
+- Changed: file antora.yml · docs/sys/antora.yml:1

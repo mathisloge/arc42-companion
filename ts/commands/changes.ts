@@ -107,7 +107,10 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   return { unit, name, page };
 }
 
-/** Whether a file can change how a unit's pages are read: a Setup record or a Site's file. */
+/**
+ * Whether a file can change how a unit's pages are read: a Setup record or a Site's file. A
+ * playbook may have any name, so every file that is neither a page nor D2 counts.
+ */
 const isSetup = (file: string): boolean => formatOf(file) === null && !isD2File(file);
 
 /** A diagram item that has an after, so its change can be drawn. */

@@ -1,0 +1,7 @@
+Context and Scope — docs/sys/modules/ROOT/pages/03-context-and-scope.adoc:4
+section text changed
+- Section text: Context and Scope · docs/sys/modules/ROOT/pages/03-context-and-scope.adoc:4
+  - Changed: Old text. → New text. · docs/sys/modules/ROOT/pages/03-context-and-scope.adoc:4
+
+antora-playbook.yml — antora-playbook.yml:1
+- Changed: file antora-playbook.yml · antora-playbook.yml:1

@@ -1,0 +1,6 @@
+site:
+  title: x
+content:
+  sources:
+  - url: ./
+    start_paths: [docs/sys, docs/other]
