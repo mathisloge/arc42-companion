@@ -112,7 +112,7 @@ mkdocs.yml, docs-site/                  # the documentation site: configuration,
 
 ## 4. Licences and attribution
 
-ADR 0003. The plugin (skill text, CLI, build step, manifests) is **MIT**. All material derived from arc42 or Q42 is **CC BY-SA 4.0** and lives in `shared/arc42-cc-by-sa/` and its copies, except the Q42 characteristic list, which is data inside the package. The package's licence metadata is `MIT AND CC-BY-SA-4.0 AND OFL-1.1` (the bundled font).
+ADR 0003. The plugin (skill text, CLI, build step, manifests) is **MIT**. All material derived from arc42 or Q42 is **CC BY-SA 4.0** and lives in `shared/arc42-cc-by-sa/` and its copies, except the Q42 characteristic list, which is data inside the package. The package's licence metadata is `MIT AND ISC AND CC-BY-SA-4.0 AND OFL-1.1`: OFL for the bundled font, ISC for some of the npm packages bundled into the CLI. The CLI ships as a bundle; `build/cli/THIRD-PARTY-LICENSES.txt` holds the licence text of every package in it, and only packages under MIT or ISC are bundled.
 
 | Material | Treatment |
 |---|---|
