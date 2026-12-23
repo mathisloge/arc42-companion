@@ -2,13 +2,11 @@
  * `d2 preview <page>`: renders the before and after of a page's changed D2 diagrams, or the
  * one with `--id`, for the Write review and for the agent to look at (ADR 0026). "Before" is
  * the page in git's index, or with `--before <file>` that file (the workspace fallback, where
- * `<page>` is the proposed copy); with neither there is none. It writes only into the
- * page's sketch folder (`sketchFiles`), never into the page: `<name>.before.svg`,
- * `<name>.after.svg` with the change marked, and `<name>.after.png`. When rasterising fails it still prints the
+ * `<page>` is the proposed copy); with neither there is none. It writes only into the page's
+ * sketch folder (`sketchFiles`), never into the page: `<name>.before.svg`, `<name>.after.svg`
+ * with the change marked, and `<name>.after.png`. When rasterising fails it still prints the
  * change lines, says the preview was not rendered, and exits 0; a diagram D2 rejects exits 1.
- * Each diagram is rendered by `sketch` (`sketch.ts`). The lines below a diagram's header
- * (`previewDetails`) are laid out here and printed by `changes` too; a reason's words are the
- * said model's (`said.ts`), so both say them alike.
+ * `sketch.ts` renders each diagram and lays out what is reported for it.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -17,39 +15,7 @@ import { diagramChange, diagramKey, matchBefore, type Diagram } from "../diagram
 import { diagramsOf, IN_INDEX, indexText, type DocumentationUnit } from "../workspace/index.js";
 import { assertStyleReadable, pageDiagrams } from "./d2.js";
 import { loadEngine, relativeTo, UsageError, writeJson, type Io } from "./io.js";
-import { reasonText } from "./said.js";
-import { sketch, type DiagramPreview } from "./sketch.js";
-
-/**
- * A diagram's preview as `d2 preview --json` names a diagram: its reason said, its problems
- * as `{ line, message }`, each at a line of the file the diagram's text comes from.
- */
-export function previewReport({ drawn: _drawn, ...preview }: DiagramPreview) {
-  if ("reason" in preview) return { ...preview, reason: reasonText(preview.reason) };
-  if ("problems" in preview) {
-    const problems = preview.problems.map(({ line, message }) => ({ line, message }));
-    return { ...preview, problems };
-  }
-  return preview;
-}
-
-/**
- * The details `d2 preview` prints below a diagram's header: D2's problems, each at its file
- * as `name` names it, the PNG's path, the change lines, and why it was not rendered.
- */
-export function previewDetails(
-  preview: DiagramPreview,
-  name: (file: string) => string = (file) => file,
-): string[] {
-  return [
-    ...("problems" in preview ? preview.problems : []).map(
-      ({ file, line, message }) => `${name(file)}:${line}  d2: ${message}`,
-    ),
-    ...(preview.png === null ? [] : [preview.png]),
-    ...preview.changes,
-    ...("reason" in preview ? [`preview: not rendered (${reasonText(preview.reason)})`] : []),
-  ];
-}
+import { previewDetails, previewReport, sketch, type DiagramPreview } from "./sketch.js";
 
 /** The page to preview: its unit, its name there, its diagrams now and in the before. */
 interface Target {

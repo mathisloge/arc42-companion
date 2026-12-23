@@ -35,8 +35,8 @@ import {
   type DiagramStyle,
   type DocumentationUnit,
 } from "../workspace/index.js";
+import { NO_END_MARKER, unreadText } from "./diagram-reasons.js";
 import { loadEngine, openFor, UsageError, writeJson, type Io } from "./io.js";
-import { NO_END_MARKER, unreadText } from "./said.js";
 
 /** What happened to one diagram, at lines of the page as written. */
 interface DiagramResult {

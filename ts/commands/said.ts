@@ -2,18 +2,16 @@
  * The said model of the Change summary (tool-package.md, *The said model*): how each change of
  * the domain's model is said. Every headline, badge, place with its side, `collapsed` flag,
  * counts line and change-line count is worked out here, once per write, from the domain's
- * model with its diagrams read (`readDiagrams`). The domain's model carries facts for the lines with no prose (what a line brings in, a
- * code block's length, a cell's column) and for why a diagram was not rendered; they are
- * worded here too, and so are the words of the review view (`view.ts`, ADR 0028): the write's
- * totals line, each item's head without the verb and its note, the place labels, the field
- * names of an added or removed Entry's values, and each badge's tone. The words of the
- * Change summary are written here, two parts aside: the place header (`placeLine` in
- * `domain`) and the details below a diagram (`previewDetails` in `d2-preview.ts`, its change
- * lines from `diagrams`). The chat text, `--json` and the review view read the said model and
- * decide only layout, and `d2 preview` takes its not-rendered reasons from here. Why a unit's
- * style is not decided, or a Subsystem documentation's system style is unread, is said here
- * once (`unreadText`), for `tree`, `d2`, `d2 read-back`, `d2 preview` and the previews of
- * `changes` alike. Internal to `commands`.
+ * model with its diagrams read (`readDiagrams`). The domain's model carries facts for the
+ * lines with no prose (what a line brings in, a code block's length, a cell's column); they
+ * are worded here too, and so are the words of the review view (`view.ts`, ADR 0028): the
+ * write's totals line, each item's head without the verb and its note, the place labels, the
+ * field names of an added or removed Entry's values, and each badge's tone. The words of the
+ * Change summary are written here, three parts aside: the place header (`placeLine` in
+ * `domain`), why a diagram was not rendered (`diagram-reasons.ts`) and the details below a
+ * diagram (`previewDetails` in `sketch.ts`, its change lines from `diagrams`). The chat text,
+ * `--json` and the review view read the said model and decide only layout. Internal to
+ * `commands`.
  */
 import type {
   Counts,
@@ -28,9 +26,9 @@ import type {
   Word,
   Words,
 } from "../domain/index.js";
-import { notDecided, type StyleUnread } from "../workspace/index.js";
+import { reasonText } from "./diagram-reasons.js";
 import type { ReadDiagram, ReadItem, ReadSummary } from "./read-diagrams.js";
-import type { DiagramPreview, NotRendered } from "./sketch.js";
+import type { DiagramPreview } from "./sketch.js";
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -243,61 +241,6 @@ function fieldText(name: FieldName): string {
       return "Text";
     default:
       return name satisfies never;
-  }
-}
-
-/** Why the unit has no effective style, said: its own style not decided, or its system's unread (tool-package.md). */
-function unreadWhy(unread: StyleUnread): string {
-  switch (unread.kind) {
-    case "unrecorded":
-      return "this unit records no diagram style; run arc42-setup to record diagram_style in arc42.yml (CR-STY-16)";
-    case "recorded-none":
-      return "diagram_style: none is no longer a value; run arc42-setup Revise to record the style partial (CR-STY-33)";
-    case "no-file":
-      return `this unit has no style file ${unread.file}; run arc42-setup to write it (CR-STY-33)`;
-    case "checkout-no-folder":
-      return `system_checkout ${unread.value} in arc42.local.yml is no folder`;
-    case "missing":
-      return unread.reason;
-    case "not-local":
-      return `the System documentation is not on this machine and this command does not fetch ${unread.repositories.join(", ")}; name a local checkout of its repository as system_checkout in arc42.local.yml beside arc42.yml`;
-    case "system-unrecorded":
-      return "the System documentation records no diagram style; run arc42-setup in it (CR-STY-16)";
-    case "no-partial":
-      return `${unread.target} does not exist in the System documentation`;
-    case "no-style-file":
-      return "the System documentation has no diagram style file";
-    default:
-      return unread satisfies never;
-  }
-}
-
-/** Why a fence or adopted D2 file whose style block has no end marker is left unwritten, by `d2` and `tree`. */
-export const NO_END_MARKER = "its style block has no end marker";
-
-/**
- * The unit's style not decided, or its system's unread, said: what `tree`, `d2` and
- * `d2 preview` stop with, `d2 read-back` prints on its `style:` line and reports a diagram
- * not read for, and a preview of `changes` is not rendered for.
- */
-export const unreadText = (unread: StyleUnread): string =>
-  `${notDecided(unread) ? "the diagram style is not decided" : "the system's diagram style cannot be read"}: ${unreadWhy(unread)}`;
-
-/** Why a diagram's preview was not rendered, said; `d2 preview` and `d2 read-back` say it so too. */
-export function reasonText(why: NotRendered): string {
-  switch (why.kind) {
-    case "includes":
-      return "it includes other files";
-    case "style":
-      return unreadText(why.unread);
-    case "no-unit":
-      return "the page is in no unit";
-    case "no-engine":
-      return "D2.js could not load";
-    case "message":
-      return why.message;
-    default:
-      return why satisfies never;
   }
 }
 

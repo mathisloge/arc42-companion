@@ -1,25 +1,17 @@
 /**
  * One diagram's change drawn into its page's sketch folder (`sketch`), for `d2 preview` and
- * `changes` alike, and what is reported for it (`DiagramPreview`): the files written, the
- * change lines, and why it was not rendered as a fact, which `said.ts` words. Internal to
- * `commands`.
+ * `changes` alike, and what both report for it (`DiagramPreview`): the files written, the
+ * change lines, and why it was not rendered (`diagram-reasons.ts` says it). Its `--json` form
+ * (`previewReport`) and its lines in the text output (`previewDetails`) are laid out here, so
+ * both subcommands print them alike. Internal to `commands`.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { rasterise, sketchFiles, type DrawableChange, type SkipReason } from "../diagrams/index.js";
+import { rasterise, sketchFiles, type DrawableChange } from "../diagrams/index.js";
 import type { DocumentationUnit, StyleUnread } from "../workspace/index.js";
+import { reasonText, type NotRendered } from "./diagram-reasons.js";
 import { relativeTo, workspaceFolder, type Io } from "./io.js";
-
-/**
- * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
- * style is unread (and why), its page is in no unit, D2.js could not load, or the rasteriser
- * failed with its own `message`.
- */
-export type NotRendered =
-  | SkipReason<StyleUnread>
-  | { readonly kind: "no-unit" | "no-engine" }
-  | { readonly kind: "message"; readonly message: string };
 
 /** One of D2's errors: its message at a line of `file`, relative to the working directory. */
 export interface PreviewProblem {
@@ -125,4 +117,35 @@ export async function sketch(
       reason: { kind: "message", message: error instanceof Error ? error.message : String(error) },
     };
   }
+}
+
+/**
+ * A diagram's preview as `d2 preview --json` names a diagram: its reason said, its problems
+ * as `{ line, message }`, each at a line of the file the diagram's text comes from.
+ */
+export function previewReport({ drawn: _drawn, ...preview }: DiagramPreview) {
+  if ("reason" in preview) return { ...preview, reason: reasonText(preview.reason) };
+  if ("problems" in preview) {
+    const problems = preview.problems.map(({ line, message }) => ({ line, message }));
+    return { ...preview, problems };
+  }
+  return preview;
+}
+
+/**
+ * The details `d2 preview` prints below a diagram's header: D2's problems, each at its file
+ * as `name` names it, the PNG's path, the change lines, and why it was not rendered.
+ */
+export function previewDetails(
+  preview: DiagramPreview,
+  name: (file: string) => string = (file) => file,
+): string[] {
+  return [
+    ...("problems" in preview ? preview.problems : []).map(
+      ({ file, line, message }) => `${name(file)}:${line}  d2: ${message}`,
+    ),
+    ...(preview.png === null ? [] : [preview.png]),
+    ...preview.changes,
+    ...("reason" in preview ? [`preview: not rendered (${reasonText(preview.reason)})`] : []),
+  ];
 }
