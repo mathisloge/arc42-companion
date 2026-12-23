@@ -1274,7 +1274,7 @@ When the same key carries different labels in two diagrams of one unit, `arc42-c
 #### CR-STY-15 D2 validation unavailable
 info · none (report only)
 
-When the embedded D2.js cannot load, `arc42-check` shall report CR-STY-15 once per run as info, on the first unit with a D2 diagram, and skip CR-STY-08 and every rule that reads diagrams through D2.js (section 2). A run with no D2 diagram reports nothing.
+When the embedded D2.js cannot load, `arc42-check` shall report CR-STY-15 once per run as info, on the first unit checked that has a D2 diagram, and skip CR-STY-08 and every rule that reads diagrams through D2.js (section 2). A run with no D2 diagram reports nothing.
 
 - Good: D2.js loads.
 - Bad: D2.js fails to load → "D2 validation unavailable: D2.js could not load".
