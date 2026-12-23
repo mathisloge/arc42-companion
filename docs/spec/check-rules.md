@@ -356,7 +356,7 @@ When the prose holds `TODO`, `TBD`, `FIXME` or `N/A` as a whole word outside the
 #### CR-BP-04 Not applicable without an anchored reason
 warning · owner of the page (ADR 0019)
 
-When an `arc42:not-applicable` marker is not followed by its visible line (the Label `chapter.not-applicable`, a colon and a reason), or the reason holds no anchor, `arc42-check` shall report CR-BP-04 as warning. An anchor is a link, an id of a form in [documentation-structure.md](documentation-structure.md#6-ids) (`CON-02`, `QG-01`, `ADR-03`, …), or a term of the unit's chapter 12. The visible line is the first non-blank line after the marker; a line that holds the Label and colon but no reason counts as no visible line. An id is any `<PREFIX>-<n>` with an upper-case prefix, so the `SYS-014` of an adopted chapter 9 counts. A term counts as a whole word of the unit's own chapter 12, compared without case.
+When an `arc42:not-applicable` marker is not followed by its visible line (the Label `chapter.not-applicable`, a colon and a reason), or the reason holds no anchor, `arc42-check` shall report CR-BP-04 as warning. An anchor is a link, an id of a form in [documentation-structure.md](documentation-structure.md#6-ids) (`CON-02`, `QG-01`, `ADR-03`, …), or a term of the unit's chapter 12. The visible line is the first non-blank line after the marker; a line that holds the Label and colon but no reason counts as no visible line. An id is any `<PREFIX>-<n>` with an upper-case prefix, so the `SYS-014` of an adopted chapter 9 counts. A term counts as a whole word of the unit's own chapter 12, compared without case. While that chapter is written but not in plugin form (CR-SET-06), a reason without a link or an id is not decided, because it may name a term.
 
 - Good: "Not applicable: the shop runs as one process inside the [Hosting partner](03-context-and-scope.md#cp-hosting-partner)'s platform, which deploys it; see [CON-02](02-architecture-constraints.md#con-02)."
 - Bad: "Not applicable: not relevant for this system."; or the marker with no visible line.
@@ -846,7 +846,7 @@ When a goal or scenario carries a tag that is neither a known Q42 tag nor an own
 #### CR-QG-09 Subsystem 1.2 cites existing system goals
 error · `arc42-quality-goals` · skipped while the subsystem's 1.2 is Not yet written
 
-When a Subsystem documentation's 1.2 lists a QG id that the System documentation does not define as a ranked or further goal, `arc42-check` shall report CR-QG-09 as error.
+When a Subsystem documentation's 1.2 lists a QG id that the System documentation does not define as a ranked or further goal, `arc42-check` shall report CR-QG-09 as error. The rule is not decided while the System documentation is out of reach (CR-LNK-08), or, for an id it does not define, while its 1.2 or chapter 10 is written but not in plugin form (CR-SET-06).
 
 - Good: subsystem lists `QG-01`, and the system defines `QG-01`.
 - Bad: subsystem lists `QG-09`, and the system's ids end at `QG-06`.
