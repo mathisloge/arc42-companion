@@ -558,11 +558,14 @@ export async function openWorkspace({
   try {
     const units: CheckedUnit[] = [];
     const asked = holding?.map((file) => unitOf(found, file));
-    for (const unit of found) {
+    for (const [index, unit] of found.entries()) {
       if (asked?.includes(unit) === false) continue;
-      const nested = folders.filter(
-        (other) => other !== unit.folder && isWithin(other, unit.folder),
-      );
+      const nested: string[] = [];
+      // `found` is sorted part by part, so the units inside a folder follow it.
+      for (const { folder } of found.slice(index + 1)) {
+        if (!isWithin(folder, unit.folder)) break;
+        nested.push(folder);
+      }
       const site = await openSite(unit, sites);
       const resolved = await resolveUnit(
         run,
