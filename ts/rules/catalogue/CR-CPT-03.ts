@@ -3,11 +3,11 @@
  * concept anchored `concept-domain-model` (its fixed anchor or an alias) needs the first line
  * of its label to be a chapter 12 term of the unit, or, in a Subsystem documentation, of its
  * System documentation; compared by *term key*, as glossary terms are. Skipped while chapter
- * 8 is Not yet written. It runs while chapter 12 is Not yet written, and decides nothing
- * while chapter 12 is not in plugin form. A label that is no term of the subsystem is not
- * decided while its System documentation is out of reach (CR-LNK-08).
+ * 8 is Not yet written. It runs while chapter 12 is Not yet written. A label found in no chapter
+ * 12 is not decided while one it could be in is not in plugin form, or while the System
+ * documentation is out of reach (`definesTerm`).
  */
-import { concepts, ENTRY, glossary, keyOf, systemOf, undecided } from "../../domain/index.js";
+import { concepts, definesTerm, ENTRY, keyOf } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 /** The key of the domain model's concept anchor, `concept-domain-model`. */
@@ -24,16 +24,8 @@ export default defineRule({
       anchors.some((anchor) => keyOf(ENTRY.concept, anchor) === DOMAIN_MODEL),
     );
     if (found === null || model === undefined) return [];
-    if (undecided(unit, "12")) return [];
-    const subsystem = unit.record.mode === "subsystem";
-    const system = subsystem ? systemOf(unit) : null;
-    if (subsystem && system === null) return [];
-    const terms = new Set([
-      ...(glossary(unit)?.firstRow.keys() ?? []),
-      ...(system === null ? [] : (glossary(system)?.firstRow.keys() ?? [])),
-    ]);
     return model.shapes
-      .filter(({ term }) => !terms.has(term))
+      .filter(({ term }) => definesTerm(unit, term) === false)
       .map(({ diagram, label, line }) =>
         finding(
           `domain model shape \`${label.split("\n")[0] ?? ""}\` is no term of chapter 12`,

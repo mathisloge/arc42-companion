@@ -378,7 +378,7 @@ export const goalDefinitions = perUnit((unit: DocumentationUnit): readonly GoalD
  * The numbers of the goals the unit itself defines: ranked, and further goals that are not
  * withdrawn. A goal heading defines its goal whatever state its chapter is in.
  */
-export const definedGoals = perUnit((unit: DocumentationUnit): ReadonlySet<number> => {
+const definedGoals = perUnit((unit: DocumentationUnit): ReadonlySet<number> => {
   const further = scenarios.asWritten(unit)?.goals.filter((goal) => !goal.withdrawn) ?? [];
   const ranked = qualityGoals.asWritten(unit)?.ranked ?? [];
   return new Set([...ranked, ...further].map(({ number }) => number));

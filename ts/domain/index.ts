@@ -46,7 +46,7 @@ export { NOTHING, type BlockInterfaceRow, type InterfaceRow } from "./interface-
 export { matchPorts, ownKey, type Join, type NamedRow, type PortMatch } from "./ports.js";
 export { chapter, chapters, notInForm, undecided } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
-export { glossary } from "./glossary.js";
+export { definesTerm, glossary } from "./glossary.js";
 export { englishFallbacks, helpTexts, isEnglish } from "./labels.js";
 export { openPoints, type OpenPoint } from "./open-points.js";
 export { listings } from "./listings.js";
@@ -81,7 +81,6 @@ export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
 export { holderOf, systemOf } from "./system.js";
 export {
-  definedGoals,
   definesGoal,
   goalDefinitions,
   goalKind,

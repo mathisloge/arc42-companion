@@ -9,9 +9,11 @@
  * as a casing variant.
  */
 import { rowLine } from "../document/index.js";
-import { chapterReader } from "./chapters.js";
+import type { DocumentationUnit } from "../workspace/index.js";
+import { chapterReader, undecided } from "./chapters.js";
 import { formTables, TERM_TABLE } from "./forms.js";
 import type { LineRange } from "./readers.js";
+import { systemOf } from "./system.js";
 import { compared, termKey } from "./text.js";
 
 /** A word as written in a Term or Avoid cell, and the form two words are compared in. */
@@ -83,3 +85,17 @@ export const glossary = chapterReader("12", (unit, located): Glossary => {
   for (const { word, line } of terms) if (!firstRow.has(word.key)) firstRow.set(word.key, line);
   return { file: located.pageName, terms, firstRow, tables };
 });
+
+/**
+ * Whether a term with this *term key* is defined for the unit: in its own chapter 12 or, for a
+ * Subsystem documentation, in its System documentation's. null when that cannot be told: a
+ * chapter 12 it could be in is written but not in plugin form (CR-SET-06 reports that), or the
+ * System documentation was not reached (CR-LNK-08).
+ */
+export function definesTerm(unit: DocumentationUnit, key: string): boolean | null {
+  if (glossary(unit)?.firstRow.has(key) === true) return true;
+  if (undecided(unit, "12")) return null;
+  if (unit.record.mode !== "subsystem") return false;
+  const system = systemOf(unit);
+  return system === null ? null : definesTerm(system, key);
+}
