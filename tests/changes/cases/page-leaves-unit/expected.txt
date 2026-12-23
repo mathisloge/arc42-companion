@@ -1,0 +1,7 @@
+Context and Scope — docs/03-context-and-scope.adoc:4
+1 diagram changed
+- Diagram 03-context-and-scope-1: 0 edges added, 1 removed · docs/03-context-and-scope.adoc:4
+  preview: not rendered (the page is in no unit)
+
+arc42.yml — docs/arc42.yml:1
+- Removed: file arc42.yml · :1

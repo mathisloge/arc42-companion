@@ -1,0 +1,21 @@
+[[section-glossary]]
+== Glossary
+
+
+
+
+
+
+
+
+
+[cols="1,3", options="header"]
+|===
+| Term | Definition
+| [[term-axle,Axle]]Axle | Carries a wheel.
+| [[term-brake,Brake]]Brake | Stops a wheel.
+|===
+
+=== Abbreviations
+
+None so far.

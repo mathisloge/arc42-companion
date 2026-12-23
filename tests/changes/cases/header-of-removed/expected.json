@@ -1,0 +1,97 @@
+{
+  "files": [
+    {
+      "file": "docs/12-glossary.adoc",
+      "header": "Glossary — docs/12-glossary.adoc:8",
+      "counts_line": "1 removed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 1,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "removed",
+          "headline": "Removed: Glossary term Brake",
+          "badge": "removed",
+          "place": {
+            "line": 16,
+            "side": "old"
+          },
+          "collapsed": true,
+          "entry_kind": "Glossary term",
+          "name": "Brake",
+          "text": "Stops a wheel.",
+          "values": [
+            {
+              "field": "Definition",
+              "text": "Stops a wheel."
+            }
+          ],
+          "fields": [],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 removed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs",
+        "counts": "1 removed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "removed",
+          "tone": "removed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Brake",
+        "place": {
+          "label": "was line 16",
+          "link": null
+        },
+        "note": null,
+        "toggle": {
+          "show": "Show its text",
+          "hide": "Hide its text"
+        },
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "removed",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Stops a wheel."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Glossary — docs/12-glossary.adoc:8\n1 removed\n- Removed: Glossary term Brake · :16\n",
+  "exit_code": 0
+}

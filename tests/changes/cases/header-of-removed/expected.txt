@@ -1,0 +1,3 @@
+Glossary — docs/12-glossary.adoc:8
+1 removed
+- Removed: Glossary term Brake · :16
