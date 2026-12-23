@@ -15,7 +15,7 @@
  * `ranked` are the ranked goals, each with its overview row (Headline measure, Target) and
  * its block (Floor, Serves, Q42); `pairs`, `withdrawn`, `helpsMeet` and `reasons` are the
  * other parts of 1.2. A goal is defined in 1.2 or, a further goal, in chapter 10:
- * `goalDefinitions`, `definedGoals`, `definesGoal` and `goalKind` answer over both.
+ * `goalDefinitions`, `definesGoal` and `goalKind` answer over both.
  */
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
