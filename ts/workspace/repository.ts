@@ -8,6 +8,7 @@ import path from "node:path";
 
 import { x } from "tinyexec";
 
+import { MachineFailure } from "../document/index.js";
 import { statAt, textAt } from "./disk.js";
 import { isDirectory, posix } from "./paths.js";
 
@@ -46,9 +47,11 @@ async function git(cwd: string, ...args: string[]): Promise<string | null> {
       nodeOptions: { env: { ...process.env, LC_ALL: "C" } },
     });
     return done.exitCode === 0 ? done.stdout : null;
-  } catch {
+  } catch (error) {
     // git is not installed.
-    return null;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    const why = error instanceof Error ? error.message : String(error);
+    throw new MachineFailure(`git could not start: ${why}`, { cause: error });
   }
 }
 

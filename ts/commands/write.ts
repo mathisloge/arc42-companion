@@ -6,7 +6,6 @@
  * are adopted D2 files (`adopted.ts`), and that a diagram of such a file is said once.
  * Internal to `changes.ts`.
  */
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { isD2File } from "../diagrams/index.js";
@@ -24,6 +23,7 @@ import {
   indexVersion,
   OnDisk,
   pageVersion,
+  textAt,
   type DocumentationUnit,
   type Units,
 } from "../workspace/index.js";
@@ -78,8 +78,6 @@ type WrittenFile = { readonly versions: Versions } & (
   | { readonly adopted: null; readonly old: PageAt; readonly now: PageAt }
 );
 
-const readText = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
-
 /** The two versions of each file, from the index or from its proposed copy. */
 async function versionsOf(
   files: readonly string[],
@@ -97,12 +95,12 @@ async function versionsOf(
     const staged = await indexVersion(file);
     if (copy !== undefined) {
       const at = path.resolve(io.cwd, copy);
-      const [before, after] = [await readText(file), await readText(at)];
+      const [before, after] = [await textAt(file), await textAt(at)];
       versions.push({ file, shown, before, after, proposed: at, root: staged?.root ?? null });
     } else if (staged === null) {
       throw new UsageError(`${given} is not in a git repository; give its --proposed copy`);
     } else {
-      const after = await readText(file);
+      const after = await textAt(file);
       versions.push({ file, shown, before: staged.text, after, proposed: null, root: staged.root });
     }
   }

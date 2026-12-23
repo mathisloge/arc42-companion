@@ -12,7 +12,7 @@ import { outlineOf } from "./outline.js";
 import type { Page } from "./page.js";
 
 export type * from "./page.js";
-export { ParserUnavailable } from "./parser-unavailable.js";
+export { MachineFailure } from "./machine-failure.js";
 export { FORMATS, formatOf } from "./formats/index.js";
 export { isFieldBlock } from "./lines.js";
 export { anchorAt, contains, sectionAt } from "./section.js";

@@ -12,7 +12,7 @@ import { renderCheck } from "../report/index.js";
 import { gitFetcher, type Fetcher } from "../workspace/index.js";
 import { selected, unitsFor, type Io } from "./io.js";
 
-export { ParserUnavailable } from "../document/index.js";
+export { MachineFailure } from "../document/index.js";
 export { EnvironmentError, parseOwner, UsageError, type Io } from "./io.js";
 export { gitFetcher, type Fetcher, type SkillOwner };
 

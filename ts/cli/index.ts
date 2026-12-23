@@ -25,7 +25,7 @@ import {
   check,
   EnvironmentError,
   gitFetcher,
-  ParserUnavailable,
+  MachineFailure,
   parseOwner,
   UsageError,
   type Fetcher,
@@ -49,7 +49,7 @@ function packageVersion(): string {
 }
 
 /** The failures that are the user's or the machine's: a message and exit code 2, no stack. */
-const EXPECTED = [UsageError, EnvironmentError, ParserUnavailable];
+const EXPECTED = [UsageError, EnvironmentError, MachineFailure];
 
 const UNIT_HELP = "Only this unit folder, relative to the working directory; repeat for more.";
 const OWNER_HELP = "Report only what this skill, or user, owns; repeat for more.";

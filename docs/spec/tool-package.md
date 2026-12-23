@@ -55,7 +55,7 @@ The contract of the `arc42-companion` tool package and CLI: every step a script 
 |---|---|
 | `0` | success |
 | `1` | the document fails: an unsuppressed error among the reported findings (`check`), a validation failure (`d2`), a diagram D2 rejects (`d2 read-back`, `d2 preview`), page markup in the text (`markup`), a stale hash or missing SVG (`bridge verify`), an unknown tag (`q42 --resolve`) |
-| `2` | usage or environment error: bad arguments, no unit found, D2.js could not load (`d2`, `d2 read-back`, `d2 preview`), a style that is not decided or cannot be read (`tree`, `d2`, `d2 preview`; see *The unit's style, not decided*), `changes` outside a git repository without `--proposed`, a line past the end of the file (`place`) |
+| `2` | usage or environment error: bad arguments, no unit found, D2.js could not load (`d2`, `d2 read-back`, `d2 preview`), the machine cannot do what the run needs (the Markdown parser's binary does not load, no file can be opened, git cannot start), a style that is not decided or cannot be read (`tree`, `d2`, `d2 preview`; see *The unit's style, not decided*), `changes` outside a git repository without `--proposed`, a line past the end of the file (`place`) |
 
 Global flags: `--version`, and `--json` on every subcommand for machine output (graders, CI).
 

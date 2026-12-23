@@ -12,7 +12,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { diagramChange, diagramKey, matchBefore, type Diagram } from "../diagrams/index.js";
-import { diagramsOf, IN_INDEX, indexText, type DocumentationUnit } from "../workspace/index.js";
+import {
+  diagramsOf,
+  IN_INDEX,
+  indexText,
+  textAt,
+  type DocumentationUnit,
+} from "../workspace/index.js";
 import { assertStyleReadable, pageDiagrams } from "./d2.js";
 import { loadEngine, relativeTo, UsageError, writeJson, type Io } from "./io.js";
 import { previewDetails, previewReport, sketch, type DiagramPreview } from "./sketch.js";
@@ -42,7 +48,7 @@ async function targetOf(
   }
   // The page is a proposed copy outside the unit: it is read as the page `--before` names.
   const { file, unit, name } = await pageDiagrams({ page: options.before }, io);
-  const copy = await readFile(path.resolve(io.cwd, options.page), "utf8").catch(() => null);
+  const copy = await textAt(path.resolve(io.cwd, options.page));
   if (copy === null) throw new UsageError(`${options.page} cannot be read`);
   const all = d2Only(await diagramsOf(unit, name, copy));
   let diagrams = all;

@@ -35,7 +35,7 @@ export interface BuildFile {
   readonly references: boolean;
 }
 
-/** The entry stylesheet side of a unit, read once when the workspace opens. */
+/** The entry stylesheet side of a unit, read when the unit is opened. */
 export interface EntryStylesheet {
   /** The entry stylesheet files the unit holds where its style file sits, in `ENTRY_FILES` order. */
   readonly files: readonly EntryFile[];

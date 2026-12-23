@@ -89,7 +89,7 @@ It allows format knowledge in `document` and in the Antora Site, whose pages are
 #### Findings are data, failures are exceptions
 
 A document that breaks a Check rule yields `Finding`s and never throws.
-A usage problem or a D2.js that cannot load throws, and only `cli` turns that into exit code 2.
+A usage problem throws, and so does a machine that cannot do what the run needs, such as load D2.js or open a file; only `cli` turns that into exit code 2.
 Any other exception, such as a file that cannot be written, passes through `run` unhandled.
 
 **Why.** <!-- arc42:todo --> Open point: no source states the reason.

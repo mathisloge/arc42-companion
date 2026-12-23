@@ -5,7 +5,7 @@
  */
 import { leadingLabel, markupIn } from "../../lines.js";
 import type { FieldName, Format, PresentationMark, TextLink } from "../../page.js";
-import { ParserUnavailable } from "../../parser-unavailable.js";
+import { MachineFailure } from "../../machine-failure.js";
 import { anchorsIn } from "./anchors.js";
 
 const COMMENT = /<!--.*?-->/gu;
@@ -97,7 +97,7 @@ function presentationMarks(text: string, line: number): PresentationMark[] {
 const reader = () =>
   import("./reader.js").catch((error: unknown) => {
     const why = error instanceof Error ? error.message : String(error);
-    throw new ParserUnavailable(`the Markdown parser could not load on this platform: ${why}`);
+    throw new MachineFailure(`the Markdown parser could not load: ${why}`, { cause: error });
   });
 
 export const markdown: Format = {

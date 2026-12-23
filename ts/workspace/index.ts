@@ -42,6 +42,7 @@ export { chapterAnchor, type ChapterSection } from "./chapters.js";
 export { notDecided, type DiagramStyle, type StyleUnread } from "./diagram-style.js";
 export { IN_INDEX } from "./diagram-sources.js";
 export type { EntryFile, EntryStylesheet } from "./entry-stylesheet.js";
+export { textAt } from "./disk.js";
 export { OnDisk, pageVersion } from "./files.js";
 export { indexText, indexVersion } from "./repository.js";
 export { unitsUnder, type Units, type UnitsOptions } from "./units.js";

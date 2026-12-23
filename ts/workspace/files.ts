@@ -14,7 +14,7 @@
 import type { Dirent } from "node:fs";
 import path from "node:path";
 
-import { formatOf, ParserUnavailable, readPage, type Page } from "../document/index.js";
+import { formatOf, MachineFailure, readPage, type Page } from "../document/index.js";
 import { entriesAt, statAt, textAt } from "./disk.js";
 import { isBelow, isFile } from "./paths.js";
 import { Repositories } from "./repository.js";
@@ -55,8 +55,8 @@ async function entriesOf(folder: string): Promise<Entries> {
 }
 
 /**
- * The texts, folders and pages read from disk and what git answers, each once. Workspaces opened on one
- * `OnDisk` (`changes`: the versions of a write) share it, and differ only in `UnitsOptions.files`.
+ * The texts, folders and pages read from disk and what git answers, each once. The versions of a write
+ * (`changes`) share one `OnDisk`, and differ only in `UnitsOptions.files`.
  */
 export class OnDisk {
   readonly #entries = new Map<string, Promise<Entries>>();
@@ -94,7 +94,8 @@ export class OnDisk {
           : this.text(file)
               .then((text) => pageVersion(file, text))
               .catch((error: unknown) => {
-                if (error instanceof ParserUnavailable) throw error;
+                // A page its parser cannot read is none.
+                if (error instanceof MachineFailure) throw error;
                 return null;
               });
       this.#pages.set(file, page);

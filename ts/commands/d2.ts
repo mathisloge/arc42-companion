@@ -29,7 +29,12 @@ import {
   type Refreshed,
 } from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
-import { differingStyles, type DiagramStyle, type DocumentationUnit } from "../workspace/index.js";
+import {
+  differingStyles,
+  type DiagramStyle,
+  type DocumentationUnit,
+  textAt,
+} from "../workspace/index.js";
 import { NO_END_MARKER, unreadText } from "./diagram-reasons.js";
 import { loadEngine, relativeTo, unitsFor, UsageError, writeJson, type Io } from "./io.js";
 
@@ -128,7 +133,7 @@ function asText(
 
 /** Write `text` to `file` (and its folder) unless the file already holds it; whether it was written. */
 async function writeIfChanged(file: string, text: string): Promise<boolean> {
-  if ((await readFile(file, "utf8").catch(() => null)) === text) return false;
+  if ((await textAt(file)) === text) return false;
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, text);
   return true;

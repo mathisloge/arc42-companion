@@ -229,8 +229,10 @@ export interface ChapterReader<View> {
 
 /**
  * The reader of the chapter `key`, whose section `read` turns into its view. Every view of one
- * chapter is read this way, so null always means "skip it" and a caller that wants an
- * unreadable chapter says `asWritten`. Outside it stand 1.4, which has no strict form
+ * chapter is read this way. A rule about the chapter skips on null. A rule that only looks
+ * something up in it takes null for "defines nothing", once `undecided` has said that this can
+ * be told, which no type reminds it of. A caller that wants an unreadable chapter says
+ * `asWritten`. Outside it stand 1.4, which has no strict form
  * (`conventions.ts`), and the links between units, which take chapter 5 as mapped (`links.ts`).
  */
 export function chapterReader<View>(

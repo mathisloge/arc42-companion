@@ -106,7 +106,7 @@ type Followed =
       readonly unread: StyleUnread;
     };
 
-/** The style side of a unit, read once when the workspace opens. */
+/** The style side of a unit, read when the unit is opened. */
 export type DiagramStyle = Followed & {
   readonly sharing: StyleSharing;
   /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style. */

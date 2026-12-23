@@ -173,19 +173,27 @@ describe("in a workspace of many units", () => {
     );
   });
 
-  it("fails when the machine cannot open a file, instead of reading it as absent", async () => {
-    const real = vi.mocked(fs.readFile).getMockImplementation();
-    const failing = Object.assign(new Error("too many open files"), { code: "EMFILE" });
-    vi.mocked(fs.readFile).mockRejectedValueOnce(failing);
-    try {
-      await expect(run(["todos"], testIo(staged.work, staged.fetcher))).rejects.toThrow(
-        "too many open files",
+  it.each([["check", "--offline"], ["todos"], ["place", `${GLOSSARY}:6`], ["changes", GLOSSARY]])(
+    "%s stops when the machine cannot open a page, and never reads it as absent",
+    async (...args) => {
+      const { readFile } = await vi.importActual<typeof fs>("node:fs/promises");
+      const failing = Object.assign(new Error("EMFILE: too many open files"), { code: "EMFILE" });
+      vi.mocked(fs.readFile).mockImplementation((file, options) =>
+        typeof file === "string" && file.endsWith(GLOSSARY)
+          ? Promise.reject(failing)
+          : readFile(file, options),
       );
-    } finally {
-      vi.mocked(fs.readFile).mockReset();
-      if (real !== undefined) vi.mocked(fs.readFile).mockImplementation(real);
-    }
-  });
+      try {
+        const io = testIo(staged.work, staged.fetcher, staged.d2);
+
+        expect(await run(args, io)).toBe(2);
+        expect(io.err()).toBe("EMFILE: too many open files\n");
+        expect(io.out()).toBe("");
+      } finally {
+        vi.mocked(fs.readFile).mockReset();
+      }
+    },
+  );
 
   it("check asks git about the repository once, however many units it holds", async () => {
     const alone = await measured("check", "--offline");

@@ -1,5 +1,5 @@
 /**
- * What every subcommand shares: what it runs against (`Io`), its two kinds of failure, how it
+ * What every subcommand shares: what it runs against (`Io`), its usage and environment errors, how it
  * asks for the units, how it loads D2.js and how it writes its output, and how the `bin`'s
  * editor and browser find a program on `PATH`. Internal to `commands`: the CLI reaches it
  * through `index.ts`.

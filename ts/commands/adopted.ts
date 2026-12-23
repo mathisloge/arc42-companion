@@ -7,7 +7,6 @@
  * the file in the index (with `--proposed`, the file itself), after is the file as it is (or
  * its copy). Internal to `write.ts`.
  */
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
@@ -18,7 +17,7 @@ import {
   type DiagramSourceFile,
 } from "../diagrams/index.js";
 import { diagramSides, type DiagramSides, type PageAt } from "../domain/index.js";
-import type { DocumentationUnit, Units } from "../workspace/index.js";
+import { textAt, type DocumentationUnit, type Units } from "../workspace/index.js";
 import { relativeTo } from "./io.js";
 
 /** A file of the write as its two texts; `file` is absolute, a text null where it is not there. */
@@ -41,12 +40,10 @@ export interface Adopted {
   readonly sides: DiagramSides;
 }
 
-const onDisk = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
-
 /** The files read as on disk, except the adopted file, read as `text`. */
 function versionWith(file: string, text: string | null) {
   return {
-    text: (other: string) => (other === file ? Promise.resolve(text) : onDisk(other)),
+    text: (other: string) => (other === file ? Promise.resolve(text) : textAt(other)),
     lacks: "is not in this version of the write",
   };
 }

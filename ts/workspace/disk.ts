@@ -1,11 +1,13 @@
 /**
  * Reading the disk in the load phase. What is not there, or may not be read, is null: a link
  * may name anything. A read that fails because the machine cannot read right now (no file handle
- * left, a disk error) throws, since taking that for an absent file would hide a Finding. A
+ * left, a disk error) is a `MachineFailure`, never an absent file. A
  * workspace reads thousands of files at once, so only some reads run at a time.
  */
 import type { Dirent, Stats } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
+
+import { MachineFailure } from "../document/index.js";
 
 /** The reads that run at a time: far below the lowest usual limit of open files, 256. */
 const AT_ONCE = 64;
@@ -23,7 +25,7 @@ async function orNull<T>(read: () => Promise<T>): Promise<T | null> {
     return await read();
   } catch (error) {
     if (error instanceof Error && "code" in error && NOT_THE_FILE.has(String(error.code))) {
-      throw error;
+      throw new MachineFailure(error.message, { cause: error });
     }
     return null;
   } finally {
