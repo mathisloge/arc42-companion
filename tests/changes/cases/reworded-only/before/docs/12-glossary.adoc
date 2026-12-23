@@ -1,0 +1,4 @@
+[[section-glossary]]
+== Glossary
+
+An encoder counts the turns of a wheel, and a ramp is the slope the rover leaves the lander by.

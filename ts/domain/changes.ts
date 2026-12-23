@@ -222,6 +222,24 @@ export interface FileSummary {
   readonly items: readonly Item[];
   readonly reworded: readonly Reworded[];
   readonly counts: Counts;
+  /**
+   * The line its first change is at, on the new side or, for old text, where that lands there:
+   * the first item's, or with no item the first reworded text's. Null only when nothing changed.
+   */
+  readonly firstLine: number | null;
+}
+
+/** A summary from its sorted items and its old texts found nowhere; `at` lands an old line. */
+function summaryOf(
+  items: readonly Item[],
+  reworded: readonly Reworded[] = [],
+  at: (line: number) => number = (line) => line,
+): FileSummary {
+  const [item] = items;
+  const [text] = reworded;
+  const ofText = text === undefined ? null : at(text.line);
+  const firstLine = item === undefined ? ofText : item.old ? item.order : item.line;
+  return { items, reworded, counts: countsOf(items, reworded.length), firstLine };
 }
 
 /**
@@ -234,11 +252,10 @@ export function fileChangesOf(
   before: string | null,
   after: string | null,
 ): FileSummary {
-  if (before === after) return { items: [], reworded: [], counts: countsOf([]) };
+  if (before === after) return summaryOf([]);
   const change = before === null ? "added" : after === null ? "removed" : "changed";
   const old = change === "removed";
-  const items: Item[] = [{ kind: "file", change, name, line: 1, old, order: 1 }];
-  return { items, reworded: [], counts: countsOf(items) };
+  return summaryOf([{ kind: "file", change, name, line: 1, old, order: 1 }]);
 }
 
 /**
@@ -252,13 +269,12 @@ export function adoptedChangesOf(
   texts: { readonly before: string | null; readonly after: string | null },
   pair: { readonly before: Diagram | null; readonly after: Diagram | null },
 ): FileSummary {
-  if (texts.before === texts.after) return { items: [], reworded: [], counts: countsOf([]) };
-  const items: Item[] = [diagram(key, { line: 1, old: pair.after === null, order: 1 }, pair)];
-  return { items, reworded: [], counts: countsOf(items) };
+  if (texts.before === texts.after) return summaryOf([]);
+  return summaryOf([diagram(key, { line: 1, old: pair.after === null, order: 1 }, pair)]);
 }
 
 /** The counts of a file's items and of its old units found nowhere. */
-function countsOf(items: readonly Item[], reworded = 0): Counts {
+function countsOf(items: readonly Item[], reworded: number): Counts {
   const all: Item[] = [];
   const visit = (item: Item): void => {
     all.push(item);
@@ -890,7 +906,7 @@ const RANK: Readonly<Record<Item["kind"], number>> = {
 /** An item on the new side, in page order at its own line. */
 const onNew = (line: number): Placed => ({ line, old: false, order: line });
 
-/** A changed diagram, its edges not counted yet. */
+/** A changed diagram. */
 const diagram = (
   key: string,
   placed: Placed,
@@ -1306,8 +1322,7 @@ export function changesOf(
     top.push(diagram(key, onNew(item.line), { before: was?.diagram ?? null, after: item.diagram }));
   }
 
-  const sorted = top.toSorted(byOrder);
-  return { items: sorted, reworded, counts: countsOf(sorted, reworded.length) };
+  return summaryOf(top.toSorted(byOrder), reworded, at);
 }
 
 /**

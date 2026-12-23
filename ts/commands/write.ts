@@ -153,16 +153,6 @@ async function load(all: readonly Versions[], io: Io): Promise<WrittenFile[]> {
 }
 
 /**
- * A file's place header: that of its first item's line in the version `at`, or, for an item on
- * the old side, of the new-side line it lands on; null when nothing changed.
- */
-function headerOf({ items: [first] }: FileSummary, at: PageAt, shown: string): string | null {
-  return first === undefined
-    ? null
-    : placeLine(at, first.old ? first.order : first.line, { shown });
-}
-
-/**
  * What changed in a file of the write; `reviewedElsewhere` are the adopted D2 files whose own
  * item says their diagram.
  */
@@ -174,7 +164,7 @@ function changeOf(file: WrittenFile, reviewedElsewhere: ReadonlySet<string>): Fi
     const summary = adoptedChangesOf(key, versions, file.adopted);
     return {
       versions,
-      header: summary.items.length === 0 ? null : placeLine(owner, line, { shown }),
+      header: summary.firstLine === null ? null : placeLine(owner, line, { shown }),
       summary,
       diagramsAt: { read: owner.unit, sketched: owner.unit, adopted: true },
     };
@@ -186,7 +176,10 @@ function changeOf(file: WrittenFile, reviewedElsewhere: ReadonlySet<string>): Fi
       : changesOf(old, now, { reviewedElsewhere });
   return {
     versions,
-    header: headerOf(summary, now.page === null ? old : now, versions.shown),
+    header:
+      summary.firstLine === null
+        ? null
+        : placeLine(now.page === null ? old : now, summary.firstLine, { shown: versions.shown }),
     summary,
     diagramsAt: { read: now.unit ?? old.unit, sketched: now.unit, adopted: false },
   };

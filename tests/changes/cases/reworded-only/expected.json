@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "file": "docs/12-glossary.adoc",
+      "header": "Glossary — docs/12-glossary.adoc:4",
+      "counts_line": "1 reworded",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 1,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [],
+      "reworded_title": "Removed or reworded",
+      "reworded": [
+        {
+          "id": null,
+          "text": "An encoder counts the turns of a wheel, and a ramp is the slope the rover leaves the lander by.",
+          "headline": "An encoder counts the turns of a wheel, and a ramp is the slope the rover leaves the lander by.",
+          "place": {
+            "line": 4,
+            "side": "old"
+          }
+        }
+      ]
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · 1 reworded",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs",
+        "counts": "1 reworded"
+      },
+      {
+        "kind": "list",
+        "title": "Removed or reworded",
+        "tone": "removed",
+        "items": [
+          {
+            "text": "An encoder counts the turns of a wheel, and a ramp is the slope the rover leaves the lander by.",
+            "place": {
+              "label": "was line 4",
+              "link": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Glossary — docs/12-glossary.adoc:4\n1 reworded\nRemoved or reworded\n- An encoder counts the turns of a wheel, and a ramp is the slope the rover leaves the lander by. · :4\n",
+  "exit_code": 0
+}
