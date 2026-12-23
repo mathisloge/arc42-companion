@@ -5,7 +5,7 @@
  * is Not yet written. It runs while chapter 5 is Not yet written; while chapter 5 is not in
  * plugin form only a missing field is decided.
  */
-import { chapter, concepts } from "../../domain/index.js";
+import { concepts, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -17,7 +17,7 @@ export default defineRule({
   check({ unit, finding }) {
     const found = concepts(unit);
     if (found === null) return [];
-    const blocksDecided = chapter(unit, "5").availability !== "not-in-form";
+    const blocksDecided = !undecided(unit, "5");
     const field = unit.labels.text("concept.applies-to");
     const wholeSystem = unit.labels.text("concept.whole-system");
     return found.concepts.flatMap((concept) => {

@@ -4,7 +4,7 @@
  * yet written (every goal then lacks one) and is skipped while 1.2 is. A Subsystem
  * documentation defines no goals and lists the ones it helps meet, so it has nothing to cover.
  */
-import { chapter, qualityGoals } from "../../domain/index.js";
+import { qualityGoals, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -14,8 +14,7 @@ export default defineRule({
   owner: "arc42-quality-scenarios",
   skipsOn: ["1.2"],
   check({ unit, finding }) {
-    if (unit.record.mode === "subsystem" || chapter(unit, "10").availability === "not-in-form")
-      return [];
+    if (unit.record.mode === "subsystem" || undecided(unit, "10")) return [];
     const { definitions, chapter10 } = qualityGoals(unit);
     const covered = new Set(
       (chapter10?.scenarios ?? [])

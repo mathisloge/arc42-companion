@@ -4,7 +4,7 @@
  * is Not yet written; applies while 1.2 is Not yet written (it lists no goal then); not
  * decided while 1.2 is written but not in plugin form.
  */
-import { approaches, chapter, qualityGoals } from "../../domain/index.js";
+import { approaches, qualityGoals, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -15,7 +15,7 @@ export default defineRule({
   skipsOn: ["4"],
   check({ unit, finding }) {
     if (unit.record.mode !== "subsystem") return [];
-    if (chapter(unit, "1.2").availability === "not-in-form") return [];
+    if (undecided(unit, "1.2")) return [];
     const found = approaches(unit);
     if (found === null) return [];
     const listed = new Set(qualityGoals(unit).helpsMeet.map(({ number }) => number));

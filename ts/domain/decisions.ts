@@ -18,7 +18,7 @@ import type { CrossLink, DocumentationUnit } from "../workspace/index.js";
 import { adrIdOf, adrIdsIn, ENTRY, type AdrId, type TitleId } from "../entries/index.js";
 import { adrFieldsOf, adrPageReadings } from "./adr-form.js";
 import { chapterOutline, idEntriesIn, type Entry } from "./outline.js";
-import { chapter } from "./chapters.js";
+import { undecided } from "./chapters.js";
 import { goalsIn } from "./goal-blocks.js";
 import { linksWithText } from "./landings.js";
 import { perUnit } from "./memo.js";
@@ -266,5 +266,5 @@ export const decisions = perUnit(read);
  */
 export function definesAdr(unit: DocumentationUnit, key: string): boolean | null {
   if (decisions(unit)?.adrs.some((adr) => adr.key === key) === true) return true;
-  return chapter(unit, "9").availability === "not-in-form" ? null : false;
+  return undecided(unit, "9") ? null : false;
 }

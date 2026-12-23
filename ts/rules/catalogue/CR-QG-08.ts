@@ -7,7 +7,14 @@
  * that is written but not in plugin form, an unknown tag may be an own tag, so no tag is
  * decided.
  */
-import { chapter, holderOf, ownTags, qualityGoals, type OwnTags } from "../../domain/index.js";
+import {
+  chapter,
+  holderOf,
+  ownTags,
+  qualityGoals,
+  undecided,
+  type OwnTags,
+} from "../../domain/index.js";
 import { defineRule, Q42, type Finding, type RuleContext } from "../rule.js";
 
 /** A goal or scenario with the Q42 tags it carries. */
@@ -87,7 +94,7 @@ export default defineRule({
   check(context) {
     const { unit, finding } = context;
     const holder = holderOf(unit);
-    const decided = holder !== null && chapter(holder, "12").availability !== "not-in-form";
+    const decided = holder !== null && !undecided(holder, "12");
     const table = holder !== null && !chapter(holder, "12").skipped ? ownTags(holder) : null;
     const found = table !== null && holder === unit ? ownTagRows(context, table) : [];
     if (!decided) return found;

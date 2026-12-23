@@ -22,7 +22,7 @@ import {
   type DocumentationUnit,
 } from "../workspace/index.js";
 import { buildingBlocks } from "./building-blocks.js";
-import { chapter, readableChapter } from "./chapters.js";
+import { readableChapter, undecided as cannotTell } from "./chapters.js";
 import {
   CONTEXT_TABLE,
   FORMER_INTERFACE_TABLE,
@@ -184,9 +184,7 @@ export const homes = perUnit((system: DocumentationUnit): Homes => {
   if (deployment !== null) tableHomes(byAnchor, system, deployment, NODE_TABLE, "node", ENTRY.node);
   const undecided = new Set(
     SHARED_KINDS.filter((kind) =>
-      CHAPTER_KEYS.some(
-        (key) => kind.chapters.includes(key) && chapter(system, key).availability === "not-in-form",
-      ),
+      CHAPTER_KEYS.some((key) => kind.chapters.includes(key) && cannotTell(system, key)),
     ),
   );
   return { byAnchor, undecided };

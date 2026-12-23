@@ -9,7 +9,7 @@
  */
 import { contains, type DocumentationUnit } from "../workspace/index.js";
 import { linksIn, linkTarget } from "../document/index.js";
-import { readableChapter } from "./chapters.js";
+import { chapterReader } from "./chapters.js";
 import { ENTRY, keyOf } from "../entries/index.js";
 import { BLOCK_FIELDS, type FieldOf, formFields } from "./forms.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
@@ -134,10 +134,8 @@ function boundaryOf(diagram: DrawnDiagram | null): Boundary | null {
   return { ...portedShape(diagram.board, key), key, ownKey: ownKey(key) };
 }
 
-/** Chapter 5 of the unit, written and in plugin form; null otherwise. */
-export const buildingBlocks = perUnit((unit: DocumentationUnit): BuildingBlockView | null => {
-  const located = readableChapter(unit, "5");
-  if (located === null) return null;
+/** Chapter 5 of the unit. */
+export const buildingBlocks = chapterReader("5", (unit, located): BuildingBlockView => {
   const entries = entriesIn(chapterOutline(unit, located)).flatMap((entry) => blockOf(entry) ?? []);
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
   const blocks = entries.map(({ entry, section: own, heading, anchor, key }): BuildingBlock => {

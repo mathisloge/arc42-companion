@@ -6,7 +6,7 @@
  * documentation is out of reach. Skipped while chapter 4 is Not yet written; applies while
  * 1.2 or chapter 2 is Not yet written (they define no id then).
  */
-import { approaches, chapter, definesConstraint, qualityGoals } from "../../domain/index.js";
+import { approaches, definesConstraint, qualityGoals, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -19,7 +19,7 @@ export default defineRule({
     const found = approaches(unit);
     if (found === null) return [];
     const subsystem = unit.record.mode === "subsystem";
-    const goalsReadable = chapter(unit, "1.2").availability !== "not-in-form";
+    const goalsDecided = !undecided(unit, "1.2");
     const ranked = new Set(qualityGoals(unit).ranked.map(({ number }) => number));
     const conWhere = subsystem
       ? "neither chapter 2 nor the System documentation's chapter 2 defines"
@@ -28,7 +28,7 @@ export default defineRule({
       servesIds.flatMap((served) => {
         const at = { file: found.file, line: serves?.line ?? found.line };
         if (served.kind === "goal") {
-          if (subsystem || !goalsReadable || ranked.has(served.number)) return [];
+          if (subsystem || !goalsDecided || ranked.has(served.number)) return [];
           return [finding(`${id}'s Serves cites ${served.id}, which 1.2 does not define`, at)];
         }
         if (definesConstraint(unit, served.number) !== false) return [];

@@ -43,7 +43,7 @@ export { edgeRows } from "./edge-rows.js";
 export { interfaceMentions } from "./interface-names.js";
 export { NOTHING, type BlockInterfaceRow, type InterfaceRow } from "./interface-rows.js";
 export { matchPorts, ownKey, type Join, type NamedRow, type PortMatch } from "./ports.js";
-export { chapter, chapters, notInForm } from "./chapters.js";
+export { chapter, chapters, notInForm, undecided } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";
 export { englishFallbacks, helpTexts, isEnglish } from "./labels.js";

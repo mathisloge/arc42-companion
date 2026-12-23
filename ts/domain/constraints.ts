@@ -14,7 +14,7 @@
  */
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import { contains, type DocumentationUnit } from "../workspace/index.js";
-import { chapter } from "./chapters.js";
+import { undecided } from "./chapters.js";
 import { idsIn, type AdrId } from "./decisions.js";
 import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formFields, formRowOf } from "./forms.js";
 import { goalsIn } from "./goal-blocks.js";
@@ -208,7 +208,7 @@ export const constraints = perUnit(read);
  * or the System documentation was not reached (CR-LNK-08).
  */
 export function definesConstraint(unit: DocumentationUnit, number: number): boolean | null {
-  const own = chapter(unit, "2").availability === "not-in-form" ? null : false;
+  const own = undecided(unit, "2") ? null : false;
   const listed = constraints(unit)?.constraints.some(
     (constraint) => constraint.number === number && !constraint.lifted,
   );

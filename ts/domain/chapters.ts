@@ -192,23 +192,58 @@ export function readingMode(
   unit: DocumentationUnit | undefined,
   key: ChapterKey | null,
 ): ReadingMode {
-  return unit !== undefined && key !== null && chapter(unit, key).availability === "not-in-form"
-    ? "lines"
-    : "entries";
+  return unit !== undefined && key !== null && undecided(unit, key) ? "lines" : "entries";
 }
 
 /**
- * The section of a chapter that content rules read (written and in plugin form); null otherwise.
- *
- * The views of chapters 5 to 8, `viewChapters` and the homes of Shared elements read through
- * it (`links.ts` takes chapter 5 as mapped, for the links between units): other chapters and units use their facts, where a rule's `skipsOn` does not cover the
- * chapter read. The other chapter readers, `context` among them, take `unit.chapter(key)`,
- * because some rules decide a chapter that is not in plugin form (CR-QG-01); a rule that must
- * skip such a chapter names it in `skipsOn` or asks `chapter`.
+ * The section of a chapter that content rules read (written and in plugin form); null
+ * otherwise. The view of one chapter is a `chapterReader`; this is for what reads the sections
+ * of several chapters alike (`viewChapters`, the homes of Shared elements).
  */
 export function readableChapter(unit: DocumentationUnit, key: ChapterKey): ChapterSection | null {
   const { located, availability } = chapter(unit, key);
   return availability === "readable" ? located : null;
+}
+
+/**
+ * Whether it cannot be told what a chapter defines: it is written, but not in plugin form
+ * (CR-SET-06 reports that). An absent, Not yet written or Not applicable chapter defines
+ * nothing, which is an answer. A rule that looks something up in a chapter other than its
+ * subject's asks this before it reports that the chapter lacks it.
+ */
+export function undecided(unit: DocumentationUnit, key: ChapterKey): boolean {
+  return chapter(unit, key).availability === "not-in-form";
+}
+
+/** The reader of one chapter, its view read once per unit. */
+export interface ChapterReader<View> {
+  /** The view while the chapter is written and in plugin form; null otherwise, absent included. */
+  (unit: DocumentationUnit): View | null;
+  /**
+   * The view of what the mapped chapter holds, in whatever state it is; null only when it is
+   * absent. For what is decided on an unreadable chapter too: a goal heading left in a Not yet
+   * written 1.2 still defines its goal.
+   */
+  readonly asWritten: (unit: DocumentationUnit) => View | null;
+}
+
+/**
+ * The reader of the chapter `key`, whose section `read` turns into its view. Every view of one
+ * chapter is read this way, so null always means "skip it" and a caller that wants an
+ * unreadable chapter says `asWritten`. Outside it stand 1.4, which has no strict form
+ * (`conventions.ts`), and the links between units, which take chapter 5 as mapped (`links.ts`).
+ */
+export function chapterReader<View>(
+  key: ChapterKey,
+  read: (unit: DocumentationUnit, located: ChapterSection) => View,
+): ChapterReader<View> {
+  const asWritten = perUnit((unit: DocumentationUnit): View | null => {
+    const located = unit.chapter(key);
+    return located === null ? null : read(unit, located);
+  });
+  const whileReadable = (unit: DocumentationUnit): View | null =>
+    readableChapter(unit, key) === null ? null : asWritten(unit);
+  return Object.assign(whileReadable, { asWritten });
 }
 
 /** A place not in plugin form (CR-SET-06). */

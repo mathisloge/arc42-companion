@@ -22,7 +22,7 @@ import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
 import { goalBlock, leadingNumber, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, isSlug, numberIn } from "../entries/index.js";
-import { chapter } from "./chapters.js";
+import { chapter, undecided } from "./chapters.js";
 import {
   formTables,
   HELPS_TABLE,
@@ -421,8 +421,7 @@ export function definesGoal(unit: DocumentationUnit, number: number): boolean | 
     const system = systemOf(unit);
     return system === null ? null : definesGoal(system, number);
   }
-  const notInForm = (key: "1.2" | "10") => chapter(unit, key).availability === "not-in-form";
-  return notInForm("1.2") || notInForm("10") ? null : false;
+  return undecided(unit, "1.2") || undecided(unit, "10") ? null : false;
 }
 
 /** What a goal is: ranked (with its rank, if it has one) or a further goal. */
