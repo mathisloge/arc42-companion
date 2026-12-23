@@ -3,11 +3,12 @@
  * which of the unit's code blocks equal one of them (CR-BP-07). Outside a git repository,
  * or without git, a unit has none, and the rules that read it decide nothing.
  */
-import { lstat, readFile, realpath, stat } from "node:fs/promises";
+import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
 
 import { x } from "tinyexec";
 
+import { statAt, textAt } from "./disk.js";
 import { isDirectory, posix } from "./paths.js";
 
 /** The repository that holds a unit. */
@@ -95,7 +96,7 @@ export class Repositories {
     if (sizes === undefined) {
       sizes = Promise.all(
         files.map(async (file) => {
-          const info = await stat(path.join(top, file)).catch(() => null);
+          const info = await statAt(path.join(top, file));
           return info?.isFile() === true ? info.size : null;
         }),
       );
@@ -108,7 +109,7 @@ export class Repositories {
   textOf(file: string): Promise<string> {
     let text = this.#texts.get(file);
     if (text === undefined) {
-      text = readFile(file, "utf8").then(comparable, () => "");
+      text = textAt(file).then((read) => comparable(read ?? ""));
       this.#texts.set(file, text);
     }
     return text;

@@ -6,7 +6,7 @@
  */
 import path from "node:path";
 
-import { loadD2, type D2Loader, type Diagram } from "../diagrams/index.js";
+import { d2Macros, loadD2, type D2Loader, type Diagram } from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
 import { chapterAt } from "./chapter-at.js";
 import { atItsSource } from "./comment-files.js";
@@ -104,31 +104,42 @@ export function unitsUnder({
   const linkedUnits = once<ResolvedUnit>();
   const units = once<DocumentationUnit>();
   const peers = once<DocumentationUnit | null>();
-  const mentions = once<readonly string[]>();
 
   /**
-   * The folders of the units with a page that holds `name`, a file's name, found in the raw
-   * texts: a macro's target is written out, so a page that names a file holds its name. The
-   * pages of an ADR folder may lie outside their unit, so a unit whose record names one is
-   * always among them.
+   * Which units may name a D2 file, without opening them: by the target of each `d2::` macro
+   * the folders of the units with a page that holds it (`byTarget`), and the units whose record
+   * names an ADR folder (`always`), because its pages may lie outside their unit.
    */
-  const foldersMentioning = (name: string): Promise<readonly string[]> =>
-    mentions(name, async () => {
-      const folders = new Set<string>();
-      const look = async (folder: string, file: string): Promise<void> => {
-        const at = path.join(folder, file);
-        const [isRecord, isPage] = [file === RECORD_NAME, formatOf(file)?.hasBlockMacros === true];
-        const wanted = isRecord ? "adr_pages" : name;
-        if ((!isRecord && !isPage) || (await all.text(at))?.includes(wanted) !== true) return;
-        const unit = isRecord ? folder : await discovery.around(folder);
-        if (unit !== null) folders.add(unit);
-      };
-      const walked = await walk(all, root);
-      await Promise.all(
-        walked.flatMap((each) => each.files.map((file) => look(each.folder, file))),
-      );
-      return [...folders].toSorted(compareFolders);
-    });
+  const index = async (): Promise<{ byTarget: Map<string, Set<string>>; always: string[] }> => {
+    const byTarget = new Map<string, Set<string>>();
+    const always: string[] = [];
+    const look = async (folder: string, file: string): Promise<void> => {
+      const isRecord = file === RECORD_NAME;
+      const blockMacros = formatOf(file)?.blockMacros ?? null;
+      if (!isRecord && blockMacros === null) return;
+      const text = (await all.text(path.join(folder, file))) ?? "";
+      if (isRecord && text.includes("adr_pages")) always.push(folder);
+      const macros = d2Macros({ blockMacros: blockMacros?.(text) ?? [] });
+      const unit = macros.length === 0 ? null : await discovery.around(folder);
+      if (unit === null) return;
+      for (const { target } of macros) {
+        byTarget.set(target, (byTarget.get(target) ?? new Set()).add(unit));
+      }
+    };
+    const walked = await walk(all, root);
+    await Promise.all(walked.flatMap((each) => each.files.map((file) => look(each.folder, file))));
+    return { byTarget, always };
+  };
+  let indexed: ReturnType<typeof index> | null = null;
+
+  /** The folders of the units that may name a D2 file called `name`, in report order. */
+  const foldersNaming = async (name: string): Promise<string[]> => {
+    const { byTarget, always } = await (indexed ??= index());
+    const named = [...byTarget].flatMap(([target, folders]) =>
+      target.endsWith(name) ? [...folders] : [],
+    );
+    return [...new Set([...named, ...always])].toSorted(compareFolders);
+  };
 
   /** Answer one question, with a fetch and a D2.js of its own. */
   async function answer<T>(
@@ -174,7 +185,7 @@ export function unitsUnder({
       });
     const naming = async (file: string): Promise<ResolvedUnit[]> => {
       const name = path.basename(file);
-      const may = await Promise.all((await foldersMentioning(name)).map(linked));
+      const may = await Promise.all((await foldersNaming(name)).map(linked));
       return may.filter((unit) => unit.diagramSources.some(({ target }) => target.endsWith(name)));
     };
     const unit = (folder: string): Promise<DocumentationUnit> =>
@@ -214,7 +225,7 @@ export function unitsUnder({
     },
     async at(folders) {
       const around = await Promise.all(folders.map((folder) => discovery.around(folder)));
-      const found = new Set(folders.filter((folder, index) => around[index] === folder));
+      const found = new Set(folders.filter((folder, at) => around[at] === folder));
       return open([...found].toSorted(compareFolders));
     },
     naming: (file) =>

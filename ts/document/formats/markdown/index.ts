@@ -5,7 +5,8 @@
  */
 import { leadingLabel, markupIn } from "../../lines.js";
 import type { FieldName, Format, PresentationMark, TextLink } from "../../page.js";
-import { anchorsIn, readMarkdown } from "./reader.js";
+import { ParserUnavailable } from "../../parser-unavailable.js";
+import { anchorsIn } from "./anchors.js";
 
 const COMMENT = /<!--.*?-->/gu;
 const ANCHOR_LINE = /^\s*<a\s[^>]*(?:\/>|>\s*<\/a>)\s*$/u;
@@ -92,17 +93,24 @@ function presentationMarks(text: string, line: number): PresentationMark[] {
   return marked ? [{ line, roles: [...new Set(roles)] }] : [];
 }
 
+/** The reader, loaded with the first page: its parser is a native binary, one per platform. */
+const reader = () =>
+  import("./reader.js").catch((error: unknown) => {
+    const why = error instanceof Error ? error.message : String(error);
+    throw new ParserUnavailable(`the Markdown parser could not load on this platform: ${why}`);
+  });
+
 export const markdown: Format = {
   name: "markdown",
   suffixes: [".md"],
-  read: readMarkdown,
+  read: async (text) => (await reader()).readMarkdown(text),
   comment: (text) => `<!-- ${text} -->`,
   // The fence names no id: a Markdown diagram's id is its bridge marker's.
   diagramBlock: (kind, _id, lines) => [`\`\`\`${kind}`, ...lines, "```"],
   include: () => null,
   link: (target, text) => `[${text}](${target})`,
   styleCarrier: "pasted",
-  hasBlockMacros: false,
+  blockMacros: null,
   presentationRoles: false,
   sectionId: () => null,
   lines: {

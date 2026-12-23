@@ -232,7 +232,7 @@ A *strict form* is the table or field layout a chapter's Entries have, a *view* 
 | Responsibility | Reads one page into one structure for Markdown and AsciiDoc. Where the spec treats the two differently, a flag of the page's format says so. |
 | Code | `ts/document/` |
 
-It hides the markup of both formats, the parsers Asciidoctor.js and mdast, and how sections nest and end.
+It hides the markup of both formats, the parsers Asciidoctor.js and Sätteri, and how sections nest and end.
 
 **Where to read next:** [what a page holds and what a format gives](../../ts/document/page.ts), [the page outline](../../ts/document/outline.ts), [reading a cell, a field value or a line](../../ts/document/inline.ts), [the format registry](../../ts/document/formats/index.ts).
 

@@ -3,12 +3,13 @@
  * reader here answers "nothing" for a file it cannot read or parse, as the check treats an
  * Antora setup that is not there.
  */
-import { glob, stat } from "node:fs/promises";
+import { glob } from "node:fs/promises";
 import path from "node:path";
 
 import { isMap, isNode, isSeq, LineCounter, parseDocument } from "yaml";
 
 import type { Files } from "../files.js";
+import { isDirectory } from "../paths.js";
 
 /** A content source of an Antora playbook. */
 export interface Source {
@@ -257,7 +258,7 @@ export async function startFolders(root: string, patterns: readonly string[]): P
   const folders: string[] = [];
   for (const match of new Set(found)) {
     const folder = path.join(root, match);
-    if ((await stat(folder).catch(() => null))?.isDirectory() === true) folders.push(folder);
+    if (await isDirectory(folder)) folders.push(folder);
   }
   return folders;
 }

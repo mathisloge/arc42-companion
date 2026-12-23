@@ -12,10 +12,10 @@
  * - what git tracks (`repository.ts`).
  */
 import type { Dirent } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { formatOf, readPage, type Page } from "../document/index.js";
+import { formatOf, ParserUnavailable, readPage, type Page } from "../document/index.js";
+import { entriesAt, statAt, textAt } from "./disk.js";
 import { isBelow, isFile } from "./paths.js";
 import { Repositories } from "./repository.js";
 
@@ -39,7 +39,7 @@ async function kindOf(folder: string, entry: Dirent): Promise<boolean | null> {
   if (entry.isFile()) return false;
   if (!entry.isSymbolicLink()) return null;
   // A link to a folder is not followed; a link to a file is a file.
-  const target = await stat(path.join(folder, entry.name)).catch(() => null);
+  const target = await statAt(path.join(folder, entry.name));
   if (target === null) return null;
   return target.isDirectory() ? null : false;
 }
@@ -47,7 +47,7 @@ async function kindOf(folder: string, entry: Dirent): Promise<boolean | null> {
 async function entriesOf(folder: string): Promise<Entries> {
   const files: string[] = [];
   const folders: string[] = [];
-  for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
+  for (const entry of await entriesAt(folder)) {
     const kind = await kindOf(folder, entry);
     if (kind !== null) (kind ? folders : files).push(entry.name);
   }
@@ -56,7 +56,7 @@ async function entriesOf(folder: string): Promise<Entries> {
 
 /**
  * The texts, folders and pages read from disk and what git answers, each once. Workspaces opened on one
- * `OnDisk` (`changes`: the versions of a write) share it, and differ only in `OpenOptions.files`.
+ * `OnDisk` (`changes`: the versions of a write) share it, and differ only in `UnitsOptions.files`.
  */
 export class OnDisk {
   readonly #entries = new Map<string, Promise<Entries>>();
@@ -68,7 +68,7 @@ export class OnDisk {
   text(file: string): Promise<string | null> {
     let text = this.#texts.get(file);
     if (text === undefined) {
-      text = readFile(file, "utf8").catch(() => null);
+      text = textAt(file);
       this.#texts.set(file, text);
     }
     return text;
@@ -91,9 +91,12 @@ export class OnDisk {
       page =
         formatOf(file) === null
           ? Promise.resolve(null)
-          : isFile(file)
-              .then((there) => (there ? readPage(file) : null))
-              .catch(() => null);
+          : this.text(file)
+              .then((text) => pageVersion(file, text))
+              .catch((error: unknown) => {
+                if (error instanceof ParserUnavailable) throw error;
+                return null;
+              });
       this.#pages.set(file, page);
     }
     return page;

@@ -8,6 +8,7 @@ import type { FieldName, Format, PresentationMark } from "../../page.js";
 import { chipsIn, rolesOf } from "../../presentation.js";
 import { anchorsIn, isBlockAnchorLine, withoutInlineAnchors } from "./anchors.js";
 import { linksIn } from "./links.js";
+import { blockMacrosIn } from "./raw-lines.js";
 import { sectionId } from "./section-ids.js";
 
 const ATTRIBUTES = /^\[[^\]]*\]$/u;
@@ -84,7 +85,7 @@ export const asciidoc: Format = {
   include: (target) => `include::${target}[]`,
   link: (target, text) => `xref:${target}[${text}]`,
   styleCarrier: "include",
-  hasBlockMacros: true,
+  blockMacros: blockMacrosIn,
   presentationRoles: true,
   sectionId,
   lines: {

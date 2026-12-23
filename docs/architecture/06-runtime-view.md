@@ -93,7 +93,7 @@ rules: "rules\ndecides one condition per rule" {class: block}
 domain: "domain\nreads chapters into typed views" {class: block}
 report: "report\nlays out the findings" {class: block}
 cli -> commands: "calls check"
-commands -> workspace: "opens the workspace"
+commands -> workspace: "asks for the units"
 workspace -> workspace: "reads pages, fetches the system, runs D2.js"
 workspace -> commands: "gives an immutable snapshot"
 commands -> engine: "asks for the narrowed check"

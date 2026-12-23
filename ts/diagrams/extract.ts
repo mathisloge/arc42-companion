@@ -11,7 +11,15 @@
  * themselves are read as `Bridge`s (conventions-and-diagrams.md section 6).
  */
 
-import type { Comment, Format, Include, Page, PageLine, SourceBlock } from "../document/index.js";
+import type {
+  BlockMacro,
+  Comment,
+  Format,
+  Include,
+  Page,
+  PageLine,
+  SourceBlock,
+} from "../document/index.js";
 import { krokiType } from "./kroki.js";
 import { textLines } from "./style.js";
 
@@ -168,8 +176,10 @@ export interface DiagramSourceFile {
   readonly read: DiagramFile;
 }
 
-/** The `d2::` block macros of a page: the load phase resolves and reads their files. */
-export function d2Macros(page: Page): { line: number; target: string }[] {
+/** The `d2::` macros among a page's block macros: the load phase resolves and reads their files. */
+export function d2Macros(page: {
+  readonly blockMacros: readonly BlockMacro[];
+}): { line: number; target: string }[] {
   return page.blockMacros
     .filter(({ name }) => name.toLowerCase() === "d2")
     .map(({ line, target }) => ({ line, target }));
