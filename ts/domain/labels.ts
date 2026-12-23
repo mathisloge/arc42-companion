@@ -32,7 +32,10 @@ function positions(page: Page): { line: number; text: string }[] {
   ].toSorted((a, b) => a.line - b.line);
 }
 
-/** Whether a unit is written in English: the primary subtag of its `language` is `en`. */
+/**
+ * Whether a unit is written in English: the primary subtag of its `language` is `en`. Every
+ * English-only rule asks this, and none compares the language itself.
+ */
 export function isEnglish(unit: DocumentationUnit): boolean {
   return unit.labels.language.split("-")[0]?.toLowerCase() === ENGLISH;
 }

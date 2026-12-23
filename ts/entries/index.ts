@@ -2,8 +2,10 @@
  * The Entry kinds, declared once (documentation-structure.md section 6, *Entry kinds*): per
  * kind its anchor prefix, name, chapters, numbered id form and block role, and the matchers
  * every module reads an anchor or an id through, so no two modules can disagree on what names
- * an Entry. Pure data and matchers over strings: no page, unit, form or Label; a chapter only
- * as its key.
+ * an Entry: no other module matches or builds an anchor or an id by a pattern of its own, pads
+ * an id, tests a slug or builds an ADR comparison key; only a message may name a prefix or a
+ * kind. Pure data and matchers over strings: no page, unit, form or Label; a chapter only as
+ * its key.
  *
  * A numbered id stands on its own: no letter, digit, `_` or `-` directly before or after it,
  * backticks around it allowed. A prefix, of an id or an anchor, is matched without case; the

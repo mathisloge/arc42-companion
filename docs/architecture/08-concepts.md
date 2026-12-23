@@ -11,8 +11,8 @@ Yes runs `git add` on every file of the write, and no runs `git restore` on the 
 
 **Why.** Earlier accepted writes are staged, so the unstaged change is exactly the proposal that [QG-02](01-introduction-and-goals.md#qg-02) wants the user to see ([ADR-0026](../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged.md#adr-0026)).
 
-**Limits.** Outside a git repository, and for a file with unstaged changes or an untracked one, `git restore` would lose the user's own work.
-There the skill writes its proposal into copies under `.arc42/proposed/` and copies them over on yes.
+**Limits.** Git cannot undo a write outside a repository, nor give back the user's own version of a file that was untracked or had unstaged changes.
+When one file of a write is such a case, the skill writes the whole proposal into copies under `.arc42/proposed/` and copies them over on yes.
 
 *Applies to*: [Skills](05-building-block-view.md#bb-skills), [Tool package](05-building-block-view.md#bb-tool-package), [Review pane](05-building-block-view.md#bb-review-pane) · *Code*: [reviewer](../../ts/commands/reviewer.ts)
 
@@ -21,53 +21,52 @@ There the skill writes its proposal into copies under `.arc42/proposed/` and cop
 <a id="concept-import-direction"></a>
 #### Imports point one way
 
-A module imports only the modules its arrows reach.
-The arrows show the only allowed import direction, and the dependency check in CI fails any other import:
+A module imports only the modules its arrows reach, directly or through other modules.
+The dependency check in CI fails any other import:
 
 ```text
 cli       ──▶ commands
 commands  ──▶ workspace, engine, report, domain, diagrams, q42
-engine    ──▶ rules, workspace, domain (Open points)
-report    ──▶ engine, workspace (types of the result; `commentIn` for the ignore comment)
-rules     ──▶ domain, q42, workspace (types: `DocumentationUnit`, `Location`, `ChapterKey`)
-domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, how a D2 key is read, the style markers, a page's diagrams and their identity)
-workspace ──▶ document, diagrams, labels, entries (the ADR id and the `bb-` prefix)
-diagrams  ──▶ document          (a page's diagram blocks and its Format)
+engine    ──▶ rules, workspace
+report    ──▶ engine, workspace
+rules     ──▶ domain, q42
+domain    ──▶ document, labels, workspace, entries
+workspace ──▶ document, diagrams, labels, entries
+diagrams  ──▶ document
 document, labels, q42, entries: import no other module
 ```
 
-**Why.** Page syntax ends in `document` and Site differences end in `workspace`, which holds only while nothing above reaches past them.
+**Why.** Page syntax ends in `document` and Site differences, but for a few Check rules, end in `workspace`, which holds only while nothing above reaches past them.
 
-**Limits.** dependency-cruiser also fails on cycles, on a catalogue rule importing anything but `rules` and `domain`, and on tests importing anything but `cli`.
-For the review pane it fails on any reach into `ts/` but a type-only import of `ts/commands/review-view.ts` by `draw-view.ts`, and on `review-view.ts` importing anything.
-An inline `import { type … }` in `hooks/` leaves a side-effect import behind, which the oxlint rule `no-import-type-side-effects` fails instead.
+**Limits.** Three places have a stricter rule: a Check rule imports only `rules` and `domain`, a test only `cli`, and the review pane only the types of the data it draws.
+An import cycle fails too, also between the files of one module.
 
 *Applies to*: [Tool package](05-building-block-view.md#bb-tool-package), [Review pane](05-building-block-view.md#bb-review-pane) · *Code*: [dependency rules](../../.dependency-cruiser.cjs)
 
 <a id="concept-async-shell"></a>
 #### Async shell, pure core
 
-All waiting happens once, up front: `openWorkspace` reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram of the run's units, and returns an immutable snapshot.
+The waiting for a unit happens up front, in `openWorkspace`: it reads the units the run needs and the System documentation they belong to, and returns an immutable snapshot.
+For `check` it also fetches other repositories and runs D2.js on the diagrams.
 `domain`, `rules`, `engine` and `report` are synchronous and pure over that snapshot.
 
-**Why.** There are three waits, the file reads, the fetch and D2.js, and all fit in the load phase.
+**Why.** What a check waits for, such as the file reads, the fetch and D2.js, all fits in the load phase.
 Async from the ground up was rejected: every reader and rule would return a promise, and rules would gain `await` and the risk of floating promises with no benefit.
 
-**Limits.** `openWorkspace`, the file-writing commands and `run` are async, and so is the one-time load of the rule catalogue (`ts/rules/index.ts`, dynamic imports of `catalogue/*.ts` at module load).
-The rules themselves stay synchronous.
+**Limits.** A subcommand still waits for its own input and output, such as writing files, drawing a diagram or reading another version of a page.
 
 *Applies to*: [workspace](05-building-block-view.md#bb-workspace), [domain](05-building-block-view.md#bb-domain), [rules](05-building-block-view.md#bb-rules), [engine](05-building-block-view.md#bb-engine), [report](05-building-block-view.md#bb-report) · *Code*: [workspace](../../ts/workspace/index.ts)
 
 <a id="concept-adapters"></a>
 #### Adapters where something varies
 
-A seam exists only where two real variants do.
-There are four: the page format (Markdown and AsciiDoc), the Site (plain and Antora), fetching another repository (git, and the redirect of the tests), and showing a write for review (VS Code and the Review page).
+A seam, a place where one variant can stand in for another, exists only where two real variants do.
+There are three: the page format (Markdown and AsciiDoc), the Site (plain and Antora), and showing a write for review (VS Code and the Review page).
 
 **Why.** Each of these differences would otherwise be a branch in every module that meets it, against [QG-05](01-introduction-and-goals.md#qg-05).
 
-**Limits.** Everything else is a plain module.
-Reading the unit's own repository (`ts/workspace/repository.ts`) is no seam: it runs the real `git` read-only in the load phase, and tests stage a real repository.
+**Limits.** The fetch, D2.js and the rasteriser have one real variant each, and only a test replaces them, for example to need no network or to make them fail.
+Reading the unit's own repository is no seam: it runs the real `git` read-only, and tests stage a real repository.
 
 *Applies to*: [document](05-building-block-view.md#bb-document), [workspace](05-building-block-view.md#bb-workspace), [commands](05-building-block-view.md#bb-commands) · *Code*: [formats](../../ts/document/formats/index.ts)
 
@@ -75,14 +74,12 @@ Reading the unit's own repository (`ts/workspace/repository.ts`) is no seam: it 
 #### Rules read the domain, not the markup
 
 A Check rule sees typed, located domain objects (`QualityGoal`, `Stakeholder`, `Scenario`, …) that `domain` builds once per unit.
-Neither Markdown nor AsciiDoc appears in a rule.
+No rule parses Markdown or AsciiDoc, not even a rule about one of the two.
 
 **Why.** In the earlier Python tool rules read raw pages, and every rule had its own table and Label matching, so a form change touched many rules.
 
-**Limits.** `scripts/check-format-locality.mjs` fails on a format name, a page suffix (`.md`, `.adoc`, also ending a file name) or page syntax in a literal of a `ts/` file outside `ts/document/` and the Antora Site files.
-Page syntax there means `<!--`, `include::`, `xref:`, a code fence, and AsciiDoc's block delimiter lines, anchors `[[`, tables `|===`, block attribute lines such as `[source` or `[d2`, and heading lines `= …`.
-Only string, template and regular-expression literals count: comments, identifiers, import paths and a capitalised format name in a message do not.
-`ts/labels/` may name a page suffix for its bundled help text.
+**Limits.** The locality check in CI reads only the literals of the code.
+It allows format knowledge in `document` and in the Antora Site, whose pages are always AsciiDoc, and the name of a help file in `labels`.
 
 *Applies to*: [document](05-building-block-view.md#bb-document), [domain](05-building-block-view.md#bb-domain), [rules](05-building-block-view.md#bb-rules) · *Code*: [locality check](../../scripts/check-format-locality.mjs)
 
@@ -92,7 +89,8 @@ Only string, template and regular-expression literals count: comments, identifie
 #### Findings are data, failures are exceptions
 
 A document that breaks a Check rule yields `Finding`s and never throws.
-Only usage and environment problems throw (`UsageError`, `EnvironmentError`), and only `cli` turns them into exit code 2.
+A usage problem or a D2.js that cannot load throws, and only `cli` turns that into exit code 2.
+Any other exception, such as a file that cannot be written, passes through `run` unhandled.
 
 **Why.** <!-- arc42:todo --> Open point: no source states the reason.
 
@@ -103,19 +101,20 @@ Only usage and environment problems throw (`UsageError`, `EnvironmentError`), an
 <a id="concept-locations"></a>
 #### Locations, not owners
 
-Every domain object and every `Finding` carries a `Location` (`file`, `line`).
-`engine` derives the owning skill from the location, the "owner of the page".
+A `Finding` carries the file and line it is about, where it has one.
+A rule whose Findings can sit in any chapter names the "owner of the page" instead of a skill, and `engine` derives the owner from the location.
 
 **Why.** The chapter that holds a line already decides which skill owns it, so a rule does not repeat it.
 
-**Limits.** A rule names an owner itself where the catalogue fixes one.
+**Limits.** Most rules concern one skill's form, and there the catalogue fixes the owner; a rule that only reports has none.
 
 *Applies to*: [domain](05-building-block-view.md#bb-domain), [rules](05-building-block-view.md#bb-rules), [engine](05-building-block-view.md#bb-engine) · *Code*: [owner of the page](../../ts/engine/owner.ts)
 
 <a id="concept-deterministic-output"></a>
 #### Deterministic output
 
-Findings are sorted by unit, severity and catalogue order, paths are POSIX and relative to the working directory, and nothing reads the clock or randomness.
+Each report lists its Findings in a fixed order, and nothing reads the clock or randomness.
+Paths are POSIX: a unit's is relative to the working directory, a Finding's to its unit.
 
 **Why.** [QG-03](01-introduction-and-goals.md#qg-03) promises the same findings each time, and the `changes` cases compare whole outputs with expected files.
 
@@ -128,43 +127,35 @@ Findings are sorted by unit, severity and catalogue order, paths are POSIX and r
 <a id="concept-tested-through-run"></a>
 #### Tested through run
 
-Every behaviour of the tool is tested through `run(argv, io)`, with no test below it.
+The tool's behaviour is tested through `run(argv, io)`, and no test imports a module below `cli`.
 When a behaviour is hard to reach through the command line, the module has the wrong shape and is reshaped.
 
-- **Rule cases.** One vitest file runs every `tests/rules/<rule-id>/good*` and `bad*` folder through `run(["check", "--json"], io)` and compares with `expected.json` (good: no finding of that rule). Adding a rule never touches the harness.
-- **Git in rule cases.** A case folder holding the marker `repository` is staged as a git repository that tracks every file in it, for the rules that read tracked files. Every other case runs outside any repository: the harness stops git's search for a repository above the staging folder. The marker is the harness's one rule-agnostic switch for git, beside `siblings/`, `remotes/`, `args.json` and `no-d2`.
-- **Subcommand cases.** `tree`, `d2`, `d2 read-back`, `d2 preview`, `q42`, `todos`, `bridge verify`, `changes`, `place`, `markup` and `contrast` are tested the same way.
-- **`changes` cases** compare the text, the `--json` and, for `--open` outside VS Code, the written Review page and the recording browser's calls with expected files. The optional `options.json` adds arguments to every run (`--preview`) and a stand-in rasteriser that fails. The review view is part of each case's expected `--json`, each sketch's SVG text in full, so the review pane's layout is tested through `run`.
-- **What tests pass as `io`:** the working copy of a case folder and string buffers, the redirecting fetcher and, where they need one, a recording editor, a recording browser, or a stand-in D2.js or rasteriser. The reviewers are real in every test: a `changes --open` case runs them over the recording editor or browser.
-- **Coverage.** The rule registry, the catalogue in [check rules](../spec/check-rules.md) and the case folders must agree, which the rule-coverage check verifies from the TypeScript registry.
+A test passes a case folder as the working directory and compares what `run` writes with what it should write.
+It replaces only what `run` is given from outside: the fetch, the editor and the browser, and where a test needs it D2.js or the rasteriser.
+Every Check rule in the code has at least one good and one bad case, and CI fails when one is missing or the catalogue does not list the rule.
 
 **Why.** Tests that know only the command line survive any change inside the modules.
 Spawning the built CLI in every test was rejected: it is slower and adds nothing over calling `run` with the same `argv`.
 
-**Limits.** The bin has one smoke test of its own, which also covers the environment-built browser with a recording `$BROWSER`.
-The review pane's `hooks/*.test.ts` run under `claude plugin test`, offline and with no model, through `scripts/test-mod.mjs`.
-That script tests a copy of the manifest and `hooks/`, because `claude plugin test` at the root would also run vitest's files, and CI runs it in the plugin smoke-test job.
-The mod's tests keep only drawing and interaction, with one case per branch of `chooseCli`, and answer its CLI calls with fixture texts.
-A vitest test holds those texts to what `run` prints, `review` and its SVG texts included, so the two cannot drift.
-Another holds `{ <format>: <SHA-256 of review-view.ts> }`, so an edit of the view's types without a new `format` fails.
+**Limits.** The built `bin` has a few smoke tests of its own.
+The review pane runs inside Claude Code, so its drawing and interaction are tested by `claude plugin test`, against texts that a test through `run` holds to the real output.
 
-*Applies to*: [Tool package](05-building-block-view.md#bb-tool-package), [Review pane](05-building-block-view.md#bb-review-pane) · *Code*: [rule cases](../../tests/rules/)
+*Applies to*: [Tool package](05-building-block-view.md#bb-tool-package), [Review pane](05-building-block-view.md#bb-review-pane) · *Code*: [rule case harness](../../tests/rule-cases/cases.ts)
 
 <a id="concept-declared-once"></a>
 #### Declared once
 
 A strict form, an Entry kind, a text form or a fact two rules need is declared in one place, and recognising it and reading it go through the same matcher.
 
-- **Forms** live in `ts/domain/forms.ts`, and a reader takes their rows typed by column name (`FormRow`), never by position.
-- **Entry kinds** live in [entries](05-building-block-view.md#bb-entries), the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.
-- **Text forms** live in [`ts/domain/text.ts`](../../ts/domain/text.ts). No rule or reader composes one inline.
-- **What a cell of an interface table names** is decided in `ts/domain/interface-rows.ts`, for rules, Shared elements and the Change summary alike.
-- **Facts two rules need** are offered by a view. The `diagrams` view gives an edge's label without its technology, once per edge, as its *edge description* (CR-BP-06, CR-STY-25). `isEnglish` (`ts/domain/labels.ts`) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads `record.language`.
+- **Forms** in `ts/domain/forms.ts`; a reader of a form takes a row's cells by column name.
+- **Entry kinds**, with their ids and anchors, in [entries](05-building-block-view.md#bb-entries).
+- **Text forms**, such as how two names are compared, in `ts/domain/text.ts`.
+- **Facts two rules need** in a view of `domain`, such as what a cell of an interface table names.
 
 **Why.** CR-SET-06 says whether a chapter is in its form, and a reader then reads that form, so two matchers could disagree about the same page.
 
-**Limits.** `shared/companion/arc42-entries.js` runs in the browser and cannot import `entries`.
-Its block of Entry kinds is generated with `pnpm build && node scripts/entry-kinds-script.mjs --write`, as the Setup record schema is, and the script's check mode fails when the block is stale.
+**Limits.** The script that decorates the Entries on a published page runs in the browser and cannot import `entries`.
+Its block of Entry kinds is generated from them instead, and CI fails when the block is stale.
 
 *Applies to*: [entries](05-building-block-view.md#bb-entries), [domain](05-building-block-view.md#bb-domain), [rules](05-building-block-view.md#bb-rules), [Shared reference](05-building-block-view.md#bb-shared-reference) · *Code*: [forms](../../ts/domain/forms.ts)
 
@@ -176,19 +167,21 @@ Text that several skills follow is written once under `shared/`, and `scripts/bu
 **Why.** An installed plugin has no build step ([CON-02](02-architecture-constraints.md#con-02)), and a skill that is copied out on its own has to stay complete and correctly licensed ([CON-01](02-architecture-constraints.md#con-01)).
 
 **Limits.** An edit in a copy is lost at the next build, and CI fails when a copy differs from its source.
-Data that a script needs is not copied: it lives in the tool package, as the Q42 list does.
+Data that only the tool needs is not copied: it lives in the tool package, as the Q42 list does.
+The Labels and the help texts serve both, so the tool reads them from `shared/` and the skills from their copies.
 
 *Applies to*: [Shared reference](05-building-block-view.md#bb-shared-reference), [Skills](05-building-block-view.md#bb-skills), [CI and release](05-building-block-view.md#bb-ci-scripts) · *Code*: [build step](../../scripts/build-shared-reference.mjs)
 
 <a id="concept-one-version"></a>
 #### One version for plugin and tool
 
-The plugin, its marketplace, its npm package and the pinned run command carry the same version, and CI writes it into all of them in one commit.
+The plugin, its npm package and the pinned run command carry the same version, and CI writes it into all of them in one commit.
+The marketplace carries none.
 
 **Why.** The skills call the tool at exactly the version they were written for, and Claude Code updates the plugin only on a new version ([CON-03](02-architecture-constraints.md#con-03)).
 
 **Limits.** A checkout that is loaded as a plugin can hold a build older than its source under the same version string.
-The review pane therefore also compares the review view's `format` before it draws.
+The review pane therefore also compares the format number of the data it reads before it draws.
 
 *Applies to*: [Skills](05-building-block-view.md#bb-skills), [Shared reference](05-building-block-view.md#bb-shared-reference), [Tool package](05-building-block-view.md#bb-tool-package), [Review pane](05-building-block-view.md#bb-review-pane), [CI and release](05-building-block-view.md#bb-ci-scripts) · *Code*: [version check](../../scripts/check-version-agreement.mjs)
 
@@ -198,13 +191,13 @@ The review pane therefore also compares the review view's `format` before it dra
 A rule about the code's shape holds only through a check that fails the pull request.
 Beside the import direction and the format locality above, CI runs:
 
-- **Types:** `tsc` strict, with no `any` in exported types.
+- **Types:** `tsc` in strict mode.
 - **Lint and format:** oxlint with type-aware rules, and Prettier.
-- **Dead code:** knip, with no unused files, exports or dependencies. `hooks/register.tsx` and `hooks/*.test.ts` are entries, so a file only the mod imports counts as used.
+- **Dead code:** knip, with no unused files, exports or dependencies.
 - **Package:** publint on `package.json`.
 
 **Why.** <!-- arc42:todo --> Open point: no source states the reason; coding agents build most tickets, which may be it.
 
-**Limits.** `hooks/register.tsx` and the mod's tests are outside the typecheck ([RISK-03](11-technical-risks.md#risk-03)).
+**Limits.** `hooks/register.tsx` and the review pane's tests are outside the typecheck ([RISK-03](11-technical-risks.md#risk-03)), and so are the scripts in `scripts/` and `docs-site/`.
 
 *Applies to*: [Tool package](05-building-block-view.md#bb-tool-package), [Review pane](05-building-block-view.md#bb-review-pane), [CI and release](05-building-block-view.md#bb-ci-scripts) · *Code*: [pull request workflow](../../.github/workflows/pr.yml)
