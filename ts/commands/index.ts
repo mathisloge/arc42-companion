@@ -1,7 +1,11 @@
 /**
- * One function per subcommand, each returning its exit code. A usage problem throws
- * `UsageError` and an environment problem `EnvironmentError`; the CLI turns both into exit
- * code 2.
+ * One function per subcommand, each returning its exit code: `check` is here, every other one
+ * in its own file, which the CLI imports directly. A usage problem throws `UsageError` and an
+ * environment problem `EnvironmentError`; the CLI turns both into exit code 2.
+ *
+ * No other module writes into the working tree. `d2` and `tree --write` write the
+ * documentation itself; `d2 preview`, `changes --preview` and `changes --open` write only into
+ * the workspace folder (`workspaceFolder` in `io.ts`).
  */
 import { narrowedCheck, type Narrowing, type SkillOwner } from "../engine/index.js";
 import { renderCheck } from "../report/index.js";

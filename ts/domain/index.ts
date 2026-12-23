@@ -3,6 +3,14 @@
  * memoised per unit. A View holds typed objects with locations, so a Check rule reads
  * facts about stakeholders, Labels, forms, conventions or diagrams and never Markdown or
  * AsciiDoc.
+ *
+ * Two modules never disagree on a form, because each is read in one place. A strict form is
+ * declared once, and CR-SET-06 recognises it through the matcher its reader reads it with
+ * (`forms.ts`). A View holds a text in the form rules compare it in (`text.ts`), so a rule
+ * compares it as it is. A fact two rules need goes into a View, not into both rules.
+ *
+ * The helpers of the text subcommands (`pageMarkup`, `placeLine`, `changesOf`) are no readers:
+ * they take a text or a version of a file, on disk or not, and return no View.
  */
 /**
  * The Entry kinds and their id and anchor forms, passed on to the rules, which import only

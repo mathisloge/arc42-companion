@@ -37,7 +37,10 @@ export const CHAPTERS: Readonly<Record<ChapterKey, readonly [heading: string, an
   "12": ["Glossary", "section-glossary"],
 };
 
-/** A chapter's or mapped section's fixed anchor: `section-quality-requirements-overview` for `10.1`. */
+/**
+ * A chapter's or mapped section's fixed anchor: `section-quality-requirements-overview` for
+ * `10.1`. No other module writes one as a literal.
+ */
 export function chapterAnchor(key: ChapterKey): string {
   return CHAPTERS[key][1];
 }

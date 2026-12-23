@@ -123,7 +123,7 @@ export function carriedBy(diagram: Diagram): StyleCarried {
 /**
  * The content of a D2 diagram around its body, as it carries its style (ADR 0006): pasted
  * (`pastedContent`), or after its include line, through which the AsciiDoc block's published
- * form reads the unit's style file.
+ * form reads the unit's style file. `tree --write` builds what it writes here too.
  */
 export function styledContent(
   carried: StyleCarried,

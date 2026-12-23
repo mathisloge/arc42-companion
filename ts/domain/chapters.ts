@@ -185,9 +185,8 @@ export function chapter(unit: DocumentationUnit, key: ChapterKey): Chapter {
 export type ReadingMode = "entries" | "lines";
 
 /**
- * The reading mode of a chapter of a unit on its own side (docs/architecture/05-building-block-view.md,
- * *Decorated outline*): line by line where it is written but not in plugin form, else by Entries; by
- * Entries outside a unit's chapters.
+ * The reading mode of a chapter of a unit on its own side: line by line where it is written
+ * but not in plugin form, else by Entries; by Entries outside a unit's chapters.
  */
 export function readingMode(
   unit: DocumentationUnit | undefined,
@@ -198,7 +197,15 @@ export function readingMode(
     : "entries";
 }
 
-/** The section of a chapter that content rules read (written and in plugin form); null otherwise. */
+/**
+ * The section of a chapter that content rules read (written and in plugin form); null otherwise.
+ *
+ * The views of chapters 5 to 8, `viewChapters` and the homes of Shared elements read through
+ * it (`links.ts` takes chapter 5 as mapped, for the links between units): other chapters and units use their facts, where a rule's `skipsOn` does not cover the
+ * chapter read. The other chapter readers, `context` among them, take `unit.chapter(key)`,
+ * because some rules decide a chapter that is not in plugin form (CR-QG-01); a rule that must
+ * skip such a chapter names it in `skipsOn` or asks `chapter`.
+ */
 export function readableChapter(unit: DocumentationUnit, key: ChapterKey): ChapterSection | null {
   const { located, availability } = chapter(unit, key);
   return availability === "readable" ? located : null;

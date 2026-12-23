@@ -106,8 +106,8 @@ interface DiagramParts {
   /**
    * D2 with a pasted carrier only: the line of a `# arc42:style begin` with no
    * `# arc42:style end` after it, in the source file; null when there is none. Such a marker
-   * opens no block, so the body is the source as written, and no tool writes into the
-   * diagram (conventions-and-diagrams.md section 5, Who writes it).
+   * opens no block, so the body is the source as written, no tool writes into the diagram
+   * (conventions-and-diagrams.md section 5, Who writes it), and CR-STY-09 reports it.
    */
   readonly unterminated: number | null;
   /** AsciiDoc D2 only: the include of the style file. */

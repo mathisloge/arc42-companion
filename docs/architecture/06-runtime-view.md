@@ -87,7 +87,7 @@ classes: {
 layout: sequence
 cli: "cli\nparses arguments and sets the exit code" {class: block}
 commands: "commands\nruns one subcommand" {class: block}
-workspace: "workspace\nloads every unit once" {class: block}
+workspace: "workspace\nloads the units a run needs" {class: block}
 engine: "engine\nruns the rules over the units" {class: block}
 rules: "rules\ndecides one condition per rule" {class: block}
 domain: "domain\nreads chapters into typed views" {class: block}

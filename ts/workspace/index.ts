@@ -13,6 +13,11 @@
  * Site (`site.ts`): the same repository, a local checkout, an Antora content source, then
  * a read-only shallow fetch, which `--offline` skips. What the fetch brought is read
  * before the load phase ends and dropped with it.
+ *
+ * Only another version of a page is read later (`macroFiles`, `diagramsOf`, `pageVersion`).
+ *
+ * Other modules ask `unitOf` and `chapterAt` which unit and which chapter hold a location,
+ * and work out neither themselves. Which skill owns a chapter is not known here.
  */
 import type { Dirent } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";

@@ -81,7 +81,7 @@ const WORKSPACE = ".arc42";
 /**
  * The workspace folder `.arc42/` under `root` (the repository root, or outside a git
  * repository the working directory), created with its `.gitignore` of `*`, so nothing in
- * it is ever committed.
+ * it is ever committed. Every subcommand that writes into the folder takes it from here.
  */
 export async function workspaceFolder(root: string): Promise<string> {
   const folder = path.join(root, WORKSPACE);

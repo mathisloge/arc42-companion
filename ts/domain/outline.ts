@@ -1,14 +1,15 @@
 /**
- * A page's outline from `document`, with its Entry decoration (docs/architecture/05-building-block-view.md,
- * *Decorated outline*): each section is marked an Entry, with its Entry kind, an id heading, or a plain
- * section; each table row is an Entry with its anchors and Entry kind; a constraint's detail
- * block is joined to its summary row; each Entry and id heading holds its blocks by the one
- * span rule, and each block knows the Entry that holds it; each section knows its chapter. The
- * page's title is `document`'s. The structure is built once per page (`page.outline`), the
- * decoration once per page, unit and name. Readers ask it for their Entries, fields and
- * paragraphs, and rebuild no heading stack, section end or Entry span of their own. The
- * reading mode of a chapter is no part of it (`readingMode`, `chapters.ts`): it reads Chapter
- * availability, which reads this decoration.
+ * A page's outline from `document`, with its Entry decoration: each section is marked an
+ * Entry, with its Entry kind, an id heading, or a plain section; each table row is an Entry
+ * with its anchors and Entry kind; a constraint's detail block is joined to its summary row;
+ * each Entry and id heading holds its blocks by the one span rule (`Entry`), and each block
+ * knows the Entry that holds it; each section knows its chapter. The page's title is
+ * `document`'s. The structure is built once per page (`page.outline`), the decoration once per
+ * page, unit and name. Readers ask it for their Entries, fields and paragraphs, and rebuild no
+ * heading stack, section end or Entry span of their own, nor do they look for a chapter's
+ * Entries in `page.headings`. The reading mode of a chapter is no
+ * part of it (`readingMode`, `chapters.ts`): it reads Chapter availability, which reads this
+ * decoration.
  */
 import {
   plainText,
@@ -79,9 +80,10 @@ export type Block = OutlineBlock & {
 /**
  * An Entry: a heading Entry, an id heading or a table row Entry. It holds its own section (a
  * row: its row) minus the sections of its child Entries and id headings, and a heading holds
- * no row that is an Entry. A constraint's row holds its detail block too, as the second part
- * of its Entry. An id heading is read as an Entry is, but is no Entry of the Change summary
- * or of `place` (`modelEntry`).
+ * no row that is an Entry. So a subsection that is no Entry belongs to the Entry around it
+ * (an ADR's sections, a block's whitebox text). A constraint's row holds its detail block
+ * too, as the second part of its Entry. An id heading is read as an Entry is, but is no
+ * Entry of the Change summary or of `place` (`modelEntry`).
  */
 export interface Entry {
   readonly kind: EntryKind | null;

@@ -179,7 +179,10 @@ export interface DiagramItem extends Placed {
   readonly key: string;
   /** Added (no before), removed (no after) or changed. */
   readonly change: "added" | "removed" | "changed";
-  /** The edges added and removed, as `d2 preview` counts them; null where D2 read it not. */
+  /**
+   * The edges added and removed, as `d2 preview` counts them. Null as `changesOf` gives it:
+   * `commands` fills it in, and leaves it null where D2 cannot read the diagram.
+   */
   readonly edgesAdded: number | null;
   readonly edgesRemoved: number | null;
   readonly before: Diagram | null;
@@ -722,7 +725,7 @@ function modelOf(version: PageVersion): Model {
       headersBefore(block.start);
       const piece = pieceOf(page, block, version);
       if (piece === null) continue;
-      // A block of a detail block is a part of its row's Entry (docs/architecture/05-building-block-view.md, *Decorated outline*).
+      // A block of a detail block is a part of its row's Entry (`Detail`, `outline.ts`).
       const part =
         block.kind !== "row" && block.holder?.row != null && !byLine(section)
           ? rowEntries.get(block.holder)
@@ -819,7 +822,7 @@ function modelOf(version: PageVersion): Model {
     const heading = section.heading;
     if (heading === null) return around;
     const name = show(heading.text);
-    // An id heading is no Entry of the Change summary (docs/architecture/05-building-block-view.md, *Decorated outline*).
+    // An id heading is no Entry of the Change summary (`Entry`, `outline.ts`).
     const isEntry = section.entry !== null && !section.entry.idHeading;
     if (around.open !== null && !isEntry && !section.title) {
       return { ...around, open: { entry: around.open.entry, field: name } };

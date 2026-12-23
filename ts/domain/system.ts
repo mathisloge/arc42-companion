@@ -3,7 +3,7 @@
  * Writing guide, own Q42 tags and other system-wide facts (ADR 0009) live in the System
  * documentation only; a Subsystem documentation reads them there once its system pointer
  * is reached (check-rules.md section 2). While it is not, CR-LNK-02 or CR-LNK-08 reports
- * that, and nothing that needs the system is decided.
+ * that, and nothing that needs the system is decided. No other reader reads the pointer.
  */
 import type { DocumentationUnit, Location } from "../workspace/index.js";
 

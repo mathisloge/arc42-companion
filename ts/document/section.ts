@@ -8,7 +8,8 @@ export function contains(section: Section, line: number): boolean {
 
 /**
  * The innermost section holding `line`, a lookup in the page's outline: the outline's own
- * section; outside every heading's section, the page.
+ * section; outside every heading's section, the page. Other modules ask this, and search no
+ * headings for the section around a line; in `domain` a block's `holder` gives its Entry.
  */
 export function sectionAt(page: Page, line: number): Section {
   const [own = page.outline] = sectionsAt(page.outline, line);

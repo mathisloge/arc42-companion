@@ -1,9 +1,10 @@
 /**
  * A diagram as published (conventions-and-diagrams.md section 5, Read as published): the
  * style its published form sees, decided here once for every reader (validation, `d2`,
- * `d2 read-back`, `d2 preview`). An AsciiDoc block sees the file its style include names; a
- * Markdown fence or an adopted D2 file sees its own style block as written; a diagram that
- * carries no style sees none. A diagram is never expanded with a style it does not carry.
+ * `d2 read-back`, `d2 preview`) and for the writer of its style (`refresh.ts`). An AsciiDoc
+ * block sees the file its style include names; a Markdown fence or an adopted D2 file sees its
+ * own style block as written; a diagram that carries no style sees none, and is not expanded
+ * with one. The SVG of a Diagram bridge (`bridge.ts`) always takes the unit's style.
  */
 import { expandStyle, hasOtherIncludes, sourceOf, sourceText } from "./body.js";
 import { d2Includes, type Diagram } from "./extract.js";

@@ -1,6 +1,8 @@
 /**
  * The CLI: the package's one external seam. `run` parses the arguments, calls the
- * subcommand and turns its outcome into an exit code; the `bin` calls it with the process.
+ * subcommand and turns its outcome into an exit code; the `bin` calls it with the process. Tests
+ * may import no other file of `ts/` (dependency-cruiser holds them to it), so what they
+ * need is exported here.
  */
 import { readFileSync } from "node:fs";
 

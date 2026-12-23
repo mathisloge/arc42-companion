@@ -4,7 +4,8 @@
  * has no skill and goes to the user; an adopted D2 file sits on the page of its macro
  * (`pageLineOf`), so it goes where that page goes. Any other file (the Setup record, a
  * playbook) belongs to `arc42-setup`, which writes it. Also the hand-off order of owners and
- * what `--owner` selects.
+ * what `--owner` selects: every output that counts by owner takes the order from
+ * `countByOwner`, so there is one.
  */
 import { chapterNumber, ownerName, ownerOfChapter, SKILLS, type Owner } from "../rules/index.js";
 import {

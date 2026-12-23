@@ -3,18 +3,19 @@
  * the domain's model is said. Every headline, badge, place with its side, `collapsed` flag,
  * counts line and change-line count is worked out here, once per write; the rendered previews
  * are filled into its diagram items afterwards (`withPreviews`), so the large-write test of
- * the Review page reviewer, which reads only change lines and item kinds, needs no second
+ * the Review page reviewer, which reads only counts and change lines, needs no second
  * pass. The domain's model carries facts for the lines with no prose (what a line brings in, a
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
  * worded here too, and so are the words of the review view (`view.ts`, ADR 0028): the write's
  * totals line, each item's head without the verb and its note, the place labels, the field
- * names of an added or removed Entry's values, and each badge's tone. It is the only place a
- * word of the Change summary is written: the chat text, `--json` and the review view read
- * the said model and decide only layout, and `d2 preview` takes its not-rendered reasons
- * from here. Why a unit's style is not decided,
- * or a Subsystem documentation's system style is unread, is said here once (`unreadText`),
- * for `d2`, `d2 read-back`, `d2 preview` and the previews of `changes` alike. Internal to
- * `commands`.
+ * names of an added or removed Entry's values, and each badge's tone. The words of the
+ * Change summary are written here, two parts aside: the place header (`placeLine` in
+ * `domain`) and the details below a diagram (`previewDetails` in `d2-preview.ts`, its change
+ * lines from `diagrams`). The chat text, `--json` and the review view read the said model and
+ * decide only layout, and `d2 preview` takes its not-rendered reasons from here. Why a unit's
+ * style is not decided, or a Subsystem documentation's system style is unread, is said here
+ * once (`unreadText`), for `tree`, `d2`, `d2 read-back`, `d2 preview` and the previews of
+ * `changes` alike. Internal to `commands`.
  */
 import type {
   Counts,
@@ -38,7 +39,7 @@ import { notDecided, type StyleUnread } from "../workspace/index.js";
 /**
  * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
  * style is unread (and why), its page is in no unit, D2.js could not load, or the rasteriser
- * or D2 failed with its own `message`.
+ * failed with its own `message`.
  */
 export type NotRendered =
   | SkipReason<StyleUnread>
@@ -47,7 +48,8 @@ export type NotRendered =
 
 /**
  * A diagram's preview as the said model takes it: what it words (its id, whether it was
- * rendered and why not) and carries for the layouts. `d2 preview`'s `DiagramPreview` is one.
+ * rendered and why not) and carries for the layouts. `d2 preview`'s `DiagramPreview` is one:
+ * `d2-preview.ts` imports this file, so this file cannot name that type.
  */
 export type Previewed = { readonly id: string } & (
   | { readonly rendered: true }

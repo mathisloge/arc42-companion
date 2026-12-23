@@ -1,13 +1,15 @@
 /**
  * The review-pane mod (ADR 0026, ADR 0027, ADR 0028, packaging §1): an optional Claude Code
  * extra that no skill depends on. A skill calls its `review_write` tool with the paths of one
- * write's files during a git Write review. In the terminal the tool opens nothing and returns
- * at once. On every other surface the mod runs one `changes <file>… --json --preview` through
- * the CLI `chooseCli` picks (`choose-cli.ts`) and opens a pane beside the chat that draws the
- * output's review view (`draw-view.ts`), when its format is the pane's own. This file keeps
- * only what needs the engine: the drawing interface in the engine's elements, the Yes and No
- * buttons, git, and the wiring of the choice of CLI to the engine's file and process calls.
- * Yes runs `git add`, No runs `git restore` and deletes new files; both start the next turn.
+ * write's files during a git Write review. Where only the terminal draws, the tool opens
+ * nothing and returns at once. On every other surface the mod runs one
+ * `changes <file>… --json --preview` through the CLI `chooseCli` picks (`choose-cli.ts`) and
+ * opens a pane beside the chat that draws the output's review view (`draw-view.ts`), when its
+ * format is the pane's own. This file keeps only what needs the engine, whose `claude-code`
+ * types exist only in the mod runtime, so it stays outside the `tsconfig`: the drawing
+ * interface in the engine's elements, the Yes and No buttons, git, and the wiring of the choice
+ * of CLI to the engine's file and process calls. Yes runs `git add`, No runs `git restore`
+ * and deletes new files; both start the next turn.
  */
 import type {
   ClientElements,

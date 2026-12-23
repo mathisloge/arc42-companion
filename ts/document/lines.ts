@@ -92,7 +92,8 @@ export function fieldNames(fields: readonly FieldName[], tables: readonly Table[
 /**
  * Whether a table is a field block: its header row is empty, every header cell blank. The one
  * field-block test. The AsciiDoc reader always takes a table's first row as its header, so a
- * headerless AsciiDoc table is a field block only when its first row is empty.
+ * headerless AsciiDoc table is a field block only when its first row is empty. That meets only
+ * adopted pages: the strict forms write an AsciiDoc field block as a description list.
  */
 export function isFieldBlock(table: Table): boolean {
   return table.header.cells.every(({ text }) => text.trim() === "");

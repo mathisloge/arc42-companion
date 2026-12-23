@@ -130,7 +130,10 @@ export interface EdgeCounts {
 /** Draws the change of a diagram that has an after; each call draws again. */
 export type DrawChange<W> = () => Promise<Preview<W>>;
 
-/** What changed in a D2 diagram against its before, each side read by D2.js once. */
+/**
+ * What changed in a D2 diagram against its before, each side read by D2.js once: the counts
+ * and the change lines come from the same reads, so they agree.
+ */
 export interface DiagramChange<W> {
   /** The after the change is of; null for a removed diagram. */
   readonly after: Diagram | null;

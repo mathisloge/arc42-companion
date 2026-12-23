@@ -37,7 +37,10 @@ export interface Labels {
   readonly language: string;
   /** The text of a Label: its override, else the English text. */
   text(key: string): string;
-  /** The keys of the Labels whose English text is `text`, without regard to case. */
+  /**
+   * The keys of the Labels whose English text is `text`, without regard to case. An override is
+   * not matched: this finds English wording left in a translated page.
+   */
   keysOf(text: string): readonly string[];
   /** Whether the unit's `labels:` has an entry for the key. */
   overridden(key: string): boolean;
@@ -49,7 +52,10 @@ export interface Labels {
   help(key: string): string;
 }
 
-/** The Labels of a unit in `language` whose `labels:` entries (its own, and its system's) are `overrides`. */
+/**
+ * The Labels of a unit in `language` whose `labels:` entries (its own, and its system's) are
+ * `overrides`. It takes plain values and no unit, because `workspace` imports this module.
+ */
 export function labelsFor(language: string, overrides: Readonly<Record<string, string>>): Labels {
   const texts = new Map(Object.entries({ ...english, ...overrides }));
   return {
