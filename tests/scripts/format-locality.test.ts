@@ -44,6 +44,7 @@ it("fails on a page suffix and on page syntax, at their lines", async () => {
     "export const fence = (lang: string) => `\\`\\`\\`${lang}`;",
     'export const nav = "README.md";',
     'export const link = "xref:other.adoc[]";',
+    "export const either = /\\.(?:md|adoc)$/u;",
     "",
   ].join("\n");
   await write(root, "ts/report/extra.ts", text);
@@ -57,6 +58,7 @@ it("fails on a page suffix and on page syntax, at their lines", async () => {
   expect(result.out).toContain(
     'ts/report/extra.ts:5: page suffix, page syntax in "xref:other.adoc[]"\n',
   );
+  expect(result.out).toContain("ts/report/extra.ts:6: page suffix in ");
   expect(result.code).toBe(1);
 });
 

@@ -28,6 +28,7 @@ import {
   type Diagram,
   type Refreshed,
 } from "../diagrams/index.js";
+import { formatOf } from "../document/index.js";
 import {
   differingStyles,
   unitOf,
@@ -53,7 +54,6 @@ interface DiagramResult {
   bridge: { svg: string; hash: string; changed: boolean } | null;
 }
 
-const PAGE_SUFFIX = /\.(?:md|adoc)$/u;
 /** A bridge id becomes the file name `diagrams/<id>.svg`. */
 const FILE_NAME = /^(?!\.+$)[^/\\\0]+$/u;
 
@@ -76,7 +76,7 @@ export async function pageDiagrams(
   io: Io,
 ): Promise<PageDiagrams> {
   const file = path.resolve(io.cwd, options.page);
-  if (!PAGE_SUFFIX.test(file) || !(await stat(file).catch(() => null))?.isFile()) {
+  if (formatOf(file) === null || !(await stat(file).catch(() => null))?.isFile()) {
     throw new UsageError(`${options.page} is not a Markdown or AsciiDoc page`);
   }
   // Only the page's own diagrams are run through D2.js; the workspace runs none. The
