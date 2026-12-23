@@ -23,7 +23,7 @@ import {
   type StyleRead,
 } from "../diagram-style.js";
 import { namesStylesheet, type BuildFile } from "../entry-stylesheet.js";
-import { isDirectory, isFile, posix, sameRepo, splitTarget, URL_START } from "../paths.js";
+import { isDirectory, posix, sameRepo, splitTarget, URL_START } from "../paths.js";
 import {
   fileBesidePage,
   found,
@@ -182,10 +182,10 @@ function ownStyleOf(
 
 export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<UnitSite> {
   const { folder, record } = unit;
-  const own = await componentName(folder);
+  const own = await componentName(run.files, folder);
   const written = record.site.playbook;
   const playbook = written === undefined || written === null ? null : path.resolve(folder, written);
-  const checkout = await localCheckoutOf(folder, record);
+  const checkout = await localCheckoutOf(run.files, folder, record);
   const located = once<Outcome>();
   const readOnce = once<Source[]>();
   const heldOnce = once<Held | null>();
@@ -194,7 +194,9 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
 
   /** The playbook's content sources, read once. */
   const sources = (): Promise<Source[]> =>
-    readOnce("", () => (playbook === null ? Promise.resolve([]) : playbookSources(playbook)));
+    readOnce("", () =>
+      playbook === null ? Promise.resolve([]) : playbookSources(run.files, playbook),
+    );
 
   /**
    * What `system_checkout` stands in for: the first remote content source, in playbook order,
@@ -207,7 +209,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       for (const source of (await sources()).filter(({ local }) => !local)) {
         for (const start of await startFolders(checkout.folder, source.startPaths)) {
           if (start === folder) continue;
-          if ((await systemUnit(start, path.basename(start))).state === "found") {
+          if ((await systemUnit(run.files, start, path.basename(start))).state === "found") {
             return { folder: checkout.folder, url: source.url };
           }
         }
@@ -259,7 +261,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       let unreached: Unverified | null = null;
       for await (const { folder: candidate } of sourceFolders()) {
         if (typeof candidate !== "string") unreached ??= candidate;
-        else if ((await componentName(candidate)) === name) return found(candidate);
+        else if ((await componentName(run.files, candidate)) === name) return found(candidate);
       }
       return (
         unreached ?? {
@@ -280,7 +282,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
   async function resolveTarget(
     page: string,
     target: string,
-    isThere: (file: string) => Promise<boolean> = isFile,
+    isThere: (file: string) => Promise<boolean> = (file) => run.files.isFile(file),
   ): Promise<ResolvedTarget> {
     if (!FAMILY.test(target)) return fileBesidePage(folder, page, target, isThere);
     const pageModule = FILE_MODULE.exec(page)?.[1];
@@ -321,7 +323,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
           unreached ??= { folder: candidate, line: source.line };
         } else if (candidate !== folder) {
           firstOther ??= source.line;
-          const system = await systemUnit(candidate, path.basename(candidate));
+          const system = await systemUnit(run.files, candidate, path.basename(candidate));
           if (system.state === "found") return { outcome: system, file, line: source.line };
         }
       }
@@ -355,7 +357,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       if (record.mode !== "subsystem") return recordedIn(record, null);
       const system = await findSystem();
       if (system?.outcome.state !== "found") return null;
-      const systemComponent = await componentName(system.outcome.folder);
+      const systemComponent = await componentName(run.files, system.outcome.folder);
       return systemComponent === null ? null : recordedIn(system.outcome.record, systemComponent);
     });
 
@@ -446,7 +448,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
       );
       const ownRead: OwnStyle =
         ownFile.kind === "file"
-          ? { ...ownFile, style: await readStyle(folder, ownFile.file) }
+          ? { ...ownFile, style: await readStyle(run.files, folder, ownFile.file) }
           : ownFile;
       const system = link?.reach.state === "reached" ? link.reach.unit : null;
       let systemStyle: StyleRead["system"] = null;
@@ -456,7 +458,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
         const named = recorded?.name ?? null;
         systemStyle =
           named !== null
-            ? await readStyle(system.folder, stylePartial(named))
+            ? await readStyle(run.files, system.folder, stylePartial(named))
             : recorded?.unrecorded === true
               ? "unrecorded"
               : null;
@@ -504,15 +506,15 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
     },
 
     async title() {
-      const title = await componentTitle(folder);
+      const title = await componentTitle(run.files, folder);
       return title === null ? null : { ...title, file: "antora.yml" };
     },
 
     entryFolder: ENTRY_FOLDER,
 
     async attributes() {
-      const declared = await asciidocAttributes(path.join(folder, "antora.yml"));
-      const site = await asciidocAttributes(playbook);
+      const declared = await asciidocAttributes(run.files, path.join(folder, "antora.yml"));
+      const site = await asciidocAttributes(run.files, playbook);
       // Set hard, the playbook's win; set soft, the component's (documentation-structure.md section 6).
       return {
         hard: new Map([...declared.hard, ...site.hard]),
@@ -531,7 +533,7 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
 
     async buildFile(): Promise<BuildFile | null> {
       if (playbook === null) return null;
-      const references = await supplementalFilesName(playbook, namesStylesheet);
+      const references = await supplementalFilesName(run.files, playbook, namesStylesheet);
       return references === null
         ? null
         : {

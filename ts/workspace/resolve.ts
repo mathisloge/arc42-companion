@@ -5,11 +5,11 @@
  * alike is here. The result is plain data on the `DocumentationUnit` (`crossLinks`,
  * `system`, `labels` and the `diagramStyle`, which may be its System documentation's).
  */
-import { stat } from "node:fs/promises";
 import path from "node:path";
 
 import type { Page } from "../document/index.js";
 import { labelsFor, type Labels } from "../labels/index.js";
+import type { Files } from "./files.js";
 import { isWithin } from "./paths.js";
 import type { Outcome, Reach } from "./reach.js";
 import { requirementsOverview, type ChapterSection } from "./chapters.js";
@@ -28,8 +28,7 @@ import type {
 export interface Run {
   /** The working directory, absolute. */
   root: string;
-  /** Reads a page once, however many units ask for it; null when the file is no page. */
-  cache: { read(file: string): Promise<Page | null> };
+  files: Files;
   reach: Reach;
   /** The folders of every unit of the run, in discovery order. */
   folders: readonly string[];
@@ -42,8 +41,8 @@ async function targetOf(run: Run, outcome: Outcome, page: string): Promise<Cross
   if (outcome.state === "missing") return { state: "missing", reason: outcome.reason };
   if (outcome.state === "unverified") return outcome;
   const file = path.join(outcome.folder, page);
-  const found = await run.cache.read(file);
-  const isFile = found !== null || (await stat(file).catch(() => null))?.isFile() === true;
+  const found = await run.files.page(file);
+  const isFile = found !== null || (await run.files.isFile(file));
   return { state: "reached", folder: outcome.folder, page: found, isFile };
 }
 

@@ -102,8 +102,8 @@ export class EnvironmentError extends Error {
 
 /**
  * The workspace under the working directory, opened for a subcommand: by default it fetches
- * no other repository and runs no diagram through D2.js; `check` asks for both. `pages`
- * reads pages from a text in place of their file, `holding` reads only the units that hold
+ * no other repository and runs no diagram through D2.js; `check` asks for both. `files`
+ * opens another version of the working directory, `holding` reads only the units that hold
  * these files, and `disk` shares what is read between two workspaces (`changes`).
  */
 export function openFor(
@@ -114,7 +114,7 @@ export function openFor(
     ...reading
   }: { offline?: boolean; validate?: boolean } & Pick<
     OpenOptions,
-    "pages" | "holding" | "disk"
+    "files" | "holding" | "disk"
   > = {},
 ): Promise<Workspace> {
   const d2 = validate ? io.d2 : null;

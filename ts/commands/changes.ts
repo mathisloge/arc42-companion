@@ -25,6 +25,7 @@ import {
   adoptedChangesOf,
   changesOf,
   fileChangesOf,
+  oldSide,
   placeLine,
   type Counts,
   type DiagramItem,
@@ -105,6 +106,9 @@ async function placeIn(workspace: Workspace, file: string, text: string | null):
   const page = unit?.page(name) ?? (await pageVersion(file, text));
   return { unit, name, page };
 }
+
+/** Whether a file can change how a unit's pages are read: a Setup record or a Site's file. */
+const isSetup = (file: string): boolean => formatOf(file) === null && !isD2File(file);
 
 /** A diagram item that has an after, so its change can be drawn. */
 type DrawnItem = DiagramItem & { readonly after: Diagram };
@@ -416,17 +420,28 @@ export async function changes(
   const files = compared.map(({ file }) => file);
   const holding = files.some(isD2File) ? undefined : files;
   const disk = new OnDisk();
-  const [earlier, later] = await Promise.all([
+  // A write that changes the setup too: its old pages, with the setup as it is after the write.
+  const catchesUp = files.some(isSetup);
+  const [earlier, later, caughtUp] = await Promise.all([
     openFor(io, {
-      pages: new Map(compared.map(({ file, before }) => [file, before])),
+      files: new Map(compared.map(({ file, before }) => [file, before])),
       holding,
       disk,
     }),
     openFor(io, {
-      pages: new Map(compared.map(({ file, after }) => [file, after])),
+      files: new Map(compared.map(({ file, after }) => [file, after])),
       holding,
       disk,
     }),
+    catchesUp
+      ? openFor(io, {
+          files: new Map(
+            compared.map(({ file, before, after }) => [file, isSetup(file) ? after : before]),
+          ),
+          holding,
+          disk,
+        })
+      : null,
   ]);
   const reviewer = options.open ? reviewerFor(io) : null;
   let loaded: Promise<D2 | null> | undefined;
@@ -448,16 +463,18 @@ export async function changes(
         .map(({ file }) => file),
     );
     for (const item of compared) {
-      const old = await placeIn(earlier, item.file, item.before);
+      const own = await placeIn(earlier, item.file, item.before);
+      const old =
+        caughtUp === null ? own : oldSide(own, await placeIn(caughtUp, item.file, item.before));
       let now = await placeIn(later, item.file, item.after);
-      const own = adopted.get(item);
+      const drawn = adopted.get(item);
       let summary: FileSummary;
       let header = (line: number): string =>
         placeLine(now.page === null ? old : now, line, { shown: item.shown });
-      if (own !== undefined) {
+      if (drawn !== undefined) {
         // Reviewed as its owning page's diagram, its header that of the macro naming it.
-        const { owner, shown, line, key } = own;
-        const changed = adoptedChangesOf(key, item, own);
+        const { owner, shown, line, key } = drawn;
+        const changed = adoptedChangesOf(key, item, drawn);
         const items: Item[] = [];
         for (const each of changed.items) {
           items.push(each.kind === "diagram" ? await withEdges(each, owner, comparisons) : each);

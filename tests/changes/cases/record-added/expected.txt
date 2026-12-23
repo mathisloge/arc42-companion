@@ -1,0 +1,7 @@
+Glossary › Encoder — docs/12-glossary.adoc:7
+1 changed
+- Changed: Glossary term Encoder · docs/12-glossary.adoc:7
+  - Definition: … turns of one wheel. → … turns of one wheel and its direction.
+
+arc42.yml — docs/arc42.yml:1
+- Added: file arc42.yml · docs/arc42.yml:1

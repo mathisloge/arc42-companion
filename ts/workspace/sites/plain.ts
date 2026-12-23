@@ -96,7 +96,7 @@ function repoPath(systemFolder: string, pageName: string, target: string): strin
 
 export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitSite> {
   const { folder, record, recordFile } = unit;
-  const checkout = await localCheckoutOf(folder, record);
+  const checkout = await localCheckoutOf(run.files, folder, record);
   const resolved = once<Outcome>();
   const pointer = record.system ?? null;
 
@@ -163,7 +163,8 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     styleTarget: () => Promise.resolve((include) => include.endsWith(STYLE_FILE)),
 
-    resolveTarget: (page, target, isThere) => fileBesidePage(folder, page, target, isThere),
+    resolveTarget: (page, target, isThere = (file) => run.files.isFile(file)) =>
+      fileBesidePage(folder, page, target, isThere),
 
     async adrFolder(named) {
       const pages = path.resolve(folder, named);
@@ -213,7 +214,9 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       if (record.mode !== "subsystem" || pointer === null) return null;
       const reached = await inRepository({ kind: "pointer", ...pointer });
       const outcome =
-        reached.state === "found" ? await systemUnit(reached.folder, pointer.path) : reached;
+        reached.state === "found"
+          ? await systemUnit(run.files, reached.folder, pointer.path)
+          : reached;
       const field = outcome.state === "missing" ? outcome.field : "repo";
       const line = recordFile?.lineOf("system", field) ?? 1;
       return { outcome, file: RECORD_NAME, line };
@@ -229,10 +232,12 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     async loadStyle(_diagrams, link): Promise<DiagramStyle> {
       const file = styleFileOf(record);
-      const own = await readStyle(folder, file);
+      const own = await readStyle(run.files, folder, file);
       const system = link?.reach.state === "reached" ? link.reach.unit : null;
       const systemStyle =
-        system === null ? null : await readStyle(system.folder, styleFileOf(system.record));
+        system === null
+          ? null
+          : await readStyle(run.files, system.folder, styleFileOf(system.record));
       const followed = followedStyle(
         record,
         {
@@ -263,7 +268,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     entryFolder: path.posix.dirname(styleFileOf(record)).replace(/^\.$/u, ""),
 
-    buildFile: () => nearestMkdocs(folder, run.root, run.repositories),
+    buildFile: () => nearestMkdocs(run.files, folder, run.root, run.repositories),
 
     // Only a page's header sets attributes: a plain Site renders each file on its own.
     attributes: () => Promise.resolve({ hard: new Map(), soft: new Map() }),

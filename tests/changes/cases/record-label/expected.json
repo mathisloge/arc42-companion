@@ -1,0 +1,397 @@
+{
+  "files": [
+    {
+      "file": "docs/12-glossary.adoc",
+      "header": "Glossary — docs/12-glossary.adoc:6",
+      "counts_line": "2 changed · section text changed",
+      "change_lines": 9,
+      "counts": {
+        "added": 0,
+        "changed": 2,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "headline": "Section text: Glossary",
+          "badge": "section text",
+          "place": {
+            "line": 6,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Glossary",
+          "units": [
+            {
+              "kind": "changed",
+              "headline": "Changed: Term | Definition → Word | Definition",
+              "badge": "changed",
+              "place": {
+                "line": 6,
+                "side": "new"
+              },
+              "collapsed": false,
+              "old": "Term | Definition",
+              "new": "Word | Definition"
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Glossary term Encoder",
+          "badge": "changed",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "Encoder",
+          "fields": [
+            {
+              "field": "Word",
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "add",
+                  "text": "Encoder"
+                }
+              ]
+            },
+            {
+              "field": "Definition",
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Counts the turns of one"
+                },
+                {
+                  "op": "del",
+                  "text": "wheel."
+                },
+                {
+                  "op": "add",
+                  "text": "wheel and its direction."
+                }
+              ]
+            },
+            {
+              "field": "Term",
+              "place": {
+                "line": 7,
+                "side": "old"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Encoder"
+                }
+              ]
+            }
+          ],
+          "children": []
+        },
+        {
+          "kind": "changed",
+          "headline": "Changed: Glossary term Ramp",
+          "badge": "changed",
+          "place": {
+            "line": 8,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "Ramp",
+          "fields": [
+            {
+              "field": "Word",
+              "place": {
+                "line": 8,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "add",
+                  "text": "Ramp"
+                }
+              ]
+            },
+            {
+              "field": "Term",
+              "place": {
+                "line": 8,
+                "side": "old"
+              },
+              "segments": [
+                {
+                  "op": "del",
+                  "text": "Ramp"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/arc42.yml",
+      "header": "arc42.yml — docs/arc42.yml:1",
+      "counts_line": null,
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "file",
+          "headline": "Changed: file arc42.yml",
+          "badge": "file changed",
+          "place": {
+            "line": 1,
+            "side": "new"
+          },
+          "collapsed": false,
+          "change": "changed",
+          "name": "arc42.yml",
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · 2 changed · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs",
+        "counts": "2 changed · section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Glossary",
+        "place": {
+          "label": "line 6",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 6
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 6",
+              "link": {
+                "file": "docs/12-glossary.adoc",
+                "line": 6
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "Term | Definition",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "Word | Definition",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.1",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Encoder",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Word",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "add",
+                "text": "Encoder"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Counts the turns of one"
+              },
+              {
+                "op": "del",
+                "text": "wheel."
+              },
+              {
+                "op": "add",
+                "text": "wheel and its direction."
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Term",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Encoder"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "key": "0.2",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Ramp",
+        "place": {
+          "label": "line 8",
+          "link": {
+            "file": "docs/12-glossary.adoc",
+            "line": 8
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Word",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "add",
+                "text": "Ramp"
+              }
+            ]
+          },
+          {
+            "kind": "field",
+            "label": "Term",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "del",
+                "text": "Ramp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "arc42.yml",
+        "folder": "docs",
+        "counts": null
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "file changed",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": null,
+        "place": {
+          "label": "line 1",
+          "link": {
+            "file": "docs/arc42.yml",
+            "line": 1
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": []
+      }
+    ]
+  },
+  "summary": "Glossary — docs/12-glossary.adoc:6\n2 changed · section text changed\n- Section text: Glossary · docs/12-glossary.adoc:6\n  - Changed: Term | Definition → Word | Definition · docs/12-glossary.adoc:6\n- Changed: Glossary term Encoder · docs/12-glossary.adoc:7\n  - Word: — → Encoder\n  - Definition: … turns of one wheel. → … turns of one wheel and its direction.\n  - Term: Encoder → —\n- Changed: Glossary term Ramp · docs/12-glossary.adoc:8\n  - Word: — → Ramp\n  - Term: Ramp → —\n\narc42.yml — docs/arc42.yml:1\n- Changed: file arc42.yml · docs/arc42.yml:1\n",
+  "exit_code": 0
+}

@@ -1,0 +1,9 @@
+Doc — docs/12-glossary.adoc:2
+section text changed
+- Section text: Doc · docs/12-glossary.adoc:2
+  - Changed: included file attrs.adoc → turns · docs/12-glossary.adoc:2
+
+attrs.adoc — docs/attrs.adoc:1
+section text changed
+- Section text: attrs.adoc · :1
+  - Removed: turns · :1

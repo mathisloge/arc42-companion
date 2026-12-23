@@ -24,6 +24,7 @@ import type { Diagram, IsStyleTarget } from "../diagrams/index.js";
 import type { Page, PageLink } from "../document/index.js";
 import type { DiagramStyle } from "./diagram-style.js";
 import type { BuildFile } from "./entry-stylesheet.js";
+import type { Files } from "./files.js";
 import type { Repositories } from "./repository.js";
 import type { Outcome, Reach, ResolvedTarget, SystemOutcome } from "./reach.js";
 import type { ChapterTarget, RecordFile, SetupRecord } from "./setup-record.js";
@@ -45,6 +46,7 @@ export interface SiteRun {
   readonly folders: readonly string[];
   readonly reach: Reach;
   readonly repositories: Repositories;
+  readonly files: Files;
 }
 
 /** A link of a unit's page that leads into another unit, before that unit is reached. */
@@ -75,7 +77,7 @@ export interface UnitSite {
    * The file an include or macro target on a page names (`page` relative to the unit
    * folder): `partial$…` under Antora, a path relative to the page on a plain Site. One
    * method serves the style file's include and the `d2::` diagram macros. `isThere` says
-   * whether a file (absolute) exists in the version the page is read in; on disk without it.
+   * whether a file (absolute) exists in the version it is read in; without it, in the run's.
    */
   resolveTarget(
     page: string,

@@ -1,0 +1,6 @@
+Context and Scope — docs/03-context-and-scope.md:4
+1 diagram changed
+- Diagram 03-context-and-scope-1: 1 edge added, 0 removed · docs/03-context-and-scope.md:4
+
+arc42.yml — docs/arc42.yml:1
+- Added: file arc42.yml · docs/arc42.yml:1

@@ -5,11 +5,12 @@
  * is readable is the Site's (`sites/plain.ts`, `sites/antora.ts`); this module holds what
  * both Sites give.
  */
-import { readFile, realpath } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import path from "node:path";
 
 import { isSeq, parseDocument } from "yaml";
 
+import type { Files } from "./files.js";
 import { posix } from "./paths.js";
 import type { Repositories } from "./repository.js";
 
@@ -43,11 +44,15 @@ export interface EntryStylesheet {
 }
 
 /** The entry stylesheet files in `folder`'s `entryFolder` (relative to `folder`). */
-export async function readEntryFiles(folder: string, entryFolder: string): Promise<EntryFile[]> {
+export async function readEntryFiles(
+  all: Files,
+  folder: string,
+  entryFolder: string,
+): Promise<EntryFile[]> {
   const files: EntryFile[] = [];
   for (const name of ENTRY_FILES) {
     const file = path.posix.join(entryFolder, name);
-    const text = await readFile(path.join(folder, file), "utf8").catch(() => null);
+    const text = await all.text(path.join(folder, file));
     if (text !== null) files.push({ file, lines: text.replaceAll("\r\n", "\n").split("\n") });
   }
   return files;
@@ -67,6 +72,7 @@ const MKDOCS = "mkdocs.yml";
  * MkDocs' own tags (`!!python/name:…`) are read as plain values.
  */
 export async function nearestMkdocs(
+  files: Files,
   folder: string,
   root: string,
   repositories: Repositories,
@@ -76,7 +82,7 @@ export async function nearestMkdocs(
     top === null ? here === root : (await realpath(here).catch(() => here)) === top;
   for (let here = folder; ; here = path.dirname(here)) {
     const file = path.join(here, MKDOCS);
-    const text = await readFile(file, "utf8").catch(() => null);
+    const text = await files.text(file);
     if (text !== null) {
       const document = parseDocument(text, { logLevel: "silent" });
       if (document.errors.length > 0) return null;

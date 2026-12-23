@@ -11,12 +11,12 @@
  * Rejected: a general model for chapters spread over several pages. Only chapter 9 is (its ADR
  * pages), so `adrPages` with `chapterAt` is enough until a second chapter is.
  */
-import { readdir } from "node:fs/promises";
 import path from "node:path";
 
 import { contains, plainText, titleOf, type Page } from "../document/index.js";
 import { citesAdrId } from "../entries/index.js";
 import type { ChapterSection } from "./chapters.js";
+import type { Files } from "./files.js";
 import { posix } from "./paths.js";
 import type { UnitSite } from "./site.js";
 import type { AdrFolder, AdrPage } from "./unit.js";
@@ -30,20 +30,19 @@ export interface ReadAdrFolder {
   readonly pages: ReadonlyMap<string, Page>;
 }
 
-/** Read the pages of the ADR folder `named`; `read` reads one file as a page (null when it is none). */
+/** Read the pages of the ADR folder `named`. */
 export async function readAdrFolder(
   unitFolder: string,
   named: string | undefined,
   site: UnitSite,
-  read: (file: string) => Promise<Page | null>,
+  files: Files,
 ): Promise<ReadAdrFolder> {
   if (named === undefined) return { folder: null, pages: new Map() };
   const folder = await site.adrFolder(named);
   const pages = new Map<string, Page>();
-  const entries = await readdir(folder.pages, { withFileTypes: true }).catch(() => []);
-  for (const entry of entries.toSorted((a, b) => (a.name < b.name ? -1 : 1))) {
-    const file = path.join(folder.pages, entry.name);
-    const page = entry.isDirectory() ? null : await read(file);
+  for (const name of (await files.entries(folder.pages)).files) {
+    const file = path.join(folder.pages, name);
+    const page = await files.page(file);
     if (page !== null) pages.set(posix(path.relative(unitFolder, file)), page);
   }
   return { folder, pages };

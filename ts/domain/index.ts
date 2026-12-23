@@ -9,8 +9,8 @@
  * (`forms.ts`). A View holds a text in the form rules compare it in (`text.ts`), so a rule
  * compares it as it is. A fact two rules need goes into a View, not into both rules.
  *
- * The helpers of the text subcommands (`pageMarkup`, `placeLine`, `changesOf`) are no readers:
- * they take a text or a version of a file, on disk or not, and return no View.
+ * The helpers of the text subcommands (`pageMarkup`, `placeLine`, `changesOf`, `oldSide`) are
+ * no readers: they take a text or a version of a file, on disk or not, and return no View.
  */
 /**
  * The Entry kinds and their id and anchor forms, passed on to the rules, which import only
@@ -70,6 +70,7 @@ export {
   type Word,
   type Words,
 } from "./changes.js";
+export { oldSide } from "./old-side.js";
 export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
 export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
