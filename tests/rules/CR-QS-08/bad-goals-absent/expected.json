@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/station",
+    "severity": "warning",
+    "owner": "arc42-quality-scenarios",
+    "file": "10-quality-requirements.md",
+    "line": 16,
+    "message": "QS-01 is open under QG-01 (rank 1): waits on the pump driver decision"
+  }
+]
