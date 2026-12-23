@@ -1,10 +1,8 @@
 /**
  * The said model of the Change summary (tool-package.md, *The said model*): how each change of
  * the domain's model is said. Every headline, badge, place with its side, `collapsed` flag,
- * counts line and change-line count is worked out here, once per write; the rendered previews
- * are filled into its diagram items afterwards (`withPreviews`), so the large-write test of
- * the Review page reviewer, which reads only counts and change lines, needs no second
- * pass. The domain's model carries facts for the lines with no prose (what a line brings in, a
+ * counts line and change-line count is worked out here, once per write, from the domain's
+ * model with its diagrams read (`readDiagrams`). The domain's model carries facts for the lines with no prose (what a line brings in, a
  * code block's length, a cell's column) and for why a diagram was not rendered; they are
  * worded here too, and so are the words of the review view (`view.ts`, ADR 0028): the write's
  * totals line, each item's head without the verb and its note, the place labels, the field
@@ -19,13 +17,10 @@
  */
 import type {
   Counts,
-  DiagramItem,
   EntryChange,
   Fact,
   FieldChange,
   FieldName,
-  FileSummary,
-  Item,
   Reworded,
   Segment,
   Span,
@@ -33,31 +28,9 @@ import type {
   Word,
   Words,
 } from "../domain/index.js";
-import type { SkipReason } from "../diagrams/index.js";
 import { notDecided, type StyleUnread } from "../workspace/index.js";
-
-/**
- * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
- * style is unread (and why), its page is in no unit, D2.js could not load, or the rasteriser
- * failed with its own `message`.
- */
-export type NotRendered =
-  | SkipReason<StyleUnread>
-  | { readonly kind: "no-unit" | "no-engine" }
-  | { readonly kind: "message"; readonly message: string };
-
-/**
- * A diagram's preview as the said model takes it: what it words (its id, whether it was
- * rendered and why not) and carries for the layouts. `d2 preview`'s `DiagramPreview` is one:
- * `d2-preview.ts` imports this file, so this file cannot name that type.
- */
-export type Previewed = { readonly id: string } & (
-  | { readonly rendered: true }
-  /** Why it was not rendered. */
-  | { readonly rendered: false; readonly reason: NotRendered }
-  /** D2 rejects it, with these problems. */
-  | { readonly rendered: false; readonly problems: readonly unknown[] }
-);
+import type { ReadDiagram, ReadItem, ReadSummary } from "./read-diagrams.js";
+import type { DiagramPreview, NotRendered } from "./sketch.js";
 
 /**
  * A piece of a line: a string is fixed words, a name, an id, an Entry kind, a title or a
@@ -119,9 +92,9 @@ export interface SaidUnit extends Said {
   readonly note: string | null;
 }
 
-/** An item said; `P` is its diagram's preview once rendered (`withPreviews`). */
-export interface SaidItem<P extends Previewed = Previewed> extends Said {
-  readonly item: Item;
+/** An item said. */
+export interface SaidItem extends Said {
+  readonly item: ReadItem;
   /** An added or removed Entry's text: its field values after its name; null for none. */
   readonly text: string | null;
   /** An added or removed Entry's fields after its name, each with its name; empty for none. */
@@ -140,10 +113,10 @@ export interface SaidItem<P extends Previewed = Previewed> extends Said {
   /** A section-text item's units. */
   readonly units: readonly SaidUnit[];
   /** A diagram's preview, where it was rendered; null otherwise. */
-  readonly preview: P | null;
+  readonly preview: DiagramPreview | null;
   /** A diagram's words for its preview, where it has one; null otherwise. */
   readonly captions: Captions | null;
-  readonly children: readonly SaidItem<P>[];
+  readonly children: readonly SaidItem[];
 }
 
 /** A diagram preview's words: the titles of its two sketches, and why it was not rendered. */
@@ -163,7 +136,7 @@ export interface SaidReworded {
 }
 
 /** One file of the write, said. */
-export interface SaidFile<P extends Previewed = Previewed> {
+export interface SaidFile {
   /** Relative to the working directory, POSIX. */
   readonly shown: string;
   /** The place header of its first item; null when it did not change. */
@@ -174,7 +147,7 @@ export interface SaidFile<P extends Previewed = Previewed> {
   readonly countsLine: string | null;
   readonly changeLines: number;
   readonly counts: Counts;
-  readonly items: readonly SaidItem<P>[];
+  readonly items: readonly SaidItem[];
   /** The title of its Removed or reworded block; null when it has no such unit. */
   readonly rewordedTitle: string | null;
   readonly reworded: readonly SaidReworded[];
@@ -443,24 +416,24 @@ function entryHeadline(item: EntryChange, text: string | null): Line {
 const REJECTED = "D2 rejects it";
 
 /** Why a preview was not rendered, said: its reason, or that D2 rejects it. */
-const notRenderedText = (preview: Previewed & { readonly rendered: false }): string =>
+const notRenderedText = (preview: DiagramPreview & { readonly rendered: false }): string =>
   `Not rendered: ${"reason" in preview ? reasonText(preview.reason) : REJECTED}`;
 
 /** A diagram preview's captions. */
-const captionsOf = (preview: Previewed): Captions => ({
+const captionsOf = (preview: DiagramPreview): Captions => ({
   after: `After: ${preview.id}`,
   before: `Before: ${preview.id}`,
   notRendered: preview.rendered ? null : notRenderedText(preview),
 });
 
 /** A diagram's edges added and removed; null when D2.js could not count them. */
-function edgesText({ edgesAdded, edgesRemoved }: DiagramItem): string | null {
-  if (edgesAdded === null || edgesRemoved === null) return null;
-  return `${counted(edgesAdded, "edge", "edges")} added, ${edgesRemoved} removed`;
+function edgesText({ edges }: ReadDiagram): string | null {
+  if (edges === null) return null;
+  return `${counted(edges.added, "edge", "edges")} added, ${edges.removed} removed`;
 }
 
 /** A diagram item's headline. */
-function diagramHeadline(item: DiagramItem): Line {
+function diagramHeadline(item: ReadDiagram): Line {
   return [`Diagram ${item.key}: ${edgesText(item) ?? "changed"}`];
 }
 
@@ -561,8 +534,8 @@ function saidUnit(unit: TextUnit): SaidUnit {
   }
 }
 
-/** An item, its children and units said; a diagram without its preview yet. */
-function saidItem(item: Item): SaidItem<never> {
+/** An item, its children and units said. */
+function saidItem(item: ReadItem): SaidItem {
   const place = placeOf(item);
   const plain = {
     item,
@@ -664,6 +637,8 @@ function saidItem(item: Item): SaidItem<never> {
         badge: `diagram ${item.change}`,
         tone: toneOf(item.change),
         collapsed: true,
+        preview: item.preview,
+        captions: item.preview === null ? null : captionsOf(item.preview),
       };
     case "file": {
       return {
@@ -684,16 +659,8 @@ function saidItem(item: Item): SaidItem<never> {
 const linesOf = (item: SaidItem): number =>
   1 + item.runs.length + item.units.length + item.children.reduce((n, c) => n + linesOf(c), 0);
 
-/**
- * One file said. `header` gives the place header of a line on the new side; the file's
- * header names its first item's line, or, for an item on the old side, the new-side line it
- * lands on.
- */
-export function saidFile(
-  shown: string,
-  summary: FileSummary,
-  header: (line: number) => string,
-): SaidFile<never> {
+/** One file said, `header` the place header it opens with where it changed. */
+export function saidFile(shown: string, summary: ReadSummary, header: string | null): SaidFile {
   const items = summary.items.map(saidItem);
   const reworded = summary.reworded.map((unit) => {
     const text = textOf(unit.text);
@@ -704,11 +671,10 @@ export function saidFile(
       place: { line: unit.line, side: "old" } as const,
     };
   });
-  const first = summary.items[0];
   return {
     shown,
-    header: first === undefined ? null : header(first.old ? first.order : first.line),
-    noChange: first === undefined ? `${NO_CHANGE} · ${shown}` : null,
+    header,
+    noChange: header === null ? `${NO_CHANGE} · ${shown}` : null,
     countsLine: countsLine(summary.counts),
     changeLines: items.reduce((n, item) => n + linesOf(item), 0) + reworded.length,
     counts: summary.counts,
@@ -717,23 +683,3 @@ export function saidFile(
     reworded,
   };
 }
-
-/** An item with the previews filled into it and its children: a diagram's words for its preview. */
-function previewed<P extends Previewed>(
-  said: SaidItem<P>,
-  previews: ReadonlyMap<Item, P>,
-): SaidItem<P> {
-  const preview = previews.get(said.item) ?? null;
-  const children = said.children.map((child) => previewed(child, previews));
-  if (preview === null) return { ...said, children };
-  return { ...said, children, preview, captions: captionsOf(preview) };
-}
-
-/** A file said, with the rendered previews of its diagrams filled into their items. */
-export const withPreviews = <P extends Previewed>(
-  file: SaidFile<P>,
-  previews: ReadonlyMap<Item, P>,
-): SaidFile<P> => ({
-  ...file,
-  items: file.items.map((item) => previewed(item, previews)),
-});

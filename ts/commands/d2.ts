@@ -19,7 +19,6 @@ import path from "node:path";
 import {
   hasOtherIncludes,
   linesAs,
-  loadD2,
   recounted,
   refreshDiagram,
   renderBridge,
@@ -36,7 +35,7 @@ import {
   type DiagramStyle,
   type DocumentationUnit,
 } from "../workspace/index.js";
-import { EnvironmentError, openFor, UsageError, writeJson, type Io } from "./io.js";
+import { loadEngine, openFor, UsageError, writeJson, type Io } from "./io.js";
 import { NO_END_MARKER, unreadText } from "./said.js";
 
 /** What happened to one diagram, at lines of the page as written. */
@@ -107,16 +106,6 @@ export async function pageDiagrams(
  */
 export function assertStyleReadable(style: DiagramStyle): void {
   if (style.unread !== null) throw new UsageError(unreadText(style.unread));
-}
-
-/** Load D2.js; an environment error when it cannot load. */
-export async function loadEngine(io: Io): Promise<D2> {
-  try {
-    return await (io.d2 ?? loadD2)();
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new EnvironmentError(`D2.js could not load: ${reason}`);
-  }
 }
 
 /** The text report; `leftAlone` says why each diagram that was not validated was left alone. */

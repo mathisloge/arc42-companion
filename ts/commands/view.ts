@@ -7,7 +7,7 @@
  */
 import path from "node:path";
 
-import type { DiagramPreview } from "./d2-preview.js";
+import type { DiagramPreview } from "./sketch.js";
 import type {
   ReviewBlock,
   ReviewCard,
@@ -82,7 +82,7 @@ function sketches(preview: DiagramPreview, captions: { after: string; before: st
 }
 
 /** A diagram's preview: its sketches, or why it was not rendered, D2's problems, its change lines. */
-function previewBlocks(said: SaidItem<DiagramPreview>, at: At): ReviewBlock[] {
+function previewBlocks(said: SaidItem, at: At): ReviewBlock[] {
   const { preview, captions } = said;
   if (preview === null || captions === null) return [];
   const drawn = sketches(preview, captions);
@@ -141,7 +141,7 @@ function unitCard(said: SaidUnit, key: string, at: At): ReviewCard {
 }
 
 /** An item's fields: its changed fields' segments, or an added or removed Entry's values. */
-function fieldBlocks(said: SaidItem<DiagramPreview>): ReviewBlock[] {
+function fieldBlocks(said: SaidItem): ReviewBlock[] {
   if (said.values.length > 0) {
     const tone = said.item.kind === "removed" ? "removed" : "plain";
     return said.values.map(({ field, text: value }) => ({
@@ -167,7 +167,7 @@ const toggleOf = (
 ): ReviewToggle | null => (collapsed && body.length > 0 ? labels : null);
 
 /** An item's card: its head, then its fields, its units, its preview and its children. */
-function itemCard(said: SaidItem<DiagramPreview>, key: string, at: At): ReviewCard {
+function itemCard(said: SaidItem, key: string, at: At): ReviewCard {
   // A card's key counts the cards of its parent's body: its units first, then its children.
   const units = said.units.map((unit, index) => unitCard(unit, `${key}.${index}`, at));
   const children = said.children.map((child, index) =>
@@ -193,7 +193,7 @@ function itemCard(said: SaidItem<DiagramPreview>, key: string, at: At): ReviewCa
 }
 
 /** A file's blocks: its heading, its cards, its Removed or reworded list. */
-function fileBlocks(file: SaidFile<DiagramPreview>, index: number, links: boolean): ReviewBlock[] {
+function fileBlocks(file: SaidFile, index: number, links: boolean): ReviewBlock[] {
   const at = { file: links ? file.shown : null };
   const folder = path.posix.dirname(file.shown);
   const heading: ReviewBlock = {
@@ -228,10 +228,7 @@ function fileBlocks(file: SaidFile<DiagramPreview>, index: number, links: boolea
  * list. With `--proposed` (`links` false) no place links: the new side exists only in the
  * copy until the yes.
  */
-export function reviewView(
-  files: readonly SaidFile<DiagramPreview>[],
-  { links }: { links: boolean },
-): ReviewView {
+export function reviewView(files: readonly SaidFile[], { links }: { links: boolean }): ReviewView {
   return {
     format: FORMAT,
     title: VIEW_TITLE,

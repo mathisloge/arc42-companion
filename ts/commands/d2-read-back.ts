@@ -9,8 +9,8 @@
  * model words a preview's (`said.ts`), and leaves the exit code alone.
  */
 import { ARROWS, labelSaid, readBack, type ReadBack } from "../diagrams/index.js";
-import { loadEngine, pageDiagrams } from "./d2.js";
-import { plural, writeJson, type Io } from "./io.js";
+import { pageDiagrams } from "./d2.js";
+import { loadEngine, plural, writeJson, type Io } from "./io.js";
 import { reasonText, unreadText } from "./said.js";
 
 /** What reading one diagram back gave: a skipped one with its reason said. */

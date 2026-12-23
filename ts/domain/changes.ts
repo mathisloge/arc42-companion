@@ -140,7 +140,7 @@ export interface EntryChange extends Placed {
   readonly fromSection: string | null;
   readonly toSection: string | null;
   readonly fields: readonly FieldChange[];
-  readonly children: Item[];
+  readonly children: EntryChange[];
 }
 
 export interface SectionItem extends Placed {
@@ -179,12 +179,6 @@ export interface DiagramItem extends Placed {
   readonly key: string;
   /** Added (no before), removed (no after) or changed. */
   readonly change: "added" | "removed" | "changed";
-  /**
-   * The edges added and removed, as `d2 preview` counts them. Null as `changesOf` gives it:
-   * `commands` fills it in, and leaves it null where D2 cannot read the diagram.
-   */
-  readonly edgesAdded: number | null;
-  readonly edgesRemoved: number | null;
   readonly before: Diagram | null;
   readonly after: Diagram | null;
 }
@@ -909,8 +903,6 @@ const diagram = (
     ...placed,
     key,
     change,
-    edgesAdded: null,
-    edgesRemoved: null,
     before,
     after,
   };

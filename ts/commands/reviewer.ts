@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { workspaceFolder, type Browser, type Editor, type Io } from "./io.js";
 import { reviewPage } from "./review-page.js";
-import type { DiagramPreview } from "./d2-preview.js";
+import type { DiagramPreview } from "./sketch.js";
 import type { ReviewView } from "./review-view.js";
 import type { SaidFile, SaidItem } from "./said.js";
 
@@ -34,7 +34,7 @@ export interface Compared {
 /** A write to show: each file's versions and its said model, previews filled in. */
 export type Write = readonly {
   readonly compared: Compared;
-  readonly said: SaidFile<DiagramPreview>;
+  readonly said: SaidFile;
 }[];
 
 /** Shows a write for review. */
@@ -46,12 +46,9 @@ export interface Reviewer {
   show(write: Write, view: ReviewView): Promise<{ page: string | null }>;
 }
 
-/** The previews of a file's said items, in order. */
-const previewsOf = (items: readonly SaidItem<DiagramPreview>[]): DiagramPreview[] =>
-  items.flatMap((item) => [
-    ...(item.preview === null ? [] : [item.preview]),
-    ...previewsOf(item.children),
-  ]);
+/** The previews of a file's said items, in order; a diagram is never another item's child. */
+const previewsOf = (items: readonly SaidItem[]): DiagramPreview[] =>
+  items.flatMap(({ preview }) => preview ?? []);
 
 /**
  * VS Code: it shows each file's diff view (the index
@@ -92,7 +89,7 @@ const LARGE_WRITE_LINES = 10;
  * it asks for a reviewer, because one changed diagram alone makes a write large: a rule that let
  * a write with a diagram be small would render previews nobody sees.
  */
-function isLarge(files: readonly SaidFile<DiagramPreview>[]): boolean {
+function isLarge(files: readonly SaidFile[]): boolean {
   const counts = files.map((file) => file.counts);
   if (counts.some((each) => each.diagramsChanged > 0)) return true;
   if (counts.some((each) => each.sectionsAdded + each.sectionsRemoved + each.sectionsMoved > 0)) {

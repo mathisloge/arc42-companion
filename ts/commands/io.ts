@@ -1,6 +1,6 @@
 /**
  * What every subcommand shares: what it runs against (`Io`), its two kinds of failure, how
- * it opens the workspace and how it writes its output, and how the `bin`'s editor and browser
+ * it opens the workspace, how it loads D2.js and how it writes its output, and how the `bin`'s editor and browser
  * find a program on `PATH`. Internal to `commands`: the CLI
  * reaches it through `index.ts`.
  */
@@ -8,7 +8,7 @@ import { constants } from "node:fs";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { D2Loader, Rasteriser } from "../diagrams/index.js";
+import { loadD2, type D2, type D2Loader, type Rasteriser } from "../diagrams/index.js";
 import { OWNERS, type SkillOwner } from "../engine/index.js";
 import {
   openWorkspace,
@@ -98,6 +98,16 @@ export class UsageError extends Error {
 /** An environment problem: something the package needs is not there (D2.js could not load). */
 export class EnvironmentError extends Error {
   override readonly name = "EnvironmentError";
+}
+
+/** Load D2.js; an environment error when it cannot load. */
+export async function loadEngine(io: Io): Promise<D2> {
+  try {
+    return await (io.d2 ?? loadD2)();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new EnvironmentError(`D2.js could not load: ${reason}`);
+  }
 }
 
 /**
