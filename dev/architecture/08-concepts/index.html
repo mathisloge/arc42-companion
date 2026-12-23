@@ -2553,7 +2553,7 @@ Another holds <code>{ &lt;format&gt;: &lt;SHA-256 of review-view.ts&gt; }</code>
 <ul>
 <li><strong>Forms</strong> live in <code>ts/domain/forms.ts</code>, and a reader takes their rows typed by column name (<code>FormRow</code>), never by position.</li>
 <li><strong>Entry kinds</strong> live in <a href="../05-building-block-view/#bb-entries">entries</a>, the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.</li>
-<li><strong>Text forms</strong> live in <code>ts/domain/text.ts</code> (<a href="../05-building-block-view/#text-forms">Text forms</a>). No rule or reader composes one inline.</li>
+<li><strong>Text forms</strong> live in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/text.ts"><code>ts/domain/text.ts</code></a>. No rule or reader composes one inline.</li>
 <li><strong>What a cell of an interface table names</strong> is decided in <code>ts/domain/interface-rows.ts</code>, for rules, Shared elements and the Change summary alike.</li>
 <li><strong>Facts two rules need</strong> are offered by a view. The <code>diagrams</code> view gives an edge's label without its technology, once per edge, as its <em>edge description</em> (CR-BP-06, CR-STY-25). <code>isEnglish</code> (<code>ts/domain/labels.ts</code>) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads <code>record.language</code>.</li>
 </ul>
