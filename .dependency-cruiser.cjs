@@ -97,6 +97,8 @@ module.exports = {
       from: { path: "^hooks/", pathNot: "^hooks/draw-view\\.ts$" },
       to: { path: "^ts/" },
     },
+    // An inline `import { type … }` would leave a side-effect import behind: the oxlint rule
+    // `typescript/no-import-type-side-effects` fails that form in `hooks/`.
     {
       name: "hooks-import-the-view-types-by-type",
       comment:

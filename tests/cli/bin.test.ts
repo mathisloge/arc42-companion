@@ -1,6 +1,8 @@
 /**
- * The one smoke test of the built `bin` (`pnpm build` first; `pnpm test` does): every
- * other behaviour is tested through `run`.
+ * The smoke tests of the built `bin` (`pnpm build` first; `pnpm test` does): the
+ * subcommands are tested through `run`. They cover what only the `bin` does, such as building
+ * the browser from the environment (a recording `$BROWSER`). Finding VS Code (`vsCodeEditor`)
+ * has no test.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
