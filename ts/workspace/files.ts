@@ -45,12 +45,23 @@ async function kindOf(folder: string, entry: Dirent): Promise<boolean | null> {
 }
 
 /**
- * What is read from disk and from git, each once. Two workspaces opened on one `OnDisk`
- * (`changes`: before and after a write) share it, and differ only in `OpenOptions.files`.
+ * The texts and pages read from disk and what git answers, each once. Workspaces opened on one
+ * `OnDisk` (`changes`: the versions of a write) share it, and differ only in `OpenOptions.files`.
  */
 export class OnDisk {
+  readonly #texts = new Map<string, Promise<string | null>>();
   readonly #pages = new Map<string, Promise<Page | null>>();
   readonly repositories = new Repositories();
+
+  /** The file's text, or null when it is not there or cannot be read. */
+  text(file: string): Promise<string | null> {
+    let text = this.#texts.get(file);
+    if (text === undefined) {
+      text = readFile(file, "utf8").catch(() => null);
+      this.#texts.set(file, text);
+    }
+    return text;
+  }
 
   /** The page at `file`, or null when it is no page file. */
   page(file: string): Promise<Page | null> {
@@ -84,7 +95,7 @@ export class Files {
   /** The file's text, or null when it is not there or cannot be read. */
   text(file: string): Promise<string | null> {
     const text = this.#given.get(file);
-    return text === undefined ? readFile(file, "utf8").catch(() => null) : Promise.resolve(text);
+    return text === undefined ? this.#disk.text(file) : Promise.resolve(text);
   }
 
   /** The page at `file`, or null when it is no page file; parsed once, however many ask. */
@@ -105,7 +116,10 @@ export class Files {
     return text === undefined ? isFile(file) : Promise.resolve(text !== null);
   }
 
-  /** What `folder` holds; nothing when it is not there. A link to a folder is left out. */
+  /**
+   * What `folder` holds; nothing when it is not there. A link to a folder is left out,
+   * unless a file given as a text lies below it.
+   */
   async entries(folder: string): Promise<Entries> {
     const files = new Set<string>();
     const folders = new Set<string>();

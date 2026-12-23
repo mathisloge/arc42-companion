@@ -3,7 +3,7 @@
  * exists and find the orphan SVGs, read-only, through `run`. It decides what CR-STY-06
  * decides, so the CR-STY-06 case folders are its cases too.
  */
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rename, rm, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -161,4 +161,23 @@ it("a working directory without a documentation unit is a usage error", async ()
 
   expect(result.code).toBe(2);
   expect(result.err).toContain("no documentation unit found");
+});
+
+it("reads a link to an SVG as the SVG, for a diagram and for an orphan", async () => {
+  const work = await staged("good");
+  const [svg] = (await readdir(work, { recursive: true }))
+    .filter((file) => file.endsWith(".svg"))
+    .map((file) => path.join(work, file));
+  if (svg === undefined) throw new Error("the case holds no SVG");
+  const elsewhere = path.join(work, "drawn.svg");
+  await rename(svg, elsewhere);
+  await symlink(elsewhere, svg);
+
+  expect(jsonOf((await verify(work, "--json")).out).problems).toEqual([]);
+
+  await symlink(elsewhere, path.join(path.dirname(svg), "orphan.svg"));
+  const { code, out } = await verify(work, "--json");
+
+  expect(code).toBe(1);
+  expect(jsonOf(out).problems.map(({ file }) => path.basename(file))).toEqual(["orphan.svg"]);
 });

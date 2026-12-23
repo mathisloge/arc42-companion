@@ -114,7 +114,7 @@ export async function loadEngine(io: Io): Promise<D2> {
  * The workspace under the working directory, opened for a subcommand: by default it fetches
  * no other repository and runs no diagram through D2.js; `check` asks for both. `files`
  * opens another version of the working directory, `holding` reads only the units that hold
- * these files, and `disk` shares what is read between two workspaces (`changes`).
+ * these files, and `disk` shares what is read between the workspaces of a run (`changes`).
  */
 export function openFor(
   io: Io,
