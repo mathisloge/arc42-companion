@@ -95,7 +95,7 @@ export default defineRule({
     const { unit, finding } = context;
     const holder = holderOf(unit);
     const decided = holder !== null && !undecided(holder, "12");
-    const table = holder !== null && !chapter(holder, "12").skipped ? ownTags(holder) : null;
+    const table = holder === null ? null : ownTags(holder);
     const found = table !== null && holder === unit ? ownTagRows(context, table) : [];
     if (!decided) return found;
     const own = new Set((table?.rows ?? []).map((row) => Q42.tagOf(row.own)));

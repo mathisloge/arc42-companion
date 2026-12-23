@@ -19,6 +19,7 @@ import {
   type ChapterSection,
   type DocumentationUnit,
 } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { goalBlock, goalsIn, tagsIn, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, numberIn, type TitleId } from "../entries/index.js";
 import {
@@ -34,7 +35,6 @@ type IdEntry = Entry & { readonly titleId: TitleId };
 import { FITNESS_TABLE, formFields, formTables, SCENARIO_FIELDS, type FieldOf } from "./forms.js";
 import { targetQuantity, titleQuantities, type Quantity } from "./quantities.js";
 import { closedValue, labelForm, WITHDRAWN } from "./text.js";
-import { perUnit } from "./memo.js";
 import { blocksOf, titleSays, type Field } from "./readers.js";
 import { subsystemNodes, type SubsystemNode } from "./subsystem-nodes.js";
 
@@ -282,10 +282,7 @@ function treeOf(unit: DocumentationUnit, chapter: ChapterSection): TreeBlock | n
   };
 }
 
-/** Read chapter 10; null when the unit maps no chapter 10. */
-function read(unit: DocumentationUnit): ScenariosView | null {
-  const located = unit.chapter("10");
-  if (located === null) return null;
+function read(unit: DocumentationUnit, located: ChapterSection): ScenariosView {
   const marker = unit.labels.text("quality-goals.further-goal").trim();
   const further = new RegExp(`^(.*?)\\s*\\(\\s*${RegExp.escape(marker)}\\s*\\)\\s*$`, "iu");
   // A goal's section is tied to its goal by its group anchor, never by its title.
@@ -334,4 +331,4 @@ function read(unit: DocumentationUnit): ScenariosView | null {
 }
 
 /** The unit's chapter 10: further goals, scenarios, Fitness functions rows and the quality tree block. */
-export const scenarios = perUnit(read);
+export const scenarios = chapterReader("10", read);

@@ -265,7 +265,7 @@ function firstDifferingLine(a: readonly string[], b: readonly string[]): number 
 
 /** The unit's quality tree; null when the unit maps no chapter 10. */
 export const qualityTree = perUnit((unit: DocumentationUnit): QualityTree | null => {
-  const chapter = scenarios(unit);
+  const chapter = scenarios.asWritten(unit);
   if (chapter === null) return null;
   const { tree: block } = chapter;
   const lines = build(

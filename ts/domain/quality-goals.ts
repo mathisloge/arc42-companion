@@ -353,7 +353,7 @@ function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdraw
 }
 
 function read(unit: DocumentationUnit): QualityGoals {
-  const chapter10 = scenarios(unit);
+  const chapter10 = scenarios.asWritten(unit);
   const further = chapter10?.goals.filter((goal) => !goal.withdrawn) ?? [];
   const located = unit.chapter("1.2");
   if (located === null) {

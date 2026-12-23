@@ -14,14 +14,13 @@
  * leading zeros, so `adr-7` and `ADR-07` are the same id (documentation-structure.md section 6).
  */
 import { plainText, type Format, type Page } from "../document/index.js";
-import type { CrossLink, DocumentationUnit } from "../workspace/index.js";
+import type { ChapterSection, CrossLink, DocumentationUnit } from "../workspace/index.js";
 import { adrIdOf, adrIdsIn, ENTRY, type AdrId, type TitleId } from "../entries/index.js";
 import { adrFieldsOf, adrPageReadings } from "./adr-form.js";
 import { chapterOutline, idEntriesIn, type Entry } from "./outline.js";
-import { undecided } from "./chapters.js";
+import { chapterReader, undecided } from "./chapters.js";
 import { goalsIn } from "./goal-blocks.js";
 import { linksWithText } from "./landings.js";
-import { perUnit } from "./memo.js";
 import type { Field } from "./readers.js";
 import { leadWord } from "./text.js";
 
@@ -215,10 +214,8 @@ function textAfterLink(page: Page, line: number, target: string): string {
   return afterLinkIn(page.lines[line - 1] ?? "", target, page.format) ?? "";
 }
 
-/** Read chapter 9, its sub-headings and its ADR pages; null when the unit maps no chapter 9. */
-function read(unit: DocumentationUnit): Decisions | null {
-  const located = unit.chapter("9");
-  if (located === null) return null;
+/** Read chapter 9, its sub-headings and its ADR pages. */
+function read(unit: DocumentationUnit, located: ChapterSection): Decisions {
   const { page, pageName } = located;
   const onPage = idEntriesIn(chapterOutline(unit, located), ENTRY.decision).flatMap((entry) =>
     decisionOf(unit, pageName, entry, entry.titleId),
@@ -258,7 +255,7 @@ function read(unit: DocumentationUnit): Decisions | null {
 }
 
 /** The unit's chapter 9: its ADRs with their status, goal, supersession and deviation. */
-export const decisions = perUnit(read);
+export const decisions = chapterReader("9", read);
 
 /**
  * Whether the unit's chapter 9 defines an ADR with this id (`AdrId.key`); null when that

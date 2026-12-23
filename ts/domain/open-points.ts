@@ -82,7 +82,7 @@ function openFields(unit: DocumentationUnit): { file: string; line: number; text
     }
   }
   const chapter10 = scenarios(unit);
-  if (chapter10 !== null && chapter(unit, "10").availability === "readable") {
+  if (chapter10 !== null) {
     for (const scenario of chapter10.scenarios) {
       const state = scenario.fields.state;
       if (scenario.state?.kind === OPEN && state !== undefined) {
