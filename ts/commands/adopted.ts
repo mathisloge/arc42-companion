@@ -18,7 +18,7 @@ import {
   type DiagramSourceFile,
 } from "../diagrams/index.js";
 import type { PageAt } from "../domain/index.js";
-import type { DocumentationUnit, Workspace } from "../workspace/index.js";
+import type { DocumentationUnit, Units } from "../workspace/index.js";
 import { relativeTo } from "./io.js";
 
 /** A file of the write as its two texts; `file` is absolute, a text null where it is not there. */
@@ -70,9 +70,9 @@ async function macrosOf(
  * resolved with the file there as the write has it, so a file the write adds or removes is
  * found too.
  */
-async function ownerOf(workspace: Workspace, texts: Texts) {
+async function ownerOf(units: readonly DocumentationUnit[], texts: Texts) {
   const version = versionWith(texts.file, texts.after ?? texts.before);
-  for (const unit of workspace.units) {
+  for (const unit of units) {
     const file = relativeTo(unit.folder, texts.file);
     const pages = new Map<string, Promise<DiagramSourceFile[]>>();
     for (const { page, line } of unit.diagramSources) {
@@ -106,12 +106,8 @@ async function drawnAt(
  * A file of the write as an adopted D2 file, with its owning page and the diagram its macro
  * draws there before and after; null when no page names it.
  */
-export async function adoptedIn(
-  workspace: Workspace,
-  texts: Texts,
-  cwd: string,
-): Promise<Adopted | null> {
-  const found = await ownerOf(workspace, texts);
+export async function adoptedIn(units: Units, texts: Texts, cwd: string): Promise<Adopted | null> {
+  const found = await ownerOf(await units.naming(texts.file), texts);
   if (found === null) return null;
   const { unit, page, line } = found;
   const after = await drawnAt(unit, page, line, versionWith(texts.file, texts.after));

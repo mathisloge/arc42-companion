@@ -8,14 +8,11 @@
 import path from "node:path";
 
 import { placeLine } from "../domain/index.js";
-import { unitOf } from "../workspace/index.js";
-import { openFor, UsageError, type Io } from "./io.js";
+import { relativeTo, unitsFor, UsageError, type Io } from "./io.js";
 
 /** The Label that marks the place of an Entry not written yet. */
 const NEW_LABEL = "chat.new";
 const WHERE = /^(.+):(\d+)$/u;
-
-const posix = (file: string): string => file.split(path.sep).join("/");
 
 /** `place <file>:<line> [--new]`. */
 export async function place(options: { where: string; added: boolean }, io: Io): Promise<number> {
@@ -25,10 +22,10 @@ export async function place(options: { where: string; added: boolean }, io: Io):
     throw new UsageError(`${options.where} is not <file>:<line>`);
   }
   const file = path.resolve(io.cwd, match[1]);
-  const unit = unitOf((await openFor(io)).units, file);
-  const name = unit === undefined ? "" : posix(path.relative(unit.folder, file));
+  const unit = await unitsFor(io).holding(file);
+  const name = unit === null ? "" : relativeTo(unit.folder, file);
   const page = unit?.page(name) ?? null;
-  if (unit === undefined || page === null) {
+  if (unit === null || page === null) {
     throw new UsageError(`${match[1]} is not a page of a documentation unit`);
   }
   const length = page.lines.at(-1) === "" ? page.lines.length - 1 : page.lines.length;
@@ -36,7 +33,7 @@ export async function place(options: { where: string; added: boolean }, io: Io):
     throw new UsageError(`${options.where} is past the end of the file (${length} lines)`);
   }
   const entry = options.added ? unit.labels.text(NEW_LABEL) : undefined;
-  const shown = posix(path.relative(io.cwd, file));
+  const shown = relativeTo(io.cwd, file);
   io.stdout.write(`${placeLine({ unit, name, page }, line, { shown, entry })}\n`);
   return 0;
 }

@@ -419,19 +419,19 @@ export async function openAntoraSite(unit: SiteUnit, run: SiteRun): Promise<Unit
 
     leavingLink(_pageName, _page, link) {
       const { base, anchor } = splitTarget(link.target);
-      if (URL_START.test(base)) return null;
+      if (URL_START.test(base)) return Promise.resolve(null);
       const parts = base.split(":");
       const [id = "", module = "", page = ""] = parts;
-      if (parts.length !== XREF_PARTS || !page.endsWith(".adoc")) return null;
+      if (parts.length !== XREF_PARTS || !page.endsWith(".adoc")) return Promise.resolve(null);
       const name = componentOf(id);
-      if (name === "" || name === own) return null;
-      return {
+      if (name === "" || name === own) return Promise.resolve(null);
+      return Promise.resolve({
         page: modulePage(module, page),
         pageLabel: module === "" || module === ROOT_MODULE ? page : `${module}:${page}`,
         anchor,
         where: `component ${name}`,
         reach: () => component(name),
-      };
+      });
     },
 
     findSystem,

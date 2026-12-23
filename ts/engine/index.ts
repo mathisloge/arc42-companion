@@ -1,8 +1,8 @@
 /**
- * The engine: the registered Check rules over every unit of a workspace, synchronously. It
+ * The engine: the registered Check rules over the units it is given, synchronously. It
  * decides which rules run on a unit (from `skipsOn` and the other fields a rule declares),
  * makes each Finding with its rule's severity and owner, applies `arc42:ignore` suppressions,
- * sorts the Findings and narrows them to `--unit` and `--owner`.
+ * sorts the Findings and narrows them to `--owner`.
  */
 import { openPoints, type OpenPoint } from "../domain/index.js";
 import {
@@ -16,7 +16,7 @@ import {
   type Owner,
   type RuleContext,
 } from "../rules/index.js";
-import type { DocumentationUnit, Workspace } from "../workspace/index.js";
+import type { DocumentationUnit } from "../workspace/index.js";
 import { ownedBy, ownerAt, ownerOfOpenPoint, OWNERS, type SkillOwner } from "./owner.js";
 import { applySuppressions } from "./suppressions.js";
 
@@ -87,13 +87,6 @@ function exitCodeOf(findings: readonly Finding[]): 0 | 1 {
   return findings.some((finding) => finding.severity === "error") ? 1 : 0;
 }
 
-/** What `--unit` and `--owner` report; an empty list narrows nothing. */
-export interface Narrowing {
-  /** Unit folders, relative to the working directory, as the report writes them. */
-  readonly units: readonly string[];
-  readonly owners: readonly SkillOwner[];
-}
-
 /** One Open point with the unit it sits in and its owner, the owner of its chapter. */
 export interface OwnedOpenPoint {
   /** The unit folder, relative to the working directory. */
@@ -102,49 +95,41 @@ export interface OwnedOpenPoint {
   readonly owner: Owner;
 }
 
-/** A check narrowed by `--unit` and `--owner`: every unit was still read and checked. */
+/** A check and what of it `--owner` reports. */
 export interface NarrowedCheck {
-  /** The units named and every owner's Findings in them; its exit code over those Findings. */
+  /** The units checked and every owner's Findings in them; its exit code over those Findings. */
   readonly inUnits: CheckResult;
   /** `inUnits` narrowed to the selected owners' Findings; its exit code is the run's. */
   readonly reported: CheckResult;
-  /** The Open points of the units named, of the selected owners, as `narrowedOpenPoints`. */
+  /** The Open points of the units, of the selected owners, as `narrowedOpenPoints`. */
   readonly openPoints: readonly OwnedOpenPoint[];
   /** The owners `--owner` selected, each once, in hand-off order; empty without `--owner`. */
   readonly selected: readonly SkillOwner[];
 }
 
-/**
- * Whether the narrowing reports what sits in `unit` and is owned by `owner`; an empty list
- * narrows nothing, and without `owner` only the unit counts.
- */
-function reports({ units, owners }: Narrowing, unit: string, owner?: Owner | null): boolean {
-  return (
-    (units.length === 0 || units.includes(unit)) &&
-    (owner === undefined ||
-      owners.length === 0 ||
-      owners.some((selected) => ownedBy(owner, selected)))
-  );
-}
+/** Whether `--owner` reports what `owner` owns; without a selected owner everything is. */
+const reports = (selected: readonly SkillOwner[], owner: Owner | null): boolean =>
+  selected.length === 0 || selected.some((each) => ownedBy(owner, each));
 
 /** The result narrowed to what is reported, with the exit code computed over its Findings. */
-function narrow(result: CheckResult, narrowing: Narrowing): CheckResult {
-  const findings = result.findings.filter((finding) =>
-    reports(narrowing, finding.unit, finding.owner),
-  );
+function narrow(result: CheckResult, owners: readonly SkillOwner[]): CheckResult {
+  const findings = result.findings.filter(({ owner }) => reports(owners, owner));
   return Object.freeze({
-    units: result.units.filter((unit) => reports(narrowing, unit.name)),
+    units: result.units,
     findings: Object.freeze(findings),
     exitCode: exitCodeOf(findings),
   });
 }
 
 /**
- * The Open points of the workspace in unit, chapter-map and line order, each with its unit
- * and owner, narrowed as Findings are: to the units named and the selected owners.
+ * The Open points of the units in unit, chapter-map and line order, each with its unit and
+ * owner, narrowed as Findings are, to the selected owners.
  */
-export function narrowedOpenPoints(workspace: Workspace, narrowing: Narrowing): OwnedOpenPoint[] {
-  return workspace.units
+export function narrowedOpenPoints(
+  units: readonly DocumentationUnit[],
+  owners: readonly SkillOwner[],
+): OwnedOpenPoint[] {
+  return units
     .flatMap((unit) =>
       openPoints(unit).map((point) => ({
         unit: unit.name,
@@ -152,35 +137,35 @@ export function narrowedOpenPoints(workspace: Workspace, narrowing: Narrowing): 
         owner: ownerOfOpenPoint(point.chapter),
       })),
     )
-    .filter(({ unit, owner }) => reports(narrowing, unit, owner));
+    .filter(({ owner }) => reports(owners, owner));
 }
 
 /**
- * Run the check over every unit of the workspace and narrow it to what `--unit` and
- * `--owner` report; the rules that run only with `--code` only when `code` is set.
+ * Run the check over the units and narrow it to what `--owner` reports; the rules that run
+ * only with `--code` only when `code` is set.
  */
 export function narrowedCheck(
-  workspace: Workspace,
-  { code, narrowing }: { code: boolean; narrowing: Narrowing },
+  units: readonly DocumentationUnit[],
+  { code, owners }: { code: boolean; owners: readonly SkillOwner[] },
 ): NarrowedCheck {
-  const inUnits = narrow(runCheck(workspace, { code }), { units: narrowing.units, owners: [] });
+  const inUnits = runCheck(units, { code });
   return Object.freeze({
     inUnits,
-    reported: narrow(inUnits, { units: [], owners: narrowing.owners }),
-    openPoints: Object.freeze(narrowedOpenPoints(workspace, narrowing)),
-    selected: OWNERS.filter((owner) => narrowing.owners.includes(owner)),
+    reported: narrow(inUnits, owners),
+    openPoints: Object.freeze(narrowedOpenPoints(units, owners)),
+    selected: OWNERS.filter((owner) => owners.includes(owner)),
   });
 }
 
 /**
- * Run every registered Check rule over every unit of the workspace; the rules that run only
+ * Run every registered Check rule over the units; the rules that run only
  * on demand with `--code` only when `code` is set.
  */
-function runCheck(workspace: Workspace, options: { code: boolean }): CheckResult {
+function runCheck(units: readonly DocumentationUnit[], options: { code: boolean }): CheckResult {
   const findings: Finding[] = [];
   const reported = new Set<string>(); // rules reported once per run, already reported
   const rules = catalogue.filter((rule) => options.code || rule.onlyWithCode !== true);
-  for (const unit of workspace.units) {
+  for (const unit of units) {
     const raw = rules
       .filter(
         (rule) =>
@@ -200,7 +185,7 @@ function runCheck(workspace: Workspace, options: { code: boolean }): CheckResult
     findings.push(...applySuppressions(unit, raw, report).toSorted(compareFindings));
   }
   return Object.freeze({
-    units: workspace.units,
+    units,
     findings: Object.freeze(findings),
     exitCode: exitCodeOf(findings),
   });

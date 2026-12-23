@@ -103,10 +103,8 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
   /** Find a repository folder: a unit of the run, a local checkout, a fetch. */
   async function inRepository(named: Extract<Locator, { kind: "pointer" }>): Promise<Outcome> {
     const subpath = named.path.replace(/^\/+|\/+$/gu, "");
-    const here = run.folders.find(
-      (other) => subpath !== "" && other !== folder && posix(other).endsWith(`/${subpath}`),
-    );
-    if (here !== undefined) return found(here);
+    const here = subpath === "" ? null : await run.discovery.endingWith(subpath, folder);
+    if (here !== null) return found(here);
     if (pointer !== null && sameRepo(named.repo, pointer.repo) && checkout.state === "folder") {
       return inside(checkout.folder, subpath, `the local checkout ${checkout.folder}`);
     }
@@ -136,15 +134,11 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
     return null;
   }
 
-  function fromRelative(pageName: string, base: string): Classified | null {
+  async function fromRelative(pageName: string, base: string): Promise<Classified | null> {
     const here = path.join(folder, path.dirname(pageName));
     const target = path.resolve(here, percentDecoded(base));
-    const holding = run.folders.filter((other) => isWithin(target, other));
-    // The innermost unit holds the link's target.
-    const other = holding.toSorted(
-      (a, b) => b.split(path.sep).length - a.split(path.sep).length,
-    )[0];
-    if (other === undefined || other === folder) return null;
+    const other = await run.discovery.around(target);
+    if (other === null || other === folder) return null;
     return {
       locator: { kind: "folder", folder: other },
       page: posix(path.relative(other, target)),
@@ -178,12 +172,12 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       return path.posix.normalize(path.posix.join(path.posix.dirname(page), percentDecoded(base)));
     },
 
-    leavingLink(pageName, page, link): LeavingLink | null {
+    async leavingLink(pageName, page, link): Promise<LeavingLink | null> {
       const { base, anchor } = splitTarget(link.target);
       let classified: Classified | null = null;
       if (URL_START.test(base)) classified = fromForge(page, link, base);
       else if (base !== "" && !SCHEME.test(base) && !base.startsWith("/")) {
-        classified = fromRelative(pageName, base);
+        classified = await fromRelative(pageName, base);
       }
       if (classified === null) return null;
       const { locator } = classified;

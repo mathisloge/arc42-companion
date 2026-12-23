@@ -46,7 +46,7 @@ An import cycle fails too, also between the files of one module.
 <a id="concept-async-shell"></a>
 #### Async shell, pure core
 
-The waiting for a unit happens up front, in `openWorkspace`: it reads the units the run needs and the System documentation they belong to, and returns an immutable snapshot.
+The waiting for a unit happens up front, in `workspace`: a subcommand asks for the units it needs, and each is opened as an immutable snapshot, with the System documentation it belongs to.
 For `check` it also fetches other repositories and runs D2.js on the diagrams.
 `domain`, `rules`, `engine` and `report` are synchronous and pure over that snapshot.
 

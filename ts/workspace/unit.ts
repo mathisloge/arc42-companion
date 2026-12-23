@@ -1,5 +1,5 @@
 /**
- * What `openWorkspace` hands out: a documentation unit and the other units its links and
+ * What the load phase hands out: a documentation unit and the other units its links and
  * pointer lead to, all as plain data read in the load phase.
  */
 import type {
@@ -312,9 +312,4 @@ export interface Adopter {
   /** The unit folder, relative to the working directory, as reports name it. */
   readonly unit: string;
   readonly effective: DiagramStyle["effective"];
-}
-
-export interface Workspace {
-  /** Every unit under the working directory, ordered by folder. */
-  readonly units: readonly DocumentationUnit[];
 }

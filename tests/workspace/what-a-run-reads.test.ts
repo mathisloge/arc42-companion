@@ -1,8 +1,8 @@
 /**
- * What `run` costs in a workspace of many units: `changes` reads only the unit that holds a
- * page of the write, and git is asked about a repository once, however many units it holds.
- * The review pane waits for `changes`, and a workspace may hold a thousand units (this
- * repository's rule cases). Counted, not timed: the git processes started and the files read.
+ * What `run` costs in a workspace of many units: a subcommand about one unit reads only that
+ * unit, and git is asked about a repository once, however many units it holds. The review pane
+ * waits for `changes`, and a workspace may hold a thousand units (this repository's rule
+ * cases). Counted, not timed: the git processes started and the files read.
  */
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs/promises";
@@ -16,8 +16,8 @@ import { stage } from "../rule-cases/cases.js";
 
 vi.mock("node:fs/promises", { spy: true });
 
-const BEFORE = path.resolve(import.meta.dirname, "before");
-const AFTER = path.resolve(import.meta.dirname, "after");
+const BEFORE = path.resolve(import.meta.dirname, "../changes/before");
+const AFTER = path.resolve(import.meta.dirname, "../changes/after");
 const GLOSSARY = "docs/markdown/12-glossary.md";
 
 let staged: Awaited<ReturnType<typeof stage>>;
@@ -63,8 +63,14 @@ async function measured(...args: string[]) {
   const read = vi
     .mocked(fs.readFile)
     .mock.calls.flatMap(([file]) => (typeof file === "string" ? [file] : []));
-  const git = (await fs.readFile(log, "utf8")).trim().split("\n");
-  return { code, out: io.out(), git, read };
+  const git = (await fs.readFile(log, "utf8").catch(() => "")).trim().split("\n");
+  return { code, out: io.out(), err: io.err(), git, read };
+}
+
+/** The findings of a `check --json` report. */
+function findings(out: string): { unit: string; message: string }[] {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the shape of the --json report
+  return (JSON.parse(out) as { findings: { unit: string; message: string }[] }).findings;
 }
 
 describe("in a workspace of many units", () => {
@@ -112,6 +118,59 @@ describe("in a workspace of many units", () => {
     const { out } = await measured("changes", drawn);
 
     expect(out).toContain(`Diagram 03-context-and-scope-1: 1 edge added, 1 removed · ${drawn}:1`);
+  });
+
+  it.each([
+    ["place", `${GLOSSARY}:6`],
+    ["d2", GLOSSARY],
+    ["d2", "read-back", GLOSSARY],
+    ["d2", "preview", GLOSSARY],
+    ["tree", "docs/markdown"],
+    ["todos", "--unit", "docs/markdown"],
+    ["check", "--offline", "--unit", "docs/markdown"],
+  ])("%s %s %s reads no page and no record of another unit, and says the same", async (...args) => {
+    const alone = await measured(...args);
+    await addUnits(5);
+    const among = await measured(...args);
+
+    expect(among.code).toBe(alone.code);
+    expect(among.out).toBe(alone.out);
+    expect(among.read.some((file) => file.endsWith(GLOSSARY))).toBe(true);
+    expect(among.read.filter((file) => /others.*\.(?:md|yml)$/u.test(file))).toEqual([]);
+  });
+
+  it("an unknown unit is named beside every unit there is", async () => {
+    await addUnits(1);
+    const { code, err } = await measured("check", "--offline", "--unit", "docs/none");
+
+    expect(code).toBe(2);
+    expect(err).toContain(
+      "--unit docs/none: no such unit; the units are docs/asciidoc, docs/markdown, others/unit-0",
+    );
+  });
+
+  it("check of one unit still knows the unit that shares its D2 file in another style", async () => {
+    const page = "03-context-and-scope.adoc";
+    const text = "[[section-context-and-scope]]\n== Context and Scope\n\nd2::../shared.d2[]\n";
+    await fs.writeFile(path.join(staged.work, "docs/shared.d2"), "a -> b\n");
+    const units = ["docs/asciidoc", "docs/other"];
+    await fs.cp(path.join(BEFORE, units[0] ?? ""), path.join(staged.work, units[1] ?? ""), {
+      recursive: true,
+    });
+    for (const unit of units) await fs.writeFile(path.join(staged.work, unit, page), text);
+    await fs.appendFile(
+      path.join(staged.work, "docs/other/diagram-style.d2"),
+      "\nclasses.extra.style.fill: red\n",
+    );
+    const every = await measured("check", "--offline", "--json");
+    const one = await measured("check", "--offline", "--json", "--unit", "docs/asciidoc");
+
+    expect(findings(one.out).filter(({ message }) => message.includes("docs/other"))).toHaveLength(
+      1,
+    );
+    expect(findings(one.out)).toEqual(
+      findings(every.out).filter(({ unit }) => unit === "docs/asciidoc"),
+    );
   });
 
   it("check asks git about the repository once, however many units it holds", async () => {

@@ -84,6 +84,7 @@ export const asciidoc: Format = {
   include: (target) => `include::${target}[]`,
   link: (target, text) => `xref:${target}[${text}]`,
   styleCarrier: "include",
+  hasBlockMacros: true,
   presentationRoles: true,
   sectionId,
   lines: {

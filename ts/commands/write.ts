@@ -24,12 +24,11 @@ import {
   indexVersion,
   OnDisk,
   pageVersion,
-  unitOf,
   type DocumentationUnit,
-  type Workspace,
+  type Units,
 } from "../workspace/index.js";
 import { adoptedIn, type Adopted } from "./adopted.js";
-import { openFor, relativeTo, UsageError, type Io } from "./io.js";
+import { relativeTo, unitsFor, UsageError, type Io } from "./io.js";
 
 /** One file of a write: its two versions as texts, and where they come from. */
 export interface Versions {
@@ -106,9 +105,9 @@ async function versionsOf(
   return versions;
 }
 
-/** A file's version in a workspace: its unit, its name there (else its file name), its page. */
-async function placeIn(workspace: Workspace, file: string, text: string | null): Promise<PageAt> {
-  const unit = unitOf(workspace.units, file);
+/** A file's version among the units of one: its unit, its name there (else its file name), its page. */
+async function placeIn(units: Units, file: string, text: string | null): Promise<PageAt> {
+  const unit = (await units.holding(file)) ?? undefined;
   const name = unit === undefined ? path.basename(file) : relativeTo(unit.folder, file);
   const page = unit?.page(name) ?? (await pageVersion(file, text));
   return { unit, name, page };
@@ -122,20 +121,15 @@ const isSetup = (file: string): boolean => formatOf(file) === null && !isD2File(
 
 /** The files of the write, each read in the units that hold it before and after. */
 async function load(all: readonly Versions[], io: Io): Promise<WrittenFile[]> {
-  // A file is reviewed in the unit that holds it, but a `d2::` macro of any unit may name a D2 file.
-  const files = all.map(({ file }) => file);
-  const holding = files.some(isD2File) ? undefined : files;
   const disk = new OnDisk();
-  const open = (textOf: (versions: Versions) => string | null): Promise<Workspace> =>
-    openFor(io, { files: new Map(all.map((each) => [each.file, textOf(each)])), holding, disk });
-  const [earlier, later, caughtUp] = await Promise.all([
-    open(({ before }) => before),
-    open(({ after }) => after),
-    // A write that changes the setup too: its old pages, with the setup as it is after the write.
-    files.some(isSetup)
-      ? open(({ file, before, after }) => (isSetup(file) ? after : before))
-      : null,
-  ]);
+  const version = (textOf: (versions: Versions) => string | null): Units =>
+    unitsFor(io, { files: new Map(all.map((each) => [each.file, textOf(each)])), disk });
+  const earlier = version(({ before }) => before);
+  const later = version(({ after }) => after);
+  // A write that changes the setup too: its old pages, with the setup as it is after the write.
+  const caughtUp = all.some(({ file }) => isSetup(file))
+    ? version(({ file, before, after }) => (isSetup(file) ? after : before))
+    : null;
   const written: WrittenFile[] = [];
   for (const versions of all) {
     const { file, before, after } = versions;

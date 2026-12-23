@@ -44,11 +44,22 @@ async function kindOf(folder: string, entry: Dirent): Promise<boolean | null> {
   return target.isDirectory() ? null : false;
 }
 
+async function entriesOf(folder: string): Promise<Entries> {
+  const files: string[] = [];
+  const folders: string[] = [];
+  for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
+    const kind = await kindOf(folder, entry);
+    if (kind !== null) (kind ? folders : files).push(entry.name);
+  }
+  return { files: files.toSorted(), folders: folders.toSorted() };
+}
+
 /**
- * The texts and pages read from disk and what git answers, each once. Workspaces opened on one
+ * The texts, folders and pages read from disk and what git answers, each once. Workspaces opened on one
  * `OnDisk` (`changes`: the versions of a write) share it, and differ only in `OpenOptions.files`.
  */
 export class OnDisk {
+  readonly #entries = new Map<string, Promise<Entries>>();
   readonly #texts = new Map<string, Promise<string | null>>();
   readonly #pages = new Map<string, Promise<Page | null>>();
   readonly repositories = new Repositories();
@@ -61,6 +72,16 @@ export class OnDisk {
       this.#texts.set(file, text);
     }
     return text;
+  }
+
+  /** What `folder` holds; nothing when it is not there. A link to a folder is left out. */
+  entries(folder: string): Promise<Entries> {
+    let entries = this.#entries.get(folder);
+    if (entries === undefined) {
+      entries = entriesOf(folder);
+      this.#entries.set(folder, entries);
+    }
+    return entries;
   }
 
   /** The page at `file`, or null when it is no page file. */
@@ -84,6 +105,7 @@ export class Files {
   readonly #given: ReadonlyMap<string, string | null>;
   /** The pages read from a given text, each parsed once. */
   readonly #pages = new Map<string, Promise<Page | null>>();
+  readonly #entries = new Map<string, Promise<Entries>>();
   readonly #disk: OnDisk;
 
   /** `given` holds the files that are not as on disk: by path their text, null for none there. */
@@ -120,15 +142,22 @@ export class Files {
    * What `folder` holds; nothing when it is not there. A link to a folder is left out,
    * unless a file given as a text lies below it.
    */
-  async entries(folder: string): Promise<Entries> {
-    const files = new Set<string>();
-    const folders = new Set<string>();
-    for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
-      const kind = await kindOf(folder, entry);
-      if (kind !== null) (kind ? folders : files).add(entry.name);
+  entries(folder: string): Promise<Entries> {
+    let entries = this.#entries.get(folder);
+    if (entries === undefined) {
+      entries = this.#disk.entries(folder).then((onDisk) => this.#withGiven(folder, onDisk));
+      this.#entries.set(folder, entries);
     }
-    for (const [file, text] of this.#given) {
-      if (!isBelow(file, folder)) continue;
+    return entries;
+  }
+
+  /** The entries of `folder` with the files given as a text, and without those given as gone. */
+  #withGiven(folder: string, onDisk: Entries): Entries {
+    const given = [...this.#given].filter(([file]) => isBelow(file, folder));
+    if (given.length === 0) return onDisk;
+    const files = new Set(onDisk.files);
+    const folders = new Set(onDisk.folders);
+    for (const [file, text] of given) {
       const [name = "", ...below] = path.relative(folder, file).split(path.sep);
       if (below.length === 0) {
         if (text === null) files.delete(name);

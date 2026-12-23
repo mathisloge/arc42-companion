@@ -1,6 +1,6 @@
 /**
  * What every subcommand shares: what it runs against (`Io`), its two kinds of failure, how it
- * opens the workspace, how it loads D2.js and how it writes its output, and how the `bin`'s
+ * asks for the units, how it loads D2.js and how it writes its output, and how the `bin`'s
  * editor and browser find a program on `PATH`. Internal to `commands`: the CLI reaches it
  * through `index.ts`.
  */
@@ -11,10 +11,11 @@ import path from "node:path";
 import { loadD2, type D2, type D2Loader, type Rasteriser } from "../diagrams/index.js";
 import { OWNERS, type SkillOwner } from "../engine/index.js";
 import {
-  openWorkspace,
-  type OpenOptions,
-  type Workspace,
+  unitsUnder,
+  type DocumentationUnit,
   type Fetcher,
+  type Units,
+  type UnitsOptions,
 } from "../workspace/index.js";
 
 /** Where the CLI writes text; `isTTY` is true on a terminal. */
@@ -111,24 +112,21 @@ export async function loadEngine(io: Io): Promise<D2> {
 }
 
 /**
- * The workspace under the working directory, opened for a subcommand: by default it fetches
- * no other repository and runs no diagram through D2.js; `check` asks for both. `files`
- * opens another version of the working directory, `holding` reads only the units that hold
- * these files, and `disk` shares what is read between the workspaces of a run (`changes`).
+ * The units under the working directory, for a subcommand: by default it fetches no other
+ * repository and runs no diagram through D2.js; `check` asks for both. `files` reads another
+ * version of the working directory, and `disk` shares what is read between the versions of a
+ * run (`changes`).
  */
-export function openFor(
+export function unitsFor(
   io: Io,
   {
     offline = true,
     validate = false,
     ...reading
-  }: { offline?: boolean; validate?: boolean } & Pick<
-    OpenOptions,
-    "files" | "holding" | "disk"
-  > = {},
-): Promise<Workspace> {
+  }: { offline?: boolean; validate?: boolean } & Pick<UnitsOptions, "files" | "disk"> = {},
+): Units {
   const d2 = validate ? io.d2 : null;
-  return openWorkspace({ ...reading, cwd: io.cwd, offline, fetcher: io.fetcher, d2 });
+  return unitsUnder({ ...reading, cwd: io.cwd, offline, fetcher: io.fetcher, d2 });
 }
 
 /** An `--owner` value as the owner it names; a usage error when it names none. */
@@ -139,20 +137,26 @@ export function parseOwner(value: string): SkillOwner {
 }
 
 /**
- * The workspace, when it holds a unit and every unit `units` names exists; a usage error
- * otherwise, so a mistyped `--unit` never reports an empty list.
+ * The units `names` names, or every unit when it names none; a usage error when there is no
+ * unit at all or no unit of a name, so a mistyped `--unit` never reports an empty list.
  */
-export function withUnits(workspace: Workspace, units: readonly string[] = []): Workspace {
-  if (workspace.units.length === 0) {
+export async function selected(
+  units: Units,
+  names: readonly string[],
+  io: Io,
+): Promise<readonly DocumentationUnit[]> {
+  const opened =
+    names.length === 0
+      ? await units.all()
+      : await units.at(names.map((name) => path.resolve(io.cwd, name)));
+  const known = opened.map(({ name }) => name);
+  const unknown = names.find((name) => !known.includes(name));
+  if (opened.length > 0 && unknown === undefined) return opened;
+  const all = await units.names();
+  if (all.length === 0) {
     throw new UsageError("no documentation unit found under the working directory");
   }
-  const names = workspace.units.map(({ name }) => name);
-  for (const unit of units) {
-    if (!names.includes(unit)) {
-      throw new UsageError(`--unit ${unit}: no such unit; the units are ${names.join(", ")}`);
-    }
-  }
-  return workspace;
+  throw new UsageError(`--unit ${unknown}: no such unit; the units are ${all.join(", ")}`);
 }
 
 /** Everything on stdin, as UTF-8 text; empty without a stdin. */

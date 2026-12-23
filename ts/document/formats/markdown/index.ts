@@ -102,6 +102,7 @@ export const markdown: Format = {
   include: () => null,
   link: (target, text) => `[${text}](${target})`,
   styleCarrier: "pasted",
+  hasBlockMacros: false,
   presentationRoles: false,
   sectionId: () => null,
   lines: {

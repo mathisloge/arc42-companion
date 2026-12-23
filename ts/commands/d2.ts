@@ -29,14 +29,9 @@ import {
   type Refreshed,
 } from "../diagrams/index.js";
 import { formatOf } from "../document/index.js";
-import {
-  differingStyles,
-  unitOf,
-  type DiagramStyle,
-  type DocumentationUnit,
-} from "../workspace/index.js";
+import { differingStyles, type DiagramStyle, type DocumentationUnit } from "../workspace/index.js";
 import { NO_END_MARKER, unreadText } from "./diagram-reasons.js";
-import { loadEngine, openFor, UsageError, writeJson, type Io } from "./io.js";
+import { loadEngine, relativeTo, unitsFor, UsageError, writeJson, type Io } from "./io.js";
 
 /** What happened to one diagram, at lines of the page as written. */
 interface DiagramResult {
@@ -79,15 +74,14 @@ export async function pageDiagrams(
   if (formatOf(file) === null || !(await stat(file).catch(() => null))?.isFile()) {
     throw new UsageError(`${options.page} is not a Markdown or AsciiDoc page`);
   }
-  // Only the page's own diagrams are run through D2.js; the workspace runs none. The
+  // Only the page's own diagrams are run through D2.js; opening the unit runs none. The
   // style a Subsystem documentation reads from its System documentation comes from the
   // resolution order without the fetch, so the subcommand reaches no other repository.
-  const workspace = await openFor(io);
-  const unit = unitOf(workspace.units, file);
-  if (unit === undefined) {
+  const unit = await unitsFor(io).holding(file);
+  if (unit === null) {
     throw new UsageError(`no documentation unit under ${io.cwd} holds ${options.page}`);
   }
-  const name = path.relative(unit.folder, file).split(path.sep).join("/");
+  const name = relativeTo(unit.folder, file);
   if (unit.page(name) === null) throw new UsageError(`${options.page} is not a page of its unit`);
   const all = unit.diagrams.filter((d) => d.kind === "d2" && d.page === name);
   let diagrams = all;

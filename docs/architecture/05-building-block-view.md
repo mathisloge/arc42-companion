@@ -293,7 +293,7 @@ It hides the bundled Label and help files, the unit's overrides and the fallback
 
 It hides how a unit is found, how `arc42.yml` is read and validated, git, fetching another repository, and the Site of each unit.
 
-**Where to read next:** [opening a workspace](../../ts/workspace/index.ts), [what a unit offers](../../ts/workspace/unit.ts), [what a Site answers](../../ts/workspace/site.ts), [the diagram style](../../ts/workspace/diagram-style.ts).
+**Where to read next:** [asking for units](../../ts/workspace/units.ts), [how a unit is found](../../ts/workspace/discovery.ts), [what a unit offers](../../ts/workspace/unit.ts), [what a Site answers](../../ts/workspace/site.ts), [the diagram style](../../ts/workspace/diagram-style.ts).
 
 **Adding a Site** is one adapter in `ts/workspace/sites/`, its entry in `kinds.ts`, `antora-format.ts` and `index.ts` there, and its fields and their rules in the Setup record's schema.
 The Check rules that read `site.kind` need a look too.

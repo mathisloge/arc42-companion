@@ -1,5 +1,5 @@
 /**
- * Cross-document links, read from a unit that `openWorkspace` has resolved: whether a link
+ * Cross-document links, read from a unit that the load phase has resolved: whether a link
  * leads where it says, the up-link of a Subsystem documentation's chapter 5, and whether a
  * System documentation lists a subsystem at level 1.
  */

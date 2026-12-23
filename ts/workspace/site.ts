@@ -23,6 +23,7 @@
 import type { Diagram, IsStyleTarget } from "../diagrams/index.js";
 import type { Page, PageLink } from "../document/index.js";
 import type { DiagramStyle } from "./diagram-style.js";
+import type { Discovery } from "./discovery.js";
 import type { BuildFile } from "./entry-stylesheet.js";
 import type { Files } from "./files.js";
 import type { Repositories } from "./repository.js";
@@ -42,8 +43,8 @@ export interface SiteUnit {
 export interface SiteRun {
   /** The working directory, absolute. */
   readonly root: string;
-  /** The folders of every unit of the run, in discovery order. */
-  readonly folders: readonly string[];
+  /** Which folders under the working directory are units. */
+  readonly discovery: Discovery;
   readonly reach: Reach;
   readonly repositories: Repositories;
   readonly files: Files;
@@ -97,7 +98,7 @@ export interface UnitSite {
    */
   linkedPage(page: string, target: string): string | null;
   /** The link as one into another unit; null when it does not leave the unit toward a unit the check can name. */
-  leavingLink(pageName: string, page: Page, link: PageLink): LeavingLink | null;
+  leavingLink(pageName: string, page: Page, link: PageLink): Promise<LeavingLink | null>;
   /**
    * The unit's title: under Antora the component's `title`, otherwise the level-1 heading of
    * its navigation page (`README.md` or `README.adoc`, read through `page`); null when it

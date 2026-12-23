@@ -34,6 +34,8 @@ export interface Format {
    * markers, or `include`d from the style file.
    */
   readonly styleCarrier: "pasted" | "include";
+  /** Whether its pages can hold block macros (`PageStructure.blockMacros`). */
+  readonly hasBlockMacros: boolean;
   /** Whether its pages may carry `arc42-` roles (ADR 0025). */
   readonly presentationRoles: boolean;
   /**
