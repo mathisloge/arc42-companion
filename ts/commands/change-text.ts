@@ -1,5 +1,5 @@
 /**
- * The chat text of `changes` (tool-package.md, *The text output*): the said model laid out as
+ * The chat text of `changes` (tool-package.md, *Text output*): the said model laid out as
  * nested lists, long texts cut by the cut rule. No word is chosen here but the cut's mark.
  * Internal to `changes.ts`.
  */

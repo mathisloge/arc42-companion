@@ -96,8 +96,9 @@ function writeId(write: Write): string {
 }
 
 /**
- * The Review page: it shows only a large write, as a page written into the workspace folder's `review/` and opened in the browser; where
- * there is no browser, the page is still written. A smaller write writes and opens nothing.
+ * The Review page: it shows only a large write, as a page written into the workspace folder's
+ * `review/` and opened in the browser; where there is no browser, the page is still written. A
+ * smaller write writes and opens nothing.
  */
 function reviewPageReviewer(browser: Browser | undefined, io: Io): Reviewer {
   return {
