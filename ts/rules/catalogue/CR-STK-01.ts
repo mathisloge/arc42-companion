@@ -9,8 +9,9 @@ export default defineRule({
   owner: "arc42-stakeholders",
   skipsOn: ["1.3"],
   check({ unit, finding }) {
-    const { section, rows } = stakeholders(unit);
-    if (section === null) return [];
+    const own = stakeholders(unit);
+    if (own === null) return [];
+    const { file, rows } = own;
     const defined = new Map<string, number>(); // id → the line of its first row
     return rows.flatMap(({ id, line }) => {
       const first = defined.get(id);
@@ -22,7 +23,7 @@ export default defineRule({
         problem = `stakeholder id \`${id}\` is already defined at line ${first}`;
       }
       if (first === undefined) defined.set(id, line);
-      return problem === null ? [] : [finding(problem, { file: section.file, line })];
+      return problem === null ? [] : [finding(problem, { file, line })];
     });
   },
 });

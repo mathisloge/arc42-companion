@@ -11,13 +11,13 @@ export default defineRule({
   owner: "arc42-quality-goals",
   skipsOn: ["1.2"],
   check({ unit, finding }) {
-    const { section, ranked } = qualityGoals(unit);
+    const goals = qualityGoals(unit);
+    if (goals === null || unit.record.mode === "subsystem") return [];
+    const { file, line, ranked } = goals;
     const count = ranked.length;
-    if (section === null || unit.record.mode === "subsystem" || count === 0 || count >= FEWEST) {
-      return [];
-    }
+    if (count === 0 || count >= FEWEST) return [];
     const noun = count === 1 ? "ranked goal" : "ranked goals";
     const message = `${count} ${noun}; the aim is ${FEWEST} to 5`;
-    return [finding(message, { file: section.file, line: section.line })];
+    return [finding(message, { file, line })];
   },
 });

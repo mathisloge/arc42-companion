@@ -16,9 +16,9 @@ export default defineRule({
     if (system === null) return [];
     const own = stakeholders(unit);
     const shared = stakeholders(system);
-    if (own.section === null || shared.section === null) return [];
+    if (own === null || shared === null) return [];
     const definedBySystem = new Set(shared.rows.map(({ id }) => id).filter((id) => id !== ""));
-    const { file } = own.section;
+    const { file } = own;
     return own.rows
       .filter(({ id }) => definedBySystem.has(id))
       .map(({ id, line }) => {

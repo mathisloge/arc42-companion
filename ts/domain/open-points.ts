@@ -17,7 +17,6 @@ import {
   type ChapterKey,
   type DocumentationUnit,
 } from "../workspace/index.js";
-import { chapter } from "./chapters.js";
 import { gapMarkers } from "./gaps.js";
 import { perUnit } from "./memo.js";
 import { qualityGoals } from "./quality-goals.js";
@@ -70,8 +69,8 @@ function isOpen(text: string): boolean {
 function openFields(unit: DocumentationUnit): { file: string; line: number; text: string }[] {
   const found: { file: string; line: number; text: string }[] = [];
   const goals = qualityGoals(unit);
-  if (goals.section !== null && chapter(unit, "1.2").availability === "readable") {
-    const { file } = goals.section;
+  if (goals !== null) {
+    const { file } = goals;
     for (const goal of goals.ranked) {
       if (goal.row !== null && isOpen(goal.row.headlineMeasure)) {
         found.push({ file, line: goal.row.line, text: goal.row.headlineMeasure });

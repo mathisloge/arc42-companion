@@ -80,7 +80,9 @@ export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
 export { holderOf, systemOf } from "./system.js";
 export {
+  definedGoals,
   definesGoal,
+  goalDefinitions,
   goalKind,
   qualityGoals,
   TOP_RANKS,
@@ -102,7 +104,7 @@ export {
   starterMismatches,
   type SharedKind,
 } from "./shared-elements.js";
-export { stakeholders } from "./stakeholders.js";
+export { influenceGrids, stakeholders } from "./stakeholders.js";
 export { firstDifference, likelyTypoOf, sharedName, type PageAt } from "./text.js";
 export { drawnEnds, withoutTrailingBlanks } from "../diagrams/index.js";
 export {

@@ -16,7 +16,8 @@
  * writes them into 10.1, and the tree keeps the ones 10.1 holds, as written, at the end of the
  * container of their goal in name order; one under a goal the tree no longer draws is dropped.
  * Both `tree` and CR-QS-06 read the tree this way, so a tree that differs from the tool's
- * output only in its subsystem nodes is not stale.
+ * output only in its subsystem nodes is not stale. `tree` prints what is there before 1.2 and
+ * chapter 10 are written, so both are read as written.
  */
 import { openingOf, withoutTrailingBlanks } from "../diagrams/index.js";
 import { plainText } from "../document/index.js";
@@ -121,12 +122,12 @@ function render(element: Element, depth: number, classes: ReadonlyMap<string, nu
 
 /** The ranked goals by rank and the further goals that stand by id, each goal once. */
 function goalsOf(unit: DocumentationUnit): TreeGoal[] {
-  const { ranked, chapter10 } = qualityGoals(unit);
+  const ranked = qualityGoals.asWritten(unit)?.ranked ?? [];
   const further = unit.labels.text("quality-goals.further-goal");
   const byRank = ranked.toSorted(
     (a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.number - b.number,
   );
-  const byId = (chapter10?.goals ?? [])
+  const byId = (scenarios.asWritten(unit)?.goals ?? [])
     .filter((goal) => !goal.withdrawn)
     .toSorted((a, b) => a.number - b.number);
   const candidates = [

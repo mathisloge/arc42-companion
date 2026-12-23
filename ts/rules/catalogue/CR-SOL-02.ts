@@ -20,7 +20,10 @@ export default defineRule({
     if (found === null) return [];
     const subsystem = unit.record.mode === "subsystem";
     const goalsDecided = !undecided(unit, "1.2");
-    const ranked = new Set(qualityGoals(unit).ranked.map(({ number }) => number));
+    // A goal heading left in a Not yet written 1.2 still defines its goal.
+    const ranked = new Set(
+      (qualityGoals.asWritten(unit)?.ranked ?? []).map(({ number }) => number),
+    );
     const conWhere = subsystem
       ? "neither chapter 2 nor the System documentation's chapter 2 defines"
       : "chapter 2 does not define";

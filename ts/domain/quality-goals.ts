@@ -1,5 +1,5 @@
 /**
- * Chapter 1.2 Quality Goals of a unit, with the further goals and scenarios of chapter 10.
+ * Chapter 1.2 Quality Goals of a unit, and the goals it defines there and in chapter 10.
  *
  * The form is in skill-arc42-quality-goals.md section 5. The view finds 1.2 through the
  * unit's chapter map and reads its overview, pairwise table, per-goal blocks, reason lines
@@ -14,15 +14,14 @@
  * The quality goal rules read this view, and the quality-scenario and ADR rules build on it:
  * `ranked` are the ranked goals, each with its overview row (Headline measure, Target) and
  * its block (Floor, Serves, Q42); `pairs`, `withdrawn`, `helpsMeet` and `reasons` are the
- * other parts of 1.2; `chapter10` is the `scenarios` view of chapter 10, from which the goal
- * rules read the further goals and the scenarios' Goal and Q42 fields; `defined` are the
- * numbers of the goals the unit defines.
+ * other parts of 1.2. A goal is defined in 1.2 or, a further goal, in chapter 10:
+ * `goalDefinitions`, `definedGoals`, `definesGoal` and `goalKind` answer over both.
  */
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
 import { goalBlock, leadingNumber, type GoalBlock } from "./goal-blocks.js";
 import { ENTRY, idOf, isSlug, numberIn } from "../entries/index.js";
-import { chapter, undecided } from "./chapters.js";
+import { chapterReader, undecided } from "./chapters.js";
 import {
   formTables,
   HELPS_TABLE,
@@ -36,7 +35,7 @@ import { backticked, compared, stakeholderAnchorIds, WITHDRAWN } from "./text.js
 import { perUnit } from "./memo.js";
 import { chapterOutline, idEntriesIn } from "./outline.js";
 import { says, type Field } from "./readers.js";
-import { scenarios, type ScenariosView } from "./scenarios.js";
+import { scenarios } from "./scenarios.js";
 
 export type { GoalBlock };
 
@@ -140,10 +139,12 @@ export interface GoalDefinition {
   readonly block: GoalBlock | null;
 }
 
-/** The quality goals of one unit, as chapter 1.2 records them, and what chapter 10 adds. */
+/** The quality goals of one unit, as chapter 1.2 records them. */
 export interface QualityGoals {
-  /** The page and heading line of 1.2; null when the unit maps no 1.2 or its page lacks it. */
-  readonly section: { readonly file: string; readonly line: number } | null;
+  /** The page holding 1.2, relative to the unit folder. */
+  readonly file: string;
+  /** The line of its heading. */
+  readonly line: number;
   /** The line of the overview's header row. */
   readonly overviewLine: number | null;
   /** The line of the pairwise table's header row. */
@@ -156,47 +157,6 @@ export interface QualityGoals {
   readonly reasons: readonly Reason[];
   readonly withdrawn: readonly Withdrawn[];
   readonly helpsMeet: readonly HelpsMeet[];
-  /** The further goals and scenarios of chapter 10; null when the unit maps no chapter 10. */
-  readonly chapter10: ScenariosView | null;
-  /** The numbers of the goals the unit defines: ranked, and further goals that are not withdrawn. */
-  readonly defined: ReadonlySet<number>;
-  /**
-   * Every goal definition a content rule may read: those of 1.2 by line while 1.2 is
-   * readable, then those of chapter 10 while it is readable. A chapter that is Not yet
-   * written or not in plugin form adds none, so a rule that reads both chapters needs no
-   * `skipsOn` for either.
-   */
-  readonly definitions: readonly GoalDefinition[];
-}
-
-/** The definitions of a readable 1.2 and a readable chapter 10 (see `QualityGoals.definitions`). */
-function definitionsOf(
-  unit: DocumentationUnit,
-  file: string | null,
-  ranked: readonly RankedGoal[],
-  withdrawn: readonly Withdrawn[],
-  chapter10: ScenariosView | null,
-): GoalDefinition[] {
-  const define = (
-    kind: GoalDefinition["kind"],
-    where: string,
-    { id, number, name, line }: Pick<GoalDefinition, "id" | "number" | "name" | "line">,
-    block: GoalBlock | null,
-  ): GoalDefinition => ({ id, number, name, kind, file: where, line, block });
-  const in12 =
-    file === null || chapter(unit, "1.2").availability !== "readable"
-      ? []
-      : [
-          ...ranked.map((goal) => define("ranked", file, goal, goal.block)),
-          ...withdrawn.map((goal) => define("withdrawn", file, goal, null)),
-        ].toSorted((a, b) => a.line - b.line);
-  const in10 =
-    chapter10 === null || chapter(unit, "10").availability !== "readable"
-      ? []
-      : chapter10.goals.map((block) =>
-          define(block.withdrawn ? "withdrawn" : "further", chapter10.file, block, block),
-        );
-  return [...in12, ...in10];
 }
 
 function overviewRow(row: RowOf<typeof OVERVIEW_TABLE>): OverviewRow | null {
@@ -352,26 +312,7 @@ function withdrawnIn(located: ChapterSection, unit: DocumentationUnit): Withdraw
   });
 }
 
-function read(unit: DocumentationUnit): QualityGoals {
-  const chapter10 = scenarios.asWritten(unit);
-  const further = chapter10?.goals.filter((goal) => !goal.withdrawn) ?? [];
-  const located = unit.chapter("1.2");
-  if (located === null) {
-    return {
-      section: null,
-      overviewLine: null,
-      pairsLine: null,
-      ranked: [],
-      blocks: [],
-      pairs: [],
-      reasons: [],
-      withdrawn: [],
-      helpsMeet: [],
-      chapter10,
-      defined: new Set(further.map((goal) => goal.number)),
-      definitions: definitionsOf(unit, null, [], [], chapter10),
-    };
-  }
+function read(unit: DocumentationUnit, located: ChapterSection): QualityGoals {
   const { page, section } = located;
   const tablesOf = <Name extends string>(form: TableForm<Name>) =>
     formTables(page, section, form, unit.labels);
@@ -387,26 +328,61 @@ function read(unit: DocumentationUnit): QualityGoals {
   const blocks = idEntriesIn(chapterOutline(unit, located), ENTRY.goal).map((entry) =>
     goalBlock(entry, unit, entry.titleId.rest),
   );
-  const ranked = rankedGoals(rows, blocks);
-  const withdrawn = withdrawnIn(located, unit);
   return {
-    section: { file: located.pageName, line: located.heading.line },
+    file: located.pageName,
+    line: located.heading.line,
     overviewLine,
     pairsLine,
-    ranked,
+    ranked: rankedGoals(rows, blocks),
     blocks,
     pairs,
     reasons: reasonsIn(located, unit, blocks),
-    withdrawn,
+    withdrawn: withdrawnIn(located, unit),
     helpsMeet,
-    chapter10,
-    defined: new Set([...ranked, ...further].map((goal) => goal.number)),
-    definitions: definitionsOf(unit, located.pageName, ranked, withdrawn, chapter10),
   };
 }
 
-/** The unit's 1.2 and the goals and scenarios of its chapter 10. */
-export const qualityGoals = perUnit(read);
+/** The unit's 1.2. */
+export const qualityGoals = chapterReader("1.2", read);
+
+/**
+ * Every goal definition a content rule may read: those of 1.2 by line, then those of chapter
+ * 10, each while its chapter is readable.
+ */
+export const goalDefinitions = perUnit((unit: DocumentationUnit): readonly GoalDefinition[] => {
+  const goals = qualityGoals(unit);
+  const chapter10 = scenarios(unit);
+  const define = (
+    kind: GoalDefinition["kind"],
+    file: string,
+    { id, number, name, line }: Pick<GoalDefinition, "id" | "number" | "name" | "line">,
+    block: GoalBlock | null,
+  ): GoalDefinition => ({ id, number, name, kind, file, line, block });
+  const in12 =
+    goals === null
+      ? []
+      : [
+          ...goals.ranked.map((goal) => define("ranked", goals.file, goal, goal.block)),
+          ...goals.withdrawn.map((goal) => define("withdrawn", goals.file, goal, null)),
+        ].toSorted((a, b) => a.line - b.line);
+  const in10 =
+    chapter10 === null
+      ? []
+      : chapter10.goals.map((block) =>
+          define(block.withdrawn ? "withdrawn" : "further", chapter10.file, block, block),
+        );
+  return [...in12, ...in10];
+});
+
+/**
+ * The numbers of the goals the unit itself defines: ranked, and further goals that are not
+ * withdrawn. A goal heading defines its goal whatever state its chapter is in.
+ */
+export const definedGoals = perUnit((unit: DocumentationUnit): ReadonlySet<number> => {
+  const further = scenarios.asWritten(unit)?.goals.filter((goal) => !goal.withdrawn) ?? [];
+  const ranked = qualityGoals.asWritten(unit)?.ranked ?? [];
+  return new Set([...ranked, ...further].map(({ number }) => number));
+});
 
 /**
  * Whether a goal with this number is defined for the unit: in its own 1.2 or chapter 10 or,
@@ -416,7 +392,7 @@ export const qualityGoals = perUnit(read);
  * A goal chapter that is Not yet written defines no goal, so a missing goal is `false` then.
  */
 export function definesGoal(unit: DocumentationUnit, number: number): boolean | null {
-  if (qualityGoals(unit).defined.has(number)) return true;
+  if (definedGoals(unit).has(number)) return true;
   if (unit.record.mode === "subsystem") {
     const system = systemOf(unit);
     return system === null ? null : definesGoal(system, number);
@@ -434,12 +410,10 @@ export type GoalKind =
  * or the System documentation was not reached (CR-LNK-08 reports that).
  */
 export function goalKind(unit: DocumentationUnit, number: number): GoalKind | null {
-  const { ranked, chapter10 } = qualityGoals(unit);
-  const goal = ranked.find((found) => found.number === number);
+  const goal = qualityGoals.asWritten(unit)?.ranked.find((found) => found.number === number);
   if (goal !== undefined) return { kind: "ranked", rank: goal.rank };
-  if (chapter10?.goals.some((found) => found.number === number && !found.withdrawn) === true) {
-    return { kind: "further" };
-  }
+  // No ranked goal has the number, so a goal defined with it is a further one.
+  if (definedGoals(unit).has(number)) return { kind: "further" };
   const system = systemOf(unit);
   return system === null ? null : goalKind(system, number);
 }

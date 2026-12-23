@@ -14,12 +14,13 @@ export default defineRule({
   skipsOn: ["10", "1.2"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
-    if (chapter === null) return [];
+    const goals = qualityGoals(unit);
+    if (chapter === null || goals === null) return [];
     const { file } = chapter;
     const label = (key: string): string => unit.labels.text(`scenario.${key}`);
     const headline = label("headline");
     const seen = new Set<number>();
-    return qualityGoals(unit).ranked.flatMap((goal) => {
+    return goals.ranked.flatMap((goal) => {
       if (seen.has(goal.number)) return [];
       seen.add(goal.number);
       const headlines = chapter.scenarios.filter(

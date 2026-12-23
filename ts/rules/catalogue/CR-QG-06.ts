@@ -14,18 +14,19 @@ export default defineRule({
   owner: "arc42-quality-goals",
   skipsOn: ["1.3", "1.2"],
   check({ unit, finding }) {
-    const { majorRecorded, majorIds } = stakeholders(unit);
-    const { section, ranked, reasons } = qualityGoals(unit);
-    if (unit.record.mode === "subsystem" || !majorRecorded) return [];
-    if (section === null) return [];
+    const roles = stakeholders(unit);
+    const goals = qualityGoals(unit);
+    if (unit.record.mode === "subsystem" || roles === null || goals === null) return [];
+    if (!roles.majorRecorded) return [];
+    const { file, line, ranked, reasons } = goals;
     const served = new Set(ranked.flatMap((goal) => goal.serves));
     const explained = new Set(reasons.flatMap((reason) => reason.ids));
-    return [...new Set(majorIds)]
+    return [...new Set(roles.majorIds)]
       .filter((major) => !served.has(major) && !explained.has(major))
       .map((major) =>
         finding(
           `Major stakeholder \`${major}\` is served by no ranked goal and has no reason line under the 1.2 overview`,
-          section,
+          { file, line },
         ),
       );
   },

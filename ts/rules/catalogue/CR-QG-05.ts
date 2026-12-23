@@ -5,7 +5,7 @@
  * set per Finding: a likely typo of a 1.3 id is `arc42-quality-goals`'s to fix, and the
  * message names that id; otherwise 1.3 lacks the role and `arc42-stakeholders` adds it.
  */
-import { likelyTypoOf, qualityGoals, stakeholders, undecided } from "../../domain/index.js";
+import { goalDefinitions, likelyTypoOf, stakeholders, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -16,10 +16,10 @@ export default defineRule({
   skipsOn: ["1.2"],
   check({ unit, finding }) {
     if (unit.record.mode === "subsystem" || undecided(unit, "1.3")) return [];
-    const ids = stakeholders(unit).rows.map(({ id }) => id);
+    const ids = (stakeholders(unit)?.rows ?? []).map(({ id }) => id);
     const defined = new Set(ids);
     const serves = unit.labels.text("quality-goals.serves");
-    return qualityGoals(unit).definitions.flatMap(({ kind, file, block }) => {
+    return goalDefinitions(unit).flatMap(({ kind, file, block }) => {
       const field = block?.fields.serves;
       if (kind === "withdrawn" || block === null || field === undefined) return [];
       return block.serves

@@ -18,7 +18,7 @@ export default defineRule({
     if (undecided(unit, "1.2")) return [];
     const found = approaches(unit);
     if (found === null) return [];
-    const listed = new Set(qualityGoals(unit).helpsMeet.map(({ number }) => number));
+    const listed = new Set((qualityGoals(unit)?.helpsMeet ?? []).map(({ number }) => number));
     return found.approaches.flatMap(({ id, serves, servesIds }) =>
       servesIds
         .filter((served) => served.kind === "goal" && !listed.has(served.number))

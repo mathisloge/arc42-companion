@@ -40,9 +40,10 @@ export default defineRule({
   owner: "arc42-quality-goals",
   skipsOn: ["1.2"],
   check({ unit, finding }: RuleContext) {
-    const { section, ranked, pairs, pairsLine } = qualityGoals(unit);
-    if (section === null || unit.record.mode === "subsystem") return [];
-    const { file } = section;
+    const goals = qualityGoals(unit);
+    if (goals === null || unit.record.mode === "subsystem") return [];
+    const { file, ranked, pairs } = goals;
+    const pairsLine = goals.pairsLine ?? goals.line;
     const id = (number: number): string => goalId(ranked, number);
 
     // Goals that share a rank.
@@ -65,7 +66,7 @@ export default defineRule({
         const written = rows.get(`${first},${second}`) ?? [];
         if (written.some(decided)) continue;
         const message = `no pairwise row with a Winner and a Guarantee for ${id(first)} / ${id(second)}`;
-        found.push(finding(message, { file, line: written[0]?.line ?? pairsLine ?? section.line }));
+        found.push(finding(message, { file, line: written[0]?.line ?? pairsLine }));
       }
     }
 
@@ -98,7 +99,7 @@ export default defineRule({
     const loop = cycle(beats);
     if (loop !== null) {
       const message = `pairwise winners form a cycle: ${loop.map(id).join(" > ")}`;
-      found.push(finding(message, { file, line: pairsLine ?? section.line }));
+      found.push(finding(message, { file, line: pairsLine }));
     }
     return found;
   },

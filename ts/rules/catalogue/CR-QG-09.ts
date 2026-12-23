@@ -2,7 +2,7 @@
  * CR-QG-09 Subsystem 1.2 cites existing system goals. Without the System documentation the
  * rule is not decided (CR-LNK-08 reports it).
  */
-import { qualityGoals, systemOf } from "../../domain/index.js";
+import { definedGoals, qualityGoals, systemOf } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -13,16 +13,14 @@ export default defineRule({
   skipsOn: ["1.2"],
   check({ unit, finding }) {
     const system = systemOf(unit);
-    const { section, helpsMeet } = qualityGoals(unit);
-    if (system === null || section === null) {
-      return [];
-    }
-    const { defined } = qualityGoals(system);
-    return helpsMeet
+    const goals = qualityGoals(unit);
+    if (system === null || goals === null) return [];
+    const defined = definedGoals(system);
+    return goals.helpsMeet
       .filter((cited) => !defined.has(cited.number))
       .map(({ id, line }) =>
         finding(`${id} is not defined as a ranked or further goal in the System documentation`, {
-          file: section.file,
+          file: goals.file,
           line,
         }),
       );

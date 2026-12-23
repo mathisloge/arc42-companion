@@ -1,8 +1,8 @@
 /**
  * CR-QG-02 QG ids unique and never reused. Counts ranked, further and withdrawn goals, of
- * each of 1.2 and chapter 10 that is readable (`QualityGoals.definitions`).
+ * each of 1.2 and chapter 10 that is readable (`goalDefinitions`).
  */
-import { qualityGoals } from "../../domain/index.js";
+import { goalDefinitions } from "../../domain/index.js";
 import { defineRule, repeats } from "../rule.js";
 
 const KIND = { ranked: "ranked goal", further: "further goal", withdrawn: "withdrawn goal" };
@@ -13,8 +13,7 @@ export default defineRule({
   title: "QG ids unique and never reused",
   owner: "arc42-quality-goals",
   check({ unit, finding }) {
-    const { definitions } = qualityGoals(unit);
-    return repeats(definitions, ({ number }) => number).map(({ item, first }) => {
+    return repeats(goalDefinitions(unit), ({ number }) => number).map(({ item, first }) => {
       const message =
         `QG id \`${item.id}\` is already used by the ${KIND[first.kind]}` +
         ` \`${first.id}\` at ${first.file}:${first.line}`;
