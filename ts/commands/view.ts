@@ -110,21 +110,21 @@ const text = (words: string, tone: Tone): ReviewBlock => ({ kind: "text", text: 
 /** A unit's card: its badge and place, then its text, an old text in the removed look. */
 function unitCard(said: SaidUnit, key: string, at: At): ReviewCard {
   const body: ReviewBlock[] = [];
-  switch (said.unit.kind) {
+  switch (said.kind) {
     case "added":
-      body.push(text(said.text ?? "", "plain"));
+      body.push(text(said.text, "plain"));
       break;
     case "removed":
-      body.push(text(said.text ?? "", "removed"));
+      body.push(text(said.text, "removed"));
       break;
     case "changed":
-      body.push(text(said.old ?? "", "removed"), text(said.new ?? "", "plain"));
+      body.push(text(said.old, "removed"), text(said.new, "plain"));
       break;
     case "template":
-      body.push(...(said.unit.paragraphs ?? []).map((paragraph) => text(paragraph, "removed")));
+      body.push(...said.paragraphs.map((paragraph) => text(paragraph, "removed")));
       break;
     default:
-      return said.unit.kind satisfies never;
+      return said satisfies never;
   }
   return {
     kind: "card",
@@ -134,7 +134,7 @@ function unitCard(said: SaidUnit, key: string, at: At): ReviewCard {
     entry_kind: null,
     name: null,
     place: placeIn(at, said.place),
-    note: said.note,
+    note: said.kind === "template" ? said.note : null,
     toggle: toggleOf(said.collapsed, body, TOGGLE.text),
     body,
   };

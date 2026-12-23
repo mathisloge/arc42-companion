@@ -17,7 +17,7 @@ import {
   type Diagram,
   type DiagramSourceFile,
 } from "../diagrams/index.js";
-import type { PageAt } from "../domain/index.js";
+import { diagramSides, type DiagramSides, type PageAt } from "../domain/index.js";
 import type { DocumentationUnit, Units } from "../workspace/index.js";
 import { relativeTo } from "./io.js";
 
@@ -38,8 +38,7 @@ export interface Adopted {
   readonly line: number;
   /** The diagram's key, as `d2 preview` gives that macro's diagram on that page. */
   readonly key: string;
-  readonly before: Diagram | null;
-  readonly after: Diagram | null;
+  readonly sides: DiagramSides;
 }
 
 const onDisk = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
@@ -119,12 +118,16 @@ export async function adoptedIn(units: Units, texts: Texts, cwd: string): Promis
     after.diagram === null
       ? before.diagram
       : (matchBefore(after.all, before.all).get(after.diagram) ?? null);
+  const sides = diagramSides(
+    texts.before === null ? null : matched,
+    texts.after === null ? null : after.diagram,
+  );
+  if (sides === null) return null;
   return {
+    sides,
     owner: { unit, name: page, page: unit.page(page) },
     shown: relativeTo(cwd, path.join(unit.folder, page)),
     line,
     key,
-    before: texts.before === null ? null : matched,
-    after: texts.after === null ? null : after.diagram,
   };
 }

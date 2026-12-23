@@ -54,6 +54,7 @@ export { placeLine } from "./place.js";
 export {
   adoptedChangesOf,
   changesOf,
+  diagramSides,
   fileChangesOf,
   type Counts,
   type DiagramItem,
@@ -69,7 +70,10 @@ export {
   type TextUnit,
   type Word,
   type Words,
-} from "./changes.js";
+  type DiagramSides,
+  type FieldAddition,
+  type Route,
+} from "./changes/index.js";
 export { oldSide } from "./old-side.js";
 export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
 export { ownTags, type OwnTags } from "./q42-tags.js";

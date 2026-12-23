@@ -155,7 +155,7 @@ function changeOf(file: WrittenFile, reviewedElsewhere: ReadonlySet<string>): Fi
   if (file.adopted !== null) {
     // Reviewed as its owning page's diagram, its header that of the macro naming it.
     const { owner, shown, line, key } = file.adopted;
-    const summary = adoptedChangesOf(key, versions, file.adopted);
+    const summary = adoptedChangesOf(key, versions, file.adopted.sides);
     return {
       versions,
       header: summary.firstLine === null ? null : placeLine(owner, line, { shown }),

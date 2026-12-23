@@ -11,7 +11,7 @@ import { notDrawn, sketch, type DiagramPreview } from "./sketch.js";
 import type { DiagramsAt, FileChange } from "./write.js";
 
 /** A changed diagram, read. */
-export interface ReadDiagram extends DiagramItem {
+export type ReadDiagram = DiagramItem & {
   /**
    * Its edges added, removed and relabelled, an added or removed diagram counted against an
    * empty side; null when it is in no unit, D2 cannot read a side, or D2.js could not load.
@@ -19,7 +19,7 @@ export interface ReadDiagram extends DiagramItem {
   readonly edges: EdgeCounts | null;
   /** Null when no preview is asked for, and for a removed diagram. */
   readonly preview: DiagramPreview | null;
-}
+};
 
 export type ReadItem = Exclude<Item, DiagramItem> | ReadDiagram;
 

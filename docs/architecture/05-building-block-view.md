@@ -310,7 +310,7 @@ The Check rules that read `site.kind` need a look too.
 
 It hides how each strict form is written in both page formats, when a chapter counts as Not yet written, what an Entry holds, how a text is compared, and D2's statement tree.
 
-**Where to read next:** [what a reader and a view are](../../ts/domain/index.ts), [what an Entry holds](../../ts/domain/outline.ts), [the forms a text is compared in](../../ts/domain/text.ts), [the model of the Change summary](../../ts/domain/changes.ts).
+**Where to read next:** [what a reader and a view are](../../ts/domain/index.ts), [what an Entry holds](../../ts/domain/outline.ts), [the forms a text is compared in](../../ts/domain/text.ts), [the model of the Change summary](../../ts/domain/changes/index.ts).
 
 **Adding a domain concept** takes these steps:
 

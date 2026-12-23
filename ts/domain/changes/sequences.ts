@@ -3,7 +3,7 @@
  * field's word segments by its sentences first, and where each line of a page lands in its
  * next version.
  */
-import type { Page } from "../document/index.js";
+import type { Page } from "../../document/index.js";
 
 /** Lines `from` to `to`, both included. */
 export function span(from: number, to: number): number[] {

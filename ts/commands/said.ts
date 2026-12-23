@@ -17,9 +17,11 @@ import type {
   Counts,
   EntryChange,
   Fact,
+  FieldAddition,
   FieldChange,
   FieldName,
   Reworded,
+  Route,
   Segment,
   Span,
   TextUnit,
@@ -80,15 +82,13 @@ export interface SaidField {
   readonly segments: readonly SaidSegment[];
 }
 
-export interface SaidUnit extends Said {
-  readonly unit: TextUnit;
-  /** An added or removed unit's text, a changed one's old and new; null where it has none. */
-  readonly text: string | null;
-  readonly old: string | null;
-  readonly new: string | null;
-  /** A template unit's note, `<n> paragraphs`; null for any other unit. */
-  readonly note: string | null;
-}
+export type SaidUnit = Said &
+  (
+    | { readonly kind: "added" | "removed"; readonly text: string }
+    | { readonly kind: "changed"; readonly old: string; readonly new: string }
+    /** `note`: `<n> paragraphs`. */
+    | { readonly kind: "template"; readonly note: string; readonly paragraphs: readonly string[] }
+  );
 
 /** An item said. */
 export interface SaidItem extends Said {
@@ -227,8 +227,6 @@ const wordText = (word: Word): string => (typeof word === "string" ? word : fact
 /** A text said: its words, separated by spaces. */
 const textOf = (words: Words): string => words.map(wordText).join(" ");
 
-const maybeText = (words: Words | null): string | null => (words === null ? null : textOf(words));
-
 /** A field's name said. */
 function fieldText(name: FieldName): string {
   if (typeof name === "string") return name;
@@ -320,40 +318,84 @@ function runSide(words: Words, { from, to }: Span): Line {
   return [start > 0 ? "… " : "", { text }, end < words.length ? " …" : ""];
 }
 
-/**
- * The lines of a changed field: one per changed run, `<field>: <old side> → <new side>`. A
- * field of a restructured Entry holds only added words (text found nowhere on the old side)
- * and says `<field>: added <new side>`.
- */
-function runLines(field: string, change: FieldChange, restructured: boolean): Line[] {
-  return change.runs.map(({ before, after }) =>
-    restructured
-      ? [`${field}: added `, ...runSide(change.after, after)]
-      : [`${field}: `, ...runSide(change.before, before), " → ", ...runSide(change.after, after)],
-  );
-}
+/** The lines of a changed field: one per changed run, `<field>: <old side> → <new side>`. */
+const changedLines = (change: FieldChange): Line[] =>
+  change.runs.map(({ before, after }) => [
+    `${fieldText(change.field)}: `,
+    ...runSide(change.before, before),
+    " → ",
+    ...runSide(change.after, after),
+  ]);
 
-/** An Entry item's headline. */
-function entryHeadline(item: EntryChange, text: string | null): Line {
-  const label = item.entryKind === null ? item.name : `${item.entryKind} ${item.name}`;
-  const moved = item.fromSection === null ? "" : ` from ${item.fromSection} to ${item.toSection}`;
-  const opening = `${VERB[item.kind]}: ${label}`;
+/** The lines of a restructured Entry's field: one per run of added words. */
+const addedLines = (change: FieldAddition): Line[] =>
+  change.added.map((run) => [`${fieldText(change.field)}: added `, ...runSide(change.after, run)]);
+
+const fromTo = ({ from, to }: Route): string => ` from ${from} to ${to}`;
+const route = ({ from, to }: Route): string => `${from} ${ARROW} ${to}`;
+
+/** What an Entry's kind of change says: its headline after the name, its note, its details. */
+function entryDetails(
+  item: EntryChange,
+): Pick<SaidItem, "note" | "text" | "values" | "fields" | "runs"> & { after: Line } {
+  const none = { text: null, values: [], fields: [], runs: [], note: null };
   switch (item.kind) {
     case "added":
-      return [opening, ...(text === null ? [] : [": ", { text }])];
-    case "removed":
+    case "removed": {
+      const values = item.values.map(({ field, value }) => ({
+        field: fieldText(field),
+        text: textOf(value),
+      }));
+      if (values.length === 0) return { ...none, after: [] };
+      const text = values.map((value) => value.text).join(" · ");
+      return { ...none, text, values, after: item.kind === "added" ? [": ", { text }] : [] };
+    }
     case "changed":
-      return [opening];
-    case "renamed":
-      return [`${opening} (was ${item.was})${moved}`];
-    case "restructured":
-      return [`${opening} from :${item.from}${item.was === null ? "" : ` (was ${item.was})`}`];
+      return { ...none, ...changedFields(item.fields), after: [] };
+    case "renamed": {
+      const { was, moved } = item;
+      return {
+        ...none,
+        ...changedFields(item.fields),
+        note: moved === null ? `was ${was}` : `was ${was} · ${route(moved)}`,
+        after: [` (was ${was})${moved === null ? "" : fromTo(moved)}`],
+      };
+    }
     case "moved":
-      return [`${opening}${moved}`];
+      return {
+        ...none,
+        ...changedFields(item.fields),
+        note: route(item.moved),
+        after: [fromTo(item.moved)],
+      };
+    case "restructured": {
+      const { from, was, fields } = item;
+      return {
+        ...none,
+        fields: fields.map((change) => saidField(change, false)),
+        runs: fields.flatMap(addedLines),
+        note: was === null ? `from line ${from}` : `from ${was} · line ${from}`,
+        after: [` from :${from}${was === null ? "" : ` (was ${was})`}`],
+      };
+    }
     default:
-      return item.kind satisfies never;
+      return item satisfies never;
   }
 }
+
+const changedFields = (fields: readonly FieldChange[]) => ({
+  fields: fields.map((change) => saidField(change, change.old)),
+  runs: fields.flatMap(changedLines),
+});
+
+const saidField = (
+  { field, line, segments }: Pick<FieldChange, "field" | "line" | "segments">,
+  old: boolean,
+): SaidField => ({
+  field: fieldText(field),
+  place: placeOf({ line, old }),
+  segments: segments.map(({ op, words }) => ({ op, text: textOf(words) })),
+});
 
 /** Why a diagram D2 rejects was not rendered: `d2 preview` prints D2's problems in its place. */
 const REJECTED = "D2 rejects it";
@@ -380,29 +422,6 @@ function diagramHeadline(item: ReadDiagram): Line {
   return [`Diagram ${item.key}: ${edgesText(item) ?? "changed"}`];
 }
 
-/** A route from one section to another: `<from> → <to>`; null when there was no move. */
-const route = (from: string | null, to: string | null): string | null =>
-  from === null || to === null ? null : `${from} ${ARROW} ${to}`;
-
-/** An Entry item's note: its route, a rename's old id, or where a restructure took it from. */
-function entryNote(item: EntryChange): string | null {
-  const moved = route(item.fromSection, item.toSection);
-  switch (item.kind) {
-    case "moved":
-      return moved;
-    case "renamed":
-      return [`was ${item.was}`, ...(moved === null ? [] : [moved])].join(" · ");
-    case "restructured":
-      return item.was === null ? `from line ${item.from}` : `from ${item.was} · line ${item.from}`;
-    case "added":
-    case "removed":
-    case "changed":
-      return null;
-    default:
-      return item.kind satisfies never;
-  }
-}
-
 /**
  * A badge's tone from the kind of change of an Entry, diagram or file: added, removed,
  * moved, or changed for every other kind (changed, renamed, restructured).
@@ -425,55 +444,36 @@ function toneOf(change: EntryChange["kind"]): Tone {
 /** A unit of section text, said. */
 function saidUnit(unit: TextUnit): SaidUnit {
   const place = placeOf(unit);
-  const texts = {
-    unit,
-    text: maybeText(unit.text),
-    old: maybeText(unit.before),
-    new: maybeText(unit.after),
-    note: null,
-  };
   switch (unit.kind) {
     case "changed": {
-      const headline = [
-        `${VERB.changed}: `,
-        { text: texts.old ?? "" },
-        " → ",
-        { text: texts.new ?? "" },
-      ];
-      return { ...texts, headline, badge: "changed", tone: "changed", place, collapsed: false };
-    }
-    case "added":
-      return {
-        ...texts,
-        headline: [`${VERB.added}: `, { text: texts.text ?? "" }],
-        badge: "added",
-        tone: "added",
+      const [old, now] = [textOf(unit.before), textOf(unit.after)];
+      const headline = [`${VERB.changed}: `, { text: old }, ` ${ARROW} `, { text: now }];
+      const said = {
+        headline,
+        badge: "changed",
+        tone: "changed",
         place,
         collapsed: false,
-      };
-    case "removed":
-      return {
-        ...texts,
-        headline: [`${VERB.removed}: `, { text: texts.text ?? "" }],
-        badge: "removed",
-        tone: "removed",
-        place,
-        collapsed: true,
-      };
+      } as const;
+      return { ...said, kind: "changed", old, new: now };
+    }
+    case "added":
+    case "removed": {
+      const { kind } = unit;
+      const text = textOf(unit.text);
+      const headline = [`${VERB[kind]}: `, { text }];
+      const collapsed = kind === "removed";
+      return { headline, badge: kind, tone: kind, place, collapsed, kind, text };
+    }
     case "template": {
-      const paragraphs = counted(unit.paragraphs?.length ?? 0, "paragraph", "paragraphs");
-      return {
-        ...texts,
-        headline: [`${VERB.removed}: template text (${paragraphs})`],
-        badge: "template text removed",
-        tone: "removed",
-        place,
-        collapsed: true,
-        note: paragraphs,
-      };
+      const { kind, paragraphs } = unit;
+      const note = counted(paragraphs.length, "paragraph", "paragraphs");
+      const headline = [`${VERB.removed}: template text (${note})`];
+      const badge = "template text removed";
+      return { headline, badge, tone: "removed", place, collapsed: true, kind, note, paragraphs };
     }
     default:
-      return unit.kind satisfies never;
+      return unit satisfies never;
   }
 }
 
@@ -500,31 +500,16 @@ function saidItem(item: ReadItem): SaidItem {
     case "renamed":
     case "moved":
     case "restructured": {
-      const restructured = item.kind === "restructured";
-      const values = item.values.map(({ field, value }) => ({
-        field: fieldText(field),
-        text: textOf(value),
-      }));
-      // An added or removed Entry's text: its field values, joined with ` · `.
-      const text = values.length === 0 ? null : values.map((value) => value.text).join(" · ");
+      const { after, ...details } = entryDetails(item);
+      const label = item.entryKind === null ? item.name : `${item.entryKind} ${item.name}`;
       return {
         ...plain,
-        text,
-        values,
+        ...details,
         head: { entryKind: item.entryKind, name: item.name },
-        note: entryNote(item),
-        headline: entryHeadline(item, text),
+        headline: [`${VERB[item.kind]}: ${label}`, ...after],
         badge: item.kind,
         tone: toneOf(item.kind),
         collapsed: item.kind === "removed",
-        fields: item.fields.map(({ field, line, old, segments }) => ({
-          field: fieldText(field),
-          place: placeOf({ line, old }),
-          segments: segments.map(({ op, words }) => ({ op, text: textOf(words) })),
-        })),
-        runs: item.fields.flatMap((change) =>
-          runLines(fieldText(change.field), change, restructured),
-        ),
         children: item.children.map(saidItem),
       };
     }
@@ -538,7 +523,7 @@ function saidItem(item: ReadItem): SaidItem {
         collapsed: false,
       };
     case "section_removed": {
-      const lines = counted(item.lines ?? 0, "line", "lines");
+      const lines = counted(item.lines, "line", "lines");
       return {
         ...plain,
         head: { entryKind: null, name: item.title },
@@ -553,10 +538,8 @@ function saidItem(item: ReadItem): SaidItem {
       return {
         ...plain,
         head: { entryKind: null, name: item.title },
-        note: route(item.fromSection, item.toSection),
-        headline: [
-          `${VERB.moved}: section ${item.title} from ${item.fromSection} to ${item.toSection}`,
-        ],
+        note: route(item.moved),
+        headline: [`${VERB.moved}: section ${item.title}${fromTo(item.moved)}`],
         badge: "section moved",
         tone: "moved",
         collapsed: false,

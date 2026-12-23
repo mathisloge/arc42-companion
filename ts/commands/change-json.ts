@@ -2,13 +2,16 @@
  * `changes --json`: the said model in snake_case, every text in full (tool-package.md,
  * *`--json`*). Internal to `changes.ts`.
  */
-import type { Counts } from "../domain/index.js";
-import { whole, type Line, type Place, type SaidFile, type SaidItem } from "./said.js";
+import type { Counts, EntryChange, Route } from "../domain/index.js";
+import {
+  whole,
+  type Line,
+  type Place,
+  type SaidFile,
+  type SaidItem,
+  type SaidUnit,
+} from "./said.js";
 import { previewReport, type DiagramPreview } from "./sketch.js";
-
-/** An object with the entries whose value is not null. */
-const present = (entries: Record<string, unknown>): Record<string, unknown> =>
-  Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== null));
 
 const saidJson = (said: { headline: Line; badge: string; place: Place; collapsed: boolean }) => ({
   headline: whole(said.headline),
@@ -21,6 +24,42 @@ const saidJson = (said: { headline: Line; badge: string; place: Place; collapsed
 function previewJson(preview: DiagramPreview) {
   const { id: _id, line: _line, ...report } = previewReport(preview);
   return report;
+}
+
+const routeJson = ({ from, to }: Route) => ({ from_section: from, to_section: to });
+
+/** What only an Entry's kind of change has; a key its kind lacks is left out. */
+function entryFacts(item: EntryChange, { text, values }: SaidItem): Record<string, unknown> {
+  switch (item.kind) {
+    case "added":
+    case "removed":
+      return values.length === 0 ? {} : { text, values };
+    case "changed":
+      return {};
+    case "renamed":
+      return { was: item.was, ...(item.moved === null ? {} : routeJson(item.moved)) };
+    case "moved":
+      return routeJson(item.moved);
+    case "restructured":
+      return { ...(item.was === null ? {} : { was: item.was }), from: item.from };
+    default:
+      return item satisfies never;
+  }
+}
+
+/** A unit's text, by its kind. */
+function unitText(unit: SaidUnit): Record<string, unknown> {
+  switch (unit.kind) {
+    case "added":
+    case "removed":
+      return { text: unit.text };
+    case "changed":
+      return { old: unit.old, new: unit.new };
+    case "template":
+      return { paragraphs: unit.paragraphs };
+    default:
+      return unit satisfies never;
+  }
 }
 
 /** An item as `--json` writes it. */
@@ -39,43 +78,24 @@ function itemJson(said: SaidItem): Record<string, unknown> {
         ...head,
         entry_kind: item.entryKind,
         name: item.name,
-        ...present({
-          text: said.text,
-          values: said.values.length === 0 ? null : said.values,
-          was: item.was,
-          from: item.from,
-          from_section: item.fromSection,
-          to_section: item.toSection,
-        }),
+        ...entryFacts(item, said),
         fields: said.fields,
         children,
       };
     case "section_added":
+      return { ...head, title: item.title, children };
     case "section_removed":
+      return { ...head, title: item.title, lines: item.lines, children };
     case "section_moved":
-      return {
-        ...head,
-        title: item.title,
-        ...present({
-          lines: item.lines,
-          from_section: item.fromSection,
-          to_section: item.toSection,
-        }),
-        children,
-      };
+      return { ...head, title: item.title, ...routeJson(item.moved), children };
     case "section_text":
       return {
         ...head,
         title: item.title,
         units: said.units.map((unit) => ({
-          kind: unit.unit.kind,
+          kind: unit.kind,
           ...saidJson(unit),
-          ...present({
-            text: unit.text,
-            old: unit.old,
-            new: unit.new,
-            paragraphs: unit.unit.paragraphs,
-          }),
+          ...unitText(unit),
         })),
         children,
       };
