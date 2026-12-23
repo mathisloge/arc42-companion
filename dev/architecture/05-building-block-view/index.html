@@ -2649,7 +2649,7 @@ A <em>strict form</em> is the table or field layout a chapter's Entries have, a 
 </tr>
 </tbody>
 </table>
-<p>It hides the markup of both formats, the parsers Asciidoctor.js and mdast, and how sections nest and end.</p>
+<p>It hides the markup of both formats, the parsers Asciidoctor.js and Sätteri, and how sections nest and end.</p>
 <p><strong>Where to read next:</strong> <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/document/page.ts">what a page holds and what a format gives</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/document/outline.ts">the page outline</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/document/inline.ts">reading a cell, a field value or a line</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/document/formats/index.ts">the format registry</a>.</p>
 <p><strong>Adding a page format</strong> takes these steps:</p>
 <ol>
@@ -2739,7 +2739,7 @@ A <em>strict form</em> is the table or field layout a chapter's Entries have, a 
 </tbody>
 </table>
 <p>It hides how a unit is found, how <code>arc42.yml</code> is read and validated, git, fetching another repository, and the Site of each unit.</p>
-<p><strong>Where to read next:</strong> <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/index.ts">opening a workspace</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/unit.ts">what a unit offers</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/site.ts">what a Site answers</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/diagram-style.ts">the diagram style</a>.</p>
+<p><strong>Where to read next:</strong> <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/units.ts">asking for units</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/discovery.ts">how a unit is found</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/unit.ts">what a unit offers</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/site.ts">what a Site answers</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/diagram-style.ts">the diagram style</a>.</p>
 <p><strong>Adding a Site</strong> is one adapter in <code>ts/workspace/sites/</code>, its entry in <code>kinds.ts</code>, <code>antora-format.ts</code> and <code>index.ts</code> there, and its fields and their rules in the Setup record's schema.
 The Check rules that read <code>site.kind</code> need a look too.</p>
 <p><strong>Rejected.</strong> Passing on what only one Site has, such as an Antora component name: every reader would then have to know each Site.</p>
@@ -2764,10 +2764,10 @@ The Check rules that read <code>site.kind</code> need a look too.</p>
 </tbody>
 </table>
 <p>It hides how each strict form is written in both page formats, when a chapter counts as Not yet written, what an Entry holds, how a text is compared, and D2's statement tree.</p>
-<p><strong>Where to read next:</strong> <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/index.ts">what a reader and a view are</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/outline.ts">what an Entry holds</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/text.ts">the forms a text is compared in</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/changes.ts">the model of the Change summary</a>.</p>
+<p><strong>Where to read next:</strong> <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/index.ts">what a reader and a view are</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/outline.ts">what an Entry holds</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/text.ts">the forms a text is compared in</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/changes/index.ts">the model of the Change summary</a>.</p>
 <p><strong>Adding a domain concept</strong> takes these steps:</p>
 <ol>
-<li>Write one reader in <code>ts/domain/</code>, memoise it with <code>perUnit</code> and export it from <code>index.ts</code>. The comment of <code>readableChapter</code> in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/chapters.ts"><code>chapters.ts</code></a> says which readers skip a chapter that is not in its strict form.</li>
+<li>Write one reader in <code>ts/domain/</code> and export it from <code>index.ts</code>. The reader of one chapter is a <code>chapterReader</code> (<a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/chapters.ts"><code>chapters.ts</code></a>): it gives null while the chapter cannot be read, and <code>asWritten</code> for the few that decide even then. Any other reader is memoised with <code>perUnit</code>.</li>
 <li>Declare a new strict form in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/forms.ts"><code>forms.ts</code></a>, with its chapter's entry in <code>FORMS</code>, so that CR-SET-06 reports a chapter that is not in it. A table form also goes into <code>TABLE_FORMS</code>.</li>
 <li>Add new column and field names as Labels to <code>shared/arc42-cc-by-sa/en/labels.yml</code>, and rebuild the shared reference.</li>
 </ol>
@@ -2795,11 +2795,12 @@ The Check rules that read <code>site.kind</code> need a look too.</p>
 <p>Each rule hides one condition, and the module adds only how the rules are declared, loaded and ordered.</p>
 <p><strong>Where to read next:</strong> <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/rules/rule.ts">what a rule declares and reads</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/rules/index.ts">how the rules are loaded</a>, <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/rules/owner.ts">who owns a finding</a>, <a href="https://github.com/mathisloge/arc42-companion/tree/develop/ts/rules/catalogue">the rules</a>.</p>
 <p><strong>Adding a Check rule</strong> starts in the catalogue of the <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/check-rules.md">check rules</a>, in a pull request of its own.
-Then it is one file <code>ts/rules/catalogue/&lt;rule-id&gt;.ts</code>, and at least one <code>good*</code> and one <code>bad*</code> folder under <code>tests/rules/&lt;rule-id&gt;/</code>, the <code>bad*</code> one with its <code>expected.json</code>.
+Then it is one file <code>ts/rules/catalogue/&lt;rule-id&gt;.ts</code>, its line in <code>ts/rules/all.ts</code>, and at least one <code>good*</code> and one <code>bad*</code> folder under <code>tests/rules/&lt;rule-id&gt;/</code>, the <code>bad*</code> one with its <code>expected.json</code>.
 A new rule family also needs its place in <code>FAMILIES</code> in <code>rule.ts</code>.
 When the rule needs a fact no <code>domain</code> view offers, the fact goes into the view, not into the rule.</p>
-<p><strong>Rejected.</strong> Views that say whether their chapter is written: every rule would have to check that first.
-Instead a rule lists the chapters it skips on, and <code>engine</code> applies the list.</p>
+<p><strong>Rejected.</strong> A list in each rule of all the chapters it skips on: it repeats which views the rule reads, and the two can disagree.
+Instead the view of a chapter that cannot be read is null, and the type check makes every rule answer that.
+Only a rule that still decides while a chapter is absent lists that chapter, and <code>engine</code> applies the list.</p>
 <p><a id="bb-engine"></a></p>
 <h3 id="engine">engine<a class="headerlink" href="#engine" title="Permanent link">&para;</a></h3>
 <table>

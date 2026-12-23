@@ -2478,7 +2478,7 @@ An import cycle fails too, also between the files of one module.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/.dependency-cruiser.cjs">dependency rules</a></p>
 <p><a id="concept-async-shell"></a></p>
 <h3 id="async-shell-pure-core">Async shell, pure core<a class="headerlink" href="#async-shell-pure-core" title="Permanent link">&para;</a></h3>
-<p>The waiting for a unit happens up front, in <code>openWorkspace</code>: it reads the units the run needs and the System documentation they belong to, and returns an immutable snapshot.
+<p>The waiting for a unit happens up front, in <code>workspace</code>: a subcommand asks for the units it needs, and each is opened as an immutable snapshot, with the System documentation it belongs to.
 For <code>check</code> it also fetches other repositories and runs D2.js on the diagrams.
 <code>domain</code>, <code>rules</code>, <code>engine</code> and <code>report</code> are synchronous and pure over that snapshot.</p>
 <p><strong>Why.</strong> What a check waits for, such as the file reads, the fetch and D2.js, all fits in the load phase.
@@ -2505,7 +2505,7 @@ It allows format knowledge in <code>document</code> and in the Antora Site, whos
 <p><a id="concept-findings-are-data"></a></p>
 <h3 id="findings-are-data-failures-are-exceptions">Findings are data, failures are exceptions<a class="headerlink" href="#findings-are-data-failures-are-exceptions" title="Permanent link">&para;</a></h3>
 <p>A document that breaks a Check rule yields <code>Finding</code>s and never throws.
-A usage problem or a D2.js that cannot load throws, and only <code>cli</code> turns that into exit code 2.
+A usage problem throws, and so does a machine that cannot do what the run needs, such as load D2.js or open a file; only <code>cli</code> turns that into exit code 2.
 Any other exception, such as a file that cannot be written, passes through <code>run</code> unhandled.</p>
 <p><strong>Why.</strong> <!-- arc42:todo --> Open point: no source states the reason.</p>
 <p><strong>Limits.</strong> <!-- arc42:todo --> Open point: no source names a case this rule does not cover.</p>
