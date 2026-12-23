@@ -18,7 +18,6 @@ export default defineRule({
   severity: "warning",
   title: "Domain model labels are glossary terms",
   owner: "arc42-concepts",
-  skipsOn: ["8"],
   check({ unit, finding }) {
     const found = concepts(unit);
     const model = found?.concepts.find(({ anchors }) =>

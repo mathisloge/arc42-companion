@@ -38,7 +38,6 @@ export default defineRule({
   severity: "error",
   title: "Ranks unique, every pair decided, no cycle",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.2"],
   check({ unit, finding }: RuleContext) {
     const goals = qualityGoals(unit);
     if (goals === null || unit.record.mode === "subsystem") return [];

@@ -13,7 +13,6 @@ export default defineRule({
   severity: "warning",
   title: "*Details* links no superseded, deprecated or rejected ADR",
   owner: "arc42-decisions",
-  skipsOn: ["4", "9"],
   check({ unit, finding }) {
     const found = approaches(unit);
     if (found === null) return [];

@@ -13,7 +13,6 @@ export default defineRule({
   severity: "warning",
   title: "*Applies to* present and names known blocks",
   owner: "arc42-concepts",
-  skipsOn: ["8"],
   check({ unit, finding }) {
     const found = concepts(unit);
     if (found === null) return [];

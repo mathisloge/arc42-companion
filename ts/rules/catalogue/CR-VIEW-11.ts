@@ -27,7 +27,6 @@ export default defineRule({
   severity: "info",
   title: "Top-level folder mapped to no block",
   owner: "arc42-views",
-  skipsOn: ["5"],
   onlyWithCode: true,
   check({ unit, finding }) {
     const view = buildingBlocks(unit);

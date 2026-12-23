@@ -11,7 +11,6 @@ export default defineRule({
   severity: "info",
   title: "Ranked goal served by no Approach",
   owner: "arc42-decisions",
-  skipsOn: ["4", "1.2"],
   check({ unit, finding }) {
     const found = approaches(unit);
     const goals = qualityGoals(unit);

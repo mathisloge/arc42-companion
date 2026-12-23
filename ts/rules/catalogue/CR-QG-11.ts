@@ -9,7 +9,6 @@ export default defineRule({
   severity: "info",
   title: "Fewer than three ranked goals",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.2"],
   check({ unit, finding }) {
     const goals = qualityGoals(unit);
     if (goals === null || unit.record.mode === "subsystem") return [];

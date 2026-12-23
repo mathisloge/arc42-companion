@@ -11,7 +11,7 @@ export default defineRule({
   severity: "warning",
   title: "Runtime scenario actors are known keys",
   owner: "arc42-views",
-  skipsOn: ["3", "5", "6"],
+  skipsOn: ["3", "5"],
   check({ unit, finding }) {
     const view = runtimeScenarios(unit);
     if (view === null) return [];

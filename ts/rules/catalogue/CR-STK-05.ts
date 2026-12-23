@@ -10,7 +10,6 @@ export default defineRule({
   severity: "warning",
   title: "Subsystem row references a system role",
   owner: "arc42-stakeholders",
-  skipsOn: ["1.3"],
   check({ unit, finding }) {
     const system = systemOf(unit);
     if (system === null) return [];

@@ -10,7 +10,6 @@ export default defineRule({
   severity: "warning",
   title: "Refined block has Why refined",
   owner: "arc42-views",
-  skipsOn: ["5"],
   check({ unit, finding }) {
     const view = buildingBlocks(unit);
     if (view === null) return [];

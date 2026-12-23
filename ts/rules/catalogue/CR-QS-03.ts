@@ -11,7 +11,6 @@ export default defineRule({
   severity: "error",
   title: "One Headline scenario per ranked goal, equal to 1.2",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10", "1.2"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     const goals = qualityGoals(unit);

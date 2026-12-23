@@ -10,7 +10,6 @@ export default defineRule({
   severity: "warning",
   title: "No email address in a row",
   owner: "arc42-stakeholders",
-  skipsOn: ["1.3"],
   check({ unit, finding }) {
     const own = stakeholders(unit);
     if (own === null) return [];

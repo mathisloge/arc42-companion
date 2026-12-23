@@ -9,7 +9,6 @@ export default defineRule({
   severity: "warning",
   title: "At most five ranked goals",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.2"],
   check({ unit, finding }) {
     const goals = qualityGoals(unit);
     const firstOver = goals?.ranked[MOST];

@@ -16,7 +16,6 @@ export default defineRule({
   severity: "error",
   title: "Shown ADR status equals the ADR's Status",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     const chapter9 = decisions(unit);
     const onIndex =

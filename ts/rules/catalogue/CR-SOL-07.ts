@@ -11,7 +11,6 @@ export default defineRule({
   severity: "warning",
   title: "*Serves* includes a linked ADR's Winning goal",
   owner: "arc42-decisions",
-  skipsOn: ["4", "9"],
   check({ unit, finding }) {
     const found = approaches(unit);
     if (found === null) return [];

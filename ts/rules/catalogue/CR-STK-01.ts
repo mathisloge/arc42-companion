@@ -7,7 +7,6 @@ export default defineRule({
   severity: "error",
   title: "Stakeholder ids unique and slug-form",
   owner: "arc42-stakeholders",
-  skipsOn: ["1.3"],
   check({ unit, finding }) {
     const own = stakeholders(unit);
     if (own === null) return [];

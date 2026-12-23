@@ -10,7 +10,6 @@ export default defineRule({
   severity: "error",
   title: "Subsystem 1.2 cites existing system goals",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.2"],
   check({ unit, finding }) {
     const system = systemOf(unit);
     const goals = qualityGoals(unit);

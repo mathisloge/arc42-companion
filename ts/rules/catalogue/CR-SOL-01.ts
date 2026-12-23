@@ -11,7 +11,6 @@ export default defineRule({
   severity: "error",
   title: "SA ids unique and never reused",
   owner: "arc42-decisions",
-  skipsOn: ["4"],
   check({ unit, finding }) {
     const chapter = approaches(unit);
     if (chapter === null) return [];

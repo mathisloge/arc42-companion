@@ -12,7 +12,6 @@ export default defineRule({
   severity: "warning",
   title: "Terms in alphabetical order",
   owner: "arc42-glossary",
-  skipsOn: ["12"],
   check({ unit, finding }) {
     const own = glossary(unit);
     if (own === null) return [];

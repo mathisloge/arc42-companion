@@ -13,7 +13,6 @@ export default defineRule({
   severity: "info",
   title: "Open Headline scenario named by no risk item",
   owner: "arc42-risks",
-  skipsOn: ["11", "10", "1.2"],
   check({ unit, finding }) {
     const chapter10 = scenarios(unit);
     const chapter11 = risks(unit);

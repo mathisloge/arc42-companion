@@ -10,7 +10,6 @@ export default defineRule({
   severity: "error",
   title: "QS ids unique and never reused",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     if (chapter === null) return [];

@@ -12,7 +12,6 @@ export default defineRule({
   severity: "error",
   title: "Subsystem *Serves* only goals in its 1.2",
   owner: "arc42-decisions",
-  skipsOn: ["4"],
   check({ unit, finding }) {
     if (unit.record.mode !== "subsystem") return [];
     if (undecided(unit, "1.2")) return [];

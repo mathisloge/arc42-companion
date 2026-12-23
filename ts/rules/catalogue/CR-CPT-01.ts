@@ -12,7 +12,6 @@ export default defineRule({
   severity: "error",
   title: "Concept anchors unique",
   owner: "arc42-concepts",
-  skipsOn: ["8"],
   check({ unit, finding }) {
     const chapter = concepts(unit);
     if (chapter === null) return [];

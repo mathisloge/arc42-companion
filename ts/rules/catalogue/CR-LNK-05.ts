@@ -12,7 +12,6 @@ export default defineRule({
   severity: "error",
   title: "Deviation ADRs link an existing system item",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     const chapter = decisions(unit);
     if (chapter === null || systemOf(unit) === null) return [];

@@ -11,7 +11,6 @@ export default defineRule({
   severity: "error",
   title: "Superseded by resolves and forms no cycle",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     const chapter = decisions(unit);
     if (chapter === null) return [];

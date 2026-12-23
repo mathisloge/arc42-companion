@@ -5,7 +5,7 @@
  * documentation has no quality tree (its System documentation holds it), so the rule does not
  * apply to it. While the unit's style is not decided (ADR 0029) it decides nothing.
  */
-import { diagrams, qualityTree } from "../../domain/index.js";
+import { diagrams, qualityTree, scenarios } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -13,21 +13,20 @@ export default defineRule({
   severity: "error",
   title: "Quality tree equals the tool's output",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10"],
   check({ unit, finding }) {
+    const chapter = scenarios(unit);
     const tree = qualityTree(unit);
-    if (unit.record.mode === "subsystem" || tree === null) return [];
+    if (unit.record.mode === "subsystem" || chapter === null || tree === null) return [];
     // `tree` takes the classes and the style line from the unit's style, and stops without it.
     if (diagrams(unit).style.effective === null) return [];
     const { block, staleAt } = tree;
     const title = `10.1 ${unit.labels.text("section.10.1")}`;
     const write = `arc42-companion tree ${unit.name} --write`;
     if (block === null) {
-      const chapter = unit.chapter("10");
       return [
         finding(`chapter 10 has no ${title}, which holds the quality tree`, {
-          file: chapter?.pageName ?? null,
-          line: chapter?.heading.line ?? null,
+          file: chapter.file,
+          line: chapter.line,
         }),
       ];
     }

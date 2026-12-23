@@ -14,7 +14,6 @@ export default defineRule({
   severity: "error",
   title: "Every *Serves* id exists",
   owner: "arc42-decisions",
-  skipsOn: ["4"],
   check({ unit, finding }) {
     const found = approaches(unit);
     if (found === null) return [];

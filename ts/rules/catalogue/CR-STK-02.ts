@@ -7,7 +7,6 @@ export default defineRule({
   severity: "warning",
   title: "Row has role, concerns and expectations",
   owner: "arc42-stakeholders",
-  skipsOn: ["1.3"],
   check({ unit, finding }) {
     const own = stakeholders(unit);
     if (own === null) return [];

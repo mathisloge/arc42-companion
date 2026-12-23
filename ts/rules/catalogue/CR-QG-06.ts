@@ -12,7 +12,6 @@ export default defineRule({
   severity: "warning",
   title: "Every Major stakeholder served or has a reason",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.3", "1.2"],
   check({ unit, finding }) {
     const roles = stakeholders(unit);
     const goals = qualityGoals(unit);
