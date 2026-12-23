@@ -15,7 +15,7 @@
  * `ranked` are the ranked goals, each with its overview row (Headline measure, Target) and
  * its block (Floor, Serves, Q42); `pairs`, `withdrawn`, `helpsMeet` and `reasons` are the
  * other parts of 1.2. A goal is defined in 1.2 or, a further goal, in chapter 10:
- * `goalDefinitions`, `definedGoals`, `definesGoal` and `goalKind` answer over both.
+ * `goalDefinitions`, `definesGoal` and `goalKind` answer over both.
  */
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
 import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
@@ -378,7 +378,7 @@ export const goalDefinitions = perUnit((unit: DocumentationUnit): readonly GoalD
  * The numbers of the goals the unit itself defines: ranked, and further goals that are not
  * withdrawn. A goal heading defines its goal whatever state its chapter is in.
  */
-export const definedGoals = perUnit((unit: DocumentationUnit): ReadonlySet<number> => {
+const definedGoals = perUnit((unit: DocumentationUnit): ReadonlySet<number> => {
   const further = scenarios.asWritten(unit)?.goals.filter((goal) => !goal.withdrawn) ?? [];
   const ranked = qualityGoals.asWritten(unit)?.ranked ?? [];
   return new Set([...ranked, ...further].map(({ number }) => number));
