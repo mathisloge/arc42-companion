@@ -6,22 +6,9 @@
  */
 import { diagramChange, type D2, type EdgeCounts } from "../diagrams/index.js";
 import type { DiagramItem, FileSummary, Item } from "../domain/index.js";
-import type { DocumentationUnit } from "../workspace/index.js";
 import { loadEngine, type Io } from "./io.js";
 import { notDrawn, sketch, type DiagramPreview } from "./sketch.js";
-
-/** Where the diagrams of a file of the write are read and drawn. */
-export interface DiagramsAt {
-  /** The unit whose style they are read with; undefined when the file is in no unit. */
-  readonly read: DocumentationUnit | undefined;
-  /** The unit they are sketched in, that of the new side; undefined when it is in none. */
-  readonly sketched: DocumentationUnit | undefined;
-  /**
-   * Whether the file is an adopted D2 file: its own diagram is sketched as `<key>-file`, so it
-   * never overwrites the sketch of its owning page's item when the write changes both.
-   */
-  readonly adopted: boolean;
-}
+import type { DiagramsAt, FileChange } from "./write.js";
 
 /** A changed diagram, read. */
 export interface ReadDiagram extends DiagramItem {
@@ -39,18 +26,19 @@ export type ReadItem = Exclude<Item, DiagramItem> | ReadDiagram;
 /** The Change summary of one file, its diagrams read. */
 export type ReadSummary = Omit<FileSummary, "items"> & { readonly items: readonly ReadItem[] };
 
+/** What changed in one file of a write, its diagrams read. */
+export type ReadChange = Omit<FileChange, "summary"> & { readonly summary: ReadSummary };
+
 /**
  * The files of a write with their changed diagrams read and, with `previews`, each that has an
  * after rendered with its before as `d2 preview` does. Nothing about a diagram itself throws:
  * one that cannot be read has no counts, and one that cannot be rendered is reported so.
  */
-export async function readDiagrams<
-  F extends { readonly summary: FileSummary; readonly diagramsAt: DiagramsAt },
->(
-  files: readonly F[],
+export async function readDiagrams(
+  files: readonly FileChange[],
   { previews }: { previews: boolean },
   io: Io,
-): Promise<(Omit<F, "summary"> & { readonly summary: ReadSummary })[]> {
+): Promise<ReadChange[]> {
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
 
@@ -74,7 +62,7 @@ export async function readDiagrams<
   }
 
   try {
-    const done: (Omit<F, "summary"> & { readonly summary: ReadSummary })[] = [];
+    const done: ReadChange[] = [];
     for (const file of files) {
       const items: ReadItem[] = [];
       for (const item of file.summary.items) {

@@ -9,7 +9,7 @@ import path from "node:path";
 
 import { rasterise, sketchFiles, type DrawableChange, type SkipReason } from "../diagrams/index.js";
 import type { DocumentationUnit, StyleUnread } from "../workspace/index.js";
-import { workspaceFolder, type Io } from "./io.js";
+import { relativeTo, workspaceFolder, type Io } from "./io.js";
 
 /**
  * Why a diagram's preview was not rendered, as a fact: it includes other files, its system's
@@ -86,7 +86,7 @@ export async function sketch(
   unit: DocumentationUnit,
   io: Io,
 ): Promise<DiagramPreview> {
-  const shown = (file: string): string => path.relative(io.cwd, file).split(path.sep).join("/");
+  const shown = (file: string): string => relativeTo(io.cwd, file);
   const { after } = change;
   const preview = await change.preview();
   if (preview.kind === "skipped") return notDrawn(key, after.line, preview.why);

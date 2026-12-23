@@ -165,6 +165,10 @@ export async function readStdin(io: Io): Promise<string> {
   return text + decoder.decode();
 }
 
+/** A file relative to `folder`, POSIX: with the working directory, as the output names it. */
+export const relativeTo = (folder: string, file: string): string =>
+  path.relative(folder, file).split(path.sep).join("/");
+
 /** Write a subcommand's `--json` output. */
 export function writeJson(io: Io, value: unknown): void {
   io.stdout.write(`${JSON.stringify(value, null, 2)}\n`);

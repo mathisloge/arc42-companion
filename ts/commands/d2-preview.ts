@@ -16,7 +16,7 @@ import path from "node:path";
 import { diagramChange, diagramKey, matchBefore, type Diagram } from "../diagrams/index.js";
 import { diagramsOf, IN_INDEX, indexText, type DocumentationUnit } from "../workspace/index.js";
 import { assertStyleReadable, pageDiagrams } from "./d2.js";
-import { loadEngine, UsageError, writeJson, type Io } from "./io.js";
+import { loadEngine, relativeTo, UsageError, writeJson, type Io } from "./io.js";
 import { reasonText } from "./said.js";
 import { sketch, type DiagramPreview } from "./sketch.js";
 
@@ -122,8 +122,7 @@ export async function d2Preview(
     if (options.json) {
       writeJson(io, { page: name, diagrams: previews.map(previewReport), exit_code: exitCode });
     } else {
-      const inUnit = (file: string): string =>
-        path.relative(unit.folder, path.resolve(io.cwd, file)).split(path.sep).join("/");
+      const inUnit = (file: string): string => relativeTo(unit.folder, path.resolve(io.cwd, file));
       io.stdout.write(asText(name, previews, inUnit));
     }
     return exitCode;

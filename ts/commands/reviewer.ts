@@ -14,26 +14,11 @@ import { reviewPage } from "./review-page.js";
 import type { DiagramPreview } from "./sketch.js";
 import type { ReviewView } from "./review-view.js";
 import type { SaidFile, SaidItem } from "./said.js";
+import type { Versions } from "./write.js";
 
-/** One file of a write: its two versions as texts, and where they come from. */
-export interface Compared {
-  /** Absolute. */
-  readonly file: string;
-  /** Relative to the working directory, POSIX. */
-  readonly shown: string;
-  /** The text before the write; null where the file was not there. */
-  readonly before: string | null;
-  /** The text after the write; null where the file is gone. */
-  readonly after: string | null;
-  /** The proposed copy, absolute; null when the file is compared with the index. */
-  readonly proposed: string | null;
-  /** The top folder of its git repository; null outside one. */
-  readonly root: string | null;
-}
-
-/** A write to show: each file's versions and its said model, previews filled in. */
+/** A write to show: each file's versions and its said model, its previews rendered. */
 export type Write = readonly {
-  readonly compared: Compared;
+  readonly versions: Versions;
   readonly said: SaidFile;
 }[];
 
@@ -58,8 +43,8 @@ const previewsOf = (items: readonly SaidItem[]): DiagramPreview[] =>
 function vsCode(editor: Editor, io: Io): Reviewer {
   return {
     show: async (write) => {
-      for (const { compared, said } of write) {
-        const { file, before, after, proposed, root } = compared;
+      for (const { versions, said } of write) {
+        const { file, before, after, proposed, root } = versions;
         const folder = await workspaceFolder(root ?? io.cwd);
         if (proposed !== null) {
           await (before === null ? editor.open(proposed) : editor.open("--diff", file, proposed));
@@ -104,7 +89,7 @@ function isLarge(files: readonly SaidFile[]): boolean {
  */
 function writeId(write: Write): string {
   const hash = createHash("sha256");
-  for (const { shown, before, after } of write.map(({ compared }) => compared)) {
+  for (const { shown, before, after } of write.map(({ versions }) => versions)) {
     for (const part of [shown, before ?? "", after ?? ""]) hash.update(`${part}\0`);
   }
   return hash.digest("hex").slice(0, 12);
@@ -118,14 +103,14 @@ function reviewPageReviewer(browser: Browser | undefined, io: Io): Reviewer {
   return {
     show: async (write, view) => {
       if (!isLarge(write.map((file) => file.said))) return { page: null };
-      const folder = await workspaceFolder(write[0]?.compared.root ?? io.cwd);
+      const folder = await workspaceFolder(write[0]?.versions.root ?? io.cwd);
       const page = path.join(folder, "review", `${writeId(write)}.html`);
       await mkdir(path.dirname(page), { recursive: true });
       await writeFile(
         page,
         reviewPage(
           view,
-          write.map(({ compared }) => compared.shown),
+          write.map(({ versions }) => versions.shown),
         ),
       );
       await browser?.open(page);

@@ -1,35 +1,18 @@
 /**
  * `changes <file>… [--proposed <copy>]… [--open] [--preview]`: the Change summary of one
- * write (ADR 0026, ADR 0027), one block per file in the order given. Each file is compared as
- * the git index holds it with the working tree, or, with `--proposed`, as it is with its
- * proposed copy. The domain works out what changed (`changesOf`); the wording module
- * (`said.ts`) says it, once per write; this file lays the said model out as the chat text,
- * with its cut rule, and as `--json`. Read-only, except `--preview` and `--open`, which write
- * only into the workspace folder: both render every changed diagram as `d2 preview` does
- * (`readDiagrams`); `--open` then asks the run's reviewer (`reviewer.ts`) to show the write and names
- * the page it wrote.
+ * write (ADR 0026, ADR 0027), one block per file in the order given. Each step takes the
+ * result of the one before: `write.ts` loads the write and says what changed in it,
+ * `read-diagrams.ts` reads its changed diagrams with D2.js, `said.ts` words it, and this file
+ * lays the said model out as the chat text, with its cut rule, and as `--json`. Read-only,
+ * except `--preview` and `--open`, which write only into the workspace folder: both render
+ * every changed diagram as `d2 preview` does; `--open` then asks the run's reviewer
+ * (`reviewer.ts`) to show the write and names the page it wrote.
  */
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
-import { isD2File } from "../diagrams/index.js";
-import { formatOf } from "../document/index.js";
-import {
-  adoptedChangesOf,
-  changesOf,
-  fileChangesOf,
-  oldSide,
-  placeLine,
-  type Counts,
-  type FileSummary,
-  type PageAt,
-} from "../domain/index.js";
-import { indexVersion, OnDisk, pageVersion, unitOf, type Workspace } from "../workspace/index.js";
-import { adoptedIn, type Adopted } from "./adopted.js";
+import type { Counts } from "../domain/index.js";
 import { previewDetails, previewReport } from "./d2-preview.js";
-import { openFor, UsageError, writeJson, type Io } from "./io.js";
-import { readDiagrams, type DiagramsAt } from "./read-diagrams.js";
-import { reviewerFor, type Compared } from "./reviewer.js";
+import { relativeTo, writeJson, type Io } from "./io.js";
+import { readDiagrams } from "./read-diagrams.js";
+import { reviewerFor } from "./reviewer.js";
 import {
   reviewPageLine,
   saidFile,
@@ -43,68 +26,7 @@ import {
 } from "./said.js";
 import type { DiagramPreview } from "./sketch.js";
 import { reviewView } from "./view.js";
-
-/** What changed in one file of the write. */
-interface FileChange {
-  readonly compared: Compared;
-  /** Its place header; null when it did not change. */
-  readonly header: string | null;
-  readonly summary: FileSummary;
-  readonly diagramsAt: DiagramsAt;
-}
-
-/**
- * A file's place header: that of its first item's line in the version `at`, or, for an item on
- * the old side, of the new-side line it lands on; null when nothing changed.
- */
-function headerOf({ items: [first] }: FileSummary, at: PageAt, shown: string): string | null {
-  return first === undefined
-    ? null
-    : placeLine(at, first.old ? first.order : first.line, { shown });
-}
-
-const readText = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
-
-const posix = (file: string): string => file.split(path.sep).join("/");
-
-/** The two versions of each file, from the index or from its proposed copy. */
-async function compare(files: readonly string[], proposed: readonly string[], io: Io) {
-  if (proposed.length > 0 && proposed.length !== files.length) {
-    throw new UsageError("give --proposed once per file, in the order of the files");
-  }
-  const compared: Compared[] = [];
-  for (const [index, given] of files.entries()) {
-    const file = path.resolve(io.cwd, given);
-    const shown = posix(path.relative(io.cwd, file));
-    const copy = proposed[index];
-    const staged = await indexVersion(file);
-    if (copy !== undefined) {
-      const at = path.resolve(io.cwd, copy);
-      const [before, after] = [await readText(file), await readText(at)];
-      compared.push({ file, shown, before, after, proposed: at, root: staged?.root ?? null });
-    } else if (staged === null) {
-      throw new UsageError(`${given} is not in a git repository; give its --proposed copy`);
-    } else {
-      const after = await readText(file);
-      compared.push({ file, shown, before: staged.text, after, proposed: null, root: staged.root });
-    }
-  }
-  return compared;
-}
-
-/** A file's version in a workspace: its unit, its name there (else its file name), its page. */
-async function placeIn(workspace: Workspace, file: string, text: string | null): Promise<PageAt> {
-  const unit = unitOf(workspace.units, file);
-  const name = unit === undefined ? path.basename(file) : posix(path.relative(unit.folder, file));
-  const page = unit?.page(name) ?? (await pageVersion(file, text));
-  return { unit, name, page };
-}
-
-/**
- * Whether a file can change how a unit's pages are read: a Setup record or a Site's file. A
- * playbook may have any name, so every file that is neither a page nor D2 counts.
- */
-const isSetup = (file: string): boolean => formatOf(file) === null && !isD2File(file);
+import { changesInWrite } from "./write.js";
 
 // ---------------------------------------------------------------------------------------
 // The chat text: the said model laid out, with the cut rule
@@ -314,84 +236,17 @@ export async function changes(
   options: { files: string[]; proposed: string[]; open: boolean; preview: boolean; json: boolean },
   io: Io,
 ): Promise<number> {
-  const compared = await compare(options.files, options.proposed, io);
-  // A file is reviewed in the unit that holds it, but a `d2::` macro of any unit may name a D2 file.
-  const files = compared.map(({ file }) => file);
-  const holding = files.some(isD2File) ? undefined : files;
-  const disk = new OnDisk();
-  // A write that changes the setup too: its old pages, with the setup as it is after the write.
-  const catchesUp = files.some(isSetup);
-  const [earlier, later, caughtUp] = await Promise.all([
-    openFor(io, {
-      files: new Map(compared.map(({ file, before }) => [file, before])),
-      holding,
-      disk,
-    }),
-    openFor(io, {
-      files: new Map(compared.map(({ file, after }) => [file, after])),
-      holding,
-      disk,
-    }),
-    catchesUp
-      ? openFor(io, {
-          files: new Map(
-            compared.map(({ file, before, after }) => [file, isSetup(file) ? after : before]),
-          ),
-          holding,
-          disk,
-        })
-      : null,
-  ]);
-  // A file that is no page is an adopted D2 file when a page's `d2::` macro names it.
-  const adopted = new Map<Compared, Adopted>();
-  for (const item of compared) {
-    if (formatOf(item.file) !== null) continue;
-    const found = await adoptedIn(later, item, io.cwd);
-    if (found !== null) adopted.set(item, found);
-  }
-  // A page's diagram of an adopted file the write adds or removes: the file's item says it.
-  const reviewedElsewhere = new Set(
-    [...adopted.keys()]
-      .filter(({ before, after }) => before === null || after === null)
-      .map(({ file }) => file),
-  );
-  const changed: FileChange[] = [];
-  for (const item of compared) {
-    const drawn = adopted.get(item);
-    if (drawn !== undefined) {
-      // Reviewed as its owning page's diagram, its header that of the macro naming it.
-      const { owner, shown, line, key } = drawn;
-      const summary = adoptedChangesOf(key, item, drawn);
-      const header = summary.items.length === 0 ? null : placeLine(owner, line, { shown });
-      const diagramsAt = { read: owner.unit, sketched: owner.unit, adopted: true };
-      changed.push({ compared: item, header, summary, diagramsAt });
-      continue;
-    }
-    const own = await placeIn(earlier, item.file, item.before);
-    const old =
-      caughtUp === null ? own : oldSide(own, await placeIn(caughtUp, item.file, item.before));
-    const now = await placeIn(later, item.file, item.after);
-    const summary =
-      old.page === null && now.page === null
-        ? fileChangesOf(path.basename(item.file), item.before, item.after)
-        : changesOf(old, now, { reviewedElsewhere });
-    changed.push({
-      compared: item,
-      header: headerOf(summary, now.page === null ? old : now, item.shown),
-      summary,
-      diagramsAt: { read: now.unit ?? old.unit, sketched: now.unit, adopted: false },
-    });
-  }
+  const changed = await changesInWrite(options, io);
   const read = await readDiagrams(changed, { previews: options.preview || options.open }, io);
   const write = read.map((file) => ({
-    compared: file.compared,
-    said: saidFile(file.compared.shown, file.summary, file.header),
+    versions: file.versions,
+    said: saidFile(file.versions.shown, file.summary, file.header),
   }));
   const said = write.map((file) => file.said);
   // With --proposed the new side exists only in the copy until the yes: nothing links.
   const review = reviewView(said, { links: options.proposed.length === 0 });
   const page = options.open ? (await reviewerFor(io).show(write, review)).page : null;
-  const shown = page === null ? null : posix(path.relative(io.cwd, page));
+  const shown = page === null ? null : relativeTo(io.cwd, page);
   const text = asText(said) + (shown === null ? "" : `${reviewPageLine(shown)}\n`);
   if (options.json) {
     writeJson(io, {
