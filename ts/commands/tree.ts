@@ -9,20 +9,13 @@
  * `arc42-quality-scenarios` skill wrote into the existing tree are part of the printed and the
  * written tree (see `qualityTree`). A tree held in the D2 file a `d2::` macro names is written
  * into that file in place, never moved inline, with the style block that file carries
- * (`adoptedContent`). Rendering and the hash of a Diagram bridge are
+ * (`generatedContent`). Rendering and the hash of a Diagram bridge are
  * not part of this step, as for `d2`.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  carriedBy,
-  linesAs,
-  openingOf,
-  styledContent,
-  textLines,
-  type Diagram,
-} from "../diagrams/index.js";
+import { generatedContent, SourceEdit } from "../diagrams/index.js";
 import { qualityTree, type TreeBlock } from "../domain/index.js";
 import type { DocumentationUnit, Page } from "../workspace/index.js";
 import { NO_END_MARKER } from "./diagram-reasons.js";
@@ -49,84 +42,43 @@ function formatOfPage(unit: DocumentationUnit, page: string): Page["format"] {
   return format;
 }
 
-/**
- * The content of the tree's block on a page: the tree with the style its page's format
- * carries. Unlike `d2`, which never changes an include that exists, the tree regenerates its
- * block whole, so an AsciiDoc block gets the include of the unit's style file in place of any
- * other (ADR 0029).
- */
-function blockContent(
-  unit: DocumentationUnit,
-  page: string,
-  diagram: Diagram | null,
-  source: readonly string[],
-): readonly string[] {
-  const carried = {
-    carrier: formatOfPage(unit, page).styleCarrier,
-    adopted: false,
-    kept: diagram?.styleBlock?.lines ?? null,
-    include: unit.diagramStyle.includeLine(page),
-    opening: 0,
-  };
-  return styledContent(carried, source, unit.diagramStyle).content;
-}
+/** Whether there is a line and it is blank. */
+const isBlank = (line: string | null): boolean => line?.trim() === "";
 
 /**
- * The content of the adopted D2 file that holds the tree (conventions-and-diagrams.md
- * section 5, Adopted D2 files): the comment lines that open it, the style block of the unit's
- * effective style when the tree uses a class of it, then the tree. The tree is generated, so
- * nothing else of the file survives.
+ * Put the D2 source into 10.1: into the block or the adopted D2 file that holds the tree, else
+ * into a new block; returns the line of the comment above it, 1 in an adopted file.
  */
-function adoptedContent(
-  unit: DocumentationUnit,
-  diagram: Diagram,
-  source: readonly string[],
-): readonly string[] {
-  const lines = diagram.body.map((line) => line.text);
-  const carried = { ...carriedBy(diagram), kept: null };
-  const body = [...lines.slice(0, openingOf(diagram)), ...source];
-  return styledContent(carried, body, unit.diagramStyle).content;
-}
-
-/** Put the D2 source into the page's lines, in the block of 10.1; returns the line of the comment above it. */
 function place(
   unit: DocumentationUnit,
   source: readonly string[],
-  block: TreeBlock,
-  lines: string[],
+  { file: page, line, comment, diagram }: TreeBlock,
+  edit: SourceEdit,
 ): number {
-  const format = formatOfPage(unit, block.file);
+  const format = formatOfPage(unit, page);
+  const at = { page, styleCarrier: format.styleCarrier, diagram };
+  const content = generatedContent(source, at, unit.diagramStyle);
   const marker = format.comment(MARKER);
-  const { diagram } = block;
   if (diagram !== null) {
-    // Replace what is inside the fence or block; the comment goes above it if it is missing.
-    const old = Math.max(0, diagram.contentLast - diagram.contentFirst + 1);
-    lines.splice(diagram.contentFirst - 1, old, ...blockContent(unit, block.file, diagram, source));
-    if (block.comment !== null) return block.comment;
-    lines.splice(diagram.line - 1, 0, marker);
+    edit.put(diagram, content);
+    // An adopted D2 file holds the tree whole; it is written in place, never moved inline.
+    if (diagram.source.adopted) return 1;
+    if (comment !== null) return comment;
+    edit.insertAbove(diagram.line, [marker]);
     return diagram.line;
   }
-  const fence = format.diagramBlock("d2", DIAGRAM_ID, [
-    ...blockContent(unit, block.file, null, source),
-  ]);
-  if (block.comment !== null) {
-    lines.splice(block.comment, 0, ...fence);
-    return block.comment;
+  const fence = format.diagramBlock("d2", DIAGRAM_ID, [...content]);
+  if (comment !== null) {
+    edit.insertAbove(comment + 1, fence);
+    return comment;
   }
   // The comment and the block go below the heading, and below the blank line after it if there is one.
-  let at = block.line;
-  const blankBelowHeading = at < lines.length && (lines[at] ?? "").trim() === "";
-  if (blankBelowHeading) at += 1;
-  const blankAfter = at >= lines.length || (lines[at] ?? "").trim() === "";
-  lines.splice(
-    at,
-    0,
-    ...(blankBelowHeading ? [] : [""]),
-    marker,
-    ...fence,
-    ...(blankAfter ? [] : [""]),
-  );
-  return at + (blankBelowHeading ? 0 : 1) + 1;
+  const below = isBlank(edit.lineAt(line + 1)) ? line + 2 : line + 1;
+  const after = edit.lineAt(below);
+  const before = below === line + 1 ? [""] : [];
+  const gap = after === null || isBlank(after) ? [] : [""];
+  edit.insertAbove(below, [...before, marker, ...fence, ...gap]);
+  return below + before.length;
 }
 
 /** Write the D2 source into 10.1 of the unit's page, or in place into the adopted D2 file that holds the tree. */
@@ -135,23 +87,15 @@ async function writeTree(
   source: readonly string[],
   block: TreeBlock,
 ): Promise<Written> {
-  const adopted = block.diagram?.source.adopted === true ? block.diagram : null;
-  const target = adopted?.source.file ?? block.file;
+  const target = block.diagram?.source.file ?? block.file;
   // A style block with no end marker is never written into (conventions-and-diagrams.md section 5).
   const unterminated = block.diagram?.unterminated ?? null;
   if (unterminated !== null) throw new UsageError(`${target}:${unterminated}: ${NO_END_MARKER}`);
   const file = path.join(unit.folder, target);
   const text = await readFile(file, "utf8");
-  let line = 1;
-  let updated: string;
-  if (adopted === null) {
-    const lines = textLines(text);
-    line = place(unit, source, block, lines);
-    updated = linesAs(text, lines);
-  } else {
-    // An adopted D2 file holds the tree whole; it is written in place, never moved inline.
-    updated = linesAs(text, adoptedContent(unit, adopted, source));
-  }
+  const edit = new SourceEdit(text);
+  const line = place(unit, source, block, edit);
+  const updated = edit.text();
   const changed = updated !== text;
   if (changed) await writeFile(file, updated);
   return { file: target, line, changed };

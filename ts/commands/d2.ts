@@ -18,11 +18,10 @@ import path from "node:path";
 
 import {
   hasOtherIncludes,
-  linesAs,
   recounted,
   refreshDiagram,
   renderBridge,
-  textLines,
+  SourceEdit,
   withBridgeHash,
   type Bridge,
   type D2,
@@ -164,19 +163,17 @@ export async function d2(
 
   const engine = await loadEngine(io);
   try {
-    const text = await readFile(file, "utf8");
-    const lines = textLines(text);
+    const page = new SourceEdit(await readFile(file, "utf8"));
     const results: DiagramResult[] = [];
     const leftAlone = new Map<DiagramResult, string>();
     /** Each adopted D2 file readied, by its path: a file several macros name is readied once. */
     const adopted = new Map<string, Omit<DiagramResult, "line">>();
-    let delta = 0;
     for (const diagram of diagrams) {
       const why = leftAloneWhy(diagram);
       if (why !== null) {
         const result: DiagramResult = {
           id: diagram.id,
-          line: diagram.line + delta,
+          line: page.lineNow(diagram.line),
           file: diagram.source.file,
           changed: false,
           validated: false,
@@ -192,41 +189,33 @@ export async function d2(
         const done =
           adopted.get(diagram.source.file) ?? (await readyAdopted(engine, unit, diagram));
         adopted.set(diagram.source.file, { ...done, changed: false });
-        results.push({ ...done, line: diagram.line + delta });
+        results.push({ ...done, line: page.lineNow(diagram.line) });
         continue;
       }
       const edit = await refreshDiagram(engine, diagram, style);
-      const first = diagram.contentFirst + delta; // 1-based, in the page as written so far
-      const old = Math.max(0, diagram.contentLast - diagram.contentFirst + 1);
-      const current = lines.slice(first - 1, first - 1 + old);
-      let changed = !sameLines(edit.content, current);
+      let changed = page.put(diagram, edit.content);
       let bridge: DiagramResult["bridge"] = null;
       const marker = markers.get(diagram);
       if (marker !== undefined && bridgeStyle !== null && edit.problems.length === 0) {
         const rendered = await renderBridge(engine, bridgeStyle, edit.source);
         const svg = `diagrams/${marker.id}.svg`;
         const svgChanged = await writeIfChanged(path.join(unit.folder, svg), rendered.svg);
-        const at = marker.begin - 1 + delta; // the begin marker lies above the diagram
-        const recorded = lines[at] ?? "";
-        const updated = withBridgeHash(recorded, rendered.hash);
-        lines[at] = updated;
-        bridge = { svg, hash: rendered.hash, changed: svgChanged || updated !== recorded };
-        changed ||= updated !== recorded;
+        const recorded = page.rewrite(marker.begin, (line) => withBridgeHash(line, rendered.hash));
+        bridge = { svg, hash: rendered.hash, changed: svgChanged || recorded };
+        changed ||= recorded;
       }
       results.push({
         id: diagram.id,
-        line: diagram.line + delta,
+        line: page.lineNow(diagram.line),
         file: name,
         changed,
         validated: true,
-        ...atLines(edit, first),
+        ...atLines(edit, page.lineNow(diagram.contentFirst)),
         bridge,
       });
-      lines.splice(first - 1, old, ...edit.content);
-      delta += edit.content.length - old;
     }
     if (results.some((result) => result.changed && result.file === name)) {
-      await writeFile(file, linesAs(text, lines));
+      await writeFile(file, page.text());
     }
     const exitCode = results.some((result) => result.problems.length > 0) ? 1 : 0;
     if (options.json) {
@@ -239,9 +228,6 @@ export async function d2(
     await engine.dispose();
   }
 }
-
-const sameLines = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && a.every((line, index) => line === b[index]);
 
 /** What D2 said about a readied diagram, at lines of its file, whose content starts at `first`. */
 function atLines(
@@ -272,8 +258,9 @@ async function readyAdopted(
   const style = differ ? { ...unit.diagramStyle, effective: null } : unit.diagramStyle;
   const edit = await refreshDiagram(engine, diagram, style);
   const target = path.join(unit.folder, diagram.source.file);
-  const text = await readFile(target, "utf8");
-  const changed = await writeIfChanged(target, linesAs(text, edit.content));
+  const file = new SourceEdit(await readFile(target, "utf8"));
+  file.put(diagram, edit.content);
+  const changed = await writeIfChanged(target, file.text());
   return {
     id: diagram.id,
     file: diagram.source.file,
