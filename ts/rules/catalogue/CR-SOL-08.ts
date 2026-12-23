@@ -11,18 +11,17 @@ export default defineRule({
   severity: "info",
   title: "Ranked goal served by no Approach",
   owner: "arc42-decisions",
-  skipsOn: ["4", "1.2"],
   check({ unit, finding }) {
-    if (unit.record.mode === "subsystem") return [];
     const found = approaches(unit);
-    if (found === null) return [];
+    const goals = qualityGoals(unit);
+    if (unit.record.mode === "subsystem" || found === null || goals === null) return [];
     const served = new Set(
       found.approaches.flatMap(({ servesIds }) =>
         servesIds.filter(({ kind }) => kind === "goal").map(({ number }) => number),
       ),
     );
-    return qualityGoals(unit)
-      .ranked.filter(({ number }) => !served.has(number))
+    return goals.ranked
+      .filter(({ number }) => !served.has(number))
       .map(({ id }) =>
         finding(`ranked goal ${id} is served by no Approach`, {
           file: found.file,

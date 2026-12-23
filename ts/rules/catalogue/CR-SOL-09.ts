@@ -15,7 +15,6 @@ export default defineRule({
   severity: "info",
   title: "*Why* repeats ADR text",
   owner: "arc42-decisions",
-  skipsOn: ["4", "9"],
   check({ unit, finding }) {
     const found = approaches(unit);
     if (found === null) return [];

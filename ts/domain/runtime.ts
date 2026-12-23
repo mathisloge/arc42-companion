@@ -8,12 +8,10 @@
  * `outline.ts`): its section without the sections of the Entries below it. An **actor** is a
  * shape D2 places as an actor of a sequence diagram, by its own key.
  */
-import type { DocumentationUnit } from "../workspace/index.js";
-import { readableChapter } from "./chapters.js";
+import { chapterReader } from "./chapters.js";
 import { diagrams } from "./diagrams.js";
 import { ENTRY, idOf } from "../entries/index.js";
 import { formFields, RUNTIME_FIELDS } from "./forms.js";
-import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, type Entry } from "./outline.js";
 import { covers, type Field } from "./readers.js";
 import { ownKey } from "./ports.js";
@@ -60,10 +58,8 @@ function scenarioId({ titleId, anchors }: Entry): string | null {
   return null;
 }
 
-/** Chapter 6 of the unit, written and in plugin form; null otherwise. */
-export const runtimeScenarios = perUnit((unit: DocumentationUnit): RuntimeView | null => {
-  const located = readableChapter(unit, "6");
-  if (located === null) return null;
+/** Chapter 6 of the unit. */
+export const runtimeScenarios = chapterReader("6", (unit, located): RuntimeView => {
   const { pageName } = located;
   const drawn = diagrams(unit).drawn.filter(
     ({ chapter: key, diagram }) => key === "6" && diagram.page === pageName,

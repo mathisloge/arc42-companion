@@ -10,7 +10,6 @@ export default defineRule({
   severity: "error",
   title: "One row per term",
   owner: "arc42-glossary",
-  skipsOn: ["12"],
   check({ unit, finding }) {
     const own = glossary(unit);
     if (own === null) return [];

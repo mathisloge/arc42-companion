@@ -12,7 +12,6 @@ export default defineRule({
   severity: "error",
   title: "ADR Winning goal cites an existing QG id",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     const chapter = decisions(unit);
     if (chapter === null) return [];

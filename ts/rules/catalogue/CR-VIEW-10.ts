@@ -10,7 +10,6 @@ export default defineRule({
   severity: "warning",
   title: "Runtime scenario has Why kept",
   owner: "arc42-views",
-  skipsOn: ["6"],
   check({ unit, finding }) {
     const view = runtimeScenarios(unit);
     if (view === null) return [];

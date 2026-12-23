@@ -68,7 +68,6 @@ export default defineRule({
   severity: "error",
   title: "Scenario well-formed",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     if (chapter === null) return [];

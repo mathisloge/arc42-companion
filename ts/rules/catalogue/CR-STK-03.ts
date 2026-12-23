@@ -10,23 +10,23 @@ export default defineRule({
   severity: "warning",
   title: "No email address in a row",
   owner: "arc42-stakeholders",
-  skipsOn: ["1.3"],
   check({ unit, finding }) {
-    const { section, rows, systemRows } = stakeholders(unit);
-    if (section === null) return [];
+    const own = stakeholders(unit);
+    if (own === null) return [];
+    const { file, rows, systemRows } = own;
     const contact = unit.labels.text("stakeholders.contact");
     const defined = rows
       .filter(({ cells }) => EMAIL.test(cells.join(" ")))
       .map((row) => {
         const who = row.id === "" ? "stakeholder row" : `stakeholder \`${row.id}\``;
         const message = `${who} contains an email address; write a team handle in ${contact} instead`;
-        return finding(message, { file: section.file, line: row.line });
+        return finding(message, { file, line: row.line });
       });
     const referred = systemRows
       .filter(({ cells }) => EMAIL.test(cells.join(" ")))
       .map((row) => {
         const message = `${unit.labels.text("stakeholders.system")} row \`${row.stakeholder}\` contains an email address`;
-        return finding(message, { file: section.file, line: row.line });
+        return finding(message, { file, line: row.line });
       });
     return [...defined, ...referred];
   },

@@ -11,7 +11,6 @@ export default defineRule({
   severity: "info",
   title: "Concept applies to one block only",
   owner: "arc42-concepts",
-  skipsOn: ["8"],
   check({ unit, finding }) {
     const found = concepts(unit);
     if (found === null) return [];

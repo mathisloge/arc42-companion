@@ -314,7 +314,7 @@ It hides how each strict form is written in both page formats, when a chapter co
 
 **Adding a domain concept** takes these steps:
 
-1. Write one reader in `ts/domain/`, memoise it with `perUnit` and export it from `index.ts`. The comment of `readableChapter` in [`chapters.ts`](../../ts/domain/chapters.ts) says which readers skip a chapter that is not in its strict form.
+1. Write one reader in `ts/domain/` and export it from `index.ts`. The reader of one chapter is a `chapterReader` ([`chapters.ts`](../../ts/domain/chapters.ts)): it gives null while the chapter cannot be read, and `asWritten` for the few that decide even then. Any other reader is memoised with `perUnit`.
 2. Declare a new strict form in [`forms.ts`](../../ts/domain/forms.ts), with its chapter's entry in `FORMS`, so that CR-SET-06 reports a chapter that is not in it. A table form also goes into `TABLE_FORMS`.
 3. Add new column and field names as Labels to `shared/arc42-cc-by-sa/en/labels.yml`, and rebuild the shared reference.
 
@@ -337,8 +337,9 @@ Then it is one file `ts/rules/catalogue/<rule-id>.ts`, its line in `ts/rules/all
 A new rule family also needs its place in `FAMILIES` in `rule.ts`.
 When the rule needs a fact no `domain` view offers, the fact goes into the view, not into the rule.
 
-**Rejected.** Views that say whether their chapter is written: every rule would have to check that first.
-Instead a rule lists the chapters it skips on, and `engine` applies the list.
+**Rejected.** A list in each rule of all the chapters it skips on: it repeats which views the rule reads, and the two can disagree.
+Instead the view of a chapter that cannot be read is null, and the type check makes every rule answer that.
+Only a rule that still decides while a chapter is absent lists that chapter, and `engine` applies the list.
 
 <a id="bb-engine"></a>
 #### engine

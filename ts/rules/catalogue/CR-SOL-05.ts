@@ -15,7 +15,6 @@ export default defineRule({
   severity: "warning",
   title: "Approach has *Serves* and *Details* into 5, 8 or 9",
   owner: "arc42-decisions",
-  skipsOn: ["4"],
   check({ unit, finding }) {
     const found = approaches(unit);
     if (found === null) return [];

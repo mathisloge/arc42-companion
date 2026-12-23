@@ -11,7 +11,6 @@ export default defineRule({
   severity: "warning",
   title: "Every scenario in a fitness function with a failure path",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     if (chapter === null) return [];

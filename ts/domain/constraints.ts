@@ -13,13 +13,12 @@
  * (documentation-structure.md section 6).
  */
 import { listItemText, plainText, sectionsBelow } from "../document/index.js";
-import { contains, type DocumentationUnit } from "../workspace/index.js";
-import { chapter } from "./chapters.js";
+import { contains, type ChapterSection, type DocumentationUnit } from "../workspace/index.js";
+import { chapterReader, undecided } from "./chapters.js";
 import { idsIn, type AdrId } from "./decisions.js";
 import { CONSTRAINT_FIELDS, CONSTRAINT_TABLE, formFields, formRowOf } from "./forms.js";
 import { goalsIn } from "./goal-blocks.js";
 import { ENTRY, idOf } from "../entries/index.js";
-import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn, sectionOf, type Detail } from "./outline.js";
 import { systemOf } from "./system.js";
 import { says, type Field } from "./readers.js";
@@ -96,9 +95,7 @@ function conId(text: string): { id: string; number: number; rest: string } | nul
   };
 }
 
-function read(unit: DocumentationUnit): Constraints | null {
-  const located = unit.chapter("2");
-  if (located === null) return null;
+function read(unit: DocumentationUnit, located: ChapterSection): Constraints {
   const { page, pageName } = located;
   const outline = chapterOutline(unit, located);
   const below = sectionsBelow(outline);
@@ -199,19 +196,20 @@ function read(unit: DocumentationUnit): Constraints | null {
 }
 
 /** The unit's chapter 2: its constraints with their rows, detail blocks and the Lifted list. */
-export const constraints = perUnit(read);
+export const constraints = chapterReader("2", read);
 
 /**
  * Whether a constraint with this number, not lifted, is defined for the unit: in its own
  * chapter 2 or, for a Subsystem documentation, in its System documentation's. null when that
  * cannot be told: a chapter 2 it would be in is written but not in plugin form (CR-SET-06),
- * or the System documentation was not reached (CR-LNK-08).
+ * or the System documentation was not reached (CR-LNK-08). A constraint written in a chapter 2
+ * is defined whatever state the chapter is in.
  */
 export function definesConstraint(unit: DocumentationUnit, number: number): boolean | null {
-  const own = chapter(unit, "2").availability === "not-in-form" ? null : false;
-  const listed = constraints(unit)?.constraints.some(
-    (constraint) => constraint.number === number && !constraint.lifted,
-  );
+  const own = undecided(unit, "2") ? null : false;
+  const listed = constraints
+    .asWritten(unit)
+    ?.constraints.some((constraint) => constraint.number === number && !constraint.lifted);
   if (listed === true) return true;
   if (own === null || unit.record.mode !== "subsystem") return own;
   const system = systemOf(unit);

@@ -3,9 +3,8 @@
  * and the Q42 tag it stands for. A table is read only when its header cells are exactly the
  * Labels of the form; a chapter 12 without it is not in plugin form or has no such table.
  */
-import type { DocumentationUnit } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { formTables, TAGS_TABLE } from "./forms.js";
-import { perUnit } from "./memo.js";
 
 /** A row of the Q42 tags table. */
 export interface OwnTag {
@@ -23,10 +22,8 @@ export interface OwnTags {
   readonly rows: readonly OwnTag[];
 }
 
-/** The unit's chapter 12 Q42 tags table; null when the unit maps no chapter 12. */
-export const ownTags = perUnit((unit: DocumentationUnit): OwnTags | null => {
-  const located = unit.chapter("12");
-  if (located === null) return null;
+/** The unit's chapter 12: its Q42 tags table. */
+export const ownTags = chapterReader("12", (unit, located): OwnTags => {
   const rows: OwnTag[] = [];
   const { page, section } = located;
   for (const { rows: written } of formTables(page, section, TAGS_TABLE, unit.labels)) {

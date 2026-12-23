@@ -4,7 +4,7 @@
  * yet written (every goal then lacks one) and is skipped while 1.2 is. A Subsystem
  * documentation defines no goals and lists the ones it helps meet, so it has nothing to cover.
  */
-import { chapter, qualityGoals } from "../../domain/index.js";
+import { goalDefinitions, scenarios, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -14,16 +14,16 @@ export default defineRule({
   owner: "arc42-quality-scenarios",
   skipsOn: ["1.2"],
   check({ unit, finding }) {
-    if (unit.record.mode === "subsystem" || chapter(unit, "10").availability === "not-in-form")
-      return [];
-    const { definitions, chapter10 } = qualityGoals(unit);
+    if (unit.record.mode === "subsystem" || undecided(unit, "10")) return [];
+    // A Not yet written chapter 10 is still where the scenario belongs.
+    const chapter10 = scenarios.asWritten(unit);
     const covered = new Set(
       (chapter10?.scenarios ?? [])
         .filter((scenario) => !scenario.withdrawn)
         .map((scenario) => scenario.goalNumber),
     );
     const seen = new Set<number>();
-    return definitions.flatMap((goal) => {
+    return goalDefinitions(unit).flatMap((goal) => {
       if (goal.kind === "withdrawn" || covered.has(goal.number) || seen.has(goal.number)) return [];
       seen.add(goal.number);
       // Where chapter 10 would hold the scenario; else the goal in 1.2.

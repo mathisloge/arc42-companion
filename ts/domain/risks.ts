@@ -10,11 +10,11 @@
  * RISK ids are compared by number: `RISK-4` and `RISK-04` are the same id.
  */
 import { linksIn } from "../document/index.js";
-import type { DocumentationUnit, Page } from "../workspace/index.js";
+import type { ChapterSection, DocumentationUnit, Page } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { decisions, idsIn } from "./decisions.js";
 import { anchorNumber, ENTRY, type IdKind } from "../entries/index.js";
 import { anchorOf, landingOf, type Landing } from "./landings.js";
-import { perUnit } from "./memo.js";
 import { formFields, RISK_FIELDS, type FieldOf } from "./forms.js";
 import { blocksOf, type Field, type Span } from "./readers.js";
 import { leadWord } from "./text.js";
@@ -104,10 +104,7 @@ function linkedAnchors(page: Page, item: Span): string[] {
   return [...new Set(anchors.filter((anchor) => anchor !== null))];
 }
 
-/** Read chapter 11; null when the unit maps no chapter 11. */
-function read(unit: DocumentationUnit): Risks | null {
-  const located = unit.chapter("11");
-  if (located === null) return null;
+function read(unit: DocumentationUnit, located: ChapterSection): Risks {
   const { page, pageName } = located;
   const items = idEntriesIn(chapterOutline(unit, located), ENTRY.risk).map((item): RiskItem => {
     const fields = formFields(item, RISK_FIELDS, unit.labels);
@@ -129,4 +126,4 @@ function read(unit: DocumentationUnit): Risks | null {
 }
 
 /** The unit's chapter 11: its Risk items with their fields, Source links and linked anchors. */
-export const risks = perUnit(read);
+export const risks = chapterReader("11", read);

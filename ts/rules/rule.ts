@@ -1,9 +1,9 @@
 /**
  * Check rules and their Findings. A rule module in `catalogue/` default-exports one
- * `defineRule({...})`: the catalogue columns (id, severity, title, owner, the chapters it
- * skips on) and `check`, a pure synchronous function from one unit to that rule's Findings.
- * Severity and owner always come from the catalogue: a rule makes its Findings with
- * `context.finding`. A fact that no `domain` view offers goes into the view, not into the rule.
+ * `defineRule({...})`: the catalogue columns (id, severity, title, owner) and `check`, a pure
+ * synchronous function from one unit to that rule's Findings. Severity and owner always come
+ * from the catalogue: a rule makes its Findings with `context.finding`. A fact that no `domain`
+ * view offers goes into the view, not into the rule.
  *
  * Rejected: rule classes with inheritance. A rule is a condition, not an object with state.
  */
@@ -56,11 +56,11 @@ interface RuleDefinition {
    */
   owner: Skill | typeof OWNER_OF_THE_PAGE | typeof OWNING_SKILL | null;
   /**
-   * Chapters whose state skips the rule: it does not run on a unit while any of them is Not
-   * yet written or written but not in plugin form (check-rules.md section 5, CR-SET-06). The
-   * engine applies it, so no rule has to remember it. A rule reads a chapter's state itself
-   * where a chapter skips a part of it, or where the catalogue still decides while the chapter
-   * is Not yet written.
+   * Chapters that keep the rule from running while they are Not yet written, Not applicable or
+   * not in plugin form, but not while they are absent (check-rules.md section 5, CR-SET-06).
+   * Only for a rule that still decides when such a chapter is absent: a rule that needs a
+   * chapter gets null from its reader (`chapterReader`) in all four states and returns no
+   * Finding.
    */
   skipsOn?: readonly ChapterKey[];
   /** Reported once per run, for the first unit that reports it (CR-STY-15). */
@@ -78,7 +78,7 @@ export interface CheckRule extends Readonly<Omit<RuleDefinition, "skipsOn">> {
   /** Position in the catalogue: family, then number. */
   readonly order: readonly [number, number];
   readonly skipsOn: readonly ChapterKey[];
-  /** Whether a chapter the rule skips on is Not yet written or not in plugin form in the unit. */
+  /** Whether a chapter of `skipsOn` is in the unit and cannot be read. */
   skippedOn(unit: DocumentationUnit): boolean;
 }
 

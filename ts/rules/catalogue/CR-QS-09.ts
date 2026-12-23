@@ -11,7 +11,7 @@ export default defineRule({
   severity: "info",
   title: "Open scenario under any other goal",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10", "1.2"],
+  skipsOn: ["1.2"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     if (chapter === null) return [];

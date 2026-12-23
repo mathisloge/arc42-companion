@@ -10,7 +10,6 @@ export default defineRule({
   severity: "info",
   title: "ADR without a Winning goal",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     const chapter = decisions(unit);
     if (chapter === null) return [];

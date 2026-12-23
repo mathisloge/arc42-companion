@@ -2,7 +2,8 @@
  * The domain model: one reader per concept, each `(unit) → View`, synchronous and
  * memoised per unit. A View holds typed objects with locations, so a Check rule reads
  * facts about stakeholders, Labels, forms, conventions or diagrams and never Markdown or
- * AsciiDoc.
+ * AsciiDoc. The reader of a chapter gives null while the chapter cannot be read
+ * (`chapterReader` in `chapters.ts`).
  *
  * Two modules never disagree on a form, because each is read in one place. A strict form is
  * declared once, and CR-SET-06 recognises it through the matcher its reader reads it with
@@ -43,7 +44,7 @@ export { edgeRows } from "./edge-rows.js";
 export { interfaceMentions } from "./interface-names.js";
 export { NOTHING, type BlockInterfaceRow, type InterfaceRow } from "./interface-rows.js";
 export { matchPorts, ownKey, type Join, type NamedRow, type PortMatch } from "./ports.js";
-export { chapter, chapters, notInForm } from "./chapters.js";
+export { chapter, chapters, notInForm, undecided } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";
 export { englishFallbacks, helpTexts, isEnglish } from "./labels.js";
@@ -80,7 +81,9 @@ export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
 export { holderOf, systemOf } from "./system.js";
 export {
+  definedGoals,
   definesGoal,
+  goalDefinitions,
   goalKind,
   qualityGoals,
   TOP_RANKS,
@@ -102,7 +105,7 @@ export {
   starterMismatches,
   type SharedKind,
 } from "./shared-elements.js";
-export { stakeholders } from "./stakeholders.js";
+export { influenceGrids, stakeholders } from "./stakeholders.js";
 export { firstDifference, likelyTypoOf, sharedName, type PageAt } from "./text.js";
 export { drawnEnds, withoutTrailingBlanks } from "../diagrams/index.js";
 export {

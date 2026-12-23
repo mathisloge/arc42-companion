@@ -1,13 +1,18 @@
 /**
  * CR-QG-08 Known Q42 tags, own tags one to one. Each of 1.2, chapter 10 and chapter 12 is
- * skipped on its own while Not yet written or not in plugin form: the goal definitions leave
- * out such a 1.2 or chapter 10, and the rule reads the state of chapter 12 and of chapter 10
- * for its scenarios itself. A subsystem reads the own tags of its System documentation; the
- * system's own run reports that table. Without the System documentation, or with a chapter 12
- * that is written but not in plugin form, an unknown tag may be an own tag, so no tag is
- * decided.
+ * skipped on its own while Not yet written or not in plugin form. A subsystem reads the own
+ * tags of its System documentation; the system's own run reports that table. Without the
+ * System documentation, or with a chapter 12 that is written but not in plugin form, an
+ * unknown tag may be an own tag, so no tag is decided.
  */
-import { chapter, holderOf, ownTags, qualityGoals, type OwnTags } from "../../domain/index.js";
+import {
+  goalDefinitions,
+  holderOf,
+  ownTags,
+  scenarios,
+  undecided,
+  type OwnTags,
+} from "../../domain/index.js";
 import { defineRule, Q42, type Finding, type RuleContext } from "../rule.js";
 
 /** A goal or scenario with the Q42 tags it carries. */
@@ -22,15 +27,15 @@ interface Tagged {
 
 /** What carries Q42 tags in 1.2 and chapter 10, unless the chapter is skipped. */
 function tagged({ unit }: RuleContext): Tagged[] {
-  const { definitions, chapter10 } = qualityGoals(unit);
   const found: Tagged[] = [];
-  for (const { id, file, block } of definitions) {
+  for (const { id, file, block } of goalDefinitions(unit)) {
     const field = block?.fields.q42;
     if (block !== null && field !== undefined) {
       found.push({ label: id, file, line: field.line, tags: block.q42Tags });
     }
   }
-  if (chapter10 !== null && chapter(unit, "10").availability === "readable") {
+  const chapter10 = scenarios(unit);
+  if (chapter10 !== null) {
     for (const { id, q42, q42Tags } of chapter10.scenarios) {
       if (q42 !== null) {
         found.push({ label: id, file: chapter10.file, line: q42.line, tags: q42Tags });
@@ -87,8 +92,8 @@ export default defineRule({
   check(context) {
     const { unit, finding } = context;
     const holder = holderOf(unit);
-    const decided = holder !== null && chapter(holder, "12").availability !== "not-in-form";
-    const table = holder !== null && !chapter(holder, "12").skipped ? ownTags(holder) : null;
+    const decided = holder !== null && !undecided(holder, "12");
+    const table = holder === null ? null : ownTags(holder);
     const found = table !== null && holder === unit ? ownTagRows(context, table) : [];
     if (!decided) return found;
     const own = new Set((table?.rows ?? []).map((row) => Q42.tagOf(row.own)));

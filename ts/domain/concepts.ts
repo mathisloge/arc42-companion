@@ -8,12 +8,11 @@
  * ` · `).
  */
 import { linksIn, type Page } from "../document/index.js";
-import type { DocumentationUnit } from "../workspace/index.js";
-import { readableChapter } from "./chapters.js";
+import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { diagrams, type DrawnDiagram } from "./diagrams.js";
 import { ENTRY, entryKindOf } from "../entries/index.js";
 import { landingOf } from "./landings.js";
-import { perUnit } from "./memo.js";
 import { chapterOutline, entriesIn } from "./outline.js";
 import { covers, fieldsBetween } from "./readers.js";
 import { compared, labelForm, termKey } from "./text.js";
@@ -61,10 +60,7 @@ export interface Concepts {
   readonly concepts: readonly Concept[];
 }
 
-/** Read chapter 8; null when the unit maps no chapter 8 or it is skipped. */
-function read(unit: DocumentationUnit): Concepts | null {
-  const located = readableChapter(unit, "8");
-  if (located === null) return null;
+function read(unit: DocumentationUnit, located: ChapterSection): Concepts {
   const { page, pageName } = located;
   const appliesLabel = labelForm(unit.labels.text("concept.applies-to"));
   const wholeSystem = labelForm(unit.labels.text("concept.whole-system"));
@@ -137,5 +133,5 @@ function entriesOf(
   return entries;
 }
 
-/** The unit's chapter 8, written and in plugin form: its Concepts; null otherwise. */
-export const concepts = perUnit(read);
+/** The unit's chapter 8: its Concepts. */
+export const concepts = chapterReader("8", read);

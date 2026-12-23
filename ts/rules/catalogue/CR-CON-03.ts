@@ -13,7 +13,6 @@ export default defineRule({
   severity: "error",
   title: "Every Shapes id exists",
   owner: "arc42-constraints",
-  skipsOn: ["2"],
   check({ unit, finding }) {
     const chapter = constraints(unit);
     if (chapter === null) return [];
