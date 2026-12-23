@@ -2454,139 +2454,130 @@
 <p>A skill writes its files unstaged, shows the output of <code>changes</code> in the chat, and asks once for the whole write.
 Yes runs <code>git add</code> on every file of the write, and no runs <code>git restore</code> on the tracked files and deletes the new ones.</p>
 <p><strong>Why.</strong> Earlier accepted writes are staged, so the unstaged change is exactly the proposal that <a href="../01-introduction-and-goals/#qg-02">QG-02</a> wants the user to see (<a href="../../adr/0026-skills-present-through-text-rules-and-the-cli-a-write-is-reviewed-unstaged/#adr-0026">ADR-0026</a>).</p>
-<p><strong>Limits.</strong> Outside a git repository, and for a file with unstaged changes or an untracked one, <code>git restore</code> would lose the user's own work.
-There the skill writes its proposal into copies under <code>.arc42/proposed/</code> and copies them over on yes.</p>
+<p><strong>Limits.</strong> Git cannot undo a write outside a repository, nor give back the user's own version of a file that was untracked or had unstaged changes.
+When one file of a write is such a case, the skill writes the whole proposal into copies under <code>.arc42/proposed/</code> and copies them over on yes.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/commands/reviewer.ts">reviewer</a></p>
 <h2 id="architecture-and-design-patterns">Architecture and design patterns<a class="headerlink" href="#architecture-and-design-patterns" title="Permanent link">&para;</a></h2>
 <p><a id="concept-import-direction"></a></p>
 <h3 id="imports-point-one-way">Imports point one way<a class="headerlink" href="#imports-point-one-way" title="Permanent link">&para;</a></h3>
-<p>A module imports only the modules its arrows reach.
-The arrows show the only allowed import direction, and the dependency check in CI fails any other import:</p>
+<p>A module imports only the modules its arrows reach, directly or through other modules.
+The dependency check in CI fails any other import:</p>
 <div class="highlight"><pre><span></span><code>cli       ──▶ commands
 commands  ──▶ workspace, engine, report, domain, diagrams, q42
-engine    ──▶ rules, workspace, domain (Open points)
-report    ──▶ engine, workspace (types of the result; `commentIn` for the ignore comment)
-rules     ──▶ domain, q42, workspace (types: `DocumentationUnit`, `Location`, `ChapterKey`)
-domain    ──▶ document, labels, workspace, diagrams, entries (a board's types, how a D2 key is read, the style markers, a page's diagrams and their identity)
-workspace ──▶ document, diagrams, labels, entries (the ADR id and the `bb-` prefix)
-diagrams  ──▶ document          (a page's diagram blocks and its Format)
+engine    ──▶ rules, workspace
+report    ──▶ engine, workspace
+rules     ──▶ domain, q42
+domain    ──▶ document, labels, workspace, entries
+workspace ──▶ document, diagrams, labels, entries
+diagrams  ──▶ document
 document, labels, q42, entries: import no other module
 </code></pre></div>
-<p><strong>Why.</strong> Page syntax ends in <code>document</code> and Site differences end in <code>workspace</code>, which holds only while nothing above reaches past them.</p>
-<p><strong>Limits.</strong> dependency-cruiser also fails on cycles, on a catalogue rule importing anything but <code>rules</code> and <code>domain</code>, and on tests importing anything but <code>cli</code>.
-For the review pane it fails on any reach into <code>ts/</code> but a type-only import of <code>ts/commands/review-view.ts</code> by <code>draw-view.ts</code>, and on <code>review-view.ts</code> importing anything.
-An inline <code>import { type … }</code> in <code>hooks/</code> leaves a side-effect import behind, which the oxlint rule <code>no-import-type-side-effects</code> fails instead.</p>
+<p><strong>Why.</strong> Page syntax ends in <code>document</code> and Site differences, but for a few Check rules, end in <code>workspace</code>, which holds only while nothing above reaches past them.</p>
+<p><strong>Limits.</strong> Three places have a stricter rule: a Check rule imports only <code>rules</code> and <code>domain</code>, a test only <code>cli</code>, and the review pane only the types of the data it draws.
+An import cycle fails too, also between the files of one module.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/.dependency-cruiser.cjs">dependency rules</a></p>
 <p><a id="concept-async-shell"></a></p>
 <h3 id="async-shell-pure-core">Async shell, pure core<a class="headerlink" href="#async-shell-pure-core" title="Permanent link">&para;</a></h3>
-<p>All waiting happens once, up front: <code>openWorkspace</code> reads every page, resolves every System documentation, including the fetch, runs D2.js on every diagram of the run's units, and returns an immutable snapshot.
+<p>The waiting for a unit happens up front, in <code>openWorkspace</code>: it reads the units the run needs and the System documentation they belong to, and returns an immutable snapshot.
+For <code>check</code> it also fetches other repositories and runs D2.js on the diagrams.
 <code>domain</code>, <code>rules</code>, <code>engine</code> and <code>report</code> are synchronous and pure over that snapshot.</p>
-<p><strong>Why.</strong> There are three waits, the file reads, the fetch and D2.js, and all fit in the load phase.
+<p><strong>Why.</strong> What a check waits for, such as the file reads, the fetch and D2.js, all fits in the load phase.
 Async from the ground up was rejected: every reader and rule would return a promise, and rules would gain <code>await</code> and the risk of floating promises with no benefit.</p>
-<p><strong>Limits.</strong> <code>openWorkspace</code>, the file-writing commands and <code>run</code> are async, and so is the one-time load of the rule catalogue (<code>ts/rules/index.ts</code>, dynamic imports of <code>catalogue/*.ts</code> at module load).
-The rules themselves stay synchronous.</p>
+<p><strong>Limits.</strong> A subcommand still waits for its own input and output, such as writing files, drawing a diagram or reading another version of a page.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-workspace">workspace</a>, <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-engine">engine</a>, <a href="../05-building-block-view/#bb-report">report</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/workspace/index.ts">workspace</a></p>
 <p><a id="concept-adapters"></a></p>
 <h3 id="adapters-where-something-varies">Adapters where something varies<a class="headerlink" href="#adapters-where-something-varies" title="Permanent link">&para;</a></h3>
-<p>A seam exists only where two real variants do.
-There are four: the page format (Markdown and AsciiDoc), the Site (plain and Antora), fetching another repository (git, and the redirect of the tests), and showing a write for review (VS Code and the Review page).</p>
+<p>A seam, a place where one variant can stand in for another, exists only where two real variants do.
+There are three: the page format (Markdown and AsciiDoc), the Site (plain and Antora), and showing a write for review (VS Code and the Review page).</p>
 <p><strong>Why.</strong> Each of these differences would otherwise be a branch in every module that meets it, against <a href="../01-introduction-and-goals/#qg-05">QG-05</a>.</p>
-<p><strong>Limits.</strong> Everything else is a plain module.
-Reading the unit's own repository (<code>ts/workspace/repository.ts</code>) is no seam: it runs the real <code>git</code> read-only in the load phase, and tests stage a real repository.</p>
+<p><strong>Limits.</strong> The fetch, D2.js and the rasteriser have one real variant each, and only a test replaces them, for example to need no network or to make them fail.
+Reading the unit's own repository is no seam: it runs the real <code>git</code> read-only, and tests stage a real repository.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-document">document</a>, <a href="../05-building-block-view/#bb-workspace">workspace</a>, <a href="../05-building-block-view/#bb-commands">commands</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/document/formats/index.ts">formats</a></p>
 <p><a id="concept-rules-read-the-domain"></a></p>
 <h3 id="rules-read-the-domain-not-the-markup">Rules read the domain, not the markup<a class="headerlink" href="#rules-read-the-domain-not-the-markup" title="Permanent link">&para;</a></h3>
 <p>A Check rule sees typed, located domain objects (<code>QualityGoal</code>, <code>Stakeholder</code>, <code>Scenario</code>, …) that <code>domain</code> builds once per unit.
-Neither Markdown nor AsciiDoc appears in a rule.</p>
+No rule parses Markdown or AsciiDoc, not even a rule about one of the two.</p>
 <p><strong>Why.</strong> In the earlier Python tool rules read raw pages, and every rule had its own table and Label matching, so a form change touched many rules.</p>
-<p><strong>Limits.</strong> <code>scripts/check-format-locality.mjs</code> fails on a format name, a page suffix (<code>.md</code>, <code>.adoc</code>, also ending a file name) or page syntax in a literal of a <code>ts/</code> file outside <code>ts/document/</code> and the Antora Site files.
-Page syntax there means <code>&lt;!--</code>, <code>include::</code>, <code>xref:</code>, a code fence, and AsciiDoc's block delimiter lines, anchors <code>[[</code>, tables <code>|===</code>, block attribute lines such as <code>[source</code> or <code>[d2</code>, and heading lines <code>= …</code>.
-Only string, template and regular-expression literals count: comments, identifiers, import paths and a capitalised format name in a message do not.
-<code>ts/labels/</code> may name a page suffix for its bundled help text.</p>
+<p><strong>Limits.</strong> The locality check in CI reads only the literals of the code.
+It allows format knowledge in <code>document</code> and in the Antora Site, whose pages are always AsciiDoc, and the name of a help file in <code>labels</code>.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-document">document</a>, <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/scripts/check-format-locality.mjs">locality check</a></p>
 <h2 id="under-the-hood">Under the hood<a class="headerlink" href="#under-the-hood" title="Permanent link">&para;</a></h2>
 <p><a id="concept-findings-are-data"></a></p>
 <h3 id="findings-are-data-failures-are-exceptions">Findings are data, failures are exceptions<a class="headerlink" href="#findings-are-data-failures-are-exceptions" title="Permanent link">&para;</a></h3>
 <p>A document that breaks a Check rule yields <code>Finding</code>s and never throws.
-Only usage and environment problems throw (<code>UsageError</code>, <code>EnvironmentError</code>), and only <code>cli</code> turns them into exit code 2.</p>
+A usage problem or a D2.js that cannot load throws, and only <code>cli</code> turns that into exit code 2.
+Any other exception, such as a file that cannot be written, passes through <code>run</code> unhandled.</p>
 <p><strong>Why.</strong> <!-- arc42:todo --> Open point: no source states the reason.</p>
 <p><strong>Limits.</strong> <!-- arc42:todo --> Open point: no source names a case this rule does not cover.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-engine">engine</a>, <a href="../05-building-block-view/#bb-commands">commands</a>, <a href="../05-building-block-view/#bb-cli">cli</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/commands/io.ts">errors</a></p>
 <p><a id="concept-locations"></a></p>
 <h3 id="locations-not-owners">Locations, not owners<a class="headerlink" href="#locations-not-owners" title="Permanent link">&para;</a></h3>
-<p>Every domain object and every <code>Finding</code> carries a <code>Location</code> (<code>file</code>, <code>line</code>).
-<code>engine</code> derives the owning skill from the location, the "owner of the page".</p>
+<p>A <code>Finding</code> carries the file and line it is about, where it has one.
+A rule whose Findings can sit in any chapter names the "owner of the page" instead of a skill, and <code>engine</code> derives the owner from the location.</p>
 <p><strong>Why.</strong> The chapter that holds a line already decides which skill owns it, so a rule does not repeat it.</p>
-<p><strong>Limits.</strong> A rule names an owner itself where the catalogue fixes one.</p>
+<p><strong>Limits.</strong> Most rules concern one skill's form, and there the catalogue fixes the owner; a rule that only reports has none.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-engine">engine</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/engine/owner.ts">owner of the page</a></p>
 <p><a id="concept-deterministic-output"></a></p>
 <h3 id="deterministic-output">Deterministic output<a class="headerlink" href="#deterministic-output" title="Permanent link">&para;</a></h3>
-<p>Findings are sorted by unit, severity and catalogue order, paths are POSIX and relative to the working directory, and nothing reads the clock or randomness.</p>
+<p>Each report lists its Findings in a fixed order, and nothing reads the clock or randomness.
+Paths are POSIX: a unit's is relative to the working directory, a Finding's to its unit.</p>
 <p><strong>Why.</strong> <a href="../01-introduction-and-goals/#qg-03">QG-03</a> promises the same findings each time, and the <code>changes</code> cases compare whole outputs with expected files.</p>
 <p><strong>Limits.</strong> The expected files that hold a diagram sketch are rewritten whenever D2, the bundled style, the overlay or the view changes (<a href="../11-technical-risks/#risk-07">RISK-07</a>).</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-engine">engine</a>, <a href="../05-building-block-view/#bb-report">report</a>, <a href="../05-building-block-view/#bb-commands">commands</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/engine/index.ts">engine</a></p>
 <h2 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h2>
 <p><a id="concept-tested-through-run"></a></p>
 <h3 id="tested-through-run">Tested through run<a class="headerlink" href="#tested-through-run" title="Permanent link">&para;</a></h3>
-<p>Every behaviour of the tool is tested through <code>run(argv, io)</code>, with no test below it.
+<p>The tool's behaviour is tested through <code>run(argv, io)</code>, and no test imports a module below <code>cli</code>.
 When a behaviour is hard to reach through the command line, the module has the wrong shape and is reshaped.</p>
-<ul>
-<li><strong>Rule cases.</strong> One vitest file runs every <code>tests/rules/&lt;rule-id&gt;/good*</code> and <code>bad*</code> folder through <code>run(["check", "--json"], io)</code> and compares with <code>expected.json</code> (good: no finding of that rule). Adding a rule never touches the harness.</li>
-<li><strong>Git in rule cases.</strong> A case folder holding the marker <code>repository</code> is staged as a git repository that tracks every file in it, for the rules that read tracked files. Every other case runs outside any repository: the harness stops git's search for a repository above the staging folder. The marker is the harness's one rule-agnostic switch for git, beside <code>siblings/</code>, <code>remotes/</code>, <code>args.json</code> and <code>no-d2</code>.</li>
-<li><strong>Subcommand cases.</strong> <code>tree</code>, <code>d2</code>, <code>d2 read-back</code>, <code>d2 preview</code>, <code>q42</code>, <code>todos</code>, <code>bridge verify</code>, <code>changes</code>, <code>place</code>, <code>markup</code> and <code>contrast</code> are tested the same way.</li>
-<li><strong><code>changes</code> cases</strong> compare the text, the <code>--json</code> and, for <code>--open</code> outside VS Code, the written Review page and the recording browser's calls with expected files. The optional <code>options.json</code> adds arguments to every run (<code>--preview</code>) and a stand-in rasteriser that fails. The review view is part of each case's expected <code>--json</code>, each sketch's SVG text in full, so the review pane's layout is tested through <code>run</code>.</li>
-<li><strong>What tests pass as <code>io</code>:</strong> the working copy of a case folder and string buffers, the redirecting fetcher and, where they need one, a recording editor, a recording browser, or a stand-in D2.js or rasteriser. The reviewers are real in every test: a <code>changes --open</code> case runs them over the recording editor or browser.</li>
-<li><strong>Coverage.</strong> The rule registry, the catalogue in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/docs/spec/check-rules.md">check rules</a> and the case folders must agree, which the rule-coverage check verifies from the TypeScript registry.</li>
-</ul>
+<p>A test passes a case folder as the working directory and compares what <code>run</code> writes with what it should write.
+It replaces only what <code>run</code> is given from outside: the fetch, the editor and the browser, and where a test needs it D2.js or the rasteriser.
+Every Check rule in the code has at least one good and one bad case, and CI fails when one is missing or the catalogue does not list the rule.</p>
 <p><strong>Why.</strong> Tests that know only the command line survive any change inside the modules.
 Spawning the built CLI in every test was rejected: it is slower and adds nothing over calling <code>run</code> with the same <code>argv</code>.</p>
-<p><strong>Limits.</strong> The bin has one smoke test of its own, which also covers the environment-built browser with a recording <code>$BROWSER</code>.
-The review pane's <code>hooks/*.test.ts</code> run under <code>claude plugin test</code>, offline and with no model, through <code>scripts/test-mod.mjs</code>.
-That script tests a copy of the manifest and <code>hooks/</code>, because <code>claude plugin test</code> at the root would also run vitest's files, and CI runs it in the plugin smoke-test job.
-The mod's tests keep only drawing and interaction, with one case per branch of <code>chooseCli</code>, and answer its CLI calls with fixture texts.
-A vitest test holds those texts to what <code>run</code> prints, <code>review</code> and its SVG texts included, so the two cannot drift.
-Another holds <code>{ &lt;format&gt;: &lt;SHA-256 of review-view.ts&gt; }</code>, so an edit of the view's types without a new <code>format</code> fails.</p>
-<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/tree/develop/tests/rules">rule cases</a></p>
+<p><strong>Limits.</strong> The built <code>bin</code> has a few smoke tests of its own.
+The review pane runs inside Claude Code, so its drawing and interaction are tested by <code>claude plugin test</code>, against texts that a test through <code>run</code> holds to the real output.</p>
+<p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/tests/rule-cases/cases.ts">rule case harness</a></p>
 <p><a id="concept-declared-once"></a></p>
 <h3 id="declared-once">Declared once<a class="headerlink" href="#declared-once" title="Permanent link">&para;</a></h3>
 <p>A strict form, an Entry kind, a text form or a fact two rules need is declared in one place, and recognising it and reading it go through the same matcher.</p>
 <ul>
-<li><strong>Forms</strong> live in <code>ts/domain/forms.ts</code>, and a reader takes their rows typed by column name (<code>FormRow</code>), never by position.</li>
-<li><strong>Entry kinds</strong> live in <a href="../05-building-block-view/#bb-entries">entries</a>, the ADR ids and the id token included. No other module writes an Entry prefix, id pattern or kind name, pads an id, tests a slug, builds an ADR comparison key or changes an anchor's case.</li>
-<li><strong>Text forms</strong> live in <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/text.ts"><code>ts/domain/text.ts</code></a>. No rule or reader composes one inline.</li>
-<li><strong>What a cell of an interface table names</strong> is decided in <code>ts/domain/interface-rows.ts</code>, for rules, Shared elements and the Change summary alike.</li>
-<li><strong>Facts two rules need</strong> are offered by a view. The <code>diagrams</code> view gives an edge's label without its technology, once per edge, as its <em>edge description</em> (CR-BP-06, CR-STY-25). <code>isEnglish</code> (<code>ts/domain/labels.ts</code>) says whether a unit is English: every English-only rule asks it, CR-STY-25 included, and none reads <code>record.language</code>.</li>
+<li><strong>Forms</strong> in <code>ts/domain/forms.ts</code>; a reader of a form takes a row's cells by column name.</li>
+<li><strong>Entry kinds</strong>, with their ids and anchors, in <a href="../05-building-block-view/#bb-entries">entries</a>.</li>
+<li><strong>Text forms</strong>, such as how two names are compared, in <code>ts/domain/text.ts</code>.</li>
+<li><strong>Facts two rules need</strong> in a view of <code>domain</code>, such as what a cell of an interface table names.</li>
 </ul>
 <p><strong>Why.</strong> CR-SET-06 says whether a chapter is in its form, and a reader then reads that form, so two matchers could disagree about the same page.</p>
-<p><strong>Limits.</strong> <code>shared/companion/arc42-entries.js</code> runs in the browser and cannot import <code>entries</code>.
-Its block of Entry kinds is generated with <code>pnpm build &amp;&amp; node scripts/entry-kinds-script.mjs --write</code>, as the Setup record schema is, and the script's check mode fails when the block is stale.</p>
+<p><strong>Limits.</strong> The script that decorates the Entries on a published page runs in the browser and cannot import <code>entries</code>.
+Its block of Entry kinds is generated from them instead, and CI fails when the block is stale.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-entries">entries</a>, <a href="../05-building-block-view/#bb-domain">domain</a>, <a href="../05-building-block-view/#bb-rules">rules</a>, <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/ts/domain/forms.ts">forms</a></p>
 <p><a id="concept-one-source-copied"></a></p>
 <h3 id="one-source-committed-copies">One source, committed copies<a class="headerlink" href="#one-source-committed-copies" title="Permanent link">&para;</a></h3>
 <p>Text that several skills follow is written once under <code>shared/</code>, and <code>scripts/build-shared-reference.mjs</code> copies it into the <code>references/</code> folder of every skill, where the copies are committed.</p>
 <p><strong>Why.</strong> An installed plugin has no build step (<a href="../02-architecture-constraints/#con-02">CON-02</a>), and a skill that is copied out on its own has to stay complete and correctly licensed (<a href="../02-architecture-constraints/#con-01">CON-01</a>).</p>
 <p><strong>Limits.</strong> An edit in a copy is lost at the next build, and CI fails when a copy differs from its source.
-Data that a script needs is not copied: it lives in the tool package, as the Q42 list does.</p>
+Data that only the tool needs is not copied: it lives in the tool package, as the Q42 list does.
+The Labels and the help texts serve both, so the tool reads them from <code>shared/</code> and the skills from their copies.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a>, <a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-ci-scripts">CI and release</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/scripts/build-shared-reference.mjs">build step</a></p>
 <p><a id="concept-one-version"></a></p>
 <h3 id="one-version-for-plugin-and-tool">One version for plugin and tool<a class="headerlink" href="#one-version-for-plugin-and-tool" title="Permanent link">&para;</a></h3>
-<p>The plugin, its marketplace, its npm package and the pinned run command carry the same version, and CI writes it into all of them in one commit.</p>
+<p>The plugin, its npm package and the pinned run command carry the same version, and CI writes it into all of them in one commit.
+The marketplace carries none.</p>
 <p><strong>Why.</strong> The skills call the tool at exactly the version they were written for, and Claude Code updates the plugin only on a new version (<a href="../02-architecture-constraints/#con-03">CON-03</a>).</p>
 <p><strong>Limits.</strong> A checkout that is loaded as a plugin can hold a build older than its source under the same version string.
-The review pane therefore also compares the review view's <code>format</code> before it draws.</p>
+The review pane therefore also compares the format number of the data it reads before it draws.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-skills">Skills</a>, <a href="../05-building-block-view/#bb-shared-reference">Shared reference</a>, <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a>, <a href="../05-building-block-view/#bb-ci-scripts">CI and release</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/scripts/check-version-agreement.mjs">version check</a></p>
 <p><a id="concept-guardrails"></a></p>
 <h3 id="mechanical-guardrails-in-ci">Mechanical guardrails in CI<a class="headerlink" href="#mechanical-guardrails-in-ci" title="Permanent link">&para;</a></h3>
 <p>A rule about the code's shape holds only through a check that fails the pull request.
 Beside the import direction and the format locality above, CI runs:</p>
 <ul>
-<li><strong>Types:</strong> <code>tsc</code> strict, with no <code>any</code> in exported types.</li>
+<li><strong>Types:</strong> <code>tsc</code> in strict mode.</li>
 <li><strong>Lint and format:</strong> oxlint with type-aware rules, and Prettier.</li>
-<li><strong>Dead code:</strong> knip, with no unused files, exports or dependencies. <code>hooks/register.tsx</code> and <code>hooks/*.test.ts</code> are entries, so a file only the mod imports counts as used.</li>
+<li><strong>Dead code:</strong> knip, with no unused files, exports or dependencies.</li>
 <li><strong>Package:</strong> publint on <code>package.json</code>.</li>
 </ul>
 <p><strong>Why.</strong> <!-- arc42:todo --> Open point: no source states the reason; coding agents build most tickets, which may be it.</p>
-<p><strong>Limits.</strong> <code>hooks/register.tsx</code> and the mod's tests are outside the typecheck (<a href="../11-technical-risks/#risk-03">RISK-03</a>).</p>
+<p><strong>Limits.</strong> <code>hooks/register.tsx</code> and the review pane's tests are outside the typecheck (<a href="../11-technical-risks/#risk-03">RISK-03</a>), and so are the scripts in <code>scripts/</code> and <code>docs-site/</code>.</p>
 <p><em>Applies to</em>: <a href="../05-building-block-view/#bb-tool-package">Tool package</a>, <a href="../05-building-block-view/#bb-review-pane">Review pane</a>, <a href="../05-building-block-view/#bb-ci-scripts">CI and release</a> · <em>Code</em>: <a href="https://github.com/mathisloge/arc42-companion/blob/develop/.github/workflows/pr.yml">pull request workflow</a></p>
 
 
