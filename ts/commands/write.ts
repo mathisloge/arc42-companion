@@ -48,10 +48,10 @@ export interface Versions {
 
 /** Where the diagrams of a file of the write are read and drawn. */
 export interface DiagramsAt {
-  /** The unit whose style they are read with; undefined when the file is in no unit. */
-  readonly read: DocumentationUnit | undefined;
-  /** The unit they are sketched in, that of the new side; undefined when it is in none. */
-  readonly sketched: DocumentationUnit | undefined;
+  /** The unit that holds their page before the write; undefined for none. */
+  readonly before: DocumentationUnit | undefined;
+  /** The unit that holds it after the write, where they are sketched; undefined for none. */
+  readonly after: DocumentationUnit | undefined;
   /**
    * Whether the file is an adopted D2 file: its own diagram is sketched as `<key>-file`, so it
    * never overwrites the sketch of its owning page's item when the write changes both.
@@ -70,7 +70,11 @@ export interface FileChange {
 
 /** A file of the write as it is reviewed: a file of its own, or an adopted D2 file. */
 type WrittenFile = { readonly versions: Versions } & (
-  | { readonly adopted: Adopted }
+  | {
+      readonly adopted: Adopted;
+      /** The unit of its owning page before the write. */
+      readonly ownerWas: DocumentationUnit | undefined;
+    }
   | { readonly adopted: null; readonly old: PageAt; readonly now: PageAt }
 );
 
@@ -130,18 +134,23 @@ async function load(all: readonly Versions[], io: Io): Promise<WrittenFile[]> {
   const caughtUp = all.some(({ file }) => isSetup(file))
     ? version(({ file, before, after }) => (isSetup(file) ? after : before))
     : null;
+  /** The old page at `file`, under the setup it fits. */
+  const was = async (file: string, text: string | null): Promise<PageAt> => {
+    const own = await placeIn(earlier, file, text);
+    return caughtUp === null ? own : oldSide(own, await placeIn(caughtUp, file, text));
+  };
   const written: WrittenFile[] = [];
   for (const versions of all) {
     const { file, before, after } = versions;
     // A file that is no page is an adopted D2 file when a page's `d2::` macro names it.
     const adopted = formatOf(file) === null ? await adoptedIn(later, versions, io.cwd) : null;
     if (adopted !== null) {
-      written.push({ versions, adopted });
+      const page = path.join(adopted.owner.unit.folder, adopted.owner.name);
+      written.push({ versions, adopted, ownerWas: (await was(page, null)).unit });
       continue;
     }
-    const own = await placeIn(earlier, file, before);
-    const old = caughtUp === null ? own : oldSide(own, await placeIn(caughtUp, file, before));
-    written.push({ versions, adopted, old, now: await placeIn(later, file, after) });
+    const [old, now] = [await was(file, before), await placeIn(later, file, after)];
+    written.push({ versions, adopted, old, now });
   }
   return written;
 }
@@ -160,7 +169,7 @@ function changeOf(file: WrittenFile, reviewedElsewhere: ReadonlySet<string>): Fi
       versions,
       header: summary.firstLine === null ? null : placeLine(owner, line, { shown }),
       summary,
-      diagramsAt: { read: owner.unit, sketched: owner.unit, adopted: true },
+      diagramsAt: { before: file.ownerWas, after: owner.unit, adopted: true },
     };
   }
   const { old, now } = file;
@@ -175,7 +184,7 @@ function changeOf(file: WrittenFile, reviewedElsewhere: ReadonlySet<string>): Fi
         ? null
         : placeLine(now.page === null ? old : now, summary.firstLine, { shown: versions.shown }),
     summary,
-    diagramsAt: { read: now.unit ?? old.unit, sketched: now.unit, adopted: false },
+    diagramsAt: { before: old.unit, after: now.unit, adopted: false },
   };
 }
 

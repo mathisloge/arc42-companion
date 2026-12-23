@@ -65,7 +65,7 @@ const undrawn = (id: string, line: number) => ({
 const fromSvg = (text: string): string => text.slice(Math.max(0, text.indexOf("<svg")));
 
 /**
- * Render the `change` of one D2 diagram in `unit` (its `diagramChange` with that unit's style)
+ * Render the `change` of one D2 diagram in `unit` (its `diagramChange`)
  * into its after's page's sketch folder as `key` (or as `stem`, when another sketch of the
  * run takes `key`), the after rasterised to PNG: what `d2 preview` and `changes --preview`
  * report for it. Never throws for the diagram itself: a diagram D2 rejects, one that includes

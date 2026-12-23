@@ -74,6 +74,7 @@ export async function d2Preview(
 ): Promise<number> {
   const { unit, name, all, diagrams, before } = await targetOf(options, io);
   assertStyleReadable(unit.diagramStyle);
+  const style = unit.diagramStyle;
   const matched = matchBefore(all, before);
   const engine = await loadEngine(io);
   try {
@@ -81,7 +82,11 @@ export async function d2Preview(
     for (const diagram of diagrams) {
       const key = diagramKey(all, diagram);
       const old = matched.get(diagram) ?? null;
-      const change = await diagramChange(engine, diagram, old, unit.diagramStyle);
+      const change = await diagramChange(
+        engine,
+        { diagram, style },
+        old === null ? null : { diagram: old, style },
+      );
       previews.push(await sketch(change, { key }, unit, io));
     }
     const exitCode = previews.some((preview) => "problems" in preview) ? 1 : 0;

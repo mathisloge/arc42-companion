@@ -653,6 +653,28 @@ describe("--preview", () => {
     expect(await readFile(asciidocAfter, "utf8")).toContain("radio");
   });
 
+  it("draws the before in the style it had, when the write changes the style with the diagram", async () => {
+    const page = "docs/asciidoc/03-context-and-scope.adoc";
+    const style = "docs/asciidoc/diagram-style.d2";
+    const drawIn = async (colour: string, edge: string): Promise<void> => {
+      const fill = `classes.block.style.fill: "${colour}"\n`;
+      await writeFile(path.join(staged.work, style), fill);
+      const lines = ["include::diagram-style.d2[]", "rover.class: block", edge];
+      const text = adocBlock(lines.join("\n"));
+      await writeFile(path.join(staged.work, page), text);
+    };
+    await drawIn("#aa0000", "rover -> lander: wire");
+    execFileSync("git", ["add", page, style], { cwd: staged.work, stdio: "pipe" });
+    await drawIn("#0000aa", "rover -> lander: radio");
+
+    expect((await changes(page, style, "--preview")).code).toBe(0);
+    const drawn = (side: string): Promise<string> =>
+      readFile(sketch(`${page}/03-context-and-scope-1.${side}.svg`), "utf8");
+    expect((await drawn("before")).toLowerCase()).toContain("#aa0000");
+    expect((await drawn("before")).toLowerCase()).not.toContain("#0000aa");
+    expect((await drawn("after")).toLowerCase()).toContain("#0000aa");
+  });
+
   it("renders a diagram whose id is another page's generated key into its own page's sketch folder", async () => {
     const context = "docs/asciidoc/03-context-and-scope.adoc";
     const blocks = "docs/asciidoc/05-building-block-view.adoc";

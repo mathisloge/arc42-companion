@@ -156,39 +156,42 @@ export type DrawableChange<W> = DiagramChange<W> & {
   readonly preview: DrawChange<W>;
 };
 
+/** One version of a diagram with the style its unit has in that version. */
+export interface StyledDiagram<W> {
+  readonly diagram: Diagram;
+  readonly style: UnitStyle<W>;
+}
+
 /**
- * Compare a D2 diagram with its before: `after` is null for a removed diagram, `before` for
- * an added one. Reads the after, then the before; a before is not read when D2 cannot read
- * the after, since nothing is then counted against it or drawn.
+ * Compare a D2 diagram with its before, each side in its own style: `after` is null for a
+ * removed diagram, `before` for an added one. Reads the after, then the before; a before is not
+ * read when D2 cannot read the after, since nothing is then counted against it or drawn.
  */
 export function diagramChange<W>(
   d2: D2,
-  after: Diagram,
-  before: Diagram | null,
-  unit: UnitStyle<W>,
+  after: StyledDiagram<W>,
+  before: StyledDiagram<W> | null,
 ): Promise<DrawableChange<W>>;
 export function diagramChange<W>(
   d2: D2,
-  after: Diagram | null,
-  before: Diagram | null,
-  unit: UnitStyle<W>,
+  after: StyledDiagram<W> | null,
+  before: StyledDiagram<W> | null,
 ): Promise<DiagramChange<W>>;
 export async function diagramChange<W>(
   d2: D2,
-  after: Diagram | null,
-  before: Diagram | null,
-  unit: UnitStyle<W>,
+  after: StyledDiagram<W> | null,
+  before: StyledDiagram<W> | null,
 ): Promise<DiagramChange<W>> {
-  const now = after === null ? null : await compiled(d2, after, unit);
+  const now = after === null ? null : await compiled(d2, after.diagram, after.style);
   const unread = now !== null && "kind" in now;
-  const then = before === null || unread ? null : await compiled(d2, before, unit);
+  const then = before === null || unread ? null : await compiled(d2, before.diagram, before.style);
   const edgesOf = (side: typeof now): readonly Edge[] | null =>
     side === null ? [] : "kind" in side ? null : side.read.edges;
   const nowEdges = edgesOf(now);
   const thenEdges = edgesOf(then);
   const counted = nowEdges === null || thenEdges === null ? null : edgeChanges(thenEdges, nowEdges);
   return {
-    after,
+    after: after?.diagram ?? null,
     counts:
       counted === null
         ? null
