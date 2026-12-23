@@ -6,8 +6,9 @@
  * define itself (conventions-and-diagrams.md section 5, Adopted D2 files); an AsciiDoc block
  * keeps its style include, and gets one when it uses a class of the style file and includes
  * no `.d2` file (ADR 0029). While the effective style is not decided, a style block stays as
- * written. The result is the new content of the fence, block or file; writing it is the
- * caller's.
+ * written. A diagram whose source a script generates gets its style here too
+ * (`generatedContent`). The result is the new content of the fence, block or file; `SourceEdit`
+ * (`edit.ts`) puts it there.
  */
 import { borrowedClasses, expandStyle, sourceText, statementsOf } from "./body.js";
 import { recounted, type D2, type D2Problem } from "./d2.js";
@@ -75,7 +76,7 @@ function pastedContent(
 }
 
 /** How a D2 diagram carries its style, as it will be written. */
-export interface StyleCarried {
+interface StyleCarried {
   readonly carrier: Diagram["styleCarrier"];
   /** Whether it is an adopted D2 file. */
   readonly adopted: boolean;
@@ -110,7 +111,7 @@ function withStyleInclude(
 }
 
 /** How a diagram carries its style now. */
-export function carriedBy(diagram: Diagram): StyleCarried {
+function carriedBy(diagram: Diagram): StyleCarried {
   return {
     carrier: diagram.styleCarrier,
     adopted: diagram.source.adopted,
@@ -123,9 +124,9 @@ export function carriedBy(diagram: Diagram): StyleCarried {
 /**
  * The content of a D2 diagram around its body, as it carries its style (ADR 0006): pasted
  * (`pastedContent`), or after its include line, through which the AsciiDoc block's published
- * form reads the unit's style file. `tree --write` builds what it writes here too.
+ * form reads the unit's style file.
  */
-export function styledContent(
+function styledContent(
   carried: StyleCarried,
   body: readonly string[],
   unit: WrittenStyle,
@@ -145,6 +146,40 @@ export function styledContent(
   // A system style that cannot be read stops `d2` before anything is written.
   const seen = styleSeen(shaped.carried, { style: unit.style, unread: null });
   return { ...shaped, style: typeof seen === "string" ? seen : null };
+}
+
+/** Where a generated diagram goes. */
+export interface GeneratedPlace {
+  /** The page, relative to the unit folder. */
+  readonly page: string;
+  /** How a new block of the page's format carries its style; a diagram there knows its own. */
+  readonly styleCarrier: Diagram["styleCarrier"];
+  /** The diagram there now; null when the page gets a new block. */
+  readonly diagram: Diagram | null;
+}
+
+/**
+ * The content of a diagram whose D2 `source` a script generates, for a unit whose style is
+ * decided. It is regenerated whole: an AsciiDoc block gets the include of the unit's style file
+ * in place of any other, which `refreshDiagram` never changes (ADR 0029), and of an adopted D2
+ * file only the comment lines that open it survive (conventions-and-diagrams.md section 5,
+ * Adopted D2 files), with a style block when the source uses a class of the style.
+ */
+export function generatedContent(
+  source: readonly string[],
+  { page, styleCarrier, diagram }: GeneratedPlace,
+  unit: WrittenStyle,
+): readonly string[] {
+  const opening = diagram === null ? 0 : openingOf(diagram);
+  const carried: StyleCarried = {
+    carrier: diagram?.styleCarrier ?? styleCarrier,
+    adopted: diagram?.source.adopted ?? false,
+    kept: null,
+    include: unit.includeLine(page),
+    opening,
+  };
+  const kept = diagram?.body.slice(0, opening).map(({ text }) => text) ?? [];
+  return styledContent(carried, [...kept, ...source], unit).content;
 }
 
 /** A diagram readied: its new content and what D2 reported. */
