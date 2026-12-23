@@ -30,10 +30,18 @@ export interface BuildingBlock {
   readonly key: string;
   /** Its fixed anchor, `bb-<key>`. */
   readonly anchor: string;
+  /** Every anchor of its heading, aliases included. */
+  readonly anchors: readonly string[];
   /** The line of its heading. */
   readonly line: number;
   /** Whether it sits at the first entry level. */
   readonly levelOne: boolean;
+  /**
+   * The anchor of the level-1 block it is or sits in: the last one at or above it in page
+   * order, for a plain heading such as "Level 2" may part a block from its parent in the
+   * outline. Null above the first level-1 block.
+   */
+  readonly levelOneAnchor: string | null;
   /** Whether entries one heading level deeper follow it. */
   readonly refined: boolean;
   /** The fields its Entry writes, a refined block's whitebox text among them. */
@@ -138,14 +146,18 @@ function boundaryOf(diagram: DrawnDiagram | null): Boundary | null {
 export const buildingBlocks = chapterReader("5", (unit, located): BuildingBlockView => {
   const entries = entriesIn(chapterOutline(unit, located)).flatMap((entry) => blockOf(entry) ?? []);
   const firstLevel = Math.min(...entries.map(({ heading }) => heading.level));
+  let levelOneAnchor: string | null = null;
   const blocks = entries.map(({ entry, section: own, heading, anchor, key }): BuildingBlock => {
+    if (heading.level === firstLevel) levelOneAnchor = anchor;
     const fields = formFields(entry, BLOCK_FIELDS, unit.labels);
     const inside = entriesIn(own).filter((below) => blockOf(below) !== null);
     return {
       key,
       anchor,
+      anchors: heading.anchors,
       line: heading.line,
       levelOne: heading.level === firstLevel,
+      levelOneAnchor,
       refined: inside.some((below) => below.heading?.level === heading.level + 1),
       fields,
       interfaceAnchors: linksIn(fields.interfaces?.value ?? "", located.page.format)
