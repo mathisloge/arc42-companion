@@ -1,17 +1,17 @@
 /** Path and link-target helpers shared by the load phase's modules. */
-import { stat } from "node:fs/promises";
 import path from "node:path";
 
 import { linkTarget } from "../document/index.js";
+import { statAt } from "./disk.js";
 
 /** Whether a path is a folder (a link to one counts). */
 export async function isDirectory(folder: string): Promise<boolean> {
-  return (await stat(folder).catch(() => null))?.isDirectory() === true;
+  return (await statAt(folder))?.isDirectory() === true;
 }
 
 /** Whether a path is a file (a link to one counts). */
 export async function isFile(file: string): Promise<boolean> {
-  return (await stat(file).catch(() => null))?.isFile() === true;
+  return (await statAt(file))?.isFile() === true;
 }
 
 /** A path with POSIX separators. */

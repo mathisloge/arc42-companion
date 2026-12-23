@@ -15,11 +15,10 @@ export default defineRule({
   severity: "warning",
   title: "Headline measure and Floor, or open",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.2"],
   check({ unit, finding }) {
-    const { section, ranked } = qualityGoals(unit);
-    if (section === null || unit.record.mode === "subsystem") return [];
-    const { file } = section;
+    const goals = qualityGoals(unit);
+    if (goals === null || unit.record.mode === "subsystem") return [];
+    const { file, ranked } = goals;
     return ranked.flatMap((goal) => {
       const found = [];
       if (!written(goal.headlineMeasure)) {

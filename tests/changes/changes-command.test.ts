@@ -485,6 +485,57 @@ async function reads(...args: string[]): Promise<number> {
   return count;
 }
 
+/** The real D2.js, each load and disposal counted; with `fails` it throws when it renders. */
+function countedEngine({ fails = false } = {}) {
+  const count = { loads: 0, disposals: 0 };
+  const d2: Io["d2"] = async () => {
+    count.loads += 1;
+    const real = await loadD2();
+    return {
+      version: real.version,
+      validate: (source: string) => real.validate(source),
+      format: (source: string) => real.format(source),
+      render: (source: string) =>
+        fails ? Promise.reject(new Error("the worker died")) : real.render(source),
+      graph: (source: string) => real.graph(source),
+      dispose: () => {
+        count.disposals += 1;
+        return real.dispose();
+      },
+    };
+  };
+  return { count, io: testIo(staged.work, staged.fetcher, d2) };
+}
+
+describe("D2.js in a run", () => {
+  it("is not loaded for a write that changes no diagram", async () => {
+    await write();
+    const { count, io } = countedEngine();
+
+    expect(await run(["changes", "docs/markdown/12-glossary.md", "--preview"], io)).toBe(0);
+    expect(count).toEqual({ loads: 0, disposals: 0 });
+  });
+
+  it("is loaded once for the diagrams of several files, and disposed", async () => {
+    await changeDiagram();
+    const asciidoc = "docs/asciidoc/03-context-and-scope.adoc";
+    await writeFile(path.join(staged.work, asciidoc), adocBlock("rover -> lander: radio"));
+    const { count, io } = countedEngine();
+
+    expect(await run(["changes", CONTEXT, asciidoc, "--preview"], io)).toBe(0);
+    expect(io.out().match(/^- Diagram /gmu)).toHaveLength(2);
+    expect(count).toEqual({ loads: 1, disposals: 1 });
+  });
+
+  it("is disposed when it fails while a diagram is drawn", async () => {
+    await changeDiagram();
+    const { count, io } = countedEngine({ fails: true });
+
+    await expect(run(["changes", CONTEXT, "--preview"], io)).rejects.toThrow("the worker died");
+    expect(count).toEqual({ loads: 1, disposals: 1 });
+  });
+});
+
 describe("--preview", () => {
   it("reads a changed diagram's sides once: the sketch draws what the counts read", async () => {
     await changeDiagram();
@@ -600,6 +651,28 @@ describe("--preview", () => {
       "docs/asciidoc/03-context-and-scope.adoc/03-context-and-scope-1.after.svg",
     );
     expect(await readFile(asciidocAfter, "utf8")).toContain("radio");
+  });
+
+  it("draws the before in the style it had, when the write changes the style with the diagram", async () => {
+    const page = "docs/asciidoc/03-context-and-scope.adoc";
+    const style = "docs/asciidoc/diagram-style.d2";
+    const drawIn = async (colour: string, edge: string): Promise<void> => {
+      const fill = `classes.block.style.fill: "${colour}"\n`;
+      await writeFile(path.join(staged.work, style), fill);
+      const lines = ["include::diagram-style.d2[]", "rover.class: block", edge];
+      const text = adocBlock(lines.join("\n"));
+      await writeFile(path.join(staged.work, page), text);
+    };
+    await drawIn("#aa0000", "rover -> lander: wire");
+    execFileSync("git", ["add", page, style], { cwd: staged.work, stdio: "pipe" });
+    await drawIn("#0000aa", "rover -> lander: radio");
+
+    expect((await changes(page, style, "--preview")).code).toBe(0);
+    const drawn = (side: string): Promise<string> =>
+      readFile(sketch(`${page}/03-context-and-scope-1.${side}.svg`), "utf8");
+    expect((await drawn("before")).toLowerCase()).toContain("#aa0000");
+    expect((await drawn("before")).toLowerCase()).not.toContain("#0000aa");
+    expect((await drawn("after")).toLowerCase()).toContain("#0000aa");
   });
 
   it("renders a diagram whose id is another page's generated key into its own page's sketch folder", async () => {
@@ -740,6 +813,20 @@ describe("--open for a large write", () => {
     expect(io.out()).toBe(fromIndex.out());
     expect(browser.calls).toEqual([path.join(staged.work, shown)]);
     expect(await readFile(path.join(staged.work, shown), "utf8")).toBe(page);
+  });
+
+  it("with --proposed from a folder below the repository root writes the page at the root", async () => {
+    await changeDiagram();
+    const cwd = path.join(staged.work, "docs");
+    await cp(path.join(staged.work, CONTEXT), path.join(cwd, "copy.md"));
+    execFileSync("git", ["checkout", "--", CONTEXT], { cwd: staged.work, stdio: "pipe" });
+    const io = testIo(cwd);
+    const file = path.relative("docs", CONTEXT);
+
+    expect(await run(["changes", file, "--proposed", "copy.md", "--open"], io)).toBe(0);
+    const [page] = await reviewPages();
+    expect(io.out()).toContain(`Review page: ../.arc42/review/${page}\n`);
+    expect(existsSync(path.join(cwd, ".arc42"))).toBe(false);
   });
 
   it("with --json names the page and carries each rendered diagram's preview", async () => {

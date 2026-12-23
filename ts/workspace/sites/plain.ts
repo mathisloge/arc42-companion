@@ -96,17 +96,15 @@ function repoPath(systemFolder: string, pageName: string, target: string): strin
 
 export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitSite> {
   const { folder, record, recordFile } = unit;
-  const checkout = await localCheckoutOf(folder, record);
+  const checkout = await localCheckoutOf(run.files, folder, record);
   const resolved = once<Outcome>();
   const pointer = record.system ?? null;
 
   /** Find a repository folder: a unit of the run, a local checkout, a fetch. */
   async function inRepository(named: Extract<Locator, { kind: "pointer" }>): Promise<Outcome> {
     const subpath = named.path.replace(/^\/+|\/+$/gu, "");
-    const here = run.folders.find(
-      (other) => subpath !== "" && other !== folder && posix(other).endsWith(`/${subpath}`),
-    );
-    if (here !== undefined) return found(here);
+    const here = subpath === "" ? null : await run.discovery.endingWith(subpath, folder);
+    if (here !== null) return found(here);
     if (pointer !== null && sameRepo(named.repo, pointer.repo) && checkout.state === "folder") {
       return inside(checkout.folder, subpath, `the local checkout ${checkout.folder}`);
     }
@@ -136,15 +134,11 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
     return null;
   }
 
-  function fromRelative(pageName: string, base: string): Classified | null {
+  async function fromRelative(pageName: string, base: string): Promise<Classified | null> {
     const here = path.join(folder, path.dirname(pageName));
     const target = path.resolve(here, percentDecoded(base));
-    const holding = run.folders.filter((other) => isWithin(target, other));
-    // The innermost unit holds the link's target.
-    const other = holding.toSorted(
-      (a, b) => b.split(path.sep).length - a.split(path.sep).length,
-    )[0];
-    if (other === undefined || other === folder) return null;
+    const other = await run.discovery.around(target);
+    if (other === null || other === folder) return null;
     return {
       locator: { kind: "folder", folder: other },
       page: posix(path.relative(other, target)),
@@ -163,7 +157,8 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     styleTarget: () => Promise.resolve((include) => include.endsWith(STYLE_FILE)),
 
-    resolveTarget: (page, target, isThere) => fileBesidePage(folder, page, target, isThere),
+    resolveTarget: (page, target, isThere = (file) => run.files.isFile(file)) =>
+      fileBesidePage(folder, page, target, isThere),
 
     async adrFolder(named) {
       const pages = path.resolve(folder, named);
@@ -177,12 +172,12 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       return path.posix.normalize(path.posix.join(path.posix.dirname(page), percentDecoded(base)));
     },
 
-    leavingLink(pageName, page, link): LeavingLink | null {
+    async leavingLink(pageName, page, link): Promise<LeavingLink | null> {
       const { base, anchor } = splitTarget(link.target);
       let classified: Classified | null = null;
       if (URL_START.test(base)) classified = fromForge(page, link, base);
       else if (base !== "" && !SCHEME.test(base) && !base.startsWith("/")) {
-        classified = fromRelative(pageName, base);
+        classified = await fromRelative(pageName, base);
       }
       if (classified === null) return null;
       const { locator } = classified;
@@ -213,7 +208,9 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
       if (record.mode !== "subsystem" || pointer === null) return null;
       const reached = await inRepository({ kind: "pointer", ...pointer });
       const outcome =
-        reached.state === "found" ? await systemUnit(reached.folder, pointer.path) : reached;
+        reached.state === "found"
+          ? await systemUnit(run.files, reached.folder, pointer.path)
+          : reached;
       const field = outcome.state === "missing" ? outcome.field : "repo";
       const line = recordFile?.lineOf("system", field) ?? 1;
       return { outcome, file: RECORD_NAME, line };
@@ -229,10 +226,12 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     async loadStyle(_diagrams, link): Promise<DiagramStyle> {
       const file = styleFileOf(record);
-      const own = await readStyle(folder, file);
+      const own = await readStyle(run.files, folder, file);
       const system = link?.reach.state === "reached" ? link.reach.unit : null;
       const systemStyle =
-        system === null ? null : await readStyle(system.folder, styleFileOf(system.record));
+        system === null
+          ? null
+          : await readStyle(run.files, system.folder, styleFileOf(system.record));
       const followed = followedStyle(
         record,
         {
@@ -263,7 +262,7 @@ export async function openPlainSite(unit: SiteUnit, run: SiteRun): Promise<UnitS
 
     entryFolder: path.posix.dirname(styleFileOf(record)).replace(/^\.$/u, ""),
 
-    buildFile: () => nearestMkdocs(folder, run.root, run.repositories),
+    buildFile: () => nearestMkdocs(run.files, folder, run.root, run.repositories),
 
     // Only a page's header sets attributes: a plain Site renders each file on its own.
     attributes: () => Promise.resolve({ hard: new Map(), soft: new Map() }),

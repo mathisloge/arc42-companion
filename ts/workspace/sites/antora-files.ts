@@ -3,10 +3,13 @@
  * reader here answers "nothing" for a file it cannot read or parse, as the check treats an
  * Antora setup that is not there.
  */
-import { glob, readdir, readFile, stat } from "node:fs/promises";
+import { glob } from "node:fs/promises";
 import path from "node:path";
 
 import { isMap, isNode, isSeq, LineCounter, parseDocument } from "yaml";
+
+import type { Files } from "../files.js";
+import { isDirectory } from "../paths.js";
 
 /** A content source of an Antora playbook. */
 export interface Source {
@@ -74,8 +77,8 @@ function branchOf(source: Record<string, unknown>): string | null {
 }
 
 /** The content sources of an Antora playbook; none when it cannot be read. */
-export async function playbookSources(playbook: string): Promise<Source[]> {
-  const text = await readFile(playbook, "utf8").catch(() => null);
+export async function playbookSources(all: Files, playbook: string): Promise<Source[]> {
+  const text = await all.text(playbook);
   if (text === null) return [];
   const { document, counter } = parse(text);
   if (document.errors.length > 0) return [];
@@ -105,10 +108,11 @@ export async function playbookSources(playbook: string): Promise<Source[]> {
  * (`supplemental_files: ./supplemental-ui`) references the files below it.
  */
 export async function supplementalFilesName(
+  all: Files,
   playbook: string,
   names: (value: unknown) => boolean,
 ): Promise<boolean | null> {
-  const text = await readFile(playbook, "utf8").catch(() => null);
+  const text = await all.text(playbook);
   if (text === null) return null;
   const { document } = parse(text);
   if (document.errors.length > 0) return null;
@@ -145,15 +149,14 @@ export interface ComponentEvidence {
 
 /** The Antora component a detected unit's `folder` sits in, up to `runRoot`; null for none. */
 export async function componentEvidence(
+  all: Files,
   folder: string,
   runRoot: string,
 ): Promise<ComponentEvidence | null> {
   for (let current = folder; ; current = path.dirname(current)) {
     const file = path.join(current, "antora.yml");
-    if ((await stat(file).catch(() => null))?.isFile() === true) {
-      const playbooks = (await readdir(runRoot).catch(() => []))
-        .filter((name) => PLAYBOOK.test(name))
-        .toSorted();
+    if (await all.isFile(file)) {
+      const playbooks = (await all.entries(runRoot)).files.filter((name) => PLAYBOOK.test(name));
       const [first] = playbooks;
       return {
         root: current,
@@ -166,8 +169,8 @@ export async function componentEvidence(
 }
 
 /** The Antora component name in the `antora.yml` of a folder, if any. */
-export async function componentName(folder: string): Promise<string | null> {
-  const text = await readFile(path.join(folder, "antora.yml"), "utf8").catch(() => null);
+export async function componentName(all: Files, folder: string): Promise<string | null> {
+  const text = await all.text(path.join(folder, "antora.yml"));
   if (text === null) return null;
   const { document } = parse(text);
   if (document.errors.length > 0) return null;
@@ -177,9 +180,10 @@ export async function componentName(folder: string): Promise<string | null> {
 
 /** The `title` in the `antora.yml` of a folder and its line, if any. */
 export async function componentTitle(
+  all: Files,
   folder: string,
 ): Promise<{ text: string; line: number } | null> {
-  const text = await readFile(path.join(folder, "antora.yml"), "utf8").catch(() => null);
+  const text = await all.text(path.join(folder, "antora.yml"));
   if (text === null) return null;
   const { document, counter } = parse(text);
   if (document.errors.length > 0 || !isMap(document.contents)) return null;
@@ -205,9 +209,9 @@ const SOFT = "@";
  * it cannot be read. A value ending in `@` is set soft; `false` (or `false@`) and `~` unset
  * the attribute.
  */
-export async function asciidocAttributes(file: string | null): Promise<AttributeSets> {
+export async function asciidocAttributes(all: Files, file: string | null): Promise<AttributeSets> {
   const sets: AttributeSets = { hard: new Map(), soft: new Map() };
-  const text = file === null ? null : await readFile(file, "utf8").catch(() => null);
+  const text = file === null ? null : await all.text(file);
   if (text === null) return sets;
   const { document } = parse(text);
   if (document.errors.length > 0) return sets;
@@ -254,7 +258,7 @@ export async function startFolders(root: string, patterns: readonly string[]): P
   const folders: string[] = [];
   for (const match of new Set(found)) {
     const folder = path.join(root, match);
-    if ((await stat(folder).catch(() => null))?.isDirectory() === true) folders.push(folder);
+    if (await isDirectory(folder)) folders.push(folder);
   }
   return folders;
 }

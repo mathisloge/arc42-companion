@@ -9,16 +9,19 @@
  */
 import path from "node:path";
 
-import { narrowedOpenPoints, type Narrowing } from "../engine/index.js";
-import { openFor, withUnits, writeJson, type Io } from "./io.js";
+import { narrowedOpenPoints, type SkillOwner } from "../engine/index.js";
+import { selected, unitsFor, writeJson, type Io } from "./io.js";
 
 /**
  * `todos [--json] [--unit <folder>]… [--owner <skill>]…`; the filters narrow the list as for
  * `check`, an Open point's owner being the owner of its chapter.
  */
-export async function todos(options: { json: boolean } & Narrowing, io: Io): Promise<number> {
-  const workspace = withUnits(await openFor(io), options.units);
-  const listed = narrowedOpenPoints(workspace, options).map(({ unit, point }) => ({
+export async function todos(
+  options: { json: boolean; units: readonly string[]; owners: readonly SkillOwner[] },
+  io: Io,
+): Promise<number> {
+  const units = await selected(unitsFor(io), options.units, io);
+  const listed = narrowedOpenPoints(units, options.owners).map(({ unit, point }) => ({
     unit,
     ...point,
   }));

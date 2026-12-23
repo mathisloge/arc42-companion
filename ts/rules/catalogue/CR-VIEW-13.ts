@@ -10,7 +10,6 @@ export default defineRule({
   severity: "info",
   title: "Block without a Responsibility",
   owner: "arc42-views",
-  skipsOn: ["5"],
   check({ unit, finding }) {
     const view = buildingBlocks(unit);
     if (view === null) return [];

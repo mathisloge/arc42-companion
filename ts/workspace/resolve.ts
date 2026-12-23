@@ -5,16 +5,15 @@
  * alike is here. The result is plain data on the `DocumentationUnit` (`crossLinks`,
  * `system`, `labels` and the `diagramStyle`, which may be its System documentation's).
  */
-import { stat } from "node:fs/promises";
 import path from "node:path";
 
 import type { Page } from "../document/index.js";
 import { labelsFor, type Labels } from "../labels/index.js";
 import { isWithin } from "./paths.js";
-import type { Outcome, Reach } from "./reach.js";
+import type { Outcome } from "./reach.js";
 import { requirementsOverview, type ChapterSection } from "./chapters.js";
 import { CHAPTER_KEYS, type ChapterKey } from "./setup-record.js";
-import type { UnitSite } from "./site.js";
+import type { SiteRun, UnitSite } from "./site.js";
 import type {
   CrossLink,
   DocumentationUnit,
@@ -25,15 +24,8 @@ import type {
 } from "./unit.js";
 
 /** Everything the resolution of one run shares. */
-export interface Run {
-  /** The working directory, absolute. */
-  root: string;
-  /** Reads a page once, however many units ask for it; null when the file is no page. */
-  cache: { read(file: string): Promise<Page | null> };
-  reach: Reach;
-  /** The folders of every unit of the run, in discovery order. */
-  folders: readonly string[];
-  /** The unit in a folder, opened as it sees itself; null when the folder holds none. */
+export interface Run extends SiteRun {
+  /** The unit in a folder, wherever it is, opened as it sees itself; null when the folder holds none. */
   peer(folder: string): Promise<DocumentationUnit | null>;
 }
 
@@ -42,8 +34,8 @@ async function targetOf(run: Run, outcome: Outcome, page: string): Promise<Cross
   if (outcome.state === "missing") return { state: "missing", reason: outcome.reason };
   if (outcome.state === "unverified") return outcome;
   const file = path.join(outcome.folder, page);
-  const found = await run.cache.read(file);
-  const isFile = found !== null || (await stat(file).catch(() => null))?.isFile() === true;
+  const found = await run.files.page(file);
+  const isFile = found !== null || (await run.files.isFile(file));
   return { state: "reached", folder: outcome.folder, page: found, isFile };
 }
 
@@ -87,7 +79,7 @@ async function systemOf(run: Run, site: UnitSite, unit: UnitBase): Promise<Syste
             state: "reached" as const,
             folder: outcome.folder,
             unit: peer,
-            inRun: run.folders.includes(outcome.folder),
+            inRun: (await run.discovery.around(outcome.folder)) === outcome.folder,
             linkedBy: linkedBy(site, unit, peer),
           };
     return { reach, file, line };
@@ -123,7 +115,7 @@ export async function resolveUnit(run: Run, site: UnitSite, unit: UnitBase): Pro
   const crossLinks: CrossLink[] = [];
   for (const [file, page] of unit.pages) {
     for (const link of page.links) {
-      const leaving = site.leavingLink(file, page, link);
+      const leaving = await site.leavingLink(file, page, link);
       if (leaving === null) continue;
       crossLinks.push({
         file,

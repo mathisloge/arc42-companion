@@ -12,11 +12,11 @@ export default defineRule({
   severity: "error",
   title: "Subsystem scenarios only under goals in its 1.2",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10", "1.2"],
+  skipsOn: ["1.2"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     if (unit.record.mode !== "subsystem" || chapter === null) return [];
-    const listed = new Set(qualityGoals(unit).helpsMeet.map((goal) => goal.number));
+    const listed = new Set((qualityGoals(unit)?.helpsMeet ?? []).map((goal) => goal.number));
     return chapter.scenarios.flatMap((scenario) => {
       const goal = scenario.fields.goal;
       if (scenario.withdrawn || goal === undefined) return [];

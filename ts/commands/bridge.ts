@@ -5,7 +5,7 @@
  * stale, an SVG is missing or an SVG is an orphan.
  */
 import { bridge } from "../domain/index.js";
-import { openFor, plural, withUnits, writeJson, type Io } from "./io.js";
+import { plural, selected, unitsFor, writeJson, type Io } from "./io.js";
 
 /** One unit's part of the report. */
 interface Verified {
@@ -43,8 +43,8 @@ function asJson(verified: readonly Verified[], exitCode: number): unknown {
 export async function bridgeVerify(options: { json: boolean }, io: Io): Promise<number> {
   // No D2.js and no fetch: the hash and the files are all it reads. A style only a fetch
   // could reach leaves that unit's hashes undecided, as `check --offline` does.
-  const workspace = withUnits(await openFor(io));
-  const verified = workspace.units.map((unit) => ({ unit: unit.name, view: bridge(unit) }));
+  const units = await selected(unitsFor(io), [], io);
+  const verified = units.map((unit) => ({ unit: unit.name, view: bridge(unit) }));
   const exitCode = verified.some(({ view }) => view.problems.length > 0) ? 1 : 0;
   if (options.json) writeJson(io, asJson(verified, exitCode));
   else io.stdout.write(asText(verified));

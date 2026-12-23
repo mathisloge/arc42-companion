@@ -12,7 +12,6 @@ export default defineRule({
   severity: "warning",
   title: "Code path exists",
   owner: "arc42-views",
-  skipsOn: ["5"],
   check({ unit, finding }) {
     const view = buildingBlocks(unit);
     const code = codeTree(unit);

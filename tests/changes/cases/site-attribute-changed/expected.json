@@ -1,0 +1,184 @@
+{
+  "files": [
+    {
+      "file": "docs/sys/modules/ROOT/pages/12-glossary.adoc",
+      "header": "Glossary › Encoder — docs/sys/modules/ROOT/pages/12-glossary.adoc:7",
+      "counts_line": "1 changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "changed",
+          "headline": "Changed: Glossary term Encoder",
+          "badge": "changed",
+          "place": {
+            "line": 7,
+            "side": "new"
+          },
+          "collapsed": false,
+          "entry_kind": "Glossary term",
+          "name": "Encoder",
+          "fields": [
+            {
+              "field": "Definition",
+              "place": {
+                "line": 7,
+                "side": "new"
+              },
+              "segments": [
+                {
+                  "op": "same",
+                  "text": "Counts turns of"
+                },
+                {
+                  "op": "del",
+                  "text": "Rover."
+                },
+                {
+                  "op": "add",
+                  "text": "Lander now."
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/sys/antora.yml",
+      "header": "antora.yml — docs/sys/antora.yml:1",
+      "counts_line": null,
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "file",
+          "headline": "Changed: file antora.yml",
+          "badge": "file changed",
+          "place": {
+            "line": 1,
+            "side": "new"
+          },
+          "collapsed": false,
+          "change": "changed",
+          "name": "antora.yml",
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · 1 changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "12-glossary.adoc",
+        "folder": "docs/sys/modules/ROOT/pages",
+        "counts": "1 changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "changed",
+          "tone": "changed"
+        },
+        "entry_kind": "Glossary term",
+        "name": "Encoder",
+        "place": {
+          "label": "line 7",
+          "link": {
+            "file": "docs/sys/modules/ROOT/pages/12-glossary.adoc",
+            "line": 7
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "field",
+            "label": "Definition",
+            "tone": "plain",
+            "segments": [
+              {
+                "op": "same",
+                "text": "Counts turns of"
+              },
+              {
+                "op": "del",
+                "text": "Rover."
+              },
+              {
+                "op": "add",
+                "text": "Lander now."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "name": "antora.yml",
+        "folder": "docs/sys",
+        "counts": null
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "file changed",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": null,
+        "place": {
+          "label": "line 1",
+          "link": {
+            "file": "docs/sys/antora.yml",
+            "line": 1
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": []
+      }
+    ]
+  },
+  "summary": "Glossary › Encoder — docs/sys/modules/ROOT/pages/12-glossary.adoc:7\n1 changed\n- Changed: Glossary term Encoder · docs/sys/modules/ROOT/pages/12-glossary.adoc:7\n  - Definition: Counts turns of Rover. → Counts turns of Lander now.\n\nantora.yml — docs/sys/antora.yml:1\n- Changed: file antora.yml · docs/sys/antora.yml:1\n",
+  "exit_code": 0
+}

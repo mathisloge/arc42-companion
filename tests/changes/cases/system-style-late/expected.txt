@@ -1,0 +1,6 @@
+Context and Scope — docs/pay/modules/ROOT/pages/03-context-and-scope.adoc:4
+1 diagram changed
+- Diagram ctx: 1 edge added, 0 removed · docs/pay/modules/ROOT/pages/03-context-and-scope.adoc:4
+
+arc42.yml — docs/shop/arc42.yml:1
+- Changed: file arc42.yml · docs/shop/arc42.yml:1

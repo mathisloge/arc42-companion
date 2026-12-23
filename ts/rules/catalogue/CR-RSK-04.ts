@@ -19,7 +19,6 @@ export default defineRule({
   severity: "warning",
   title: "Items ordered by Priority, then id",
   owner: "arc42-risks",
-  skipsOn: ["11"],
   check({ unit, finding }) {
     const chapter = risks(unit);
     if (chapter === null) return [];

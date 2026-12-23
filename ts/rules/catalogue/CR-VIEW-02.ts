@@ -14,7 +14,6 @@ export default defineRule({
   severity: "warning",
   title: "Shared element has no home yet",
   owner: "arc42-views",
-  skipsOn: ["3"],
   check({ unit, finding }) {
     const system = systemOf(unit);
     if (system === null) return [];

@@ -11,7 +11,6 @@ export default defineRule({
   severity: "error",
   title: "CON ids unique and never reused",
   owner: "arc42-constraints",
-  skipsOn: ["2"],
   check({ unit, finding }) {
     const chapter = constraints(unit);
     if (chapter === null) return [];

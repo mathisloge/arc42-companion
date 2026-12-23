@@ -6,7 +6,7 @@
  * chapter 11 is. The check never calls a tracker. A subsystem's prefix that only its
  * unreached System documentation could name is not decided (CR-LNK-08).
  */
-import { chapter, decisions, risks, workItems } from "../../domain/index.js";
+import { decisions, risks, workItems } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE, type Finding, type RuleContext } from "../rule.js";
 
 interface Entry {
@@ -38,8 +38,8 @@ export default defineRule({
   owner: OWNER_OF_THE_PAGE,
   check(context) {
     const { unit } = context;
-    const adrs = chapter(unit, "9").skipped ? null : decisions(unit);
-    const items = chapter(unit, "11").skipped ? null : risks(unit);
+    const adrs = decisions(unit);
+    const items = risks(unit);
     return [
       ...(adrs === null ? [] : unknownEntries(context, adrs.adrs)),
       ...(items === null

@@ -16,7 +16,7 @@ import {
 } from "../workspace/index.js";
 import { ENTRY, entryKindOf, keyOf, type EntryKind } from "../entries/index.js";
 import { buildingBlocks } from "./building-blocks.js";
-import { readableChapter } from "./chapters.js";
+import { chapterReader, readableChapter } from "./chapters.js";
 import { diagrams, type D2Diagram, type DrawnDiagram } from "./diagrams.js";
 import { markersIn } from "./gaps.js";
 import {
@@ -208,10 +208,8 @@ function technicalContext(
   return { line: region.start, notApplicable, rows, diagram };
 }
 
-/** Chapter 3 of the unit; null when the unit maps no chapter 3. */
-export const context = perUnit((unit: DocumentationUnit): Context | null => {
-  const located = unit.chapter("3");
-  if (located === null) return null;
+/** Chapter 3 of the unit. */
+export const context = chapterReader("3", (unit, located): Context => {
   const region = technicalSection(located, unit);
   const above = (d2: D2Diagram): boolean =>
     region === null || d2.diagram.page !== located.pageName || d2.diagram.line < region.start;

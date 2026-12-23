@@ -3,11 +3,13 @@
  * which of the unit's code blocks equal one of them (CR-BP-07). Outside a git repository,
  * or without git, a unit has none, and the rules that read it decide nothing.
  */
-import { lstat, readFile, realpath, stat } from "node:fs/promises";
+import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
 
 import { x } from "tinyexec";
 
+import { MachineFailure } from "../document/index.js";
+import { statAt, textAt } from "./disk.js";
 import { isDirectory, posix } from "./paths.js";
 
 /** The repository that holds a unit. */
@@ -45,9 +47,11 @@ async function git(cwd: string, ...args: string[]): Promise<string | null> {
       nodeOptions: { env: { ...process.env, LC_ALL: "C" } },
     });
     return done.exitCode === 0 ? done.stdout : null;
-  } catch {
+  } catch (error) {
     // git is not installed.
-    return null;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    const why = error instanceof Error ? error.message : String(error);
+    throw new MachineFailure(`git could not start: ${why}`, { cause: error });
   }
 }
 
@@ -58,14 +62,19 @@ async function repositoryTop(folder: string): Promise<string | null> {
 }
 
 /**
- * What git says about the repositories of one run, asked once per repository, however many
- * units it holds: a process per unit is most of the time a workspace of many units takes.
+ * What git says about the repositories of one run and what their tracked files hold, asked
+ * once per repository, however many units it holds: a process, or a look at every tracked
+ * file, per unit is most of the time a workspace of many units takes.
  */
 export class Repositories {
   /** The top folder of each folder asked for and those above it, by real path. */
   readonly #tops = new Map<string, Promise<string | null>>();
   /** The files git tracks in a repository, by its top folder. */
   readonly #files = new Map<string, Promise<readonly string[] | null>>();
+  /** The size of each file of `#files`, in its order, by the repository's top folder. */
+  readonly #sizes = new Map<string, Promise<readonly (number | null)[]>>();
+  /** The tracked files read to compare them, by absolute path. */
+  readonly #texts = new Map<string, Promise<string>>();
 
   /** The top folder of the repository that holds `folder`, absolute; null outside a git repository. */
   async top(folder: string): Promise<string | null> {
@@ -82,6 +91,31 @@ export class Repositories {
       this.#files.set(top, files);
     }
     return files;
+  }
+
+  /** The size of each of the `files` git tracks in the repository at `top`; null for no file there. */
+  sizes(top: string, files: readonly string[]): Promise<readonly (number | null)[]> {
+    let sizes = this.#sizes.get(top);
+    if (sizes === undefined) {
+      sizes = Promise.all(
+        files.map(async (file) => {
+          const info = await statAt(path.join(top, file));
+          return info?.isFile() === true ? info.size : null;
+        }),
+      );
+      this.#sizes.set(top, sizes);
+    }
+    return sizes;
+  }
+
+  /** The text of the tracked file `file` (absolute), as `comparable` gives it; empty for none. */
+  textOf(file: string): Promise<string> {
+    let text = this.#texts.get(file);
+    if (text === undefined) {
+      text = textAt(file).then((read) => comparable(read ?? ""));
+      this.#texts.set(file, text);
+    }
+    return text;
   }
 
   /** A folder without a `.git` of its own is in the repository of the folder above it. */
@@ -153,12 +187,13 @@ export async function openRepository(
   if (sizes.length > 0) {
     const fits = (size: number): boolean =>
       sizes.some((length) => length <= size && size <= 2 * length + SLACK_BYTES);
+    const measured = await repositories.sizes(root, files);
     const found = await Promise.all(
-      files.map(async (file) => {
+      files.map(async (file, index) => {
+        const size = measured[index] ?? null;
+        if (size === null || !fits(size)) return null;
         const absolute = path.join(root, file);
-        const info = await stat(absolute).catch(() => null);
-        if (info?.isFile() !== true || !fits(info.size)) return null;
-        const key = comparable(await readFile(absolute, "utf8").catch(() => ""));
+        const key = await repositories.textOf(absolute);
         return wanted.has(key) ? { key, file: posix(path.relative(here, absolute)) } : null;
       }),
     );

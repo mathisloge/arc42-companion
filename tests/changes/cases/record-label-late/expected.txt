@@ -1,0 +1,7 @@
+Glossary › Encoder — docs/12-glossary.adoc:7
+1 changed
+- Changed: Glossary term Encoder · docs/12-glossary.adoc:7
+  - Definition: Counts the turns. → Counts the turns and their direction.
+
+arc42.yml — docs/arc42.yml:1
+- Changed: file arc42.yml · docs/arc42.yml:1

@@ -23,7 +23,9 @@
 import type { Diagram, IsStyleTarget } from "../diagrams/index.js";
 import type { Page, PageLink } from "../document/index.js";
 import type { DiagramStyle } from "./diagram-style.js";
+import type { Discovery } from "./discovery.js";
 import type { BuildFile } from "./entry-stylesheet.js";
+import type { Files } from "./files.js";
 import type { Repositories } from "./repository.js";
 import type { Outcome, Reach, ResolvedTarget, SystemOutcome } from "./reach.js";
 import type { ChapterTarget, RecordFile, SetupRecord } from "./setup-record.js";
@@ -41,10 +43,11 @@ export interface SiteUnit {
 export interface SiteRun {
   /** The working directory, absolute. */
   readonly root: string;
-  /** The folders of every unit of the run, in discovery order. */
-  readonly folders: readonly string[];
+  /** Which folders under the working directory are units. */
+  readonly discovery: Discovery;
   readonly reach: Reach;
   readonly repositories: Repositories;
+  readonly files: Files;
 }
 
 /** A link of a unit's page that leads into another unit, before that unit is reached. */
@@ -75,7 +78,7 @@ export interface UnitSite {
    * The file an include or macro target on a page names (`page` relative to the unit
    * folder): `partial$…` under Antora, a path relative to the page on a plain Site. One
    * method serves the style file's include and the `d2::` diagram macros. `isThere` says
-   * whether a file (absolute) exists in the version the page is read in; on disk without it.
+   * whether a file (absolute) exists in the version it is read in; without it, in the run's.
    */
   resolveTarget(
     page: string,
@@ -95,7 +98,7 @@ export interface UnitSite {
    */
   linkedPage(page: string, target: string): string | null;
   /** The link as one into another unit; null when it does not leave the unit toward a unit the check can name. */
-  leavingLink(pageName: string, page: Page, link: PageLink): LeavingLink | null;
+  leavingLink(pageName: string, page: Page, link: PageLink): Promise<LeavingLink | null>;
   /**
    * The unit's title: under Antora the component's `title`, otherwise the level-1 heading of
    * its navigation page (`README.md` or `README.adoc`, read through `page`); null when it

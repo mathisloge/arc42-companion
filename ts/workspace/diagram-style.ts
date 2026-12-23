@@ -11,11 +11,11 @@
  * AsciiDoc unit whose style file is not recorded or does not exist has no style: its style
  * is not decided. A Markdown unit without one follows the default style.
  */
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { DEFAULT_STYLE_TEXT, styleOf, type Diagram, type Style } from "../diagrams/index.js";
 import { FORMATS, formatOf } from "../document/index.js";
+import type { Files } from "./files.js";
 import type { SetupRecord } from "./setup-record.js";
 
 /** A diagram whose style include names a partial that does not exist. */
@@ -106,7 +106,7 @@ type Followed =
       readonly unread: StyleUnread;
     };
 
-/** The style side of a unit, read once when the workspace opens. */
+/** The style side of a unit, read when the unit is opened. */
 export type DiagramStyle = Followed & {
   readonly sharing: StyleSharing;
   /** The line that brings the style file into an AsciiDoc D2 block on `page`; null when the unit has no style. */
@@ -161,9 +161,13 @@ export interface SystemRoute {
 }
 
 /** The style file at `file` in `folder`, as read; null when there is none or it cannot be read. */
-export async function readStyle(folder: string, file: string | null): Promise<Style | null> {
+export async function readStyle(
+  files: Files,
+  folder: string,
+  file: string | null,
+): Promise<Style | null> {
   if (file === null) return null;
-  const text = await readFile(path.join(folder, file), "utf8").catch(() => null);
+  const text = await files.text(path.join(folder, file));
   return text === null ? null : styleOf(text, file);
 }
 

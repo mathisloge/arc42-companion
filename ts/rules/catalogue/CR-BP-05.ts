@@ -14,12 +14,6 @@ const SHINGLE = 5;
 /** The Jaccard similarity of two paragraphs' shingles from which they are near-duplicates. */
 const MIN_SIMILARITY = 0.5;
 
-/** The Jaccard similarity of two sets: what they share over what they hold together; 0 for two empty sets. */
-function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
-  const union = a.union(b).size;
-  return union === 0 ? 0 : a.intersection(b).size / union;
-}
-
 /** A section's place in chapter order; a page of no chapter comes after every chapter. */
 function rank(section: string | null): number {
   return section === null ? CHAPTER_KEYS.length : CHAPTER_KEYS.findIndex((key) => key === section);
@@ -44,15 +38,24 @@ export default defineRule({
           (a.page < b.page ? -1 : a.page > b.page ? 1 : 0) ||
           a.line - b.line,
       );
+    // Only paragraphs that share a shingle can be near-duplicates: each shingle's paragraphs so far.
+    const holding = new Map<string, number[]>();
     return paragraphs.flatMap((later, index) => {
-      const earlier = paragraphs
-        .slice(0, index)
-        .find(
-          (other) =>
-            other.home !== later.home &&
-            Math.max(other.words.length, later.words.length) >= MIN_WORDS &&
-            jaccard(other.shingles, later.shingles) >= MIN_SIMILARITY,
+      const shared = new Map<number, number>();
+      for (const shingle of later.shingles) {
+        const holders = holding.get(shingle) ?? [];
+        for (const other of holders) shared.set(other, (shared.get(other) ?? 0) + 1);
+        holding.set(shingle, [...holders, index]);
+      }
+      const earlier = paragraphs.find((other, at) => {
+        const both = shared.get(at);
+        return (
+          both !== undefined &&
+          other.home !== later.home &&
+          Math.max(other.words.length, later.words.length) >= MIN_WORDS &&
+          both / (other.shingles.size + later.shingles.size - both) >= MIN_SIMILARITY
         );
+      });
       if (earlier === undefined) return [];
       return [
         finding(

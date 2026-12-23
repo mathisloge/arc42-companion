@@ -18,26 +18,25 @@ import path from "node:path";
 
 import {
   hasOtherIncludes,
-  linesAs,
-  loadD2,
   recounted,
   refreshDiagram,
   renderBridge,
-  textLines,
+  SourceEdit,
   withBridgeHash,
   type Bridge,
   type D2,
   type Diagram,
   type Refreshed,
 } from "../diagrams/index.js";
+import { formatOf } from "../document/index.js";
 import {
   differingStyles,
-  unitOf,
   type DiagramStyle,
   type DocumentationUnit,
+  textAt,
 } from "../workspace/index.js";
-import { EnvironmentError, openFor, UsageError, writeJson, type Io } from "./io.js";
-import { NO_END_MARKER, unreadText } from "./said.js";
+import { NO_END_MARKER, unreadText } from "./diagram-reasons.js";
+import { loadEngine, relativeTo, unitsFor, UsageError, writeJson, type Io } from "./io.js";
 
 /** What happened to one diagram, at lines of the page as written. */
 interface DiagramResult {
@@ -55,7 +54,6 @@ interface DiagramResult {
   bridge: { svg: string; hash: string; changed: boolean } | null;
 }
 
-const PAGE_SUFFIX = /\.(?:md|adoc)$/u;
 /** A bridge id becomes the file name `diagrams/<id>.svg`. */
 const FILE_NAME = /^(?!\.+$)[^/\\\0]+$/u;
 
@@ -78,18 +76,17 @@ export async function pageDiagrams(
   io: Io,
 ): Promise<PageDiagrams> {
   const file = path.resolve(io.cwd, options.page);
-  if (!PAGE_SUFFIX.test(file) || !(await stat(file).catch(() => null))?.isFile()) {
+  if (formatOf(file) === null || !(await stat(file).catch(() => null))?.isFile()) {
     throw new UsageError(`${options.page} is not a Markdown or AsciiDoc page`);
   }
-  // Only the page's own diagrams are run through D2.js; the workspace runs none. The
+  // Only the page's own diagrams are run through D2.js; opening the unit runs none. The
   // style a Subsystem documentation reads from its System documentation comes from the
   // resolution order without the fetch, so the subcommand reaches no other repository.
-  const workspace = await openFor(io);
-  const unit = unitOf(workspace.units, file);
-  if (unit === undefined) {
+  const unit = await unitsFor(io).holding(file);
+  if (unit === null) {
     throw new UsageError(`no documentation unit under ${io.cwd} holds ${options.page}`);
   }
-  const name = path.relative(unit.folder, file).split(path.sep).join("/");
+  const name = relativeTo(unit.folder, file);
   if (unit.page(name) === null) throw new UsageError(`${options.page} is not a page of its unit`);
   const all = unit.diagrams.filter((d) => d.kind === "d2" && d.page === name);
   let diagrams = all;
@@ -107,16 +104,6 @@ export async function pageDiagrams(
  */
 export function assertStyleReadable(style: DiagramStyle): void {
   if (style.unread !== null) throw new UsageError(unreadText(style.unread));
-}
-
-/** Load D2.js; an environment error when it cannot load. */
-export async function loadEngine(io: Io): Promise<D2> {
-  try {
-    return await (io.d2 ?? loadD2)();
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new EnvironmentError(`D2.js could not load: ${reason}`);
-  }
 }
 
 /** The text report; `leftAlone` says why each diagram that was not validated was left alone. */
@@ -146,7 +133,7 @@ function asText(
 
 /** Write `text` to `file` (and its folder) unless the file already holds it; whether it was written. */
 async function writeIfChanged(file: string, text: string): Promise<boolean> {
-  if ((await readFile(file, "utf8").catch(() => null)) === text) return false;
+  if ((await textAt(file)) === text) return false;
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, text);
   return true;
@@ -175,19 +162,17 @@ export async function d2(
 
   const engine = await loadEngine(io);
   try {
-    const text = await readFile(file, "utf8");
-    const lines = textLines(text);
+    const page = new SourceEdit(await readFile(file, "utf8"));
     const results: DiagramResult[] = [];
     const leftAlone = new Map<DiagramResult, string>();
     /** Each adopted D2 file readied, by its path: a file several macros name is readied once. */
     const adopted = new Map<string, Omit<DiagramResult, "line">>();
-    let delta = 0;
     for (const diagram of diagrams) {
       const why = leftAloneWhy(diagram);
       if (why !== null) {
         const result: DiagramResult = {
           id: diagram.id,
-          line: diagram.line + delta,
+          line: page.lineNow(diagram.line),
           file: diagram.source.file,
           changed: false,
           validated: false,
@@ -203,41 +188,33 @@ export async function d2(
         const done =
           adopted.get(diagram.source.file) ?? (await readyAdopted(engine, unit, diagram));
         adopted.set(diagram.source.file, { ...done, changed: false });
-        results.push({ ...done, line: diagram.line + delta });
+        results.push({ ...done, line: page.lineNow(diagram.line) });
         continue;
       }
       const edit = await refreshDiagram(engine, diagram, style);
-      const first = diagram.contentFirst + delta; // 1-based, in the page as written so far
-      const old = Math.max(0, diagram.contentLast - diagram.contentFirst + 1);
-      const current = lines.slice(first - 1, first - 1 + old);
-      let changed = !sameLines(edit.content, current);
+      let changed = page.put(diagram, edit.content);
       let bridge: DiagramResult["bridge"] = null;
       const marker = markers.get(diagram);
       if (marker !== undefined && bridgeStyle !== null && edit.problems.length === 0) {
         const rendered = await renderBridge(engine, bridgeStyle, edit.source);
         const svg = `diagrams/${marker.id}.svg`;
         const svgChanged = await writeIfChanged(path.join(unit.folder, svg), rendered.svg);
-        const at = marker.begin - 1 + delta; // the begin marker lies above the diagram
-        const recorded = lines[at] ?? "";
-        const updated = withBridgeHash(recorded, rendered.hash);
-        lines[at] = updated;
-        bridge = { svg, hash: rendered.hash, changed: svgChanged || updated !== recorded };
-        changed ||= updated !== recorded;
+        const recorded = page.rewrite(marker.begin, (line) => withBridgeHash(line, rendered.hash));
+        bridge = { svg, hash: rendered.hash, changed: svgChanged || recorded };
+        changed ||= recorded;
       }
       results.push({
         id: diagram.id,
-        line: diagram.line + delta,
+        line: page.lineNow(diagram.line),
         file: name,
         changed,
         validated: true,
-        ...atLines(edit, first),
+        ...atLines(edit, page.lineNow(diagram.contentFirst)),
         bridge,
       });
-      lines.splice(first - 1, old, ...edit.content);
-      delta += edit.content.length - old;
     }
     if (results.some((result) => result.changed && result.file === name)) {
-      await writeFile(file, linesAs(text, lines));
+      await writeFile(file, page.text());
     }
     const exitCode = results.some((result) => result.problems.length > 0) ? 1 : 0;
     if (options.json) {
@@ -250,9 +227,6 @@ export async function d2(
     await engine.dispose();
   }
 }
-
-const sameLines = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && a.every((line, index) => line === b[index]);
 
 /** What D2 said about a readied diagram, at lines of its file, whose content starts at `first`. */
 function atLines(
@@ -283,8 +257,9 @@ async function readyAdopted(
   const style = differ ? { ...unit.diagramStyle, effective: null } : unit.diagramStyle;
   const edit = await refreshDiagram(engine, diagram, style);
   const target = path.join(unit.folder, diagram.source.file);
-  const text = await readFile(target, "utf8");
-  const changed = await writeIfChanged(target, linesAs(text, edit.content));
+  const file = new SourceEdit(await readFile(target, "utf8"));
+  file.put(diagram, edit.content);
+  const changed = await writeIfChanged(target, file.text());
   return {
     id: diagram.id,
     file: diagram.source.file,

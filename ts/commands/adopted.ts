@@ -5,9 +5,8 @@
  * order and pages in chapter-map order (conventions-and-diagrams.md section 5, One file,
  * several pages), decided on the new side. Its sides are those of `d2 preview`: before is
  * the file in the index (with `--proposed`, the file itself), after is the file as it is (or
- * its copy). Internal to `changes.ts`.
+ * its copy). Internal to `write.ts`.
  */
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
@@ -17,9 +16,16 @@ import {
   type Diagram,
   type DiagramSourceFile,
 } from "../diagrams/index.js";
-import type { PageAt } from "../domain/index.js";
-import type { DocumentationUnit, Workspace } from "../workspace/index.js";
-import type { Compared } from "./reviewer.js";
+import { diagramSides, type DiagramSides, type PageAt } from "../domain/index.js";
+import { textAt, type DocumentationUnit, type Units } from "../workspace/index.js";
+import { relativeTo } from "./io.js";
+
+/** A file of the write as its two texts; `file` is absolute, a text null where it is not there. */
+interface Texts {
+  readonly file: string;
+  readonly before: string | null;
+  readonly after: string | null;
+}
 
 /** An adopted D2 file of the write: its owning page and the diagram its macro draws there. */
 export interface Adopted {
@@ -31,18 +37,13 @@ export interface Adopted {
   readonly line: number;
   /** The diagram's key, as `d2 preview` gives that macro's diagram on that page. */
   readonly key: string;
-  readonly before: Diagram | null;
-  readonly after: Diagram | null;
+  readonly sides: DiagramSides;
 }
-
-const posix = (file: string): string => file.split(path.sep).join("/");
-
-const onDisk = (file: string): Promise<string | null> => readFile(file, "utf8").catch(() => null);
 
 /** The files read as on disk, except the adopted file, read as `text`. */
 function versionWith(file: string, text: string | null) {
   return {
-    text: (other: string) => (other === file ? Promise.resolve(text) : onDisk(other)),
+    text: (other: string) => (other === file ? Promise.resolve(text) : textAt(other)),
     lacks: "is not in this version of the write",
   };
 }
@@ -65,10 +66,10 @@ async function macrosOf(
  * resolved with the file there as the write has it, so a file the write adds or removes is
  * found too.
  */
-async function ownerOf(workspace: Workspace, compared: Compared) {
-  const version = versionWith(compared.file, compared.after ?? compared.before);
-  for (const unit of workspace.units) {
-    const file = posix(path.relative(unit.folder, compared.file));
+async function ownerOf(units: readonly DocumentationUnit[], texts: Texts) {
+  const version = versionWith(texts.file, texts.after ?? texts.before);
+  for (const unit of units) {
+    const file = relativeTo(unit.folder, texts.file);
     const pages = new Map<string, Promise<DiagramSourceFile[]>>();
     for (const { page, line } of unit.diagramSources) {
       const resolved =
@@ -101,16 +102,12 @@ async function drawnAt(
  * A file of the write as an adopted D2 file, with its owning page and the diagram its macro
  * draws there before and after; null when no page names it.
  */
-export async function adoptedIn(
-  workspace: Workspace,
-  compared: Compared,
-  cwd: string,
-): Promise<Adopted | null> {
-  const found = await ownerOf(workspace, compared);
+export async function adoptedIn(units: Units, texts: Texts, cwd: string): Promise<Adopted | null> {
+  const found = await ownerOf(await units.naming(texts.file), texts);
   if (found === null) return null;
   const { unit, page, line } = found;
-  const after = await drawnAt(unit, page, line, versionWith(compared.file, compared.after));
-  const before = await drawnAt(unit, page, line, versionWith(compared.file, compared.before));
+  const after = await drawnAt(unit, page, line, versionWith(texts.file, texts.after));
+  const before = await drawnAt(unit, page, line, versionWith(texts.file, texts.before));
   const keyed = after.diagram ?? before.diagram;
   if (keyed === null) return null;
   const key = diagramKey(after.diagram === null ? before.all : after.all, keyed);
@@ -118,12 +115,16 @@ export async function adoptedIn(
     after.diagram === null
       ? before.diagram
       : (matchBefore(after.all, before.all).get(after.diagram) ?? null);
+  const sides = diagramSides(
+    texts.before === null ? null : matched,
+    texts.after === null ? null : after.diagram,
+  );
+  if (sides === null) return null;
   return {
+    sides,
     owner: { unit, name: page, page: unit.page(page) },
-    shown: posix(path.relative(cwd, path.join(unit.folder, page))),
+    shown: relativeTo(cwd, path.join(unit.folder, page)),
     line,
     key,
-    before: compared.before === null ? null : matched,
-    after: compared.after === null ? null : after.diagram,
   };
 }

@@ -22,7 +22,7 @@ const ROOT = new URL("../", import.meta.url);
 /** What a literal may not hold outside the allowed files, by kind. */
 const KINDS = {
   "format name": /\b(?:markdown|asciidoc)\b/u,
-  "page suffix": /\.(?:md|adoc)(?![\w])/u,
+  "page suffix": /\.(?:\(\?:|\()?(?:md|adoc)(?![\w])/u,
   "page syntax": new RegExp(
     [
       /<!--|include::|xref:|```|~~~/u.source,

@@ -17,7 +17,6 @@ export default defineRule({
   severity: "error",
   title: "Kind, Priority and Status hold allowed values",
   owner: "arc42-risks",
-  skipsOn: ["11"],
   check({ unit, finding }) {
     const chapter = risks(unit);
     if (chapter === null) return [];

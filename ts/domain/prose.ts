@@ -103,9 +103,19 @@ export const STOP_WORDS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 
+const segmenters = new Map<string, Intl.Segmenter>();
+
+/** The Unicode rules for a language's words or sentences, made once: making them takes longer than a text. */
+export function segmenterOf(language: string, granularity: "word" | "sentence"): Intl.Segmenter {
+  const key = `${granularity} ${language}`;
+  const segmenter = segmenters.get(key) ?? new Intl.Segmenter(language, { granularity });
+  segmenters.set(key, segmenter);
+  return segmenter;
+}
+
 /** The words of a text by Unicode rules, in lower case, without punctuation. */
 export function wordsIn(text: string, language: string): string[] {
-  const segmenter = new Intl.Segmenter(language, { granularity: "word" });
+  const segmenter = segmenterOf(language, "word");
   return [...segmenter.segment(text)]
     .filter(({ isWordLike }) => isWordLike === true)
     .map(({ segment }) => segment.toLowerCase());
@@ -129,7 +139,7 @@ function sentencesOf(parts: readonly Part[], language: string): { line: number; 
     starts.push(joined.length);
     joined += text;
   }
-  const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
+  const segmenter = segmenterOf(language, "sentence");
   return [...segmenter.segment(joined)].flatMap(({ segment, index }) => {
     const text = segment.trim();
     if (text === "") return [];

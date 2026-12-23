@@ -1,0 +1,137 @@
+{
+  "files": [
+    {
+      "file": "docs/03-context-and-scope.md",
+      "header": "Context and Scope — docs/03-context-and-scope.md:4",
+      "counts_line": "1 diagram changed",
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 1,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "diagram",
+          "headline": "Diagram 03-context-and-scope-1: 1 edge added, 0 removed",
+          "badge": "diagram changed",
+          "place": {
+            "line": 4,
+            "side": "new"
+          },
+          "collapsed": true,
+          "key": "03-context-and-scope-1",
+          "change": "changed",
+          "edges_added": 1,
+          "edges_removed": 0,
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    },
+    {
+      "file": "docs/arc42.yml",
+      "header": "arc42.yml — docs/arc42.yml:1",
+      "counts_line": null,
+      "change_lines": 1,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": false
+      },
+      "items": [
+        {
+          "kind": "file",
+          "headline": "Added: file arc42.yml",
+          "badge": "file added",
+          "place": {
+            "line": 1,
+            "side": "new"
+          },
+          "collapsed": false,
+          "change": "added",
+          "name": "arc42.yml",
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "2 files · 1 diagram changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "03-context-and-scope.md",
+        "folder": "docs",
+        "counts": "1 diagram changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "diagram changed",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "03-context-and-scope-1",
+        "place": {
+          "label": "line 4",
+          "link": null
+        },
+        "note": "1 edge added, 0 removed",
+        "toggle": null,
+        "body": []
+      },
+      {
+        "kind": "heading",
+        "name": "arc42.yml",
+        "folder": "docs",
+        "counts": null
+      },
+      {
+        "kind": "card",
+        "key": "1.0",
+        "level": "item",
+        "badge": {
+          "text": "file added",
+          "tone": "added"
+        },
+        "entry_kind": null,
+        "name": null,
+        "place": {
+          "label": "line 1",
+          "link": null
+        },
+        "note": null,
+        "toggle": null,
+        "body": []
+      }
+    ]
+  },
+  "summary": "Context and Scope — docs/03-context-and-scope.md:4\n1 diagram changed\n- Diagram 03-context-and-scope-1: 1 edge added, 0 removed · docs/03-context-and-scope.md:4\n\narc42.yml — docs/arc42.yml:1\n- Added: file arc42.yml · docs/arc42.yml:1\n",
+  "exit_code": 0
+}

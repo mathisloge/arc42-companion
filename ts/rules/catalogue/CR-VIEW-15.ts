@@ -12,7 +12,6 @@ export default defineRule({
   severity: "warning",
   title: "Block links the interfaces it handles",
   owner: "arc42-views",
-  skipsOn: ["3", "5"],
   check({ unit, finding }) {
     const inside = buildingBlocks(unit);
     if (!inside?.boundary) return [];

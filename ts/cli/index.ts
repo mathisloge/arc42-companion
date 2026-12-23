@@ -25,6 +25,7 @@ import {
   check,
   EnvironmentError,
   gitFetcher,
+  MachineFailure,
   parseOwner,
   UsageError,
   type Fetcher,
@@ -47,8 +48,10 @@ function packageVersion(): string {
   throw new Error(`${file.pathname}: no version`);
 }
 
-const UNIT_HELP =
-  "Report only this unit folder, relative to the working directory; repeat for more.";
+/** The failures that are the user's or the machine's: a message and exit code 2, no stack. */
+const EXPECTED = [UsageError, EnvironmentError, MachineFailure];
+
+const UNIT_HELP = "Only this unit folder, relative to the working directory; repeat for more.";
 const OWNER_HELP = "Report only what this skill, or user, owns; repeat for more.";
 
 /** Collects a repeated option's values in the order given. */
@@ -231,7 +234,7 @@ export async function run(argv: readonly string[], io: Io): Promise<number> {
     return exitCode;
   } catch (error) {
     if (error instanceof CommanderError) return error.exitCode === 0 ? 0 : 2;
-    if (error instanceof UsageError || error instanceof EnvironmentError) {
+    if (EXPECTED.some((kind) => error instanceof kind) && error instanceof Error) {
       io.stderr.write(`${error.message}\n`);
       return 2;
     }

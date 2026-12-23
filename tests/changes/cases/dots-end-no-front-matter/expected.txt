@@ -1,0 +1,4 @@
+Notes — docs/notes.md:2
+section text changed
+- Section text: Notes · docs/notes.md:2
+  - Changed: title: One ... → title: Two ... · docs/notes.md:2

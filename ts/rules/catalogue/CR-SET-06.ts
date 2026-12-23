@@ -1,7 +1,7 @@
 /**
  * CR-SET-06 Chapter not in plugin form. Once per written chapter that a Check rule parses
  * and whose section lacks the elements of its strict form; the rules that parse the chapter
- * skip it (`skipsOn`). Found on the chapter's heading, naming the skill whose Sharpen mode
+ * skip it (`chapterReader`). Found on the chapter's heading, naming the skill whose Sharpen mode
  * converts it, or the user. An ADR page not in plugin form is reported at its title
  * (documentation-structure.md section 12, ADR pages).
  */

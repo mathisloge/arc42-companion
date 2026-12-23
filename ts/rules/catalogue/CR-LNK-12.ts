@@ -11,7 +11,6 @@ export default defineRule({
   severity: "warning",
   title: "Chapter 9 links every ADR page",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     return (decisions(unit)?.adrPages ?? []).flatMap(({ file, line, linked }) =>
       linked

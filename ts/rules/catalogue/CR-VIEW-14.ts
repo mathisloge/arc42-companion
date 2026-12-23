@@ -7,7 +7,6 @@
  */
 import {
   buildingBlocks,
-  chapter,
   context,
   NOTHING,
   ownKey,
@@ -137,7 +136,7 @@ export default defineRule({
       [...formerHeaders.map((line) => ({ line, message: former })), ...rows].map(
         ({ line, message }) => finding(message, { file, line }),
       );
-    const outside = chapter(unit, "3").availability === "readable" ? context(unit) : null;
+    const outside = context(unit);
     const inside = buildingBlocks(unit);
     return [
       ...(outside === null

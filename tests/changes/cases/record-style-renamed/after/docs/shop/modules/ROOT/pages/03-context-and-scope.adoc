@@ -1,0 +1,9 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2,ctx]
+....
+include::partial$new.d2[]
+shop -> bank: pays { class: key }
+bank -> shop: confirms
+....

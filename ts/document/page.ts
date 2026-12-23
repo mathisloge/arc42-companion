@@ -34,6 +34,12 @@ export interface Format {
    * markers, or `include`d from the style file.
    */
   readonly styleCarrier: "pasted" | "include";
+  /**
+   * The block macros of a page's text without reading the page, which is much quicker: all of
+   * `PageStructure.blockMacros`, and perhaps some that the reader finds in a literal text. Null
+   * for a format without block macros.
+   */
+  readonly blockMacros: ((text: string) => readonly BlockMacro[]) | null;
   /** Whether its pages may carry `arc42-` roles (ADR 0025). */
   readonly presentationRoles: boolean;
   /**

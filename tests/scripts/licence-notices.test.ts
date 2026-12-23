@@ -274,14 +274,16 @@ describe("the Q42 characteristic list", () => {
 });
 
 describe("the package manifest", () => {
-  it("fails on a licence that is not MIT AND CC-BY-SA-4.0 AND OFL-1.1", async () => {
+  it("fails on a licence that is not MIT AND ISC AND CC-BY-SA-4.0 AND OFL-1.1", async () => {
     const root = await copy();
     await editJson(root, "package.json", (data) => void (data["license"] = "MIT"));
 
     const result = check(root);
 
     expect(result.code).toBe(1);
-    expect(result.out).toContain("package.json: licence is not MIT AND CC-BY-SA-4.0 AND OFL-1.1");
+    expect(result.out).toContain(
+      "package.json: licence is not MIT AND ISC AND CC-BY-SA-4.0 AND OFL-1.1",
+    );
   });
 
   it("fails when its files do not ship the list's LICENSE", async () => {

@@ -20,6 +20,7 @@ export { writtenShape, type Board, type BoardEdge } from "./board.js";
 export { d2Comment, d2Comments } from "./comments.js";
 export { bridgeHash, renderBridge, withBridgeHash } from "./bridge.js";
 export { drawnEnds, loadD2, recounted, TARGET_D2_VERSION, type D2, type D2Loader } from "./d2.js";
+export { SourceEdit } from "./edit.js";
 export {
   d2Includes,
   d2Macros,
@@ -39,13 +40,11 @@ export { diagramKey, matchBefore, sketchFiles } from "./identity.js";
 export { ARROWS, diagramChange, type DrawableChange, type EdgeCounts } from "./preview.js";
 export { rasterise, type Rasteriser } from "./raster.js";
 export { labelSaid, readBack, type ReadBack } from "./read-back.js";
-export { carriedBy, refreshDiagram, styledContent, type Refreshed } from "./refresh.js";
+export { generatedContent, refreshDiagram, type Refreshed } from "./refresh.js";
 export {
   DEFAULT_STYLE_TEXT,
   styleOf,
-  linesAs,
   stripCopyHeader,
-  textLines,
   withoutTrailingBlanks,
   type Style,
 } from "./style.js";

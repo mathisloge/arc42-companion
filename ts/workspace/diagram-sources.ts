@@ -4,11 +4,11 @@
  * the load phase, wherever the file sits, so the D2 rules read it as plain data. A target
  * that cannot be resolved keeps why (CR-STY-07).
  */
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { d2Macros, type DiagramFile, type DiagramSourceFile } from "../diagrams/index.js";
 import type { Page } from "../document/index.js";
+import { textAt } from "./disk.js";
 import { posix } from "./paths.js";
 import { indexText } from "./repository.js";
 import type { FileVersion } from "./unit.js";
@@ -20,7 +20,7 @@ export const IN_INDEX: FileVersion = { text: indexText, lacks: "is not in the gi
 
 /** The files as they are on disk. */
 const ON_DISK: FileVersion = {
-  text: (file) => readFile(file, "utf8").catch(() => null),
+  text: textAt,
   lacks: "cannot be read",
 };
 

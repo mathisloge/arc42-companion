@@ -12,7 +12,6 @@ export default defineRule({
   severity: "warning",
   title: "Constraint has its row and a complete detail block",
   owner: "arc42-constraints",
-  skipsOn: ["2"],
   check({ unit, finding }) {
     const chapter = constraints(unit);
     if (chapter === null) return [];

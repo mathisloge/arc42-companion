@@ -1,34 +1,21 @@
 /**
- * The Markdown reader: mdast with GFM tables and front matter. mdast gives every node its
- * position, so headings, tables, fences, HTML comments and front matter need no line
- * counting; an inline anchor is an `html` node and a `{#id}` is a `text` node.
+ * The Markdown reader: the mdast tree that Sätteri parses, with GFM tables and front matter.
+ * mdast gives every node its position, so headings, tables, fences, HTML comments and front
+ * matter need no line counting; an inline anchor is an `html` node and a `{#id}` is a `text`
+ * node.
  *
  * Front matter (YAML between `---` lines, TOML between `+++` lines, only at the very start
- * of the page; tool-package.md, Markdown front matter) is a region of its own: the parser
- * takes it out of the page, so it is no heading, no paragraph and no thematic break, and
- * every node after it keeps its source line. Nothing reads its keys.
+ * of the page; tool-package.md, Markdown front matter) is a region of its own and blank for the
+ * parser, so it is no heading, no paragraph and no thematic break. Nothing reads its keys.
  */
 import type { Code, Nodes, Root, RootContent, Table as MdTable } from "mdast";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { frontmatter } from "micromark-extension-frontmatter";
-import { gfm } from "micromark-extension-gfm";
+import { markdownToMdast } from "satteri";
 
-import type {
-  Anchor,
-  PageLine,
-  PageStructure,
-  Region,
-  Row,
-  SourceBlock,
-  Table,
-} from "../../page.js";
+import type { PageLine, PageStructure, Region, Row, SourceBlock, Table } from "../../page.js";
+import { anchorsIn } from "./anchors.js";
 
 /** `{#id}` at the end of a heading: the heading's own id, not part of its text. */
 const HEADING_ID = /\s*\{#[^}]*\}\s*$/u;
-/** The ways to write an explicit anchor: `<a id="x">`, `<a name="x">` and `{#x}`. */
-const ANCHORS = [/<a\s+(?:id|name)="([^"]+)"/gu, /\{#([\p{L}\p{N}_:.-]+)\}/gu];
 /** A line that holds only an anchor: it names the heading below it. */
 const ANCHOR_LINE = /^\s*<a\s[^>]*(?:\/>|>\s*<\/a>)\s*$/u;
 const COMMENT = /^\s*<!--([\s\S]*?)-->\s*$/u;
@@ -41,19 +28,15 @@ const BRIDGE_END = /^arc42:d2 end\b/u;
 /** A comment that fills a line of its own. */
 const LINE_COMMENT = /^\s*<!--(.*?)-->\s*$/u;
 
-/** The front matter forms of the page's very start. */
-const FRONT_MATTER = ["yaml", "toml"] as const;
-/** The node types of front matter (mdast names only `yaml`). */
-const FRONT_MATTER_NODES = new Set<string>(FRONT_MATTER);
+/** Front matter at the page's very start, from its fence to the same fence on a line of its own. */
+const FRONT_MATTER =
+  /^(---|\+\+\+)[ \t]*(?:\r\n|\r|\n)(?:[^]*?(?:\r\n|\r|\n))??\1[ \t]*(?=\r|\n|$)/u;
 /** Nodes that hold blocks: an `html` node directly inside one is an HTML block, not inline HTML. */
 const BLOCK_CONTAINERS = new Set<string>(["root", "blockquote", "listItem", "footnoteDefinition"]);
 
-function parse(text: string): Root {
-  return fromMarkdown(text, {
-    extensions: [gfm(), frontmatter([...FRONT_MATTER])],
-    mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown([...FRONT_MATTER])],
-  });
-}
+/** The mdast tree of a text: CommonMark with GFM, every other feature of the parser off. */
+const parse = (text: string): Root =>
+  markdownToMdast(text, { features: { gfm: true, frontmatter: false } });
 
 /** Every node of the tree in document order, with whether it is a block of its container. */
 function* walk(node: Nodes, block = true): Generator<[Nodes, boolean]> {
@@ -105,12 +88,16 @@ class MarkdownPage {
   }
 
   read(): PageStructure {
-    for (const block of parse(this.#text).children) {
-      if (FRONT_MATTER_NODES.has(block.type)) {
-        this.page.regions.push(region("front-matter", block));
-      } else {
-        for (const [node, isBlock] of walk(block)) this.#visit(node, isBlock);
-      }
+    // Front matter is blanked, not cut, so every node keeps its line and offset. It is not left
+    // to the parser, which also ends YAML at a `...` line.
+    const front = FRONT_MATTER.exec(this.#text)?.[0] ?? "";
+    if (front !== "") {
+      const end = front.split(/\r\n|\r|\n/u).length;
+      this.page.regions.push({ kind: "front-matter", start: 1, end });
+    }
+    const body = front.replace(/[^\r\n]/g, " ") + this.#text.slice(front.length);
+    for (const block of parse(body).children) {
+      for (const [node, isBlock] of walk(block)) this.#visit(node, isBlock);
       this.#trackAnchorLines(block);
     }
     return this.page;
@@ -254,17 +241,5 @@ class MarkdownPage {
   }
 }
 
-/** The explicit anchors written in a text that starts at `line`. */
-export function anchorsIn(text: string, line = 1): Anchor[] {
-  return ANCHORS.flatMap((regex) =>
-    [...text.matchAll(regex)].map((match) => ({
-      id: match[1] ?? "",
-      line: line + (text.slice(0, match.index).match(/\n/gu)?.length ?? 0),
-    })),
-  );
-}
-
 /** Read a Markdown page's text into its structure. */
-export function readMarkdown(text: string): Promise<PageStructure> {
-  return Promise.resolve(new MarkdownPage(text).read());
-}
+export const readMarkdown = (text: string): PageStructure => new MarkdownPage(text).read();

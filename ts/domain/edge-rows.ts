@@ -28,7 +28,8 @@ export const edgeRows = perUnit(
         );
       rows.set(name, new Set([...(rows.get(name) ?? []), ...lines]));
     };
-    const chapter3 = context(unit);
+    // The 3.2 table can stand in a chapter 3 without its interface table, which is not in plugin form.
+    const chapter3 = context.asWritten(unit);
     if (chapter3 !== null)
       add(chapter3.file, [
         ...chapter3.interfaces.rows.map(({ line }) => line),

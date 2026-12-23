@@ -1,0 +1,9 @@
+[[section-glossary]]
+== Glossary
+
+[cols="1,3", options="header"]
+|===
+| Word | Definition
+| [[term-encoder,Encoder]]Encoder | Counts the turns of one wheel and its direction.
+| [[term-ramp,Ramp]]Ramp | The slope the rover leaves the lander by.
+|===

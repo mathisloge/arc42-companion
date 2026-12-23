@@ -9,9 +9,8 @@
  * as a casing variant.
  */
 import { rowLine } from "../document/index.js";
-import type { DocumentationUnit } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { formTables, TERM_TABLE } from "./forms.js";
-import { perUnit } from "./memo.js";
 import type { LineRange } from "./readers.js";
 import { compared, termKey } from "./text.js";
 
@@ -57,10 +56,8 @@ function wordOf(written: string): Word {
   return { text: compared(written), key: termKey(written) };
 }
 
-/** The unit's chapter 12 glossary; null when the unit maps no chapter 12. */
-export const glossary = perUnit((unit: DocumentationUnit): Glossary | null => {
-  const located = unit.chapter("12");
-  if (located === null) return null;
+/** The unit's chapter 12: its terms. */
+export const glossary = chapterReader("12", (unit, located): Glossary => {
   const terms: Term[] = [];
   const tables: LineRange[] = [];
   const { page, section } = located;

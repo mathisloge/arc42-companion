@@ -8,7 +8,7 @@
  * for every status. Skipped while chapter 9 is Not yet written; the *Details* links also while
  * chapter 4 is, for the chapter 9 index does not read chapter 4.
  */
-import { approaches, chapter, decisions } from "../../domain/index.js";
+import { approaches, decisions } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 export default defineRule({
@@ -16,7 +16,6 @@ export default defineRule({
   severity: "error",
   title: "Shown ADR status equals the ADR's Status",
   owner: "arc42-decisions",
-  skipsOn: ["9"],
   check({ unit, finding }) {
     const chapter9 = decisions(unit);
     const onIndex =
@@ -32,7 +31,7 @@ export default defineRule({
                   ),
                 ],
           );
-    const found = chapter(unit, "4").skipped ? null : approaches(unit);
+    const found = approaches(unit);
     if (found === null) return onIndex;
     const inApproaches = found.approaches.flatMap(({ id, details, detailLinks }) =>
       detailLinks.flatMap(({ adr, shownStatus }) => {

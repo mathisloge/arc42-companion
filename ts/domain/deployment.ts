@@ -9,10 +9,9 @@
  */
 import { linkTarget, replaceLinks } from "../document/index.js";
 import type { DocumentationUnit } from "../workspace/index.js";
-import { readableChapter } from "./chapters.js";
+import { chapterReader } from "./chapters.js";
 import { ENTRY, entryKindOf, keyOf } from "../entries/index.js";
 import { formTables, NODE_TABLE } from "./forms.js";
-import { perUnit } from "./memo.js";
 import { holdsOpenPoint } from "./gaps.js";
 import { compared } from "./text.js";
 
@@ -66,10 +65,8 @@ function runsEntries(
   return entries;
 }
 
-/** Chapter 7 of the unit, written and in plugin form; null otherwise. */
-export const deployment = perUnit((unit: DocumentationUnit): DeploymentView | null => {
-  const located = readableChapter(unit, "7");
-  if (located === null) return null;
+/** Chapter 7 of the unit. */
+export const deployment = chapterReader("7", (unit, located): DeploymentView => {
   const { page, section } = located;
   const anchors = new Set(
     [...unit.pages.values()].flatMap((each) => each.anchors.map(({ id }) => id)),

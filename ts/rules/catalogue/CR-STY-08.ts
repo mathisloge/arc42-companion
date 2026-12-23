@@ -1,7 +1,7 @@
 /**
  * CR-STY-08 `d2 validate` passes.
  *
- * D2.js validates each diagram with its style expanded when the workspace opens; a D2.js
+ * D2.js validates each diagram with its style expanded when the unit is opened; a D2.js
  * that could not load decides nothing here, CR-STY-15 reports it.
  */
 import { diagrams } from "../../domain/index.js";

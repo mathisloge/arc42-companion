@@ -1,0 +1,12 @@
+= Doc
+:what: turns
+
+[[section-glossary]]
+== Glossary
+
+[cols="1,3", options="header"]
+|===
+| Term | Definition
+| [[term-encoder,Encoder]]Encoder | Counts {what}.
+| [[term-ramp,Ramp]]Ramp | The slope the rover leaves the lander by.
+|===

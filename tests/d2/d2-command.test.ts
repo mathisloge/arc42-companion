@@ -3,7 +3,7 @@
  * format and validate the page's D2 in place, through `run`. D2.js is embedded, so no case
  * skips for lack of a local D2.
  */
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -569,6 +569,17 @@ it("an end marker with no begin before it is an ordinary comment", async () => {
   expect(result.code).toBe(0);
   expect(await read(root, page)).toBe(
     `${CONTEXT_HEAD}\n${fence(STYLE, '# arc42:style end\nshop: "Shop" {class: subject}\n')}`,
+  );
+});
+
+it("an adopted D2 file that two macros name by different paths is written whole each time", async () => {
+  const { root, page, file } = await adopted('shop:   "Shop" { class: subject }\n');
+  await symlink("context.d2", path.join(root, path.dirname(file), "alias.d2"));
+  await writeFile(path.join(root, page), `${ADOPTED_PAGE}\nd2::alias.d2[svg]\n`);
+
+  expect((await d2(root, [page])).code).toBe(0);
+  expect(await read(root, file)).toBe(
+    `# arc42:style begin\n${STYLE}# arc42:style end\nshop: "Shop" {class: subject}\n`,
   );
 });
 

@@ -13,7 +13,6 @@ export default defineRule({
   severity: "warning",
   title: "Title number differs from the Target",
   owner: "arc42-quality-scenarios",
-  skipsOn: ["10"],
   check({ unit, finding }) {
     const chapter = scenarios(unit);
     if (chapter === null) return [];

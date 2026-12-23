@@ -11,9 +11,9 @@
  * form, which the rules that parse it skip (check-rules.md section 5).
  */
 import { firstLinkText, withoutAnchors } from "../document/index.js";
-import type { DocumentationUnit, Page } from "../workspace/index.js";
+import type { ChapterSection, DocumentationUnit, Page } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { backticked, labelForm, stakeholderAnchorIds } from "./text.js";
-import { perUnit } from "./memo.js";
 import { formTables, ROLE_TABLE, SYSTEM_STAKEHOLDER_TABLE, type RowOf } from "./forms.js";
 
 /** The literal Approval relevance of a Major stakeholder. */
@@ -62,8 +62,10 @@ export interface PublishedGrid {
 
 /** The stakeholders of one unit, as chapter 1.3 records them. */
 export interface Stakeholders {
-  /** The page and heading line of 1.3; null when the unit maps no 1.3 or its page lacks it. */
-  readonly section: { readonly file: string; readonly line: number } | null;
+  /** The page holding 1.3, relative to the unit folder. */
+  readonly file: string;
+  /** The line of its heading. */
+  readonly line: number;
   /** The stakeholders the unit defines. */
   readonly rows: readonly Stakeholder[];
   /** A subsystem's references to the system's roles. */
@@ -75,8 +77,6 @@ export interface Stakeholders {
   readonly majorRecorded: boolean;
   /** The Major stakeholders: Approval relevance `High`, or the Major line. */
   readonly majorIds: readonly string[];
-  /** Every table or diagram of the unit with both an influence and an interest axis. */
-  readonly grids: readonly PublishedGrid[];
 }
 
 function stripTicks(text: string): string {
@@ -141,7 +141,8 @@ function mentions(text: string, word: string): boolean {
   );
 }
 
-function grids(unit: DocumentationUnit): PublishedGrid[] {
+/** Every table or diagram on any page of the unit with both an influence and an interest axis. */
+export function influenceGrids(unit: DocumentationUnit): PublishedGrid[] {
   const influence = labelForm(unit.labels.text("stakeholders.influence"));
   const interest = labelForm(unit.labels.text("stakeholders.interest"));
   return [...unit.pages].flatMap(([file, page]) => [
@@ -162,38 +163,31 @@ function grids(unit: DocumentationUnit): PublishedGrid[] {
   ]);
 }
 
-function read(unit: DocumentationUnit): Stakeholders {
-  const located = unit.chapter("1.3");
-  const rows: Stakeholder[] = [];
-  const systemRows: SystemStakeholder[] = [];
-  let approvalColumn = false;
-  let line: MajorLine | null = null;
-  if (located !== null) {
-    const { page, section } = located;
-    for (const { columns, rows: written } of formTables(page, section, ROLE_TABLE, unit.labels)) {
-      approvalColumn ||= columns.has("approval");
-      rows.push(...written.map((row) => definition(row, page.format)));
-    }
-    const referred = formTables(page, section, SYSTEM_STAKEHOLDER_TABLE, unit.labels);
-    systemRows.push(...referred.flatMap((table) => table.rows.map(reference)));
-    line = majorLine(page, section.start, section.end, unit.labels.text("stakeholders.major"));
-  }
+function read(unit: DocumentationUnit, located: ChapterSection): Stakeholders {
+  const { page, section } = located;
+  const defining = formTables(page, section, ROLE_TABLE, unit.labels);
+  const rows = defining.flatMap((table) => table.rows.map((row) => definition(row, page.format)));
+  const approvalColumn = defining.some(({ columns }) => columns.has("approval"));
+  const referring = formTables(page, section, SYSTEM_STAKEHOLDER_TABLE, unit.labels);
+  const systemRows = referring.flatMap((table) => table.rows.map(reference));
+  const major = unit.labels.text("stakeholders.major");
+  const line = majorLine(page, section.start, section.end, major);
   const majorIdsOfUnit = approvalColumn
     ? rows
         .filter((row) => (row.approvalRelevance ?? "").toLowerCase() === MAJOR_APPROVAL)
         .map((row) => row.id)
     : (line?.ids ?? []);
   return {
-    section: located === null ? null : { file: located.pageName, line: located.heading.line },
+    file: located.pageName,
+    line: located.heading.line,
     rows,
     systemRows,
     approvalColumn,
     majorLine: line,
     majorRecorded: approvalColumn || line !== null,
     majorIds: majorIdsOfUnit,
-    grids: grids(unit),
   };
 }
 
-/** The unit's 1.3, and the influence/interest grids published anywhere in the unit. */
-export const stakeholders = perUnit(read);
+/** The unit's 1.3. */
+export const stakeholders = chapterReader("1.3", read);

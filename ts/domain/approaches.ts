@@ -12,10 +12,10 @@
  * SA ids are compared by number: `SA-2` and `SA-02` are the same id.
  */
 import { ENTRY, idOf } from "../entries/index.js";
-import type { DocumentationUnit } from "../workspace/index.js";
+import type { ChapterSection, DocumentationUnit } from "../workspace/index.js";
+import { chapterReader } from "./chapters.js";
 import { decisions, idsIn, statusWordAfter, type Decision } from "./decisions.js";
 import { anchorOf, landingOf, linksWithText, type Landing } from "./landings.js";
-import { perUnit } from "./memo.js";
 import { prose, type Paragraph } from "./prose.js";
 import { chapterOutline, idEntriesIn } from "./outline.js";
 import { covers, fieldsBetween, type Field } from "./readers.js";
@@ -76,9 +76,7 @@ export interface Approaches {
   readonly approaches: readonly Approach[];
 }
 
-function read(unit: DocumentationUnit): Approaches | null {
-  const located = unit.chapter("4");
-  if (located === null) return null;
+function read(unit: DocumentationUnit, located: ChapterSection): Approaches {
   const { page, pageName } = located;
   const servesName = labelForm(unit.labels.text("approach.serves"));
   const detailsName = labelForm(unit.labels.text("approach.details"));
@@ -142,4 +140,4 @@ function read(unit: DocumentationUnit): Approaches | null {
 }
 
 /** The unit's chapter 4: its Approaches with their *Why*, *Serves* ids and *Details* links. */
-export const approaches = perUnit(read);
+export const approaches = chapterReader("4", read);

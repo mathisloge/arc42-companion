@@ -13,18 +13,19 @@ export default defineRule({
   severity: "info",
   title: "Open Headline scenario named by no risk item",
   owner: "arc42-risks",
-  skipsOn: ["11", "10", "1.2"],
   check({ unit, finding }) {
     const chapter10 = scenarios(unit);
     const chapter11 = risks(unit);
-    if (chapter10 === null || chapter11 === null || unit.record.mode === "subsystem") return [];
+    const goals = qualityGoals(unit);
+    if (chapter10 === null || chapter11 === null || goals === null) return [];
+    if (unit.record.mode === "subsystem") return [];
     const live = chapter11.items.filter((item) => item.status !== "closed");
     const linksGoal = (number: number): boolean =>
       live.some(({ linkedGoals }) => linkedGoals.has(number));
     const linksScenario = (number: number): boolean =>
       live.some(({ linkedScenarios }) => linkedScenarios.has(number));
     const seen = new Set<number>();
-    return qualityGoals(unit).ranked.flatMap((goal) => {
+    return goals.ranked.flatMap((goal) => {
       if (seen.has(goal.number)) return [];
       seen.add(goal.number);
       const headline = chapter10.scenarios.find(

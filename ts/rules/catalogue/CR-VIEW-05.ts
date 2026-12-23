@@ -11,7 +11,6 @@ export default defineRule({
   severity: "warning",
   title: "Every Runs link names a block",
   owner: "arc42-views",
-  skipsOn: ["7"],
   check({ unit, finding }) {
     const view = deployment(unit);
     if (view === null) return [];

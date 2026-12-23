@@ -14,8 +14,8 @@ import { once } from "./reach.js";
 import type { CheckedUnit, ResolvedUnit } from "./unit.js";
 
 /**
- * D2.js for a run: loaded when the first D2 diagram needs it, stopped when the workspace is
- * open. It is asked about a source once, however many units of the run read the diagram.
+ * D2.js for one question to the units: loaded when the first D2 diagram needs it, stopped when
+ * the question is answered. It is asked about a source once, however many units read the diagram.
  */
 export class D2Session {
   readonly #load: D2Loader;

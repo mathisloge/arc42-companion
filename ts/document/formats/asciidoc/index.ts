@@ -8,7 +8,7 @@ import type { FieldName, Format, PresentationMark } from "../../page.js";
 import { chipsIn, rolesOf } from "../../presentation.js";
 import { anchorsIn, isBlockAnchorLine, withoutInlineAnchors } from "./anchors.js";
 import { linksIn } from "./links.js";
-import { readAsciidoc } from "./reader.js";
+import { blockMacrosIn } from "./raw-lines.js";
 import { sectionId } from "./section-ids.js";
 
 const ATTRIBUTES = /^\[[^\]]*\]$/u;
@@ -78,12 +78,14 @@ function presentationMarks(text: string, line: number): PresentationMark[] {
 export const asciidoc: Format = {
   name: "asciidoc",
   suffixes: [".adoc"],
-  read: readAsciidoc,
+  // Asciidoctor.js takes a while to load, and a Markdown page needs none.
+  read: async (text) => (await import("./reader.js")).readAsciidoc(text),
   comment: (text) => `// ${text}`,
   diagramBlock: (kind, id, lines) => [`[${kind},${id}]`, "----", ...lines, "----"],
   include: (target) => `include::${target}[]`,
   link: (target, text) => `xref:${target}[${text}]`,
   styleCarrier: "include",
+  blockMacros: blockMacrosIn,
   presentationRoles: true,
   sectionId,
   lines: {

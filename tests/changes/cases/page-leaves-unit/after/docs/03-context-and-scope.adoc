@@ -1,0 +1,7 @@
+[[section-context-and-scope]]
+== Context and Scope
+
+[d2]
+----
+rover -> station: telemetry
+----

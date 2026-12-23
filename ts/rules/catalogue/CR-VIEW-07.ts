@@ -11,7 +11,6 @@ import {
   anchorOf,
   arrowsOf,
   buildingBlocks,
-  chapter,
   context,
   edgeName,
   ENTRY,
@@ -185,7 +184,7 @@ export default defineRule({
   title: "Arrows agree with Started by",
   owner: "arc42-views",
   check({ unit, finding }) {
-    const outside = chapter(unit, "3").availability === "readable" ? context(unit) : null;
+    const outside = context(unit);
     const inside = buildingBlocks(unit);
     return [
       ...(outside === null ? [] : contextFindings(outside, finding)),

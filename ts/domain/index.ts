@@ -2,15 +2,16 @@
  * The domain model: one reader per concept, each `(unit) → View`, synchronous and
  * memoised per unit. A View holds typed objects with locations, so a Check rule reads
  * facts about stakeholders, Labels, forms, conventions or diagrams and never Markdown or
- * AsciiDoc.
+ * AsciiDoc. The reader of a chapter gives null while the chapter cannot be read
+ * (`chapterReader` in `chapters.ts`).
  *
  * Two modules never disagree on a form, because each is read in one place. A strict form is
  * declared once, and CR-SET-06 recognises it through the matcher its reader reads it with
  * (`forms.ts`). A View holds a text in the form rules compare it in (`text.ts`), so a rule
  * compares it as it is. A fact two rules need goes into a View, not into both rules.
  *
- * The helpers of the text subcommands (`pageMarkup`, `placeLine`, `changesOf`) are no readers:
- * they take a text or a version of a file, on disk or not, and return no View.
+ * The helpers of the text subcommands (`pageMarkup`, `placeLine`, `changesOf`, `oldSide`) are
+ * no readers: they take a text or a version of a file, on disk or not, and return no View.
  */
 /**
  * The Entry kinds and their id and anchor forms, passed on to the rules, which import only
@@ -43,7 +44,7 @@ export { edgeRows } from "./edge-rows.js";
 export { interfaceMentions } from "./interface-names.js";
 export { NOTHING, type BlockInterfaceRow, type InterfaceRow } from "./interface-rows.js";
 export { matchPorts, ownKey, type Join, type NamedRow, type PortMatch } from "./ports.js";
-export { chapter, chapters, notInForm } from "./chapters.js";
+export { chapter, chapters, notInForm, undecided } from "./chapters.js";
 export { gapMarkers } from "./gaps.js";
 export { glossary } from "./glossary.js";
 export { englishFallbacks, helpTexts, isEnglish } from "./labels.js";
@@ -54,6 +55,7 @@ export { placeLine } from "./place.js";
 export {
   adoptedChangesOf,
   changesOf,
+  diagramSides,
   fileChangesOf,
   type Counts,
   type DiagramItem,
@@ -69,13 +71,19 @@ export {
   type TextUnit,
   type Word,
   type Words,
-} from "./changes.js";
+  type DiagramSides,
+  type FieldAddition,
+  type Route,
+} from "./changes/index.js";
+export { oldSide } from "./old-side.js";
 export { linkProblem, listsSubsystem, systemLinkProblem, upLink, upLinkProblem } from "./links.js";
 export { ownTags, type OwnTags } from "./q42-tags.js";
 export { prose, STOP_WORDS, wordRuns, wordsIn } from "./prose.js";
 export { holderOf, systemOf } from "./system.js";
 export {
+  definedGoals,
   definesGoal,
+  goalDefinitions,
   goalKind,
   qualityGoals,
   TOP_RANKS,
@@ -97,7 +105,7 @@ export {
   starterMismatches,
   type SharedKind,
 } from "./shared-elements.js";
-export { stakeholders } from "./stakeholders.js";
+export { influenceGrids, stakeholders } from "./stakeholders.js";
 export { firstDifference, likelyTypoOf, sharedName, type PageAt } from "./text.js";
 export { drawnEnds, withoutTrailingBlanks } from "../diagrams/index.js";
 export {

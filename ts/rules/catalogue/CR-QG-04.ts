@@ -9,12 +9,11 @@ export default defineRule({
   severity: "warning",
   title: "At most five ranked goals",
   owner: "arc42-quality-goals",
-  skipsOn: ["1.2"],
   check({ unit, finding }) {
-    const { section, ranked } = qualityGoals(unit);
-    const firstOver = ranked[MOST];
-    if (section === null || unit.record.mode === "subsystem" || firstOver === undefined) return [];
-    const message = `${ranked.length} ranked goals; the most is ${MOST}`;
-    return [finding(message, { file: section.file, line: firstOver.line })];
+    const goals = qualityGoals(unit);
+    const firstOver = goals?.ranked[MOST];
+    if (goals === null || unit.record.mode === "subsystem" || firstOver === undefined) return [];
+    const message = `${goals.ranked.length} ranked goals; the most is ${MOST}`;
+    return [finding(message, { file: goals.file, line: firstOver.line })];
   },
 });

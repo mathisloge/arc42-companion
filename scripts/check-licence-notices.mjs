@@ -7,7 +7,7 @@
  * - The Q42 characteristic list, data inside the package (`data/q42/`), keeps its own
  *   `LICENSE`, `ATTRIBUTION.md` and attribution header, all pinned to the commit the shared
  *   `ATTRIBUTION.md` records. The package manifest names the licences
- *   `MIT AND CC-BY-SA-4.0 AND OFL-1.1` and ships the list's `LICENSE` (its `files`).
+ *   `MIT AND ISC AND CC-BY-SA-4.0 AND OFL-1.1` and ships the list's `LICENSE` (its `files`).
  * - The third-party texts (the `writing-for-agents` excerpt, the adapted `domain-modeling`
  *   text) each keep their MIT notice and name their source at an exact commit.
  * - The README has its "Credits & licences" section, naming the bundled font Source Sans 3
@@ -23,7 +23,7 @@ const CC_FOLDER = "shared/arc42-cc-by-sa";
 const Q42_FOLDER = "data/q42";
 const Q42_DATA = "characteristics.yml";
 const Q42_SITE = "quality.arc42.org-site";
-const LICENCE_EXPRESSION = "MIT AND CC-BY-SA-4.0 AND OFL-1.1";
+const LICENCE_EXPRESSION = "MIT AND ISC AND CC-BY-SA-4.0 AND OFL-1.1";
 const THIRD_PARTY_FOLDERS = [
   "shared/companion/writing-for-agents",
   "shared/companion/domain-modeling",

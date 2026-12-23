@@ -124,6 +124,33 @@ function blockMacroOf(text: string, line: number): BlockMacro | null {
   return { name, target: match[2] ?? "", attributes: match[3] ?? "", line };
 }
 
+/** The block macros of the lines that `isRead` takes, comment lines aside. */
+function blockMacrosOf(lines: readonly string[], isRead: (line: number) => boolean): BlockMacro[] {
+  return lines.flatMap((text, index) => {
+    const line = index + 1;
+    if (!isRead(line) || text.trim().startsWith("//")) return [];
+    return blockMacroOf(text, line) ?? [];
+  });
+}
+
+/**
+ * The block macros of a page's text, read without Asciidoctor (`Format.blockMacros`): one in a
+ * literal paragraph, which only Asciidoctor finds, is among them.
+ */
+export function blockMacrosIn(text: string): BlockMacro[] {
+  const lines = text.split(/\r\n|\r|\n/u);
+  const skipped = linesOf(regionsOf(lines));
+  return blockMacrosOf(lines, (line) => !skipped.has(line));
+}
+
+/** The lines of the regions no anchor, comment, link or macro is read in. */
+const linesOf = (regions: readonly Region[]): Set<number> =>
+  new Set(
+    regions
+      .filter(({ kind }) => kind !== "help")
+      .flatMap(({ start, end }) => Array.from({ length: end - start + 1 }, (_, i) => start + i)),
+  );
+
 /** The delimited blocks that hold no prose, delimiters included; one left open runs to the end. */
 function blockRegions(lines: readonly string[]): Region[] {
   const found: Region[] = [];
@@ -173,6 +200,7 @@ export function scanLines(
   regions: readonly Region[],
   literal: ReadonlySet<number> = new Set(),
 ): LineScan {
+  const skipped = linesOf(regions);
   const scan: LineScan = {
     anchors: [],
     comments: [],
@@ -182,13 +210,8 @@ export function scanLines(
     crossReferences: [],
     includes: [],
     images: [],
-    blockMacros: [],
+    blockMacros: blockMacrosOf(lines, (line) => !skipped.has(line) && !literal.has(line)),
   };
-  const skipped = new Set(
-    regions
-      .filter(({ kind }) => kind !== "help")
-      .flatMap(({ start, end }) => Array.from({ length: end - start + 1 }, (_, i) => start + i)),
-  );
   let pending: Anchor[] = [];
   // Open preprocessor conditionals.
   let conditionals = 0;
@@ -222,8 +245,6 @@ export function scanLines(
       for (const match of prose.matchAll(IMAGE)) {
         scan.images.push({ target: match[1] ?? "", line });
       }
-      const macro = blockMacroOf(text, line);
-      if (macro !== null) scan.blockMacros.push(macro);
     }
     const texts = anchorTextsIn(text);
     const found = anchorsIn(text).map((id): Anchor => {

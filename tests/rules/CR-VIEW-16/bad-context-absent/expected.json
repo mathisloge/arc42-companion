@@ -1,0 +1,50 @@
+[
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.md",
+    "line": 37,
+    "message": "edge \"checkout.customer -> checkout.ordering\" names \"Storefront\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.md",
+    "line": 39,
+    "message": "edge \"checkout.payment -> checkout.payment-provider\" names \"Card payment\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "06-runtime-view.md",
+    "line": 41,
+    "message": "edge \"checkout.payment -> checkout.ordering\" names \"Pick list\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 30,
+    "message": "edge \"customer -> shop-cluster\" names \"Storefront\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 31,
+    "message": "edge \"shop-cluster -> payment-provider\" names \"Card payment\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  },
+  {
+    "unit": "docs/system",
+    "severity": "warning",
+    "owner": "arc42-views",
+    "file": "07-deployment-view.md",
+    "line": 32,
+    "message": "edge \"payment-provider -> shop-cluster\" names \"Disputes\" after via: no Interface cell of chapter 3 or of the level-1 Interfaces table holds that name"
+  }
+]

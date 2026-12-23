@@ -11,7 +11,6 @@ export default defineRule({
   severity: "warning",
   title: "Subsystem glossary does not redefine a system term",
   owner: "arc42-glossary",
-  skipsOn: ["12"],
   check({ unit, finding }) {
     const own = glossary(unit);
     const system = systemOf(unit);

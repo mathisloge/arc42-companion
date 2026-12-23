@@ -232,7 +232,7 @@ A *strict form* is the table or field layout a chapter's Entries have, a *view* 
 | Responsibility | Reads one page into one structure for Markdown and AsciiDoc. Where the spec treats the two differently, a flag of the page's format says so. |
 | Code | `ts/document/` |
 
-It hides the markup of both formats, the parsers Asciidoctor.js and mdast, and how sections nest and end.
+It hides the markup of both formats, the parsers Asciidoctor.js and Sätteri, and how sections nest and end.
 
 **Where to read next:** [what a page holds and what a format gives](../../ts/document/page.ts), [the page outline](../../ts/document/outline.ts), [reading a cell, a field value or a line](../../ts/document/inline.ts), [the format registry](../../ts/document/formats/index.ts).
 
@@ -293,7 +293,7 @@ It hides the bundled Label and help files, the unit's overrides and the fallback
 
 It hides how a unit is found, how `arc42.yml` is read and validated, git, fetching another repository, and the Site of each unit.
 
-**Where to read next:** [opening a workspace](../../ts/workspace/index.ts), [what a unit offers](../../ts/workspace/unit.ts), [what a Site answers](../../ts/workspace/site.ts), [the diagram style](../../ts/workspace/diagram-style.ts).
+**Where to read next:** [asking for units](../../ts/workspace/units.ts), [how a unit is found](../../ts/workspace/discovery.ts), [what a unit offers](../../ts/workspace/unit.ts), [what a Site answers](../../ts/workspace/site.ts), [the diagram style](../../ts/workspace/diagram-style.ts).
 
 **Adding a Site** is one adapter in `ts/workspace/sites/`, its entry in `kinds.ts`, `antora-format.ts` and `index.ts` there, and its fields and their rules in the Setup record's schema.
 The Check rules that read `site.kind` need a look too.
@@ -310,11 +310,11 @@ The Check rules that read `site.kind` need a look too.
 
 It hides how each strict form is written in both page formats, when a chapter counts as Not yet written, what an Entry holds, how a text is compared, and D2's statement tree.
 
-**Where to read next:** [what a reader and a view are](../../ts/domain/index.ts), [what an Entry holds](../../ts/domain/outline.ts), [the forms a text is compared in](../../ts/domain/text.ts), [the model of the Change summary](../../ts/domain/changes.ts).
+**Where to read next:** [what a reader and a view are](../../ts/domain/index.ts), [what an Entry holds](../../ts/domain/outline.ts), [the forms a text is compared in](../../ts/domain/text.ts), [the model of the Change summary](../../ts/domain/changes/index.ts).
 
 **Adding a domain concept** takes these steps:
 
-1. Write one reader in `ts/domain/`, memoise it with `perUnit` and export it from `index.ts`. The comment of `readableChapter` in [`chapters.ts`](../../ts/domain/chapters.ts) says which readers skip a chapter that is not in its strict form.
+1. Write one reader in `ts/domain/` and export it from `index.ts`. The reader of one chapter is a `chapterReader` ([`chapters.ts`](../../ts/domain/chapters.ts)): it gives null while the chapter cannot be read, and `asWritten` for the few that decide even then. Any other reader is memoised with `perUnit`.
 2. Declare a new strict form in [`forms.ts`](../../ts/domain/forms.ts), with its chapter's entry in `FORMS`, so that CR-SET-06 reports a chapter that is not in it. A table form also goes into `TABLE_FORMS`.
 3. Add new column and field names as Labels to `shared/arc42-cc-by-sa/en/labels.yml`, and rebuild the shared reference.
 
@@ -333,12 +333,13 @@ Each rule hides one condition, and the module adds only how the rules are declar
 **Where to read next:** [what a rule declares and reads](../../ts/rules/rule.ts), [how the rules are loaded](../../ts/rules/index.ts), [who owns a finding](../../ts/rules/owner.ts), [the rules](../../ts/rules/catalogue/).
 
 **Adding a Check rule** starts in the catalogue of the [check rules](../spec/check-rules.md), in a pull request of its own.
-Then it is one file `ts/rules/catalogue/<rule-id>.ts`, and at least one `good*` and one `bad*` folder under `tests/rules/<rule-id>/`, the `bad*` one with its `expected.json`.
+Then it is one file `ts/rules/catalogue/<rule-id>.ts`, its line in `ts/rules/all.ts`, and at least one `good*` and one `bad*` folder under `tests/rules/<rule-id>/`, the `bad*` one with its `expected.json`.
 A new rule family also needs its place in `FAMILIES` in `rule.ts`.
 When the rule needs a fact no `domain` view offers, the fact goes into the view, not into the rule.
 
-**Rejected.** Views that say whether their chapter is written: every rule would have to check that first.
-Instead a rule lists the chapters it skips on, and `engine` applies the list.
+**Rejected.** A list in each rule of all the chapters it skips on: it repeats which views the rule reads, and the two can disagree.
+Instead the view of a chapter that cannot be read is null, and the type check makes every rule answer that.
+Only a rule that still decides while a chapter is absent lists that chapter, and `engine` applies the list.
 
 <a id="bb-engine"></a>
 #### engine

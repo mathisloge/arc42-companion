@@ -154,7 +154,6 @@ export default defineRule({
   severity: "warning",
   title: "Level 1 shows the interfaces of chapter 3",
   owner: "arc42-views",
-  skipsOn: ["3", "5"],
   check({ unit, finding }) {
     const outside = context(unit);
     const inside = buildingBlocks(unit);

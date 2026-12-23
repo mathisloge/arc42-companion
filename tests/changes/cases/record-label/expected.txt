@@ -1,0 +1,14 @@
+Glossary — docs/12-glossary.adoc:6
+2 changed · section text changed
+- Section text: Glossary · docs/12-glossary.adoc:6
+  - Changed: Term | Definition → Word | Definition · docs/12-glossary.adoc:6
+- Changed: Glossary term Encoder · docs/12-glossary.adoc:7
+  - Word: — → Encoder
+  - Definition: … turns of one wheel. → … turns of one wheel and its direction.
+  - Term: Encoder → —
+- Changed: Glossary term Ramp · docs/12-glossary.adoc:8
+  - Word: — → Ramp
+  - Term: Ramp → —
+
+arc42.yml — docs/arc42.yml:1
+- Changed: file arc42.yml · docs/arc42.yml:1

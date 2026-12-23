@@ -5,13 +5,13 @@
  * line first, also on a page with no diagram: the read-only probe a drawing skill runs.
  * A diagram D2 rejects is reported with D2's message, the others are still read, and the
  * exit code then says the document fails. A diagram that includes other files, or whose
- * system style cannot be read, is reported "not read" with the reason, worded as the said
- * model words a preview's (`said.ts`), and leaves the exit code alone.
+ * system style cannot be read, is reported "not read" with the reason, worded as
+ * a preview's is (`diagram-reasons.ts`), and leaves the exit code alone.
  */
 import { ARROWS, labelSaid, readBack, type ReadBack } from "../diagrams/index.js";
-import { loadEngine, pageDiagrams } from "./d2.js";
-import { plural, writeJson, type Io } from "./io.js";
-import { reasonText, unreadText } from "./said.js";
+import { pageDiagrams } from "./d2.js";
+import { reasonText, unreadText } from "./diagram-reasons.js";
+import { loadEngine, plural, writeJson, type Io } from "./io.js";
 
 /** What reading one diagram back gave: a skipped one with its reason said. */
 type Read =

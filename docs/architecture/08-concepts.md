@@ -46,7 +46,7 @@ An import cycle fails too, also between the files of one module.
 <a id="concept-async-shell"></a>
 #### Async shell, pure core
 
-The waiting for a unit happens up front, in `openWorkspace`: it reads the units the run needs and the System documentation they belong to, and returns an immutable snapshot.
+The waiting for a unit happens up front, in `workspace`: a subcommand asks for the units it needs, and each is opened as an immutable snapshot, with the System documentation it belongs to.
 For `check` it also fetches other repositories and runs D2.js on the diagrams.
 `domain`, `rules`, `engine` and `report` are synchronous and pure over that snapshot.
 
@@ -89,7 +89,7 @@ It allows format knowledge in `document` and in the Antora Site, whose pages are
 #### Findings are data, failures are exceptions
 
 A document that breaks a Check rule yields `Finding`s and never throws.
-A usage problem or a D2.js that cannot load throws, and only `cli` turns that into exit code 2.
+A usage problem throws, and so does a machine that cannot do what the run needs, such as load D2.js or open a file; only `cli` turns that into exit code 2.
 Any other exception, such as a file that cannot be written, passes through `run` unhandled.
 
 **Why.** <!-- arc42:todo --> Open point: no source states the reason.

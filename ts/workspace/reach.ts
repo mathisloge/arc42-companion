@@ -8,14 +8,15 @@
  *
  * All of it happens in the load phase; the outcomes are plain data afterwards.
  */
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
 import { parse } from "yaml";
 
 import type { Fetcher } from "./fetcher.js";
-import { isDirectory, isFile, posix } from "./paths.js";
+import type { Files } from "./files.js";
+import { isDirectory, posix } from "./paths.js";
 import { loadRecord, RECORD_NAME, type SetupRecord } from "./setup-record.js";
 import type { Missing, Unverified } from "./unit.js";
 
@@ -61,13 +62,13 @@ export type ResolvedTarget =
 
 /**
  * The file `target` names relative to `page`, a page of the unit in `folder`; `missing` when
- * there is none (`isThere`, on disk by default).
+ * there is none (`isThere`).
  */
 export async function fileBesidePage(
   folder: string,
   page: string,
   target: string,
-  isThere: (file: string) => Promise<boolean> = isFile,
+  isThere: (file: string) => Promise<boolean>,
 ): Promise<ResolvedTarget> {
   const file = path.resolve(folder, path.dirname(page), target);
   return (await isThere(file))
@@ -90,8 +91,12 @@ export async function inside(root: string, subpath: string, where: string): Prom
 }
 
 /** Check that a folder holds a unit with `mode: system`; `shown` names it. */
-export async function systemUnit(folder: string, shown: string): Promise<SystemReach> {
-  const text = await readFile(path.join(folder, RECORD_NAME), "utf8").catch(() => null);
+export async function systemUnit(
+  files: Files,
+  folder: string,
+  shown: string,
+): Promise<SystemReach> {
+  const text = await files.text(path.join(folder, RECORD_NAME));
   if (text === null) return missing(`${shown} holds no ${RECORD_NAME}`);
   const record = loadRecord(text).valid;
   if (record === null) {
@@ -118,10 +123,14 @@ export type LocalCheckout =
  * (a leading `~` or `~/` is the home folder); unset for any other unit, and when the file, or
  * a string under the key, is missing.
  */
-export async function localCheckoutOf(folder: string, record: SetupRecord): Promise<LocalCheckout> {
+export async function localCheckoutOf(
+  files: Files,
+  folder: string,
+  record: SetupRecord,
+): Promise<LocalCheckout> {
   const unset = { state: "unset" } as const;
   if (record.mode !== "subsystem") return unset;
-  const text = await readFile(path.join(folder, LOCAL_RECORD), "utf8").catch(() => null);
+  const text = await files.text(path.join(folder, LOCAL_RECORD));
   if (text === null) return unset;
   let data: unknown;
   try {

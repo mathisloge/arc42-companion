@@ -1,6 +1,6 @@
 /**
- * Fetching another repository: the one place a `git` process copies one. `openWorkspace`
- * asks a `Fetcher` for a read-only shallow copy of a repository; the CLI's adapter runs
+ * Fetching another repository: the one place a `git` process copies one. The load
+ * phase asks a `Fetcher` for a read-only shallow copy of a repository; the CLI's adapter runs
  * `git`, tests pass one that redirects to local bare repositories.
  */
 import { x } from "tinyexec";

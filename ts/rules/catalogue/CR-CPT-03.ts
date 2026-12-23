@@ -7,7 +7,7 @@
  * while chapter 12 is not in plugin form. A label that is no term of the subsystem is not
  * decided while its System documentation is out of reach (CR-LNK-08).
  */
-import { chapter, concepts, ENTRY, glossary, keyOf, systemOf } from "../../domain/index.js";
+import { concepts, ENTRY, glossary, keyOf, systemOf, undecided } from "../../domain/index.js";
 import { defineRule } from "../rule.js";
 
 /** The key of the domain model's concept anchor, `concept-domain-model`. */
@@ -18,14 +18,13 @@ export default defineRule({
   severity: "warning",
   title: "Domain model labels are glossary terms",
   owner: "arc42-concepts",
-  skipsOn: ["8"],
   check({ unit, finding }) {
     const found = concepts(unit);
     const model = found?.concepts.find(({ anchors }) =>
       anchors.some((anchor) => keyOf(ENTRY.concept, anchor) === DOMAIN_MODEL),
     );
     if (found === null || model === undefined) return [];
-    if (chapter(unit, "12").availability === "not-in-form") return [];
+    if (undecided(unit, "12")) return [];
     const subsystem = unit.record.mode === "subsystem";
     const system = subsystem ? systemOf(unit) : null;
     if (subsystem && system === null) return [];
