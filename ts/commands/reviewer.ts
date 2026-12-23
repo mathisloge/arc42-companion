@@ -2,8 +2,8 @@
  * Showing a write for review (`changes --open`; tool-package.md, *The Change summary*): one
  * seam, `Reviewer`, picked once per run by `reviewerFor(io)`. The *VS Code* reviewer runs over
  * `Io.editor` and holds the only `--diff`; the *Review page* reviewer runs over `Io.browser`
- * and owns the large-write rule. `changes` asks a reviewer whether it wants the previews of a
- * write, renders them if so, and then asks it to show the write. Internal to `changes.ts`.
+ * and owns the large-write rule. `changes` hands it the write with every changed diagram's
+ * preview rendered. Internal to `changes.ts`.
  */
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -39,8 +39,6 @@ export type Write = readonly {
 
 /** Shows a write for review. */
 export interface Reviewer {
-  /** Whether `changes --open` renders the write's diagram previews for it. */
-  wantsPreviews(said: readonly SaidFile<DiagramPreview>[]): boolean;
   /**
    * Show the write, laid out as `view`; `page` is the absolute path of the page it wrote,
    * null for none.
@@ -56,13 +54,12 @@ const previewsOf = (items: readonly SaidItem<DiagramPreview>[]): DiagramPreview[
   ]);
 
 /**
- * VS Code: it wants the previews of every write, and shows each file's diff view (the index
+ * VS Code: it shows each file's diff view (the index
  * version written under `.arc42/review/`, or the proposed copy), a new file on its own, and
  * the PNGs of its rendered diagrams.
  */
 function vsCode(editor: Editor, io: Io): Reviewer {
   return {
-    wantsPreviews: () => true,
     show: async (write) => {
       for (const { compared, said } of write) {
         const { file, before, after, proposed, root } = compared;
@@ -91,7 +88,9 @@ const LARGE_WRITE_LINES = 10;
 
 /**
  * Whether a write is large: a diagram changed; a section was added, removed or moved; or its
- * files' change lines sum to 10 or more.
+ * files' change lines sum to 10 or more. `changes --open` renders every changed diagram before
+ * it asks for a reviewer, because one changed diagram alone makes a write large: a rule that let
+ * a write with a diagram be small would render previews nobody sees.
  */
 function isLarge(files: readonly SaidFile<DiagramPreview>[]): boolean {
   const counts = files.map((file) => file.counts);
@@ -115,13 +114,11 @@ function writeId(write: Write): string {
 }
 
 /**
- * The Review page: it wants the previews of a large write only, and shows only a large write,
- * as a page written into the workspace folder's `review/` and opened in the browser; where
+ * The Review page: it shows only a large write, as a page written into the workspace folder's `review/` and opened in the browser; where
  * there is no browser, the page is still written. A smaller write writes and opens nothing.
  */
 function reviewPageReviewer(browser: Browser | undefined, io: Io): Reviewer {
   return {
-    wantsPreviews: isLarge,
     show: async (write, view) => {
       if (!isLarge(write.map((file) => file.said))) return { page: null };
       const folder = await workspaceFolder(write[0]?.compared.root ?? io.cwd);

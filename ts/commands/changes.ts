@@ -5,9 +5,9 @@
  * proposed copy. The domain works out what changed (`changesOf`); the wording module
  * (`said.ts`) says it, once per write; this file lays the said model out as the chat text,
  * with its cut rule, and as `--json`. Read-only, except `--preview` and `--open`, which write
- * only into the workspace folder: `--preview` renders every changed diagram as `d2 preview`
- * does (`sketch`), and so does `--open` where the run's reviewer (`reviewer.ts`) wants the
- * previews; `--open` then asks the reviewer to show the write and names the page it wrote.
+ * only into the workspace folder: both render every changed diagram as `d2 preview` does
+ * (`sketch`); `--open` then asks the run's reviewer (`reviewer.ts`) to show the write and names
+ * the page it wrote.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -446,7 +446,6 @@ export async function changes(
         })
       : null,
   ]);
-  const reviewer = options.open ? reviewerFor(io) : null;
   let loaded: Promise<D2 | null> | undefined;
   const engine = (): Promise<D2 | null> => (loaded ??= loadEngine(io).catch(() => null));
   let blocks: Block[] = [];
@@ -498,8 +497,7 @@ export async function changes(
       }
       blocks.push({ compared: item, summary, now, said: saidFile(item.shown, summary, header) });
     }
-    const sized = blocks.map(({ said }) => said);
-    if (options.preview || reviewer?.wantsPreviews(sized) === true) {
+    if (options.preview || options.open) {
       const previewed: Block[] = [];
       for (const block of blocks) {
         const own = adopted.has(block.compared);
@@ -517,7 +515,7 @@ export async function changes(
   const said = blocks.map((block) => block.said);
   // With --proposed the new side exists only in the copy until the yes: nothing links.
   const review = reviewView(said, { links: options.proposed.length === 0 });
-  const page = reviewer === null ? null : (await reviewer.show(blocks, review)).page;
+  const page = options.open ? (await reviewerFor(io).show(blocks, review)).page : null;
   const shown = page === null ? null : posix(path.relative(io.cwd, page));
   const text = asText(said) + (shown === null ? "" : `${reviewPageLine(shown)}\n`);
   if (options.json) {
