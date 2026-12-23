@@ -1,0 +1,123 @@
+{
+  "files": [
+    {
+      "file": "docs/notes.md",
+      "header": "Notes — docs/notes.md:2",
+      "counts_line": "section text changed",
+      "change_lines": 2,
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "renamed": 0,
+        "moved": 0,
+        "removed": 0,
+        "restructured": 0,
+        "reworded": 0,
+        "sections_added": 0,
+        "sections_removed": 0,
+        "sections_moved": 0,
+        "diagrams_changed": 0,
+        "section_text_changed": true
+      },
+      "items": [
+        {
+          "kind": "section_text",
+          "headline": "Section text: Notes",
+          "badge": "section text",
+          "place": {
+            "line": 2,
+            "side": "new"
+          },
+          "collapsed": false,
+          "title": "Notes",
+          "units": [
+            {
+              "kind": "changed",
+              "headline": "Changed: title: One ... → title: Two ...",
+              "badge": "changed",
+              "place": {
+                "line": 2,
+                "side": "new"
+              },
+              "collapsed": false,
+              "old": "title: One ...",
+              "new": "title: Two ..."
+            }
+          ],
+          "children": []
+        }
+      ],
+      "reworded_title": null,
+      "reworded": []
+    }
+  ],
+  "review": {
+    "format": 1,
+    "title": "Review of this write",
+    "totals": "1 file · section text changed",
+    "blocks": [
+      {
+        "kind": "heading",
+        "name": "notes.md",
+        "folder": "docs",
+        "counts": "section text changed"
+      },
+      {
+        "kind": "card",
+        "key": "0.0",
+        "level": "item",
+        "badge": {
+          "text": "section text",
+          "tone": "changed"
+        },
+        "entry_kind": null,
+        "name": "Notes",
+        "place": {
+          "label": "line 2",
+          "link": {
+            "file": "docs/notes.md",
+            "line": 2
+          }
+        },
+        "note": null,
+        "toggle": null,
+        "body": [
+          {
+            "kind": "card",
+            "key": "0.0.0",
+            "level": "unit",
+            "badge": {
+              "text": "changed",
+              "tone": "changed"
+            },
+            "entry_kind": null,
+            "name": null,
+            "place": {
+              "label": "line 2",
+              "link": {
+                "file": "docs/notes.md",
+                "line": 2
+              }
+            },
+            "note": null,
+            "toggle": null,
+            "body": [
+              {
+                "kind": "text",
+                "text": "title: One ...",
+                "tone": "removed"
+              },
+              {
+                "kind": "text",
+                "text": "title: Two ...",
+                "tone": "plain"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": "Notes — docs/notes.md:2\nsection text changed\n- Section text: Notes · docs/notes.md:2\n  - Changed: title: One ... → title: Two ... · docs/notes.md:2\n",
+  "exit_code": 0
+}

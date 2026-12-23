@@ -1,7 +1,8 @@
 /**
- * The Markdown reader: mdast with GFM tables and front matter. mdast gives every node its
- * position, so headings, tables, fences, HTML comments and front matter need no line
- * counting; an inline anchor is an `html` node and a `{#id}` is a `text` node.
+ * The Markdown reader: the mdast tree that Sätteri parses, with GFM tables and front matter.
+ * mdast gives every node its position, so headings, tables, fences, HTML comments and front
+ * matter need no line counting; an inline anchor is an `html` node and a `{#id}` is a `text`
+ * node.
  *
  * Front matter (YAML between `---` lines, TOML between `+++` lines, only at the very start
  * of the page; tool-package.md, Markdown front matter) is a region of its own: the parser
@@ -9,11 +10,7 @@
  * every node after it keeps its source line. Nothing reads its keys.
  */
 import type { Code, Nodes, Root, RootContent, Table as MdTable } from "mdast";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { frontmatter } from "micromark-extension-frontmatter";
-import { gfm } from "micromark-extension-gfm";
+import { markdownToMdast } from "satteri";
 
 import type {
   Anchor,
@@ -41,18 +38,21 @@ const BRIDGE_END = /^arc42:d2 end\b/u;
 /** A comment that fills a line of its own. */
 const LINE_COMMENT = /^\s*<!--(.*?)-->\s*$/u;
 
-/** The front matter forms of the page's very start. */
-const FRONT_MATTER = ["yaml", "toml"] as const;
+/** Front matter at the page's very start, from its fence to the same fence on a line of its own. */
+const FRONT_MATTER =
+  /^\uFEFF?(---|\+\+\+)[ \t]*(?:\r\n|\r|\n)(?:[^]*?(?:\r\n|\r|\n))?\1[ \t]*(?:\r|\n|$)/u;
 /** The node types of front matter (mdast names only `yaml`). */
-const FRONT_MATTER_NODES = new Set<string>(FRONT_MATTER);
+const FRONT_MATTER_NODES = new Set<string>(["yaml", "toml"]);
 /** Nodes that hold blocks: an `html` node directly inside one is an HTML block, not inline HTML. */
 const BLOCK_CONTAINERS = new Set<string>(["root", "blockquote", "listItem", "footnoteDefinition"]);
 
+/**
+ * The mdast tree of a page: CommonMark with GFM and front matter, every other feature of the
+ * parser off. The parser also ends YAML at a `...` line, which is no fence here, so it is asked
+ * for front matter only where the opening fence is repeated.
+ */
 function parse(text: string): Root {
-  return fromMarkdown(text, {
-    extensions: [gfm(), frontmatter([...FRONT_MATTER])],
-    mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown([...FRONT_MATTER])],
-  });
+  return markdownToMdast(text, { features: { gfm: true, frontmatter: FRONT_MATTER.test(text) } });
 }
 
 /** Every node of the tree in document order, with whether it is a block of its container. */
