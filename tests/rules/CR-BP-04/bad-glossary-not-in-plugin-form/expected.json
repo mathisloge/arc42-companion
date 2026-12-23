@@ -1,0 +1,10 @@
+[
+  {
+    "unit": "docs/shop",
+    "severity": "warning",
+    "owner": "arc42-concepts",
+    "file": "08-concepts.md",
+    "line": 4,
+    "message": "arc42:not-applicable is not followed by its visible line \"Not applicable: <reason>\""
+  }
+]

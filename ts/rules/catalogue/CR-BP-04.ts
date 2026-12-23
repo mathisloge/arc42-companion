@@ -3,8 +3,10 @@
  * marker of the unit's pages, wherever it sits. A marker without its visible line is found at
  * the marker; a reason without an anchor at its line. An anchor is a link on that line, an
  * id (`CON-02`, `QG-01`, `ADR-03`, a brownfield `SYS-014`) or a term of the unit's chapter 12.
+ * While chapter 12 is not in plugin form, a reason without a link or an id may name one of its
+ * terms, so it is not decided.
  */
-import { gapMarkers, glossary, namesId } from "../../domain/index.js";
+import { gapMarkers, glossary, namesId, undecided } from "../../domain/index.js";
 import { defineRule, OWNER_OF_THE_PAGE } from "../rule.js";
 
 /** Whether a text names the word as a whole word, without case. */
@@ -32,6 +34,7 @@ export default defineRule({
       const linked = unit.page(page)?.links.some((link) => link.line === visible.line) ?? false;
       const { reason } = visible;
       if (linked || namesId(reason) || terms.some((term) => names(reason, term))) return [];
+      if (undecided(unit, "12")) return [];
       const message =
         `the reason "${reason}" holds no anchor: link a page, name an id (CON-02, ADR-03) ` +
         "or a chapter 12 term";
