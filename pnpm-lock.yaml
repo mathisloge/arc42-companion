@@ -188,37 +188,19 @@ importers:
       '@asciidoctor/core':
         specifier: 4.4.0
         version: 4.4.0
-      '@commander-js/extra-typings':
-        specifier: 15.1.0
-        version: 15.1.0(commander@15.1.0)
       '@d2lang/d2':
         specifier: 0.5.0
         version: 0.5.0
       '@resvg/resvg-wasm':
         specifier: 2.6.2
         version: 2.6.2
-      colord:
-        specifier: 2.14.1
-        version: 2.14.1
-      commander:
-        specifier: 15.1.0
-        version: 15.1.0
-      picocolors:
-        specifier: 1.1.1
-        version: 1.1.1
       satteri:
         specifier: 0.12.0
         version: 0.12.0
-      tinyexec:
-        specifier: 1.5.1
-        version: 1.5.1
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
+      '@commander-js/extra-typings':
+        specifier: 15.1.0
+        version: 15.1.0(commander@15.1.0)
       '@swc/core':
         specifier: 1.16.30
         version: 1.16.30
@@ -231,6 +213,12 @@ importers:
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
+      colord:
+        specifier: 2.14.1
+        version: 2.14.1
+      commander:
+        specifier: 15.1.0
+        version: 15.1.0
       dependency-cruiser:
         specifier: 18.9.1
         version: 18.9.1
@@ -246,21 +234,36 @@ importers:
       oxlint-tsgolint:
         specifier: 7.0.2009
         version: 7.0.2009
+      picocolors:
+        specifier: 1.1.1
+        version: 1.1.1
       prettier:
         specifier: 3.10.2
         version: 3.10.2
       publint:
         specifier: 0.3.25
         version: 0.3.25
+      rolldown:
+        specifier: 1.3.4
+        version: 1.3.4
       source-sans:
         specifier: 3.52.0
         version: 3.52.0
+      tinyexec:
+        specifier: 1.5.1
+        version: 1.5.1
       typescript:
         specifier: 7.0.2
         version: 7.0.2
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.3.0)(vite@8.4.0(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

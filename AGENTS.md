@@ -7,7 +7,8 @@
 - The architecture documentation is one arc42 unit, `docs/architecture/`; read its Setup record `docs/architecture/arc42.yml` first, and write its chapters with the arc42-companion skills.
 - Documentation site (`mkdocs.yml`, `docs-site/`): `node scripts/docs-site.mjs build` builds it, `node scripts/docs-site.mjs serve` shows it on http://localhost:8000. The script's header says how the staged pages differ from their sources. `release.yml` publishes it with `publish`, which pushes to `gh-pages` of `origin`: try that only in a clone with a remote of its own.
 - What to build: `docs/spec/README.md` (read-only for implementers; a spec change is its own PR).
-- Adding a Check rule: one module `ts/rules/catalogue/<rule-id>.ts` (`defineRule`) plus `good*` and `bad*` cases under `tests/rules/<rule-id>/`; the vitest harness picks both up.
+- Adding a Check rule: one module `ts/rules/catalogue/<rule-id>.ts` (`defineRule`), its line in `ts/rules/all.ts` (`pnpm knip` reports a missing one), plus `good*` and `bad*` cases under `tests/rules/<rule-id>/`, which the vitest harness picks up.
+- Adding a package the CLI uses: under `devDependencies`, and `scripts/bundle-cli.mjs` bundles it; under `dependencies` only when it brings a native binary, wasm or a worker, or ships no licence text.
 - Setup record schema: after a change to the zod schema, `pnpm build && node scripts/setup-record-schema.mjs --write`.
 - Entry kinds: after a change to `ts/entries`, `pnpm build && node scripts/entry-kinds-script.mjs --write` regenerates the kinds block of `shared/companion/arc42-entries.js`; then rebuild the shared reference.
 - Shared reference: after a change under `shared/`, `node scripts/build-shared-reference.mjs` copies it into every skill; commit the copies. The CI and release scripts are `scripts/*.mjs`, each tested through its command line in `tests/scripts/`.

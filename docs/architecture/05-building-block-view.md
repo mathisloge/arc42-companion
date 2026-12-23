@@ -333,7 +333,7 @@ Each rule hides one condition, and the module adds only how the rules are declar
 **Where to read next:** [what a rule declares and reads](../../ts/rules/rule.ts), [how the rules are loaded](../../ts/rules/index.ts), [who owns a finding](../../ts/rules/owner.ts), [the rules](../../ts/rules/catalogue/).
 
 **Adding a Check rule** starts in the catalogue of the [check rules](../spec/check-rules.md), in a pull request of its own.
-Then it is one file `ts/rules/catalogue/<rule-id>.ts`, and at least one `good*` and one `bad*` folder under `tests/rules/<rule-id>/`, the `bad*` one with its `expected.json`.
+Then it is one file `ts/rules/catalogue/<rule-id>.ts`, its line in `ts/rules/all.ts`, and at least one `good*` and one `bad*` folder under `tests/rules/<rule-id>/`, the `bad*` one with its `expected.json`.
 A new rule family also needs its place in `FAMILIES` in `rule.ts`.
 When the rule needs a fact no `domain` view offers, the fact goes into the view, not into the rule.
 
