@@ -131,11 +131,17 @@ export class Discovery {
   readonly #all: Files;
   readonly #root: string;
   readonly #detected = new Map<string, Promise<Detected | null>>();
+  #folders: Promise<readonly Folder[]> | null = null;
 
   /** The units under `root` (absolute), as the files `all` have them. */
   constructor(all: Files, root: string) {
     this.#all = all;
     this.#root = root;
+  }
+
+  /** Every folder under the root with its files, top-down, in or outside a unit. */
+  folders(): Promise<readonly Folder[]> {
+    return (this.#folders ??= walk(this.#all, this.#root));
   }
 
   /** The folder of the innermost unit that is `at` (absolute) or lies around it; null for none. */
@@ -163,8 +169,9 @@ export class Discovery {
    * record before the others, each in folder order; null for none.
    */
   async endingWith(subpath: string, folder: string): Promise<string | null> {
-    const fits = (unit: string): boolean => unit !== folder && posix(unit).endsWith(`/${subpath}`);
-    const named = (await walk(this.#all, this.#root)).filter((each) => fits(each.folder));
+    const end = `/${subpath}`.replaceAll("/", path.sep);
+    const fits = (unit: string): boolean => unit !== folder && unit.endsWith(end);
+    const named = (await this.folders()).filter((each) => fits(each.folder));
     const recorded = named.find(({ files }) => files.includes(RECORD_NAME));
     if (recorded !== undefined) return recorded.folder;
     return named.length === 0 ? null : ((await this.#unitsIn(this.#root)).find(fits) ?? null);
@@ -225,7 +232,8 @@ export class Discovery {
     for (const above of await this.#above(top)) {
       if (above !== top && (await this.#isRecorded(above))) inRecorded.add(path.dirname(top));
     }
-    for (const { folder, files } of await walk(this.#all, top)) {
+    const walked = top === this.#root ? await this.folders() : await walk(this.#all, top);
+    for (const { folder, files } of walked) {
       const isRecorded = files.includes(RECORD_NAME);
       if (isRecorded) recorded.push(folder);
       if (isRecorded || inRecorded.has(path.dirname(folder))) inRecorded.add(folder);

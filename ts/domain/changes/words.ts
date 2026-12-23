@@ -1,4 +1,5 @@
 /** A text as words: how it is split, compared, and cut into changed runs. */
+import { segmenterOf } from "../prose.js";
 import type { FieldName, Run, Segment, Word, Words } from "./model.js";
 
 /** A text's words: separated by whitespace. */
@@ -14,7 +15,7 @@ export const keyOf = (word: Word): string =>
  * with no prose on its own.
  */
 export function sentencesOf(text: Words, language: string): Words[] {
-  const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
+  const segmenter = segmenterOf(language, "sentence");
   const sentences: Words[] = [];
   let prose: string[] = [];
   const close = (): void => {

@@ -11,7 +11,7 @@ import { formatOf } from "../document/index.js";
 import { chapterAt } from "./chapter-at.js";
 import { atItsSource } from "./comment-files.js";
 import { D2Session, withDiagramChecks } from "./diagram-checks.js";
-import { compareFolders, describeAlone, Discovery, walk } from "./discovery.js";
+import { compareFolders, describeAlone, Discovery } from "./discovery.js";
 import type { Fetcher } from "./fetcher.js";
 import { Files, OnDisk } from "./files.js";
 import { once, Reach } from "./reach.js";
@@ -126,7 +126,7 @@ export function unitsUnder({
         byTarget.set(target, (byTarget.get(target) ?? new Set()).add(unit));
       }
     };
-    const walked = await walk(all, root);
+    const walked = await discovery.folders();
     await Promise.all(walked.flatMap((each) => each.files.map((file) => look(each.folder, file))));
     return { byTarget, always };
   };
