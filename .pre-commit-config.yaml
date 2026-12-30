@@ -60,7 +60,7 @@ repos:
         files: ^(skills/.*\.md|shared/.*\.md|scripts/check-skill-text\.mjs)$
         pass_filenames: false
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.20.5
+    rev: v4.21.2
     hooks:
       - id: commitizen
         stages: [commit-msg]
